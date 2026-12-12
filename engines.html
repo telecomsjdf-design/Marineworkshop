@@ -826,7 +826,14 @@ function outboard(){
     return {before,after};
   };
   update(0,0); setView('cut');
-  return {g,mergeStatic,anchors,update:(d,t)=>{ update(d,t); settle(); fxStep(); },highlight,setView,detach,fx,restoreAll:()=>{ restoreAll(); resetFx(); }};
+  /* world-space box of a part (or its alias group) and the space it needs once it has come off */
+  const _b=new THREE.Box3(), _t=new THREE.Box3();
+  const partBox=name=>{ const names=ALIAS[name]||[name]; let any=false; _b.makeEmpty(); g.updateMatrixWorld(true);
+    names.forEach(k=>{ const r=parts[k]; if(!r) return; r.groups.forEach(p=>{ _t.setFromObject(p); if(!_t.isEmpty()){ _b.union(_t); any=true; } }); });
+    if(!any) return null; const c=_b.getCenter(new THREE.Vector3()), sz=_b.getSize(new THREE.Vector3()), lo=_b.min.clone(), hi=_b.max.clone();
+    const r=parts[names[0]]; if(r){ const d=r.tgt.clone().sub(r.cur); lo.min(lo.clone().add(d)); hi.max(hi.clone().add(d)); }
+    return {c,s:sz,lo,hi}; };
+  return {g,mergeStatic,anchors,partBox,update:(d,t)=>{ update(d,t); settle(); fxStep(); },highlight,setView,detach,fx,restoreAll:()=>{ restoreAll(); resetFx(); }};
 }
 function pose(e,a,two,time){
   const pin=pinY(a);
@@ -868,7 +875,13 @@ let focus=null; const vc={ok:0,x:0,y:0,h:1,w:1};
 const PAN={x:0,y:0,z:0};
 const target=()=>focus||(isOut()?SYS[sys]:VIEWS[mode==='2'?'2':'4']);
 const viewBox=()=>vc.ok?vc:target();
-function focusOn(name){ focus=null; const a=name&&out&&out.anchors.find(q=>q.key===name); if(a){ const p=a.live?a.live():a.pos; focus={x:p.x,y:p.y,h:1.4,w:1.6}; } vc.moving=true; }
+function focusOn(name){ focus=null;
+  const f=name&&out&&out.partBox?out.partBox(name):null;
+  if(f){ /* frame the part where it is now and where it is going, with room around it so you can see what comes off */
+    const ex=f.hi.x-f.lo.x, ey=f.hi.y-f.lo.y;
+    focus={x:(f.lo.x+f.hi.x)/2,y:(f.lo.y+f.hi.y)/2,h:Math.min(7,Math.max(3,ey*1.5+1.4)),w:Math.min(5,Math.max(2.4,ex*1.5+1.4))};
+  } else { const a=name&&out&&out.anchors.find(q=>q.key===name); if(a){ const p=a.live?a.live():a.pos; focus={x:p.x,y:p.y,h:3,w:2.4}; } }
+  vc.moving=true; }
 function stepView(){ if(!vc.ok||!vc.moving) return; const t=target(); let mv=false; ['x','y','h','w'].forEach(k=>{ const d=t[k]-vc[k]; if(Math.abs(d)>0.002){ vc[k]+=d*0.1; mv=true; } else vc[k]=t[k]; }); vc.moving=mv; fit(true); }
 function place(){
   const v=viewBox();
@@ -1130,7 +1143,7 @@ function assemblyPanel(){
       if(k<j.steps.length){
         const [t,part,why,acts]=j.steps[k];
         bar.textContent=`Step ${k+1} of ${j.steps.length}`; cap.innerHTML=`<b>${t}</b><br>${why}`;
-        pick(part); focusOn(part); (acts||[]).forEach(apply); k++; setTimeout(next,3200);
+        (acts||[]).forEach(apply); pick(part); focusOn(part); k++; setTimeout(next,3200);
       } else {
         bar.textContent='Done'; cap.innerHTML='<b>Now put it back together.</b><br>Work in the reverse order, and follow the torque values in the manual.';
         pick(null); focusOn(null); setTimeout(()=>{ if(!live_()) return; if(out) out.restoreAll(); (j.start||[]).forEach(apply);
