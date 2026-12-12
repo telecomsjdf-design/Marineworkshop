@@ -115,6 +115,13 @@ header{align-items:center;justify-content:space-between;gap:8px 16px}.top{displa
 @keyframes ringp{from{transform:scale(.6);opacity:.9}to{transform:scale(1.9);opacity:0}}
 @media(prefers-reduced-motion:reduce){#ring::after{animation:none}}
 .grp>table{margin-bottom:8px}
+#pop{position:absolute;left:10px;right:10px;bottom:10px;z-index:6;background:var(--panel,#fff);color:var(--ink,#111);border:1px solid var(--line,#cdd6da);border-left:5px solid var(--accent,#f2b705);border-radius:12px;padding:10px 12px 8px;box-shadow:0 8px 24px rgba(0,0,0,.28);opacity:0;transform:translateY(12px);pointer-events:none}
+#pop.in{opacity:1;transform:none;transition:opacity .5s ease,transform .5s ease}
+#pop .pt{display:flex;align-items:baseline;gap:8px}#pop .pt span{font-size:11px;letter-spacing:.06em;text-transform:uppercase;color:var(--mute,#56676f);white-space:nowrap}#pop .pt b{font:700 17px/1.15 var(--head,inherit)}
+#pop .pw{font-size:13px;line-height:1.35;margin:4px 0 6px;color:var(--ink,#111)}
+#pop .pp{height:3px;border-radius:2px;background:var(--line,#cdd6da);overflow:hidden}#pop .pp i{display:block;height:100%;background:var(--accent,#f2b705);transition:width .6s}
+.stage.fs #pop{display:none}
+@media(min-width:700px){#pop{left:auto;width:340px;right:12px;bottom:12px}}
 input[type=text]{width:100%;box-sizing:border-box;font:inherit;padding:9px 11px;margin:6px 0 8px;border:1px solid var(--line,#c8d0d6);border-radius:8px;background:var(--bg);color:var(--ink)}
 ol.board{list-style:none;margin:4px 0 10px;padding:0;counter-reset:b}ol.board li{counter-increment:b;display:flex;gap:8px;justify-content:space-between;align-items:center;padding:7px 10px;border-radius:8px;background:var(--bg);margin-bottom:4px}
 ol.board li::before{content:counter(b);font-weight:700;width:1.4em;color:var(--accent)}ol.board li span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}ol.board li.you{outline:2px solid var(--accent)}
@@ -758,9 +765,10 @@ function outboard(){
   const LINK={'Gearcase':['Gears and clutch','Propeller','Skeg','Anode','Trim tab','Anti-ventilation plate','Water intake'],'Pistons':['Connecting rods']};
   Object.values(parts).forEach(r=>{ r.cur=new THREE.Vector3(); r.tgt=new THREE.Vector3(); });
   anchors.forEach(a=>{ const r=parts[a.key]; if(!r) return; const base=a.live; a.live=()=>{ const p=base?base():a.pos; return p.clone().add(r.cur); }; });
+  let slowK=0.12; const setSlow=on=>{ slowK=on?0.035:0.12; };
   const detach=(name,on)=>{ const o=OFF[name]; if(!o) return; [name,...(LINK[name]||[])].forEach(k=>{ const r=parts[k]; if(r) r.tgt.set(on?o[0]:0,on?o[1]:0,0); }); };
   const restoreAll=()=>Object.values(parts).forEach(r=>r.tgt.set(0,0,0));
-  const settle=()=>Object.values(parts).forEach(r=>{ if(r.cur.distanceToSquared(r.tgt)<1e-6){ if(r.cur.distanceToSquared(r.tgt)>0){ r.cur.copy(r.tgt); r.groups.forEach(p=>p.position.copy(r.cur)); } return; } r.cur.lerp(r.tgt,0.12); r.groups.forEach(p=>p.position.copy(r.cur)); });
+  const settle=()=>Object.values(parts).forEach(r=>{ if(r.cur.distanceToSquared(r.tgt)<1e-6){ if(r.cur.distanceToSquared(r.tgt)>0){ r.cur.copy(r.tgt); r.groups.forEach(p=>p.position.copy(r.cur)); } return; } r.cur.lerp(r.tgt,slowK); r.groups.forEach(p=>p.position.copy(r.cur)); });
   /* oil level and falling drops for the service jobs */
   const oilDrops=new THREE.Group(); g.add(oilDrops);
   const streams={oil:{x:0.04,y:1.97,z:-0.19,len:0.8,col:0xe8a020,until:0},fill:{x:0.3,y:4.1,z:0.0,len:0.42,col:0xe8a020,until:0},gear:{x:-0.3,y:-0.34,z:-0.04,len:0.75,col:0xd7e04a,until:0}};
@@ -833,7 +841,7 @@ function outboard(){
     if(!any) return null; const c=_b.getCenter(new THREE.Vector3()), sz=_b.getSize(new THREE.Vector3()), lo=_b.min.clone(), hi=_b.max.clone();
     const r=parts[names[0]]; if(r){ const d=r.tgt.clone().sub(r.cur); lo.min(lo.clone().add(d)); hi.max(hi.clone().add(d)); }
     return {c,s:sz,lo,hi}; };
-  return {g,mergeStatic,anchors,partBox,update:(d,t)=>{ update(d,t); settle(); fxStep(); },highlight,setView,detach,fx,restoreAll:()=>{ restoreAll(); resetFx(); }};
+  return {g,mergeStatic,anchors,partBox,setSlow,update:(d,t)=>{ update(d,t); settle(); fxStep(); },highlight,setView,detach,fx,restoreAll:()=>{ restoreAll(); resetFx(); }};
 }
 function pose(e,a,two,time){
   const pin=pinY(a);
@@ -875,14 +883,16 @@ let focus=null; const vc={ok:0,x:0,y:0,h:1,w:1};
 const PAN={x:0,y:0,z:0};
 const target=()=>focus||(isOut()?SYS[sys]:VIEWS[mode==='2'?'2':'4']);
 const viewBox=()=>vc.ok?vc:target();
-function focusOn(name){ focus=null;
+function focusOn(name,lift){ focus=null;
   const f=name&&out&&out.partBox?out.partBox(name):null;
   if(f){ /* frame the part where it is now and where it is going, with room around it so you can see what comes off */
     const ex=f.hi.x-f.lo.x, ey=f.hi.y-f.lo.y;
-    focus={x:(f.lo.x+f.hi.x)/2,y:(f.lo.y+f.hi.y)/2,h:Math.min(7,Math.max(3,ey*1.5+1.4)),w:Math.min(5,Math.max(2.4,ex*1.5+1.4))};
+    focus={x:(f.lo.x+f.hi.x)/2,y:(f.lo.y+f.hi.y)/2,h:Math.min(7,Math.max(3,ey*1.5+1.4)),w:Math.min(5,Math.max(2.4,ex*1.5+1.4))}; if(lift) focus.y-=focus.h*lift;
   } else { const a=name&&out&&out.anchors.find(q=>q.key===name); if(a){ const p=a.live?a.live():a.pos; focus={x:p.x,y:p.y,h:3,w:2.4}; } }
   vc.moving=true; }
-function stepView(){ if(!vc.ok||!vc.moving) return; const t=target(); let mv=false; ['x','y','h','w'].forEach(k=>{ const d=t[k]-vc[k]; if(Math.abs(d)>0.002){ vc[k]+=d*0.1; mv=true; } else vc[k]=t[k]; }); vc.moving=mv; fit(true); }
+let slowMo=false;
+function setSlow(on){ slowMo=!!on; if(out&&out.setSlow) out.setSlow(slowMo); }
+function stepView(){ if(!vc.ok||!vc.moving) return; const t=target(); let mv=false; ['x','y','h','w'].forEach(k=>{ const d=t[k]-vc[k]; if(Math.abs(d)>0.002){ vc[k]+=d*(slowMo?0.05:0.1); mv=true; } else vc[k]=t[k]; }); vc.moving=mv; fit(true); }
 function place(){
   const v=viewBox();
   const px=PAN.x, py=PAN.y, pz=PAN.z;
@@ -1119,7 +1129,7 @@ function assemblyPanel(){
   const fresh=j=>({order:shuffle(j.steps.map((x,i)=>i)), done:[], bad:0, msg:''});
   const marks=s=>Math.max(0,10-2*s.bad);
   function menu(){
-    P.innerHTML=''; if(out) out.restoreAll(); focusOn(null); if(asm&&asm.cur) asm.cur.staged=false;
+    P.innerHTML=''; rmPop(); setSlow(false); if(out) out.restoreAll(); focusOn(null); if(asm&&asm.cur) asm.cur.staged=false;
     P.append(el('h2','Service order'), el('p','Tap the steps in the order you would do them. A right step locks in and lights up its part on the model. A wrong step costs marks.'),
       el('p',`<b>Test:</b> ${JOBS.length} jobs, 10 marks each, minus 2 for every wrong tap. Reasons are shown at the end.`));
     P.append(button(asm&&asm.i<JOBS.length?'Resume test':'Start graded test',()=>{ if(!asm||asm.i>=JOBS.length) asm={i:0,scores:[],cur:null,log:[]}; testStep(); }));
@@ -1128,30 +1138,45 @@ function assemblyPanel(){
     JOBS.forEach(j=>{ const r=el('div',null,'row'); const b=button(j.title,()=>run(j,fresh(j),false,menu)); b.style.flex='1 1 0'; b.style.textAlign='left'; r.append(b,button('▶ Watch',()=>watch(j))); box.append(r); });
     P.append(box, el('p','Training sequences only. Follow the engine maker\'s service manual for your engine.','mute'));
   }
-  let wt=0;
+  let wt=0, popEl=null;
+  const rmPop=()=>{ if(popEl){ popEl.remove(); popEl=null; } };
   function watch(j){
-    const my=++wt; P.innerHTML=''; if(out) out.restoreAll();
+    const my=++wt; P.innerHTML=''; rmPop(); setSlow(true); if(out) out.restoreAll();
     const apply=a=>doAct(a,false);
-    (j.start||[]).forEach(apply);
+    (j.start||[]).forEach(a=>doAct(a,true));
     const cap=el('p',null,'info'), bar=el('div',null,'mute');
-    const stop=button('Stop',()=>{ wt++; menu(); });
-    P.append(el('p','Watch','mute'),el('h2',j.title),bar,cap,stop);
+    const stopAll=()=>{ wt++; rmPop(); setSlow(false); menu(); };
+    const ctl=el('div',null,'row');
+    const pauseB=button('Pause',()=>{}), skipB=button('Next step',()=>{}), stop=button('Stop',stopAll);
+    ctl.append(pauseB,skipB,stop);
+    P.append(el('p','Watch','mute'),el('h2',j.title),bar,cap,ctl);
+    popEl=document.createElement('div'); popEl.id='pop'; popEl.setAttribute('aria-live','polite'); $('view').append(popEl);
     const live_=()=>my===wt&&mode==='A';
-    let k=0;
+    let k=0, timer=0, due=0, left=0, paused=false, phase=null;
+    const sched=(fn,ms)=>{ clearTimeout(timer); phase=fn; left=ms; due=Date.now()+ms; timer=setTimeout(()=>{ if(live_()&&!paused) fn(); },ms); };
+    pauseB.onclick=()=>{ if(!live_()) return; paused=!paused; pauseB.textContent=paused?'Resume':'Pause';
+      if(paused){ clearTimeout(timer); left=Math.max(200,due-Date.now()); } else if(phase) sched(phase,left); };
+    skipB.onclick=()=>{ if(!live_()) return; paused=false; pauseB.textContent='Pause'; clearTimeout(timer); next(); };
+    const show=(step,n)=>{ popEl.classList.remove('in'); void popEl.offsetWidth;
+      popEl.innerHTML=''; const h=document.createElement('div'); h.className='pt'; const nn=document.createElement('span'); nn.textContent=n; const tt=document.createElement('b'); tt.textContent=step[0]; h.append(nn,tt);
+      const w=document.createElement('div'); w.className='pw'; w.textContent=step[2]; const pr=document.createElement('div'); pr.className='pp'; const bl=document.createElement('i'); bl.style.width=(n.split(' ')[0]/j.steps.length*100)+'%'; pr.append(bl);
+      popEl.append(h,w,pr); popEl.classList.add('in'); };
     const next=()=>{
       if(!live_()) return;
       if(k<j.steps.length){
-        const [t,part,why,acts]=j.steps[k];
-        bar.textContent=`Step ${k+1} of ${j.steps.length}`; cap.innerHTML=`<b>${t}</b><br>${why}`;
-        (acts||[]).forEach(apply); pick(part); focusOn(part); k++; setTimeout(next,3200);
+        const st=j.steps[k], [t,part,why,acts]=st; k++;
+        bar.textContent=`Step ${k} of ${j.steps.length}`; cap.innerHTML=`<b>${t}</b><br>${why}`; show(st,k+' of '+j.steps.length);
+        pick(part); focusOn(part,0.14);                       // 1. the camera finds the part and the ring lands on it
+        sched(()=>{ (acts||[]).forEach(apply); focusOn(part,0.14);       // 2. then the part comes off, slowly
+          sched(next,Math.max(4200,why.length*70)); },1800);      // 3. and stays in view long enough to read
       } else {
-        bar.textContent='Done'; cap.innerHTML='<b>Now put it back together.</b><br>Work in the reverse order, and follow the torque values in the manual.';
-        pick(null); focusOn(null); setTimeout(()=>{ if(!live_()) return; if(out) out.restoreAll(); (j.start||[]).forEach(apply);
-          stop.textContent='Back to job list'; stop.onclick=()=>{ wt++; menu(); };
-          P.append(button('Watch again',()=>watch(j))); },2500);
+        rmPop(); bar.textContent='Done'; cap.innerHTML='<b>Now put it back together.</b><br>Work in the reverse order, and follow the torque values in the manual.';
+        pick(null); focusOn(null); pauseB.hidden=true; skipB.hidden=true;
+        sched(()=>{ if(out) out.restoreAll(); (j.start||[]).forEach(a=>doAct(a,true)); setSlow(false);
+          stop.textContent='Back to job list'; P.append(button('Watch again',()=>watch(j))); },2500);
       }
     };
-    setTimeout(next,400);
+    sched(next,500);
   }
   function testStep(){
     if(asm.i>=JOBS.length) return result();
@@ -1159,7 +1184,7 @@ function assemblyPanel(){
     run(j,asm.cur,true,()=>{ asm.scores.push([j.title,marks(asm.cur)]); asm.log.push([j,asm.cur.bad]); asm.i++; asm.cur=null; testStep(); });
   }
   function run(j,s,graded,next){
-    P.innerHTML='';
+    P.innerHTML=''; rmPop(); setSlow(false);
     if(!s.staged){ stage(j,s); s.staged=true; }
     const redraw=()=>run(j,s,graded,next), finished=s.done.length===j.steps.length;
     P.append(el('p',graded?`Test job ${asm.i+1} of ${JOBS.length}`:'Practice','mute'), el('h2',j.title), el('p',j.intro), el('p',j.note||'','mute'));
@@ -1434,7 +1459,7 @@ function quizPanel(){
 function syncChips(){
   [['look',look],['sys',sys]].forEach(([id,val])=>[...$(id).children].forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===val)));
 }
-function go(m){
+function go(m){ setSlow(false); const pp=document.getElementById('pop'); if(pp) pp.remove();
   mode=m; sys='all'; look='cut'; picked=[]; onPick=null; focus=null; $('tip').classList.remove('on'); $('tip').innerHTML='';
   try{ history.replaceState(null,'',({'4':'#four','2':'#two','D':'#diesel','O':'#outboard','F':'#fault','A':'#service','Q':'#quiz'})[m]); }catch(e){}
   [['t4','4'],['t2','2'],['tD','D'],['tO','O'],['tF','F'],['tA','A'],['tQ','Q']].forEach(([id,k])=>$(id).setAttribute('aria-pressed',k===m));
