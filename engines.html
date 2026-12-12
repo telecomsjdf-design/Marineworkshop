@@ -121,6 +121,8 @@ ol.board li::before{content:counter(b);font-weight:700;width:1.4em;color:var(--a
 </style>
 </head>
 <body>
+<script>window.__hubStart=!location.hash||location.hash==='#menu';if(window.__hubStart)document.body.classList.add('hubOn');</script>
+
 <header>
   <div class="top"><h1>Boat Engine Lab</h1><span class="nav2"><a class="btn" href="battery.html">Batteries</a><a class="btn" href="index.html">&larr; Home</a></span></div>
   <nav class="tabs" aria-label="Lab sections">
@@ -1470,6 +1472,50 @@ requestAnimationFrame(function loop(now){
   renderer.render(scene,camera);
   drawLabels(); drawRing(); tune(raw);
 });
+</script>
+<style>
+body.hubOn nav,body.hubOn .tabs{display:none!important}
+body.hubOn>*:not(header):not(#hub):not(script):not(style):not(link){display:none!important}
+#hub{max-width:860px;margin:10px auto 0}
+#hub h2{font:700 26px/1.15 var(--head,inherit);margin:6px 0 4px}
+#hub .sub{color:var(--mute,#56676f);margin:0 0 14px;font-size:15px}
+#hub h3{font:700 13px var(--body,inherit);letter-spacing:.08em;text-transform:uppercase;color:var(--mute,#56676f);margin:18px 0 8px}
+#hub .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+#hub .card{display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:left;padding:14px 16px;min-height:84px;border:1px solid var(--line,#cdd6da);border-left:6px solid var(--accent,#f2b705);border-radius:10px;background:var(--panel,#fff);color:var(--ink,inherit);cursor:pointer;font:inherit}
+#hub .card b{font:700 19px var(--head,inherit)}
+#hub .card span{color:var(--mute,#56676f);font-size:13.5px;line-height:1.35;font-weight:400}
+#hub .card:hover,#hub .card:focus-visible{border-color:var(--accent,#f2b705);box-shadow:0 0 0 2px var(--accent,#f2b705) inset}
+#hubBtn{font-weight:700}
+@media(max-width:480px){#hub h2{font-size:23px}#hub .cards{grid-template-columns:1fr 1fr}#hub .card{padding:12px;min-height:92px}#hub .card b{font-size:17px}}
+@media(max-width:340px){#hub .cards{grid-template-columns:1fr}}
+</style>
+<script>
+(function(){
+  var CFG={"title": "Boat engines", "sub": "Pick what you want to do. You can come back here with the Menu button.", "click": false, "groups": [{"label": "Learn", "items": [{"name": "4-stroke", "desc": "See the four strokes inside one cylinder", "btn": "t4", "hash": "four"}, {"name": "2-stroke", "desc": "One power stroke every turn", "btn": "t2", "hash": "two"}, {"name": "Diesel", "desc": "No spark plug. Heat lights the fuel", "btn": "tD", "hash": "diesel"}, {"name": "Outboard", "desc": "Look inside. 43 labelled parts", "btn": "tO", "hash": "outboard"}]}, {"label": "Practise", "items": [{"name": "Service order", "desc": "Put the strip-down and rebuild steps in order", "btn": "tA", "hash": "service"}, {"name": "Find the fault", "desc": "Work out what is wrong and fix it", "btn": "tF", "hash": "fault"}]}, {"label": "Test", "items": [{"name": "Quiz", "desc": "15 questions and a top 5 leaderboard", "btn": "tQ", "hash": "quiz"}]}]};
+  var body=document.body, hub=document.createElement('section'); hub.id='hub'; hub.hidden=true;
+  var h=document.createElement('h2'); h.textContent=CFG.title; var p=document.createElement('p'); p.className='sub'; p.textContent=CFG.sub; hub.append(h,p);
+  CFG.groups.forEach(function(g){
+    var t=document.createElement('h3'); t.textContent=g.label; var w=document.createElement('div'); w.className='cards';
+    g.items.forEach(function(it){ var b=document.createElement('button'); b.type='button'; b.className='card'; b.dataset.btn=it.btn; b.dataset.hash=it.hash;
+      var n=document.createElement('b'); n.textContent=it.name; var d=document.createElement('span'); d.textContent=it.desc; b.append(n,d); w.append(b); });
+    hub.append(t,w);
+  });
+  var head=document.querySelector('header'); head.after(hub);
+  var menu=document.createElement('button'); menu.type='button'; menu.id='hubBtn'; menu.className='navlink btn'; menu.textContent='Menu';
+  var bar=head.querySelector('.links,.nav2'); if(bar) bar.prepend(menu); else head.append(menu);
+  function show(){ body.classList.add('hubOn'); hub.hidden=false; menu.hidden=true; try{ history.replaceState(null,'','#menu'); }catch(e){} window.scrollTo(0,0); }
+  function hide(){ body.classList.remove('hubOn'); hub.hidden=true; menu.hidden=false; setTimeout(function(){ window.dispatchEvent(new Event('resize')); },0); }
+  menu.onclick=show;
+  hub.addEventListener('click',function(e){ var c=e.target.closest('.card'); if(!c) return;
+    hide(); var b=document.getElementById(c.dataset.btn); if(b) b.click();
+    try{ history.replaceState(null,'','#'+c.dataset.hash); }catch(e2){} window.scrollTo(0,0); });
+  function route(){ var k=location.hash.slice(1);
+    if(!k||k==='menu') return show();
+    hide(); var it=null; CFG.groups.forEach(function(g){ g.items.forEach(function(x){ if(x.hash===k) it=x; }); });
+    if(it&&CFG.click&&document.getElementById(it.btn)&&document.getElementById(it.btn).getAttribute('aria-pressed')!=='true') document.getElementById(it.btn).click(); }
+  window.addEventListener('hashchange',route);
+  if(CFG.resume&&CFG.resume()){ hide(); } else if(window.__hubStart){ show(); } else route();
+})();
 </script>
 <style>
 #fsBtn,#fsPlay{position:absolute;z-index:6;width:44px;height:44px;border-radius:12px;border:1px solid var(--line,#ccd);background:var(--panel,#fff);color:var(--fg,#111);display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0;box-shadow:0 2px 8px rgba(0,0,0,.18)}

@@ -20,3 +20,7 @@ Scores are always saved on the device. To share them between devices, edit `boar
 2. **No account:** leave the keys blank. The page then tries the open Gun network using the relays listed in `board-config.js`. Those public relays are not under your control and may be offline.
 
 The leaderboard is open: anyone can post a score, so treat it as friendly competition, not as an official result.
+
+## Menus
+
+Opening `battery.html` or `engines.html` with no `#` in the address shows a menu page (Learn, Practise, Test) first. Pick an activity to start it, and use the **Menu** button in the header to come back. Direct links such as `engines.html#diesel`, `engines.html#service` or `battery.html#faults` skip the menu and open that activity.
