@@ -772,45 +772,89 @@ if(pl)new MutationObserver(sp).observe(pl,{childList:true,characterData:true,sub
 })();
 </script>
 <style>
-body.hubOn nav,body.hubOn .tabs{display:none!important}
+header>.top,header>h1,header>.links,header>.nav2,nav.seg,nav.tabs{display:none!important}
+header{justify-content:flex-start!important}
+#topbar{display:flex;align-items:center;gap:12px;min-width:0;width:100%}
+#topbar button,#topbar a{font:700 15px var(--body,inherit);display:inline-flex;align-items:center;gap:6px;padding:9px 14px;border-radius:10px;border:1px solid var(--line,#cdd6da);background:var(--panel,#fff);color:var(--ink,inherit);text-decoration:none;cursor:pointer;min-height:40px}
+#topbar svg{width:16px;height:16px}
+#topTitle{font:700 24px/1.1 var(--head,inherit);margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body.hubOn #topTitle{display:none}
 body.hubOn>*:not(header):not(#hub):not(script):not(style):not(link){display:none!important}
-#hub{max-width:860px;margin:10px auto 0}
-#hub h2{font:700 26px/1.15 var(--head,inherit);margin:6px 0 4px}
-#hub .sub{color:var(--mute,#56676f);margin:0 0 14px;font-size:15px}
-#hub h3{font:700 13px var(--body,inherit);letter-spacing:.08em;text-transform:uppercase;color:var(--mute,#56676f);margin:18px 0 8px}
-#hub .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
-#hub .card{display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:left;padding:14px 16px;min-height:84px;border:1px solid var(--line,#cdd6da);border-left:6px solid var(--accent,#f2b705);border-radius:10px;background:var(--panel,#fff);color:var(--ink,inherit);cursor:pointer;font:inherit}
-#hub .card b{font:700 19px var(--head,inherit)}
-#hub .card span{color:var(--mute,#56676f);font-size:13.5px;line-height:1.35;font-weight:400}
-#hub .card:hover,#hub .card:focus-visible{border-color:var(--accent,#f2b705);box-shadow:0 0 0 2px var(--accent,#f2b705) inset}
-#hubBtn{font-weight:700}
-@media(max-width:480px){#hub h2{font-size:23px}#hub .cards{grid-template-columns:1fr 1fr}#hub .card{padding:12px;min-height:92px}#hub .card b{font-size:17px}}
-@media(max-width:340px){#hub .cards{grid-template-columns:1fr}}
+#hub{max-width:900px;margin:6px auto 0;--c1:#2f7bd6;--c2:#e39a00;--c3:#7a4fd0}
+#hub .eyebrow{font:700 12px var(--body,inherit);letter-spacing:.14em;text-transform:uppercase;color:var(--mute,#56676f);margin:8px 0 2px}
+#hub h2{font:700 34px/1.05 var(--head,inherit);margin:0 0 6px}
+#hub .sub{color:var(--mute,#56676f);margin:0 0 6px;font-size:15.5px;max-width:46ch}
+#hub .grp{margin-top:22px}
+#hub h3{display:flex;align-items:center;gap:8px;font:700 13px var(--body,inherit);letter-spacing:.1em;text-transform:uppercase;color:var(--ink,inherit);margin:0 0 10px}
+#hub h3::before{content:"";width:10px;height:10px;border-radius:50%;background:var(--c)}
+#hub h3 small{font:500 13px var(--body,inherit);letter-spacing:0;text-transform:none;color:var(--mute,#56676f)}
+#hub .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:10px}
+#hub .card{--c:var(--c1);display:flex;align-items:center;gap:14px;text-align:left;padding:12px 14px 12px 12px;min-height:80px;border:1px solid var(--line,#cdd6da);border-radius:18px;background:var(--panel,#fff);color:var(--ink,inherit);cursor:pointer;font:inherit;box-shadow:0 1px 0 rgba(0,0,0,.04);transition:transform .12s,box-shadow .12s,border-color .12s}
+#hub .g1{--c:var(--c1)}#hub .g2{--c:var(--c2)}#hub .g3{--c:var(--c3)}
+#hub .ic{flex:none;width:54px;height:54px;border-radius:15px;background:var(--c);color:#fff;display:grid;place-items:center}
+#hub .g2 .ic{color:#1b1500}
+#hub .ic svg{width:28px;height:28px}
+#hub .tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+#hub .tx b{font:700 20px/1.1 var(--head,inherit)}
+#hub .tx span{color:var(--mute,#56676f);font-size:13.5px;line-height:1.3;font-weight:400}
+#hub .go{flex:none;width:22px;height:22px;color:var(--mute,#56676f)}
+#hub .card:hover,#hub .card:focus-visible{border-color:var(--c);box-shadow:0 0 0 2px var(--c) inset;transform:translateY(-1px)}
+#hub .card:active{transform:scale(.99)}
+@media(max-width:480px){#hub h2{font-size:30px}}
 </style>
 <script>
 (function(){
-  var CFG={"title": "Battery Bank Lab", "sub": "Pick what you want to do. You can come back here with the Menu button.", "click": true, "groups": [{"label": "Learn", "items": [{"name": "Learn", "desc": "Wire a bank step by step with hints", "btn": "mLearn", "hash": "learn"}]}, {"label": "Practise", "items": [{"name": "Practice", "desc": "Wire to a target without step-by-step help", "btn": "mPractice", "hash": "practice"}, {"name": "Faults", "desc": "Find and fix a faulty bank", "btn": "mFault", "hash": "faults"}]}, {"label": "Test", "items": [{"name": "Test", "desc": "Scored wiring test for your instructor", "btn": "mTest", "hash": "test"}]}],"resume":function(){return mode==='test'&&test.name&&test.i<TASKS.length;}};
-  var body=document.body, hub=document.createElement('section'); hub.id='hub'; hub.hidden=true;
-  var h=document.createElement('h2'); h.textContent=CFG.title; var p=document.createElement('p'); p.className='sub'; p.textContent=CFG.sub; hub.append(h,p);
-  CFG.groups.forEach(function(g){
-    var t=document.createElement('h3'); t.textContent=g.label; var w=document.createElement('div'); w.className='cards';
-    g.items.forEach(function(it){ var b=document.createElement('button'); b.type='button'; b.className='card'; b.dataset.btn=it.btn; b.dataset.hash=it.hash;
-      var n=document.createElement('b'); n.textContent=it.name; var d=document.createElement('span'); d.textContent=it.desc; b.append(n,d); w.append(b); });
-    hub.append(t,w);
+  var CFG={"title": "Battery Bank Lab", "sub": "Wire real 12 V batteries in 3D. Learn first, then practise and test.", "click": true, "groups": [{"label": "Learn", "items": [{"name": "Learn", "desc": "Wire a bank step by step with hints", "btn": "mLearn", "hash": "learn", "icon": "book"}]}, {"label": "Practise", "items": [{"name": "Practice", "desc": "Wire to a target without step-by-step help", "btn": "mPractice", "hash": "practice", "icon": "cable"}, {"name": "Faults", "desc": "Find and fix a faulty bank", "btn": "mFault", "hash": "faults", "icon": "warn"}]}, {"label": "Test", "items": [{"name": "Test", "desc": "Scored wiring test for your instructor", "btn": "mTest", "hash": "test", "icon": "check"}]}],"resume":function(){return mode==='test'&&test.name&&test.i<TASKS.length;}};
+  var ICON={
+   book:'<path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 0 6.5 23H20"/><path d="M9 8h7M9 12h5"/>',
+   cable:'<path d="M5 19V9a3 3 0 0 1 3-3h8a3 3 0 0 1 3 3v10"/><circle cx="5" cy="20" r="1.6"/><circle cx="19" cy="20" r="1.6"/><path d="M12 6V3"/>',
+   bolt:'<path d="M13 2 4 14h7l-1 8 9-12h-7z"/>',
+   warn:'<path d="M12 3 2 20h20z"/><path d="M12 10v5M12 18v.5"/>',
+   check:'<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1M8.5 12.5l2 2 4-4.5M8.5 17.5h7"/>',
+   piston:'<rect x="6" y="3" width="12" height="18" rx="2"/><rect x="8" y="10" width="8" height="5" rx="1"/><path d="M12 15v5"/>',
+   two:'<rect x="6" y="3" width="12" height="18" rx="2"/><path d="M9.5 8.5c0-1.2 5-1.2 5 0 0 1.6-5 2.6-5 4.5h5"/>',
+   drop:'<path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z"/><path d="M9.5 15a2.8 2.8 0 0 0 2.5 2.5"/>',
+   motor:'<path d="M8 3h8l1 6H7z"/><path d="M9 9v9h6V9"/><path d="M7 21h10l-1.5-3h-7z"/>',
+   wrench:'<path d="M14.5 6.5a4 4 0 0 0 4.8 4.8L9 21.5a2.1 2.1 0 0 1-3-3z"/><path d="M14.5 6.5 17 4l3 3-2.5 2.5"/>',
+   search:'<circle cx="10.5" cy="10.5" r="6"/><path d="m15 15 6 6"/>',
+   quiz:'<path d="M8 4h8v5a4 4 0 0 1-8 0z"/><path d="M8 6H4v1a3 3 0 0 0 4 3M16 6h4v1a3 3 0 0 1-4 3M12 13v4M8.5 20h7"/>'
+  };
+  function svg(n,cls){ return '<svg class="'+(cls||'')+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+n+'</svg>'; }
+  var body=document.body, head=document.querySelector('header');
+  var hub=document.createElement('section'); hub.id='hub'; hub.hidden=true;
+  hub.innerHTML='<div class="eyebrow">Marine Workshop virtual lab</div><h2></h2><p class="sub"></p>';
+  hub.querySelector('h2').textContent=CFG.title; hub.querySelector('.sub').textContent=CFG.sub;
+  CFG.groups.forEach(function(g,gi){
+    var s=document.createElement('div'); s.className='grp';
+    var t=document.createElement('h3'); t.className='g'+(gi+1); t.style.setProperty('--c','var(--c'+(gi+1)+')'); t.append(g.label); if(g.note){ var sm=document.createElement('small'); sm.textContent=g.note; t.append(sm); }
+    var w=document.createElement('div'); w.className='cards';
+    g.items.forEach(function(it){ var b=document.createElement('button'); b.type='button'; b.className='card g'+(gi+1); b.dataset.btn=it.btn; b.dataset.hash=it.hash;
+      b.innerHTML='<span class="ic">'+svg(ICON[it.icon]||ICON.bolt)+'</span><span class="tx"><b></b><span></span></span>'+svg('<path d="m9 6 6 6-6 6"/>','go');
+      b.querySelector('b').textContent=it.name; b.querySelector('.tx span').textContent=it.desc; w.append(b); });
+    s.append(t,w); hub.append(s);
   });
-  var head=document.querySelector('header'); head.after(hub);
-  var menu=document.createElement('button'); menu.type='button'; menu.id='hubBtn'; menu.className='navlink btn'; menu.textContent='Menu';
-  var bar=head.querySelector('.links,.nav2'); if(bar) bar.prepend(menu); else head.append(menu);
-  function show(){ body.classList.add('hubOn'); hub.hidden=false; menu.hidden=true; try{ history.replaceState(null,'','#menu'); }catch(e){} window.scrollTo(0,0); }
-  function hide(){ body.classList.remove('hubOn'); hub.hidden=true; menu.hidden=false; setTimeout(function(){ window.dispatchEvent(new Event('resize')); },0); }
-  menu.onclick=show;
+  head.after(hub);
+  var bar=document.createElement('div'); bar.id='topbar';
+  var back=document.createElement('button'); back.type='button'; back.id='backBtn';
+  var home=document.createElement('a'); home.id='homeBtn'; home.href='index.html';
+  var title=document.createElement('h1'); title.id='topTitle';
+  var arrow=svg('<path d="M19 12H5M11 6l-6 6 6 6"/>');
+  back.innerHTML=arrow+'<span>Back</span>'; home.innerHTML=arrow+'<span>Home</span>';
+  bar.append(back,home,title); head.append(bar);
+  function items(){ var a=[]; CFG.groups.forEach(function(g){ g.items.forEach(function(x){ a.push(x); }); }); return a; }
+  function current(h){ var l=items(), k=null; l.forEach(function(x){ if(x.hash===h) k=x; }); if(!k) l.forEach(function(x){ var b=document.getElementById(x.btn); if(!k&&b&&b.getAttribute('aria-pressed')==='true') k=x; }); return k||l[0]; }
+  function chrome(inHub){ back.hidden=inHub; home.hidden=!inHub; if(!inHub) title.textContent=current(location.hash.slice(1)).name; }
+  function show(){ body.classList.add('hubOn'); hub.hidden=false; chrome(true); try{ history.replaceState(null,'','#menu'); }catch(e){} window.scrollTo(0,0); }
+  function hide(){ body.classList.remove('hubOn'); hub.hidden=true; chrome(false); setTimeout(function(){ window.dispatchEvent(new Event('resize')); },0); }
+  back.onclick=show;
   hub.addEventListener('click',function(e){ var c=e.target.closest('.card'); if(!c) return;
-    hide(); var b=document.getElementById(c.dataset.btn); if(b) b.click();
-    try{ history.replaceState(null,'','#'+c.dataset.hash); }catch(e2){} window.scrollTo(0,0); });
+    var b=document.getElementById(c.dataset.btn); if(b) b.click();
+    try{ history.replaceState(null,'','#'+c.dataset.hash); }catch(e2){} hide(); window.scrollTo(0,0); });
   function route(){ var k=location.hash.slice(1);
     if(!k||k==='menu') return show();
-    hide(); var it=null; CFG.groups.forEach(function(g){ g.items.forEach(function(x){ if(x.hash===k) it=x; }); });
-    if(it&&CFG.click&&document.getElementById(it.btn)&&document.getElementById(it.btn).getAttribute('aria-pressed')!=='true') document.getElementById(it.btn).click(); }
+    var it=null; items().forEach(function(x){ if(x.hash===k) it=x; });
+    if(it&&CFG.click){ var b=document.getElementById(it.btn); if(b&&b.getAttribute('aria-pressed')!=='true') b.click(); }
+    hide(); }
   window.addEventListener('hashchange',route);
   if(CFG.resume&&CFG.resume()){ hide(); } else if(window.__hubStart){ show(); } else route();
 })();
