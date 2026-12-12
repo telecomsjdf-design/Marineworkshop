@@ -1,4 +1,4 @@
-# Battery Bank Lab
+# Marine Workshop virtual lab
 
 Home screen (`index.html`), 3D battery wiring lab and graded test (`battery.html`), plus a boat engine lab (`engines.html`): 4-stroke, 2-stroke, diesel, outboard model, fault-finding test, service-order tasks and quiz.
 
