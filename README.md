@@ -12,7 +12,7 @@ Battery lab modes: Learn, Practice, Faults (find and repair 7 wiring faults; `ba
 
 ## Leaderboard and sharing
 
-The engine quiz ends with "Add your score": the player types a name and picks **Engineer** or **Technician**. The Leaderboard button shows the top 5 for each role (higher score first, faster time breaks ties). "Share this quiz" sends a link that opens the quiz with a "beat my score" banner. Link previews use the tags in `engines.html` and `index.html` and the picture `og-image.jpg`.
+The engine quiz ends with "Add your score": the player types a name and picks **Engineer** or **Technician**. The Leaderboard button shows the top 5 for each role (higher score first, faster time breaks ties). "Share this quiz" sends a link that opens the quiz with a "beat my score" banner. Link previews use the tags in `engines.html` and `index.html` and the picture `og-home.jpg`.
 
 Scores are always saved on the device. To share them between devices, edit `board-config.js`:
 
