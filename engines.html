@@ -862,6 +862,20 @@ function outboard(){
     curV=v; edges.visible=v==='cut'&&!(lastHl); decals.visible=v==='full'; inside.forEach(p=>p.visible=v!=='full');
     if(lastHl) highlight(lastHl);
   };
+  // external fuel connector, hose and primer bulb (squeeze to prime the carburettors)
+  const fc=part('Fuel hose and primer bulb');
+  cylX(fc,0.05,0.12,fc.m('brass'),1.0,2.28,0.1); cylX(fc,0.065,0.03,fc.m('black'),0.945,2.28,0.1);
+  const fh=hose(fc,[[1.06,2.28,0.1],[1.25,2.26,0.1],[1.5,2.12,0.1],[1.64,1.8,0.05],[1.7,1.4,0.0]],0.024,fc.m('rubber'));
+  const bulb=add(fc,new THREE.SphereGeometry(0.1,24,16),fc.m('rubber'),1.42,2.18,0.1); bulb.scale.set(1.5,0.85,0.85); bulb.rotation.z=-0.42;
+  [-1,1].forEach(k=>{ const c=add(fc,cyl(0.04,0.04,16),fc.m('steel'),1.42+k*0.15*Math.cos(0.42),2.18-k*0.15*Math.sin(0.42)*-1+0,0.1); c.rotation.z=Math.PI/2-0.42; });
+  clamp(fc,1.55,2.07,0.1,0.034);
+  A('Primer bulb','Primer bulb',1.42,2.24,0.2,'F',1); A('Fuel hose','Fuel hose',1.66,1.65,0.08,'F',1);
+  // tilt lock lever on the transom clamp
+  const tl=part('Tilt lock lever');
+  add(tl,rbox(0.07,0.42,0.05,0.016),tl.m('black'),-0.82,2.4,0.45).rotation.z=0.5;
+  add(tl,new THREE.SphereGeometry(0.05,14,10),tl.m('red'),-0.99,2.58,0.45);
+  cylZ(tl,0.022,0.12,tl.m('steel'),-0.74,2.2,0.4);
+  A('Tilt lock lever','Tilt lock lever',-0.92,2.5,0.5,'D',1);
   /* parts that can be taken off for the teardown tasks */
   const OFF={'Cowling':[0,1.9],'Spark plugs':[0,0.8],'Timing belt':[-1.4,0.6],'Cylinder head':[1.3,0.4],'Pistons':[1.3,-0.6],'Gearcase':[0,-0.9],'Shift rod':[-1.2,0.3],'Water pump':[1.3,-0.3],'Propeller':[1.4,0],'Oil sump':[-1.4,-0.2],'Oil filter':[1.2,-0.3],'Fuel filter':[-1.3,0.3],'Kill switch':[-1.3,0.8],'Gear shift':[-1.2,-0.3],'Oil drain plug':[-1.2,-0.4],'Oil filler cap':[0,0.9],'Dipstick':[0.9,0.5],'Gear oil plugs':[-1.1,-0.5],'Anode':[0.9,-0.6]};
   const LINK={'Gearcase':['Gears and clutch','Propeller','Skeg','Anode','Trim tab','Anti-ventilation plate','Water intake'],'Pistons':['Connecting rods']};
@@ -978,7 +992,7 @@ function pose(e,a,two,time){
 /* ---- Camera framing ---- */
 const VIEWS={'4':{x:0,y:1.5,h:5.2,w:3.5,t:0.14},'2':{x:0.55,y:0.95,h:3.7,w:4.4,t:0.14},'D':{x:0.45,y:1.55,h:6.0,w:5.6,t:0.14}};
 const SYS={all:{x:-0.12,y:1.4,h:5.6,w:3.3},P:{x:-0.05,y:3.15,h:1.9,w:2.1},F:{x:0,y:3.06,h:1.9,w:2.2},C:{x:0.15,y:1.85,h:3.9,w:2.5},D:{x:-0.35,y:1.05,h:4.1,w:3.1}};
-const KEY=new Set(['Cowling','Flywheel','Cylinder block','Pistons','Crankshaft','Fuel filter','Water pump','Driveshaft','Gears and clutch','Gearcase','Propeller','Skeg','Tiller handle','Transom clamp']);
+const KEY=new Set(['Cowling','Flywheel','Cylinder block','Pistons','Crankshaft','Fuel filter','Water pump','Driveshaft','Gears and clutch','Gearcase','Propeller','Skeg','Tiller handle','Transom clamp','Primer bulb']);
 let lgroup='all'; const groupOf=k=>/spark|inject|glow|fuel|leak|carb/i.test(k)?'fuel':/air filter|throttle|port|valve|spring|cam|turbo|intercool|charge|reed|transfer|intake|exhaust/i.test(k)?'air':'eng';
 let sys='all', look='cut', labelsOn=true, picked=[], onPick=null, labelSet=[];
 const isOut=()=>mode==='O'||mode==='F'||mode==='A';
