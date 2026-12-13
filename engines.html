@@ -444,6 +444,21 @@ function engine(two,diesel){
     add(reed,rbox(0.035,0.36,0.14,0.008),std('#d33a2c',0.35,0.5),0,-0.18,0); e.reed=reed;
     add(g,rbox(0.1,0.1,0.18,0.02),dark,0.95,0.08,0.18);
     e.caseGas=add(g,new THREE.CircleGeometry(0.82,48), new THREE.MeshBasicMaterial({color:0x4aa8ff,transparent:true,opacity:0.15,depthWrite:false}),0,0,-0.08);
+    // carburettor, air filter and the fuel-and-oil mix tank (the oil in the petrol lubricates a 2-stroke)
+    const gh=(c,op)=>std(c,0.3,0.5,{transparent:true,opacity:op,depthWrite:false,side:THREE.DoubleSide}), brass=std('#c9a24a',0.3,0.8);
+    add(g,cyl(0.17,0.5),gh('#aab3b9',0.6),2.25,-0.1,0).rotation.z=Math.PI/2;
+    add(g,cyl(0.03,0.4),steel,2.25,-0.1,0);
+    const th=add(g,new THREE.CircleGeometry(0.15,20),dark,2.25,-0.1,0); th.rotation.y=Math.PI/2-0.5; e.carbThr=th;
+    add(g,cyl(0.2,0.2),brass,2.25,-0.4,0);
+    add(g,cyl(0.05,0.16),dark,2.25,-0.52,0);
+    add(g,rbox(0.4,0.56,0.5,0.06),std('#3b4348',0.6,0.3),2.78,-0.1,0);
+    for(let k=0;k<5;k++) add(g,rbox(0.02,0.46,0.52,0.004),std('#d9dde0',0.5,0.2),2.64+k*0.07,-0.1,0);
+    add(g,rbox(0.72,0.5,0.56,0.07),gh('#e8b03a',0.55),2.6,0.78,-0.05);
+    add(g,rbox(0.72,0.2,0.56,0.05),gh('#e8b03a',0.8),2.6,0.63,-0.05);
+    add(g,cyl(0.08,0.07,16),dark,2.6,1.07,-0.05);
+    const ml=new THREE.CatmullRomCurve3([V(2.4,0.5,-0.05),V(2.3,0.15,0.2),V(2.25,-0.2,0.2)]);
+    add(g,new THREE.TubeGeometry(ml,24,0.022,8),std('#e8b03a',0.35,0.2));
+    A('Carburettor',2.25,-0.2,0.25); A('Air filter',2.78,0.0,0.3); A('Fuel and oil mix tank',2.6,0.85,0.25);
     A('Exhaust port',1.15,exY,0.12); A('Transfer port',-1.17,1.0,0.07); A('Reed valve',0.96,-0.14,0.3); A('Inlet from carburettor',1.7,-0.12,0.16);
   }
   return e;
@@ -961,10 +976,10 @@ function pose(e,a,two,time){
   e.flash.intensity=spark?2.5:2*Math.max(0,glow);
 }
 /* ---- Camera framing ---- */
-const VIEWS={'4':{x:0,y:1.5,h:5.2,w:3.5,t:0.14},'2':{x:0.1,y:1.15,h:4.7,w:3.7,t:0.14},'D':{x:0.45,y:1.55,h:6.0,w:5.6,t:0.14}};
+const VIEWS={'4':{x:0,y:1.5,h:5.2,w:3.5,t:0.14},'2':{x:0.55,y:0.95,h:3.7,w:4.4,t:0.14},'D':{x:0.45,y:1.55,h:6.0,w:5.6,t:0.14}};
 const SYS={all:{x:-0.12,y:1.4,h:5.6,w:3.3},P:{x:-0.05,y:3.15,h:1.9,w:2.1},F:{x:0,y:3.06,h:1.9,w:2.2},C:{x:0.15,y:1.85,h:3.9,w:2.5},D:{x:-0.35,y:1.05,h:4.1,w:3.1}};
 const KEY=new Set(['Cowling','Flywheel','Cylinder block','Pistons','Crankshaft','Fuel filter','Water pump','Driveshaft','Gears and clutch','Gearcase','Propeller','Skeg','Tiller handle','Transom clamp']);
-let lgroup='all'; const groupOf=k=>/spark|inject|glow|fuel|leak|carb/i.test(k)?'fuel':/throttle|port|valve|spring|cam|turbo|intercool|charge|reed|transfer|intake|exhaust/i.test(k)?'air':'eng';
+let lgroup='all'; const groupOf=k=>/spark|inject|glow|fuel|leak|carb/i.test(k)?'fuel':/air filter|throttle|port|valve|spring|cam|turbo|intercool|charge|reed|transfer|intake|exhaust/i.test(k)?'air':'eng';
 let sys='all', look='cut', labelsOn=true, picked=[], onPick=null, labelSet=[];
 const isOut=()=>mode==='O'||mode==='F'||mode==='A';
 let focus=null; const vc={ok:0,x:0,y:0,h:1,w:1};
