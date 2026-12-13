@@ -944,6 +944,7 @@ function pose(e,a,two,time){
 const VIEWS={'4':{x:0,y:1.5,h:5.2,w:3.5,t:0.14},'2':{x:0.1,y:1.15,h:4.7,w:3.7,t:0.14},'D':{x:0.45,y:1.55,h:6.0,w:5.6,t:0.14}};
 const SYS={all:{x:-0.12,y:1.4,h:5.6,w:3.3},P:{x:-0.05,y:3.15,h:1.9,w:2.1},F:{x:0,y:3.06,h:1.9,w:2.2},C:{x:0.15,y:1.85,h:3.9,w:2.5},D:{x:-0.35,y:1.05,h:4.1,w:3.1}};
 const KEY=new Set(['Cowling','Flywheel','Cylinder block','Pistons','Crankshaft','Fuel filter','Water pump','Driveshaft','Gears and clutch','Gearcase','Propeller','Skeg','Tiller handle','Transom clamp']);
+let lgroup='all'; const groupOf=k=>/spark|inject|glow|fuel|leak|carb/i.test(k)?'fuel':/port|valve|spring|cam|turbo|intercool|charge|reed|transfer|intake|exhaust/i.test(k)?'air':'eng';
 let sys='all', look='cut', labelsOn=true, picked=[], onPick=null, labelSet=[];
 const isOut=()=>mode==='O'||mode==='F'||mode==='A';
 let focus=null; const vc={ok:0,x:0,y:0,h:1,w:1};
@@ -980,6 +981,7 @@ const SVG='http://www.w3.org/2000/svg';
 function buildLabels(){
   $('labels').innerHTML=''; $('leads').innerHTML=''; labelSet=[];
   const model=!scene||mode==='Q'?null:isOut()?out:mode==='2'?eng2:mode==='D'?engD:eng4;
+  { const gr=document.getElementById('grp'); if(gr) gr.style.display=(mode==='4'||mode==='2'||mode==='D')?'':'none'; }
   if(!model) return;
   labelSet=model.anchors.map(a=>{
     const btn=document.createElement('button'); btn.type='button'; btn.textContent=a.text; btn.onclick=()=>pick(picked.includes(a.key)?null:a.key); $('labels').append(btn);
@@ -1010,7 +1012,7 @@ function drawLabels(){
   const screen=p=>{ proj.copy(p).project(camera); return [(proj.x+1)/2*W,(1-proj.y)/2*H]; };
   labelSet.forEach(it=>{
     const a=it.a;
-    const show=!!(labelsOn && (!isOut() || ((sys==='all'||a.sys.includes(sys)) && (look!=='full'||a.ext))) && !((mode==='A'||(mode==='F'&&narrow))&&!picked.includes(a.key)) && !(narrow&&mode==='O'&&sys==='all'&&!KEY.has(a.key)&&!picked.includes(a.key)));
+    const show=!!(labelsOn && (isOut()||lgroup==='all'||groupOf(a.key)===lgroup) && (!isOut() || ((sys==='all'||a.sys.includes(sys)) && (look!=='full'||a.ext))) && !((mode==='A'||(mode==='F'&&narrow))&&!picked.includes(a.key)) && !(narrow&&mode==='O'&&sys==='all'&&!KEY.has(a.key)&&!picked.includes(a.key)));
     if(it.btn.hidden===show){ it.btn.hidden=!show; it.g.style.display=show?'':'none'; }
     if(!show) return;
     if(!it.w){ it.w=it.btn.offsetWidth; it.h=it.btn.offsetHeight; it.key=''; }
@@ -1544,6 +1546,9 @@ function go(m){ setSlow(false); const pp=document.getElementById('pop'); if(pp) 
 }
 [...$('look').children].forEach(b=>b.onclick=()=>{ look=b.dataset.v; if(look==='full') sys='all'; if(out) out.setView(look); syncChips(); fit(); });
 [...$('sys').children].forEach(b=>b.onclick=()=>{ sys=b.dataset.v; if(look==='full'&&sys!=='all'){ look='cut'; if(out) out.setView(look); } syncChips(); fit(); });
+{ const d=document.createElement('div'); d.id='grp'; d.className='opts'; d.style.cssText='display:none;flex-wrap:wrap;gap:6px;margin-top:8px;align-items:center';
+  d.innerHTML='<span style="font-size:13px;color:var(--mute)">Show labels for</span>'; [['all','All'],['eng','Engine'],['air','Air & exhaust'],['fuel','Fuel']].forEach(([k,t])=>{ const b=document.createElement('button'); b.type='button'; b.textContent=t; b.setAttribute('aria-pressed',k==='all'); b.style.padding='6px 10px'; b.onclick=()=>{ lgroup=k; [...d.querySelectorAll('button')].forEach(x=>{ x.setAttribute('aria-pressed',x===b); x.style.borderColor=x===b?'var(--accent)':''; x.style.fontWeight=x===b?'700':''; }); if(!labelsOn){ labelsOn=true; $('lab').textContent='Hide labels'; } fit(); }; if(k==='all'){ b.style.borderColor='var(--accent)'; b.style.fontWeight='700'; } d.append(b); });
+  $('lab').parentNode.insertAdjacentElement('afterend',d); }
 $('lab').onclick=()=>{ labelsOn=!labelsOn; $('lab').textContent=labelsOn?'Hide labels':'Show labels'; fit(); };
 $('t4').onclick=()=>go('4'); $('t2').onclick=()=>go('2'); $('tO').onclick=()=>go('O'); $('tQ').onclick=()=>go('Q'); $('tF').onclick=()=>go('F'); $('tA').onclick=()=>go('A'); $('tD').onclick=()=>go('D');
 const setPlay=v=>{ playing=v; $('play').textContent=v?'Pause':'Play'; };
