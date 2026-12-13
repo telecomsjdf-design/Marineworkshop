@@ -196,7 +196,7 @@ const row = (...kids) => { const r=el('div',null,'row'); r.append(...kids); retu
 
 /* ===== 3D bench ===== */
 const view = $('view');
-let renderer, scene, camera, bench, cableGroup, sparks, ring, lcd, lamp, lampLight, curves=[], terminals={}, hits=[], needsDraw=true;
+let renderer, scene, camera, bench, cableGroup, sparks, ring, lcd, lcd2, leds=[], lamp, lampLight, curves=[], terminals={}, hits=[], needsDraw=true;
 const cam = {theta:0, phi:0.78, r:9, base:9};
 const PAN = new THREE.Vector3();
 
@@ -265,6 +265,11 @@ function battery(i,x,z){
   mesh(new THREE.CylinderGeometry(0.052,0.052,0.026,24), mat('#2fbf71',0.25,0,{emissive:new THREE.Color('#1c8a4f'),emissiveIntensity:0.6}), x+0.43,1.153,z+0.2, g);
   for(const sx of [-1,1]) for(const sz of [-1,1]) mesh(new THREE.BoxGeometry(0.1,0.82,0.05), body, x+sx*0.8,0.52,z+sz*0.5, g);
   mesh(new THREE.BoxGeometry(1.2,0.025,0.04), mat('#d9a400',0.4), x,1.01,z+0.545, g);
+  // moulded lid ribs, side-handle recesses and a polarity caution decal
+  for(const dz of [0.4,-0.42]) mesh(roundBox(1.5,0.03,0.05,0.012), lid, x,1.15,z+dz, g);
+  for(const sx of [-1,1]) mesh(roundBox(0.03,0.2,0.5,0.01), mat('#14181b',0.7), x+sx*0.865,0.62,z, g);
+  const caution=canvasTex(128,128,(c,W,H)=>{ c.clearRect(0,0,W,H); c.fillStyle='#f2b705'; c.beginPath(); c.moveTo(W/2,8); c.lineTo(W-8,H-12); c.lineTo(8,H-12); c.closePath(); c.fill(); c.fillStyle='#12181c'; c.font='800 74px Arial'; c.textAlign='center'; c.fillText('!',W/2,H-26); });
+  const cd=new THREE.Mesh(new THREE.PlaneGeometry(0.2,0.2), new THREE.MeshBasicMaterial({map:caution,transparent:true})); cd.rotation.x=-Math.PI/2; cd.position.set(x-0.38,1.148,z+0.24); g.add(cd);
   post(g, i+'n', x-0.6,1.14,z, false);
   post(g, i+'p', x+0.6,1.14,z, true);
 }
@@ -277,17 +282,42 @@ function outputBox(z){
   for(const fx of [-1.05,1.05]) for(const fz of [-0.3,0.3]) mesh(new THREE.CylinderGeometry(0.07,0.08,0.05,16), mat('#101315',0.9), fx,0.025,z+fz, bench);
   post(bench,'On',-0.85,0.42,z,false);
   post(bench,'Op',0.85,0.42,z,true);
-  const c=document.createElement('canvas'); c.width=256; c.height=112;
-  const tex=new THREE.CanvasTexture(c); tex.encoding=THREE.sRGBEncoding;
-  const screen=new THREE.Mesh(new THREE.PlaneGeometry(0.9,0.39), new THREE.MeshBasicMaterial({map:tex,toneMapped:false}));
-  screen.rotation.x=-Math.PI/2; screen.position.set(0,0.426,z+0.08); bench.add(screen);
-  lcd={c,tex};
+  const mk=(x,label)=>{
+    const c=document.createElement('canvas'); c.width=256; c.height=112;
+    const tex=new THREE.CanvasTexture(c); tex.encoding=THREE.sRGBEncoding;
+    const screen=new THREE.Mesh(new THREE.PlaneGeometry(0.52,0.2275), new THREE.MeshBasicMaterial({map:tex,toneMapped:false}));
+    screen.rotation.x=-Math.PI/2; screen.position.set(x,0.426,z+0.06); bench.add(screen);
+    mesh(roundBox(0.58,0.02,0.28,0.01), mat('#101315',0.6), x,0.408,z+0.06, bench);
+    const t=textPlane(label,0.3,0.07,'#12181c'); t.position.set(x,0.422,z+0.23); t.rotation.x=-Math.PI/2; bench.add(t);
+    return {c,tex};
+  };
+  lcd=mk(-0.3,'VOLTS'); lcd2=mk(0.3,'AMPS');
+  // status lamps: green = correct, amber = incomplete, red = wrong
+  leds=[['#2fbf71','#1c8a4f','OK',-0.22],['#f2b705','#a37c00','OPEN',0],['#ff3b30','#a3150c','FAULT',0.22]].map(([c,e,txt,x])=>{
+    const m=mat('#222a2e',0.25,0.1,{emissive:new THREE.Color(0x000000),emissiveIntensity:1.2}); m.userData={c,e};
+    mesh(new THREE.SphereGeometry(0.04,16,12), m, x,0.44,z-0.12, bench);
+    const t=textPlane(txt,0.22,0.06,'#12181c'); t.position.set(x,0.422,z-0.04); t.rotation.x=-Math.PI/2; bench.add(t);
+    return m; });
+  // corner bolts and side vents on the box
+  for(const fx of [-1.15,1.15]) for(const fz of [-0.34,0.34]) mesh(new THREE.CylinderGeometry(0.03,0.03,0.016,6), mat('#9aa2a7',0.3,0.9), fx,0.428,z+fz, bench);
+  for(const sx of [-1,1]) for(let k=0;k<4;k++) mesh(new THREE.BoxGeometry(0.02,0.16,0.035), mat('#101315',0.8), sx*1.255,0.21,z-0.18+k*0.12, bench);
 }
 function setLCD(text){
   if(!lcd) return;
   const g=lcd.c.getContext('2d'); g.fillStyle='#07110c'; g.fillRect(0,0,256,112);
   g.fillStyle='#7dfcb4'; g.font='700 56px monospace'; g.textAlign='center'; g.textBaseline='middle'; g.fillText(text,128,60);
   lcd.tex.needsUpdate=true; needsDraw=true;
+}
+function setLCD2(text){
+  if(!lcd2) return;
+  const g=lcd2.c.getContext('2d'); g.fillStyle='#07110c'; g.fillRect(0,0,256,112);
+  g.fillStyle='#ffd166'; g.font='700 56px monospace'; g.textAlign='center'; g.textBaseline='middle'; g.fillText(text,128,60);
+  lcd2.tex.needsUpdate=true; needsDraw=true;
+}
+function setLeds(v){
+  const on=v==='ok'?0:v==='open'?1:2;
+  leds.forEach((m,i)=>{ m.emissive.set(i===on?m.userData.e:'#000000'); m.color.set(i===on?m.userData.c:'#222a2e'); });
+  needsDraw=true;
 }
 function dispose(group){
   group.traverse(o=>{ if(o.geometry) o.geometry.dispose(); if(o.material){ if(o.material.map) o.material.map.dispose(); o.material.dispose(); } });
@@ -493,6 +523,7 @@ function changed(lastKey){
     if(lamp){ lamp.material.emissive.setHex(v==='ok'?0xff9d00:0x000000); lampLight.intensity=v==='ok'?1.6:0; }
   }
   setLCD(r.short?'FAULT': r.volts==null?'--.- V': r.volts.toFixed(1)+' V');
+  setLCD2(r.short?'OVER': (v==='ok'||v==='wrong')&&r.volts?bankAmps(r).toFixed(1)+' A':'0.0 A'); setLeds(v==='ok'?'ok':v==='open'?'open':'wrong');
   if(liveMeter) liveMeter(r);
   if(mode==='test' && !locked){ test.wires=wires; store.set(test); }
 }
