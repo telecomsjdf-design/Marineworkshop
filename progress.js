@@ -43,6 +43,37 @@
         if(navigator.clipboard) navigator.clipboard.writeText(t).then(function(){ msg.textContent='Copied. Paste it into a message to your instructor.'; },fail); else fail(); };
       wrap.querySelector('.mw-send').onclick=function(){ var t=text(); if(!t) return; if(navigator.share) navigator.share({title:'Marine Workshop result',text:t}).catch(function(){}); else wrap.querySelector('.mw-copy').click(); };
       return wrap; },
+    // ---- daily streak: answer the day's 3 short questions to keep it going ----
+    dayNum:function(ds){ var p=(ds||today()).split('-'); return Math.round(Date.UTC(+p[0],+p[1]-1,+p[2])/86400000); },
+    streak:function(){ var d=load(), s=d.s||{count:0,best:0,last:null,total:0}, t=MW.dayNum(), last=s.last?MW.dayNum(s.last):null;
+      var alive=last!=null&&(t-last)<=1;
+      return {count:alive?s.count:0,best:s.best||0,doneToday:last===t,total:s.total||0,last:s.last}; },
+    dailyDone:function(right,of){ var d=load(), s=d.s||{count:0,best:0,last:null,total:0}, t=MW.dayNum(), last=s.last?MW.dayNum(s.last):null;
+      if(last===t) return MW.streak();
+      s.count=(last===t-1)?s.count+1:1; s.best=Math.max(s.best||0,s.count); s.last=today(); s.total=(s.total||0)+1;
+      s.right=(s.right||0)+right; s.asked=(s.asked||0)+of; d.s=s; save(d); return MW.streak(); },
+    // the same 3 questions for everyone on a given day
+    dailyPick:function(n,ds){ var x=MW.dayNum(ds)*2654435761>>>0, idx=[], i; var rnd=function(){ x^=x<<13; x>>>=0; x^=x>>>17; x^=x<<5; x>>>=0; return x/4294967296; };
+      for(i=0;i<n;i++) idx.push(i); for(i=n-1;i>0;i--){ var j=Math.floor(rnd()*(i+1)), t=idx[i]; idx[i]=idx[j]; idx[j]=t; } return idx.slice(0,3); },
+    // ---- badges ----
+    badges:function(){ var S=MW.status(), st=MW.streak(), v=S.visits, T=S.tests, sv=function(k){ return !!v[k]; };
+      var anyVisit=Object.keys(v).length>0;
+      var L=[
+        ['deck','⚓','Deck hand','Open any lab.',anyVisit],
+        ['explore','🔍','Engine explorer','Open all four engines: 4-stroke, 2-stroke, diesel and outboard.',['four','two','diesel','outboard'].every(function(h){ return sv('engines:'+h); })],
+        ['spark','🔋','Spark starter','Open Learn and Practice in the battery lab.',sv('battery:learn')&&sv('battery:practice')],
+        ['daily','📅','First daily','Answer your first daily questions.',st.total>=1],
+        ['roll','🔥','On a roll','Keep a 3-day streak.',st.best>=3],
+        ['week','🌊','Week at sea','Keep a 7-day streak.',st.best>=7],
+        ['month','🏆','Iron routine','Keep a 30-day streak.',st.best>=30],
+        ['quiz','🧠','Quiz ace','Pass the engine quiz (70%+).',T['quiz'].passed],
+        ['fault','🛠️','Troubleshooter','Pass outboard fault finding.',T['fault'].passed],
+        ['service','🔧','Spanner hand','Pass outboard service order.',T['service'].passed],
+        ['bat-test','⚡','Bank builder','Pass the battery test.',T['bat-test'].passed],
+        ['bat-fault','🔦','Fault finder','Pass battery fault finding.',T['bat-fault'].passed],
+        ['chief','⭐','Chief engineer','Pass all five tests.',Object.keys(TESTS).every(function(k){ return T[k].passed; })]
+      ];
+      return L.map(function(b){ return {id:b[0],icon:b[1],name:b[2],how:b[3],earned:!!b[4]}; }); },
     // badges on menu cards
     badge:function(page,hash){ var s=MW.status(), test=CARD[page+':'+hash];
       if(test){ var r=s.tests[test]; if(r.best==null) return null; return {text:(r.passed?'✓ Passed · ':'')+'Best '+r.best+'%',ok:r.passed}; }

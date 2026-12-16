@@ -48,8 +48,8 @@ The engine quiz, the battery test and the battery fault-finding test each have a
 
 - `progress.js` keeps each student's progress on their own device: sections opened and best score per test. Menu cards show "✓ Opened" or "Best 80%", and the home page shows tests passed.
 - Every test ends with **Send your result to your instructor**. The student types their name, then taps Copy or Send. The slip includes a check code that changes if the score is edited.
-- `instructor.html`: paste one or many slips (a whole WhatsApp chat works). Each slip's check code is verified, and a summary shows how many tests each student has passed. **Download spreadsheet (CSV)** exports everything. Results are kept in that browser only, until a shared database is set up.
-- `certificate.html`: best score for each of the five tests. Once all five are passed (70%+), the student can make a certificate picture to save or share.
+- `instructor.html` (instructor only: password locked, not linked from the home page, and hidden from search engines): paste one or many slips (a whole WhatsApp chat works). Each slip's check code is verified, and a summary shows how many tests each student has passed. **Download spreadsheet (CSV)** exports everything. Results are kept in that browser only, until a shared database is set up.
+- `badges.html`: **daily streak** (3 short questions a day from `daily.js`, the same for everyone that day) and **13 badges** for exploring the labs, streaks of 3/7/30 days and passing each test. `certificate.html` now forwards here.
 - `glossary.html`: 68 parts and terms in plain words, with search and a print layout.
 
 ## Offline
