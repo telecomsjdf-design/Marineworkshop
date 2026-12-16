@@ -1760,5 +1760,81 @@ if(panel)new MutationObserver(sync).observe(panel,{subtree:true,childList:true,c
 if(pl)new MutationObserver(sp).observe(pl,{childList:true,characterData:true,subtree:true});
 })();
 </script>
+<script>window.MW_AR={models:{four:{title:'4-stroke petrol engine',short:'4-stroke',src:'models/four-stroke.glb',what:'engine'},two:{title:'2-stroke engine',short:'2-stroke',src:'models/two-stroke.glb',what:'engine'},diesel:{title:'Diesel engine',short:'Diesel',src:'models/diesel.glb',what:'engine'},outboard:{title:'Outboard motor',short:'Outboard',src:'models/outboard.glb',what:'outboard'}},current:function(){var h=(location.hash||'').slice(1);return {four:'four',two:'two',diesel:'diesel',outboard:'outboard'}[h]||null;}};</script>
+<style>
+#arBtn{position:absolute;z-index:6;right:60px;top:8px;height:44px;padding:0 12px;border-radius:12px;border:1px solid var(--line,#ccd);background:var(--panel,#fff);color:var(--fg,#111);display:flex;align-items:center;gap:6px;cursor:pointer;font:700 13px system-ui,sans-serif;box-shadow:0 2px 8px rgba(0,0,0,.18)}
+#arBtn svg{width:20px;height:20px}
+#arBtn[hidden]{display:none}
+#arBox{position:fixed;inset:0;z-index:1000;display:flex;flex-direction:column;background:var(--bg,#f4f7f8);color:var(--fg,#111);padding:max(8px,env(safe-area-inset-top,0px)) max(12px,env(safe-area-inset-right,0px)) max(10px,env(safe-area-inset-bottom,0px)) max(12px,env(safe-area-inset-left,0px));font-family:system-ui,sans-serif}
+#arBox[hidden]{display:none}
+#arBox .arTop{display:flex;align-items:center;gap:10px;padding:4px 0 8px}
+#arBox .arTop h2{font-size:18px;margin:0;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#arBox .arX{height:40px;padding:0 14px;border-radius:12px;border:1px solid var(--line,#ccd);background:var(--panel,#fff);color:inherit;font:700 14px system-ui,sans-serif;cursor:pointer}
+#arBox .arChips{display:flex;gap:6px;flex-wrap:wrap;padding-bottom:8px}
+#arBox .arChips button{padding:7px 12px;border-radius:999px;border:1px solid var(--line,#ccd);background:var(--panel,#fff);color:inherit;font:600 13px system-ui,sans-serif;cursor:pointer}
+#arBox .arChips button[aria-pressed="true"]{background:#0e2a47;color:#fff;border-color:#0e2a47}
+#arBox .arStage{position:relative;flex:1 1 auto;min-height:0}
+#arBox model-viewer{position:absolute;inset:0;width:100%;height:100%;border-radius:16px;background:radial-gradient(120% 95% at 50% 30%,#eef3f5,#cfd9dd 62%,#aebcc4);--poster-color:transparent}
+#arBox .arGo{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);height:48px;padding:0 20px;border-radius:999px;border:0;background:#f5a524;color:#10202e;font:800 15px system-ui,sans-serif;display:flex;align-items:center;gap:8px;box-shadow:0 4px 14px rgba(0,0,0,.25);cursor:pointer;white-space:nowrap}
+#arBox .arGo svg{width:22px;height:22px}
+#arBox .arNote{font-size:13px;line-height:1.4;color:var(--mute,#5b6b74);padding-top:8px;margin:0}
+#arBox .arLoad{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font:600 14px system-ui,sans-serif;color:#33434c;pointer-events:none}
+html.arOn,html.arOn body{overflow:hidden}
+</style>
+<script>
+(function(){
+var CFG=window.MW_AR||{};var MODELS=CFG.models||{};var keys=Object.keys(MODELS);if(!keys.length)return;
+var view=document.getElementById('view');
+var ICON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l8 4.5v9L12 20l-8-4.5v-9z"/><path d="M12 11l8-4.5M12 11v9M12 11L4 6.5"/></svg>';
+var loading=null;
+function lib(){ if(loading) return loading;
+  self.ModelViewerElement=self.ModelViewerElement||{}; self.ModelViewerElement.dracoDecoderLocation=new URL('vendor/draco/',location.href).href;
+  loading=new Promise(function(ok,no){ var s=document.createElement('script'); s.type='module'; s.src='vendor/model-viewer.min.js'; s.onload=ok; s.onerror=no; document.head.appendChild(s); })
+    .then(function(){ return customElements.whenDefined('model-viewer'); });
+  return loading; }
+var box=null,mv=null,title,chips,note,load,cur=null;
+function build(){
+  box=document.createElement('div'); box.id='arBox'; box.hidden=true; box.setAttribute('role','dialog'); box.setAttribute('aria-label','3D and AR view');
+  box.innerHTML='<div class="arTop"><h2></h2><button type="button" class="arX">Close</button></div><div class="arChips"></div><div class="arStage"><div class="arLoad">Loading 3D model…</div></div><p class="arNote"></p>';
+  title=box.querySelector('h2'); chips=box.querySelector('.arChips'); note=box.querySelector('.arNote'); load=box.querySelector('.arLoad');
+  box.querySelector('.arX').onclick=close;
+  if(keys.length>1) keys.forEach(function(k){ var b=document.createElement('button'); b.type='button'; b.textContent=MODELS[k].short||MODELS[k].title; b.dataset.k=k; b.onclick=function(){ show(k); }; chips.appendChild(b); });
+  else chips.hidden=true;
+  document.body.appendChild(box);
+  document.addEventListener('keydown',function(e){ if(e.key==='Escape'&&!box.hidden) close(); });
+}
+function makeViewer(){
+  mv=document.createElement('model-viewer');
+  var at={'camera-controls':'','auto-rotate':'','auto-rotate-delay':'1500','rotation-per-second':'20deg','touch-action':'pan-y','shadow-intensity':'1','shadow-softness':'0.8','environment-image':'neutral','exposure':'1.05','ar':'','ar-modes':'webxr scene-viewer quick-look','ar-scale':'auto','ar-placement':'floor','interaction-prompt':'auto','camera-orbit':'25deg 72deg auto','min-camera-orbit':'auto auto 5%','max-camera-orbit':'auto auto 300%'};
+  for(var k in at) mv.setAttribute(k,at[k]);
+  var go=document.createElement('button'); go.slot='ar-button'; go.className='arGo'; go.type='button'; go.innerHTML=ICON+'<span>View in your space (AR)</span>'; mv.appendChild(go);
+  mv.addEventListener('load',function(){ load.hidden=true; updateNote(); });
+  mv.addEventListener('error',function(){ load.hidden=false; load.textContent='Could not load the 3D model. Check your connection and try again.'; });
+  mv.addEventListener('ar-status',function(e){ if(e.detail&&e.detail.status==='failed'){ note.textContent='AR could not start on this phone. You can still spin the model 360° here.'; } });
+  load.parentNode.appendChild(mv);
+}
+function updateNote(){
+  var m=MODELS[cur]; var base='Drag to spin it 360°, pinch to zoom, two fingers to move. ';
+  if(mv&&mv.canActivateAR) note.textContent=base+'Tap “View in your space” and point your camera at a table or the floor to place the '+(m.what||'model')+' at real size.';
+  else note.textContent=base+'AR placement works on an iPhone or iPad (Safari) or an Android phone with Google Play Services for AR. On this device you get the 360° view.';
+}
+function show(k){
+  cur=k; var m=MODELS[k]; title.textContent=m.title+' · 3D / AR';
+  Array.prototype.forEach.call(chips.children,function(b){ b.setAttribute('aria-pressed',String(b.dataset.k===k)); });
+  load.hidden=false; load.textContent='Loading 3D model…';
+  lib().then(function(){ if(!mv) makeViewer(); mv.setAttribute('alt',m.title+' 3D model'); if(mv.getAttribute('src')!==m.src){ mv.setAttribute('src',m.src); } else { load.hidden=true; updateNote(); } })
+       .catch(function(){ load.textContent='Could not load the 3D viewer. Check your connection and try again.'; });
+}
+function open(k){ if(!box) build(); box.hidden=false; document.documentElement.classList.add('arOn'); show(k&&MODELS[k]?k:keys[0]); }
+function close(){ if(!box) return; box.hidden=true; document.documentElement.classList.remove('arOn'); }
+window.MWAR={open:open,close:close};
+if(view){
+  var btn=document.createElement('button'); btn.id='arBtn'; btn.type='button'; btn.title='See it in 3D and AR'; btn.setAttribute('aria-label','See it in 3D and AR'); btn.innerHTML=ICON+'<span>3D / AR</span>'; view.appendChild(btn);
+  btn.onclick=function(){ open(CFG.current?CFG.current():keys[0]); };
+  var sync=function(){ var k=CFG.current?CFG.current():keys[0]; btn.hidden=!k||document.body.classList.contains('hubOn'); };
+  window.addEventListener('hashchange',function(){ setTimeout(sync,0); }); document.addEventListener('click',function(){ setTimeout(sync,0); },true); sync();
+}
+})();
+</script>
 </body>
 </html>
