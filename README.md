@@ -43,3 +43,20 @@ The engine quiz, the battery test and the battery fault-finding test each have a
 - **Quiz:** 41 questions in five topics (4-stroke, 2-stroke, diesel, outboard, safety). Each attempt draws 3 from every topic, 15 in all, with the answers shuffled. The end screen shows the score by topic and reviews every wrong answer. The leaderboard is still out of 15.
 - **Find the fault:** 12 outboard faults. The test draws 5. After each one the screen lists the evidence that points to the cause and flags any of it the student never checked. The result shows cause and repair ticks for each fault and has a share button.
 - **Service order:** 8 jobs (strip the top end, water pump impeller, routine service, fit the propeller, thermostat, gear oil, spark plugs, fuel filter). The test draws 4. Practice has a hint button. The result lists each wrong tap with the step that should have come next, and has a share button.
+
+## Progress, results and certificate
+
+- `progress.js` keeps each student's progress on their own device: sections opened and best score per test. Menu cards show "✓ Opened" or "Best 80%", and the home page shows tests passed.
+- Every test ends with **Send your result to your instructor**. The student types their name, then taps Copy or Send. The slip includes a check code that changes if the score is edited.
+- `instructor.html`: paste one or many slips (a whole WhatsApp chat works). Each slip's check code is verified, and a summary shows how many tests each student has passed. **Download spreadsheet (CSV)** exports everything. Results are kept in that browser only, until a shared database is set up.
+- `certificate.html`: best score for each of the five tests. Once all five are passed (70%+), the student can make a certificate picture to save or share.
+- `glossary.html`: 68 parts and terms in plain words, with search and a print layout.
+
+## Offline
+
+`sw.js` and `manifest.webmanifest` make the site installable (Share → Add to Home Screen on iPhone) and usable without signal once it has been opened. Pages always load fresh when online. Models and libraries are kept after their first download. **Change `VERSION` in `sw.js` when you change files**, so phones drop the old cached copies.
+
+## Labels and slow explain mode
+
+- In the 3D / AR viewer, orange dots mark the parts. Tap one to see its name. **Hide labels** turns them off. Label positions are saved as `models/*.labels.json` when the models are exported.
+- On the 4-stroke, 2-stroke and diesel, **Explain slowly** runs the engine at low speed. It pauses at each stroke with a caption explaining what is happening.

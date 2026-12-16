@@ -128,6 +128,7 @@ input[type=text]{width:100%;box-sizing:border-box;font:inherit;padding:9px 11px;
 ol.board{list-style:none;margin:4px 0 10px;padding:0;counter-reset:b}ol.board li{counter-increment:b;display:flex;gap:8px;justify-content:space-between;align-items:center;padding:7px 10px;border-radius:8px;background:var(--bg);margin-bottom:4px}
 ol.board li::before{content:counter(b);font-weight:700;width:1.4em;color:var(--accent)}ol.board li span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}ol.board li.you{outline:2px solid var(--accent)}
 </style>
+<link rel="manifest" href="manifest.webmanifest"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Marine Lab"><script src="progress.js"></script>
 </head>
 <body>
 <script>window.__hubStart=!location.hash||location.hash==='#menu';if(window.__hubStart)document.body.classList.add('hubOn');</script>
@@ -277,9 +278,16 @@ function engine(two,diesel){
     add(g,cyl(0.1,0.12,6),steel,0,HEAD+0.24,0);
     add(g,cyl(0.025,0.14),steel,0,HEAD+0.07,0);
     add(g,cyl(0.04,0.1),steel,0,HEAD+0.55,0);
-    add(g,cyl(0.075,0.34),dark,0,HEAD+0.72,0);
-    add(g,rbox(0.2,0.14,0.18,0.03),dark,0,HEAD+0.95,0);
-    add(g,rbox(0.08,0.06,0.06,0.01),std('#e8b03a',0.4,0.2),0.08,HEAD+0.95,0.1);
+    if(two){ // rubber plug cap with a high-voltage lead to the ignition coil
+      add(g,cyl(0.075,0.24),dark,0,HEAD+0.66,0);
+      const ht=new THREE.CatmullRomCurve3([V(0,HEAD+0.77,0),V(0.05,HEAD+0.92,0),V(0.35,HEAD+1.0,-0.1),V(0.85,HEAD+0.9,-0.3),V(1.15,HEAD+0.7,-0.35)]);
+      add(g,new THREE.TubeGeometry(ht,40,0.028,10),std('#1a1d20',0.6,0.1));
+      add(g,rbox(0.22,0.26,0.18,0.03),dark,1.22,HEAD+0.58,-0.35);
+    } else {
+      add(g,cyl(0.075,0.34),dark,0,HEAD+0.72,0);
+      add(g,rbox(0.2,0.14,0.18,0.03),dark,0,HEAD+0.95,0);
+      add(g,rbox(0.08,0.06,0.06,0.01),std('#e8b03a',0.4,0.2),0.08,HEAD+0.95,0.1);
+    }
     spark=add(g,new THREE.IcosahedronGeometry(0.13,0), new THREE.MeshBasicMaterial({color:0xfff3a0}),0,HEAD-0.06,0.05);
   } else {
     const inj=std('#6d7a82',0.3,0.85), gold=std('#c9a24a',0.3,0.8), hot=new THREE.MeshStandardMaterial({color:col('#ff6a1a'),emissive:col('#ff5a10'),emissiveIntensity:0.6,roughness:0.4,metalness:0.2});
@@ -384,7 +392,7 @@ function engine(two,diesel){
   const e={g,anchors,piston,rod,crank,spark,flash,gas,gasMat,spray,diesel:!!diesel};
   const lv=V(0,0,0), turn=(x,y,z)=>{ const a=crank.rotation.z; return lv.set(x*Math.cos(a)-y*Math.sin(a), x*Math.sin(a)+y*Math.cos(a), z); };
   const mid=pinY(90);
-  if(!diesel) A('Spark plug',0,HEAD+0.46,0.07); else { A('Injector',0.1,HEAD+0.7,0.08); A('Glow plug',-0.14,HEAD+0.5,0.16); A('Fuel injection pump',1.56,1.9,-0.05); A('Fuel filter',2.3,2.1,-0.05); A('Leak-off line',0.75,HEAD+1.55,0.02); A('Combustion bowl',0.18,CROWN+0.25,0.32,()=>lv.set(0.18,piston.position.y+CROWN,0.32)); A('High-pressure fuel line',1.0,HEAD+1.43,-0.2); }
+  if(!diesel) A('Spark plug',0,HEAD+0.46,0.07); if(two) A('Plug cap and HT lead',0.6,HEAD+0.98,-0.2); else { A('Injector',0.1,HEAD+0.7,0.08); A('Glow plug',-0.14,HEAD+0.5,0.16); A('Fuel injection pump',1.56,1.9,-0.05); A('Fuel filter',2.3,2.1,-0.05); A('Leak-off line',0.75,HEAD+1.55,0.02); A('Combustion bowl',0.18,CROWN+0.25,0.32,()=>lv.set(0.18,piston.position.y+CROWN,0.32)); A('High-pressure fuel line',1.0,HEAD+1.43,-0.2); }
   A('Cylinder head',-0.8,HEAD+0.2,0); A('Water jacket',0.835,2.3,0); A('Cylinder',-0.7,1.15,0);
   A('Piston',-0.36,mid-0.02,0.6,()=>lv.set(-0.36,piston.position.y-0.02,0.6));
   A('Piston rings',0.45,mid+0.14,0.4,()=>lv.set(0.45,piston.position.y+0.14,0.4));
@@ -1459,7 +1467,7 @@ function assemblyPanel(){
     const total=asm.scores.reduce((a,x)=>a+x[1],0), max=asm.list.length*10, pct=Math.round(total/max*100);
     P.append(el('h2',`Result: ${total} / ${max} (${pct}%)`));
     const text=['Outboard service order',...asm.scores.map(x=>`${x[0]}: ${x[1]}/10`),`Total: ${total}/${max}`].join('\n');
-    const pre=el('pre'); pre.textContent=text; P.append(pre);
+    if(window.MW){ MW.record('service',total,max); P.append(MW.slipBox('service',total,max,asm.scores.map(x=>`${x[0]}: ${x[1]}/10`))); }
     P.append(el('h3','Correct orders'));
     asm.log.forEach(([j,bad,mist])=>{ P.append(el('h3',j.title));
       if(mist.length) P.append(el('div','<b>Your mistakes</b><ul>'+mist.map(([tried,need])=>`<li>You chose “${tried}” too early. Next was: ${need}</li>`).join('')+'</ul>','hint'));
@@ -1593,7 +1601,8 @@ function faultPanel(){
     const shareF=button('Share my score',()=>{ const url=location.origin+location.pathname+'#fault'; const tx=`I scored ${total}/${max} on the Marine Workshop outboard fault-finding test. Can you beat me?`;
       if(navigator.share) return navigator.share({title:'Marine Workshop virtual lab',text:tx,url}).catch(()=>{}); navigator.clipboard&&navigator.clipboard.writeText(tx+' '+url).then(()=>shareF.textContent='Link copied',()=>{}); });
     const copy=button('Copy result',()=>{ const fail=()=>{ const r=document.createRange(); r.selectNodeContents(pre); getSelection().removeAllRanges(); getSelection().addRange(r); }; navigator.clipboard?navigator.clipboard.writeText(text).then(()=>copy.textContent='Copied',fail):fail(); });
-    P.append(pre, copy, shareF, button('Back to fault list',()=>{ faultTest=null; menu(); }), el('p','Show or send this to your instructor.','mute'));
+    if(window.MW){ MW.record('fault',total,max); P.append(MW.slipBox('fault',total,max,faultTest.scores.map(x=>`${x[0]}: ${x[1]}/10`))); }
+    P.append(shareF, button('Back to fault list',()=>{ faultTest=null; menu(); }));
   }
   if(faultTest&&faultTest.i<TEST_SIZE&&faultTest.cur) testStep(); else menu();
 }
@@ -1691,7 +1700,7 @@ function quizPanel(){
   const P=$('panel'); live=null; $('badge').textContent='Quiz';
   // each attempt draws 3 questions from every topic, in random order, with the answers shuffled
   const draw=()=>shuffle(QUIZ_TOPICS.flatMap(tp=>shuffle(QUIZ.filter(x=>x[4]===tp)).slice(0,3))).slice(0,QUIZ_N).map(([q,o,r,why,topic])=>{ const ord=shuffle(o.map((_,k)=>k)); return {q,opts:ord.map(k=>o[k]),right:ord.indexOf(r),why,topic}; });
-  let i=0, score=0, t0=Date.now(), secs=0, me=null, set=draw(), ans=[];
+  let i=0, score=0, t0=Date.now(), secs=0, me=null, set=draw(), ans=[], recorded=false;
   const N=QUIZ_N, qs=new URLSearchParams(location.search);
   const beat=(()=>{ const b=Math.round(+qs.get('beat')); return qs.has('beat')&&b>=0&&b<=N?{s:b,who:Board.clean(qs.get('from'))}:null; })();
   const ls=(k,v)=>{ try{ if(v===undefined) return localStorage.getItem(k)||''; localStorage.setItem(k,v); }catch(e){ return ''; } };
@@ -1729,6 +1738,7 @@ function quizPanel(){
     P.innerHTML='';
     if(i>=N){
       secs=Math.max(1,Math.round((Date.now()-t0)/1000));
+      if(!recorded&&window.MW){ recorded=true; MW.record('quiz',score,N); }
       P.append(el('h2',`Score: ${score} / ${N}`), el('p',`${Math.round(score/N*100)}% in ${fmt(secs)}. Show this screen to your instructor.`));
       { const rows=QUIZ_TOPICS.map(tp=>{ const a=ans.filter(x=>x.topic===tp); return a.length?`<div class="state"><span>${tp}</span><b>${a.filter(x=>x.ok).length} / ${a.length}</b></div>`:''; }).join('');
         P.append(el('h3','By topic'), el('div',rows,'states')); }
@@ -1747,9 +1757,10 @@ function quizPanel(){
         P.append(el('h3','Add your score'),nm,chips,save,msg);
       }
       const sh=el('button','Share this quiz'); sh.onclick=share;
-      const again=el('button','Try again (new questions)'); again.onclick=()=>{ i=0; score=0; t0=Date.now(); me=null; set=draw(); ans=[]; show(); };
+      const again=el('button','Try again (new questions)'); again.onclick=()=>{ i=0; score=0; t0=Date.now(); me=null; set=draw(); ans=[]; recorded=false; show(); };
       P.append(el('div',null,'row')); P.lastChild.append(sh,again,boardBtn()); P.append(note,box);
       if(me) renderBoards(box,me);
+      if(window.MW) P.append(MW.slipBox('quiz',score,N,QUIZ_TOPICS.map(tp=>{ const a=ans.filter(x=>x.topic===tp); return a.length?`${tp}: ${a.filter(x=>x.ok).length}/${a.length}`:''; }).filter(Boolean)));
       const wrong=ans.filter(x=>!x.ok);
       if(wrong.length){ P.append(el('h3','Review what you missed')); const ol=el('ol');
         wrong.forEach(x=>{ const li=el('li'); li.innerHTML=`<b>${x.q}</b><br>You chose: ${x.mine}<br>Answer: <b>${x.answer}</b><br><span class="mute">${x.why}</span>`; ol.append(li); }); P.append(ol); }
@@ -1889,7 +1900,7 @@ body.hubOn>*:not(header):not(#hub):not(script):not(style):not(link){display:none
   var ART={"four": "<svg class=\"art\" width=\"100\" height=\"120\" viewBox=\"0 0 100 120\" aria-hidden=\"true\"><rect x=\"22\" y=\"6\" width=\"56\" height=\"74\" rx=\"8\" fill=\"none\" stroke=\"#3b6fd0\" stroke-width=\"5\"/><rect x=\"26\" y=\"40\" width=\"48\" height=\"22\" rx=\"4\" fill=\"#3b6fd0\"/><path d=\"M50 62 V104\" stroke=\"#3b6fd0\" stroke-width=\"6\" stroke-linecap=\"round\"/><circle cx=\"50\" cy=\"108\" r=\"9\" fill=\"#3b6fd0\"/></svg>", "two": "<svg class=\"art\" width=\"100\" height=\"120\" viewBox=\"0 0 100 120\" aria-hidden=\"true\"><rect x=\"22\" y=\"6\" width=\"56\" height=\"74\" rx=\"8\" fill=\"none\" stroke=\"#2a8a54\" stroke-width=\"5\"/><rect x=\"26\" y=\"26\" width=\"48\" height=\"22\" rx=\"4\" fill=\"#2a8a54\"/><path d=\"M22 58 h-14 M78 58 h14\" stroke=\"#2a8a54\" stroke-width=\"5\" stroke-linecap=\"round\"/><path d=\"M50 48 V104\" stroke=\"#2a8a54\" stroke-width=\"6\" stroke-linecap=\"round\"/><circle cx=\"50\" cy=\"108\" r=\"9\" fill=\"#2a8a54\"/></svg>", "diesel": "<svg class=\"art\" width=\"100\" height=\"120\" viewBox=\"0 0 100 120\" aria-hidden=\"true\"><rect x=\"22\" y=\"6\" width=\"56\" height=\"74\" rx=\"8\" fill=\"none\" stroke=\"#4a5d6b\" stroke-width=\"5\"/><path d=\"M50 -2 V44\" stroke=\"#4a5d6b\" stroke-width=\"6\" stroke-linecap=\"round\"/><path d=\"M40 52 L50 44 L60 52 Z\" fill=\"#e8a020\"/><rect x=\"26\" y=\"62\" width=\"48\" height=\"16\" rx=\"4\" fill=\"#4a5d6b\"/><path d=\"M50 78 V104\" stroke=\"#4a5d6b\" stroke-width=\"6\" stroke-linecap=\"round\"/><circle cx=\"50\" cy=\"108\" r=\"9\" fill=\"#4a5d6b\"/></svg>", "service": "<svg class=\"art\" width=\"120\" height=\"120\" viewBox=\"0 0 120 120\" aria-hidden=\"true\"><circle cx=\"60\" cy=\"60\" r=\"38\" fill=\"none\" stroke=\"#e8a020\" stroke-width=\"16\" stroke-dasharray=\"10.4 10.4\" opacity=\".9\"/><circle cx=\"60\" cy=\"60\" r=\"34\" fill=\"#e8a020\"/><circle cx=\"60\" cy=\"60\" r=\"14\" fill=\"var(--t1)\"/><path d=\"M60 8 v-0\" stroke=\"none\"/></svg>", "fault": "<svg class=\"art\" width=\"130\" height=\"100\" viewBox=\"0 0 130 100\" aria-hidden=\"true\"><path d=\"M12 84 A53 53 0 0 1 118 84\" fill=\"none\" stroke=\"#fff\" stroke-opacity=\".6\" stroke-width=\"14\" stroke-linecap=\"round\"/><path d=\"M84 36 A53 53 0 0 1 118 84\" fill=\"none\" stroke=\"#e5484d\" stroke-width=\"14\" stroke-linecap=\"round\"/><path d=\"M65 84 L98 46\" stroke=\"#1d1d1f\" stroke-width=\"5\" stroke-linecap=\"round\"/><circle cx=\"65\" cy=\"84\" r=\"9\" fill=\"#1d1d1f\"/></svg>", "quiz": "<svg class=\"art\" width=\"110\" height=\"110\" viewBox=\"0 0 110 110\" aria-hidden=\"true\"><circle cx=\"55\" cy=\"55\" r=\"44\" fill=\"none\" stroke=\"#7a52c7\" stroke-width=\"10\"/><path d=\"M42 44a13 13 0 1 1 20 11c-5 3-7 6-7 11\" fill=\"none\" stroke=\"#7a52c7\" stroke-width=\"9\" stroke-linecap=\"round\"/><circle cx=\"55\" cy=\"82\" r=\"6\" fill=\"#7a52c7\"/></svg>", "outboard": "<svg class=\"art ob\" viewBox=\"0 0 260 440\" aria-hidden=\"true\">\n<defs><linearGradient id=\"cw2\" x1=\"0\" x2=\"1\"><stop offset=\"0\" stop-color=\"#2b3642\"/><stop offset=\".45\" stop-color=\"#6b7d94\"/><stop offset=\"1\" stop-color=\"#1a222b\"/></linearGradient><linearGradient id=\"md2\" x1=\"0\" x2=\"1\"><stop offset=\"0\" stop-color=\"#3a4654\"/><stop offset=\".5\" stop-color=\"#8e9cb0\"/><stop offset=\"1\" stop-color=\"#2a333d\"/></linearGradient><linearGradient id=\"gc2\" x1=\"0\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"#b7c2d0\"/><stop offset=\"1\" stop-color=\"#4a5666\"/></linearGradient></defs>\n<rect x=\"30\" y=\"150\" width=\"30\" height=\"130\" rx=\"7\" fill=\"#586678\"/><rect x=\"56\" y=\"176\" width=\"40\" height=\"14\" rx=\"7\" fill=\"#7b8a9d\"/><rect x=\"6\" y=\"104\" width=\"62\" height=\"12\" rx=\"6\" fill=\"#222c36\"/>\n<path d=\"M78 24 C78 6 182 6 182 24 L196 132 C198 152 62 152 64 132 Z\" fill=\"url(#cw2)\"/><path d=\"M92 22 C100 14 120 12 130 14 L124 130 L84 130 Z\" fill=\"#fff\" opacity=\".09\"/><path d=\"M66 112 L194 112 L196 126 L64 126 Z\" fill=\"#f5a300\"/>\n<path d=\"M84 150 L176 150 L168 300 L92 300 Z\" fill=\"url(#md2)\"/><rect x=\"72\" y=\"298\" width=\"116\" height=\"9\" rx=\"4.5\" fill=\"#d3dae3\"/>\n<rect x=\"108\" y=\"306\" width=\"44\" height=\"36\" fill=\"url(#gc2)\"/><ellipse cx=\"130\" cy=\"348\" rx=\"60\" ry=\"21\" fill=\"url(#gc2)\"/><path d=\"M112 362 L148 362 L140 414 L116 414 Z\" fill=\"#3b5fa8\"/>\n<ellipse cx=\"196\" cy=\"326\" rx=\"7\" ry=\"22\" fill=\"#dfe5ec\" transform=\"rotate(14 196 326)\"/><ellipse cx=\"196\" cy=\"370\" rx=\"7\" ry=\"22\" fill=\"#c4ccd6\" transform=\"rotate(-14 196 370)\"/><circle cx=\"192\" cy=\"348\" r=\"9\" fill=\"#f5a300\"/>\n</svg>", "b_learn": "<svg class=\"art\" width=\"120\" height=\"120\" viewBox=\"0 0 120 120\" aria-hidden=\"true\"><rect x=\"20\" y=\"34\" width=\"70\" height=\"56\" rx=\"9\" fill=\"none\" stroke=\"#3b6fd0\" stroke-width=\"6\"/><rect x=\"34\" y=\"24\" width=\"14\" height=\"10\" rx=\"2\" fill=\"#3b6fd0\"/><rect x=\"62\" y=\"24\" width=\"14\" height=\"10\" rx=\"2\" fill=\"#3b6fd0\"/><path d=\"M42 62h26M55 49v26\" stroke=\"#3b6fd0\" stroke-width=\"7\" stroke-linecap=\"round\"/><path d=\"M96 62h14\" stroke=\"#3b6fd0\" stroke-width=\"6\" stroke-linecap=\"round\"/></svg>", "b_practice": "<svg class=\"art\" width=\"120\" height=\"120\" viewBox=\"0 0 120 120\" aria-hidden=\"true\"><rect x=\"8\" y=\"50\" width=\"42\" height=\"42\" rx=\"7\" fill=\"#2a8a54\"/><rect x=\"66\" y=\"50\" width=\"42\" height=\"42\" rx=\"7\" fill=\"#2a8a54\"/><path d=\"M22 50V30a12 12 0 0 1 12-12h40a12 12 0 0 1 12 12v20\" fill=\"none\" stroke=\"#2a8a54\" stroke-width=\"6\" stroke-linecap=\"round\"/></svg>", "b_faults": "<svg class=\"art\" width=\"120\" height=\"120\" viewBox=\"0 0 120 120\" aria-hidden=\"true\"><rect x=\"14\" y=\"40\" width=\"64\" height=\"50\" rx=\"8\" fill=\"none\" stroke=\"#e5484d\" stroke-width=\"6\"/><rect x=\"26\" y=\"31\" width=\"12\" height=\"9\" rx=\"2\" fill=\"#e5484d\"/><path d=\"M104 8 88 40h14L90 70\" fill=\"none\" stroke=\"#f5a300\" stroke-width=\"8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/></svg>", "b_test": "<svg class=\"art\" width=\"120\" height=\"120\" viewBox=\"0 0 120 120\" aria-hidden=\"true\"><rect x=\"26\" y=\"14\" width=\"68\" height=\"92\" rx=\"10\" fill=\"none\" stroke=\"#7a52c7\" stroke-width=\"6\"/><rect x=\"46\" y=\"8\" width=\"28\" height=\"14\" rx=\"4\" fill=\"#7a52c7\"/><path d=\"M42 58l11 11 22-24\" fill=\"none\" stroke=\"#7a52c7\" stroke-width=\"8\" stroke-linecap=\"round\" stroke-linejoin=\"round\"/><path d=\"M42 88h36\" stroke=\"#7a52c7\" stroke-width=\"6\" stroke-linecap=\"round\"/></svg>"}, w=document.createElement('div'); w.className='cards';
   CFG.groups.forEach(function(g){ g.items.forEach(function(it){
     var b=document.createElement('button'); b.type='button'; b.className='card tone-'+it.tone; b.dataset.btn=it.btn; b.dataset.hash=it.hash;
-    b.innerHTML=(ART[it.art]||'')+'<div class="nm"></div><div class="rw"><span class="sb"></span><span class="gb">'+svg('<path d="M4 12h15M13 6l6 6-6 6"/>')+'</span></div>';
+    b.innerHTML=(ART[it.art]||'')+'<div class="nm"></div><div class="pg" hidden></div><div class="rw"><span class="sb"></span><span class="gb">'+svg('<path d="M4 12h15M13 6l6 6-6 6"/>')+'</span></div>';
     b.querySelector('.nm').textContent=it.name; b.querySelector('.sb').textContent=it.sub; w.append(b); }); });
   hub.append(w);
   head.after(hub);
@@ -1903,17 +1914,19 @@ body.hubOn>*:not(header):not(#hub):not(script):not(style):not(link){display:none
   function items(){ var a=[]; CFG.groups.forEach(function(g){ g.items.forEach(function(x){ a.push(x); }); }); return a; }
   function current(h){ var l=items(), k=null; l.forEach(function(x){ if(x.hash===h) k=x; }); if(!k) l.forEach(function(x){ var b=document.getElementById(x.btn); if(!k&&b&&b.getAttribute('aria-pressed')==='true') k=x; }); return k||l[0]; }
   function chrome(inHub){ back.hidden=inHub; home.hidden=!inHub; if(!inHub) title.textContent=current(location.hash.slice(1)).name; }
-  function show(){ body.classList.add('hubOn'); hub.hidden=false; chrome(true); try{ history.replaceState(null,'','#menu'); }catch(e){} window.scrollTo(0,0); }
+  function paint(){ if(!window.MW) return; Array.prototype.forEach.call(hub.querySelectorAll('.card'),function(c){ var r=MW.badge(MW.page,c.dataset.hash), p=c.querySelector('.pg'); if(!p) return; p.hidden=!r; if(r){ p.textContent=r.text; p.className='pg'+(r.ok?'':' no'); } }); }
+  function seen(k){ if(window.MW&&k&&k!=='menu') MW.visit(MW.page+':'+k); }
+  function show(){ paint(); body.classList.add('hubOn'); hub.hidden=false; chrome(true); try{ history.replaceState(null,'','#menu'); }catch(e){} window.scrollTo(0,0); }
   function hide(){ body.classList.remove('hubOn'); hub.hidden=true; chrome(false); setTimeout(function(){ window.dispatchEvent(new Event('resize')); },0); }
   back.onclick=show;
   hub.addEventListener('click',function(e){ var c=e.target.closest('.card'); if(!c) return;
     var b=document.getElementById(c.dataset.btn); if(b) b.click();
-    try{ history.replaceState(null,'','#'+c.dataset.hash); }catch(e2){} hide(); window.scrollTo(0,0); });
+    try{ history.replaceState(null,'','#'+c.dataset.hash); }catch(e2){} seen(c.dataset.hash); hide(); window.scrollTo(0,0); });
   function route(){ var k=location.hash.slice(1);
     if(!k||k==='menu') return show();
     var it=null; items().forEach(function(x){ if(x.hash===k) it=x; });
     if(it&&CFG.click){ var b=document.getElementById(it.btn); if(b&&b.getAttribute('aria-pressed')!=='true') b.click(); }
-    hide(); }
+    seen(k); hide(); }
   window.addEventListener('hashchange',route);
   if(CFG.resume&&CFG.resume()){ hide(); } else if(window.__hubStart){ show(); } else route();
 })();
@@ -1955,7 +1968,7 @@ if(panel)new MutationObserver(sync).observe(panel,{subtree:true,childList:true,c
 if(pl)new MutationObserver(sp).observe(pl,{childList:true,characterData:true,subtree:true});
 })();
 </script>
-<script>window.MW_AR={models:{four:{title:'4-stroke petrol engine',short:'4-stroke',src:'models/four-stroke.glb',ios:'models/four-stroke.usdz',what:'engine',cycle:'4-stroke cycle: intake, compression, power, exhaust'},two:{title:'2-stroke engine',short:'2-stroke',src:'models/two-stroke.glb',ios:'models/two-stroke.usdz',what:'engine',cycle:'2-stroke cycle'},diesel:{title:'Diesel engine',short:'Diesel',src:'models/diesel.glb',ios:'models/diesel.usdz',what:'engine',cycle:'diesel cycle'},outboard:{title:'Outboard motor (see-through)',short:'Outboard',src:'models/outboard.glb',ios:'models/outboard.usdz',what:'outboard',cycle:'cycle with the cowl see-through'}},current:function(){var h=(location.hash||'').slice(1);return {four:'four',two:'two',diesel:'diesel',outboard:'outboard'}[h]||null;}};</script>
+<script>window.MW_AR={models:{four:{title:'4-stroke petrol engine',short:'4-stroke',src:'models/four-stroke.glb',ios:'models/four-stroke.usdz',labels:'models/four-stroke.labels.json',what:'engine',cycle:'4-stroke cycle: intake, compression, power, exhaust'},two:{title:'2-stroke engine',short:'2-stroke',src:'models/two-stroke.glb',ios:'models/two-stroke.usdz',labels:'models/two-stroke.labels.json',what:'engine',cycle:'2-stroke cycle'},diesel:{title:'Diesel engine',short:'Diesel',src:'models/diesel.glb',ios:'models/diesel.usdz',labels:'models/diesel.labels.json',what:'engine',cycle:'diesel cycle'},outboard:{title:'Outboard motor (see-through)',short:'Outboard',src:'models/outboard.glb',ios:'models/outboard.usdz',labels:'models/outboard.labels.json',what:'outboard',cycle:'cycle with the cowl see-through'}},current:function(){var h=(location.hash||'').slice(1);return {four:'four',two:'two',diesel:'diesel',outboard:'outboard'}[h]||null;}};</script>
 <style>
 #arBtn{position:absolute;z-index:6;right:60px;top:8px;height:44px;padding:0 12px;border-radius:12px;border:1px solid var(--line,#ccd);background:var(--panel,#fff);color:var(--fg,#111);display:flex;align-items:center;gap:6px;cursor:pointer;font:700 13px system-ui,sans-serif;box-shadow:0 2px 8px rgba(0,0,0,.18)}
 #arBtn svg{width:20px;height:20px}
@@ -1974,7 +1987,14 @@ if(pl)new MutationObserver(sp).observe(pl,{childList:true,characterData:true,sub
 #arBox .arGo svg{width:22px;height:22px}
 #arBox .arNote{font-size:13px;line-height:1.4;color:var(--mute,#5b6b74);padding-top:8px;margin:0}
 #arBox .arPlay{position:absolute;right:12px;top:12px;z-index:2;height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--line,#ccd);background:var(--panel,#fff);color:var(--fg,#111);font:700 13px system-ui,sans-serif;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.15)}
-#arBox .arPlay[hidden]{display:none}
+#arBox .arPlay[hidden],#arBox .arLab[hidden]{display:none}
+#arBox .arLab{position:absolute;right:12px;top:60px;z-index:2;height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--line,#ccd);background:var(--panel,#fff);color:var(--fg,#111);font:700 13px system-ui,sans-serif;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.15)}
+#arBox .hs{background:none;border:0;padding:0;margin:0;display:flex;align-items:center;gap:4px;cursor:pointer;transform:translate(-8px,-8px);--min-hotspot-opacity:.3}
+#arBox .hs .dot{width:16px;height:16px;border-radius:50%;background:#f5a524;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.4);flex:none}
+#arBox .hs .nm{display:none;background:rgba(14,42,71,.92);color:#fff;font:600 12.5px system-ui,sans-serif;padding:4px 8px;border-radius:8px;white-space:nowrap}
+#arBox .hs.open .nm{display:block}#arBox .hs.open{z-index:3}
+#arBox .hs:not([data-visible]){opacity:.3}
+#arBox.nolab .hs{display:none}
 #arBox .arLoad{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font:600 14px system-ui,sans-serif;color:#33434c;pointer-events:none}
 html.arOn,html.arOn body{overflow:hidden}
 </style>
@@ -1992,8 +2012,9 @@ function lib(){ if(loading) return loading;
 var box=null,mv=null,title,chips,note,load,playBtn,cur=null;
 function build(){
   box=document.createElement('div'); box.id='arBox'; box.hidden=true; box.setAttribute('role','dialog'); box.setAttribute('aria-label','3D and AR view');
-  box.innerHTML='<div class="arTop"><h2></h2><button type="button" class="arX">Close</button></div><div class="arChips"></div><div class="arStage"><button type="button" class="arPlay" hidden>Pause</button><div class="arLoad">Loading 3D model…</div></div><p class="arNote"></p>';
+  box.innerHTML='<div class="arTop"><h2></h2><button type="button" class="arX">Close</button></div><div class="arChips"></div><div class="arStage"><button type="button" class="arPlay" hidden>Pause</button><button type="button" class="arLab" hidden>Hide labels</button><div class="arLoad">Loading 3D model…</div></div><p class="arNote"></p>';
   playBtn=box.querySelector('.arPlay'); playBtn.onclick=function(){ if(!mv) return; if(mv.paused){ mv.play(); playBtn.textContent='Pause'; } else { mv.pause(); playBtn.textContent='Play'; } };
+  var labBtn=box.querySelector('.arLab'); labBtn.onclick=function(){ var off=box.classList.toggle('nolab'); labBtn.textContent=off?'Show labels':'Hide labels'; };
   title=box.querySelector('h2'); chips=box.querySelector('.arChips'); note=box.querySelector('.arNote'); load=box.querySelector('.arLoad');
   box.querySelector('.arX').onclick=close;
   if(keys.length>1) keys.forEach(function(k){ var b=document.createElement('button'); b.type='button'; b.textContent=MODELS[k].short||MODELS[k].title; b.dataset.k=k; b.onclick=function(){ show(k); }; chips.appendChild(b); });
@@ -2006,14 +2027,24 @@ function makeViewer(){
   var at={'camera-controls':'','touch-action':'pan-y','shadow-intensity':'1','shadow-softness':'0.8','environment-image':'neutral','exposure':'1.05','ar':'','ar-modes':'webxr scene-viewer quick-look','ar-scale':'auto','ar-placement':'floor','autoplay':'','interaction-prompt':'none','camera-orbit':'25deg 72deg auto','min-camera-orbit':'auto auto 5%','max-camera-orbit':'auto auto 300%'};
   for(var k in at) mv.setAttribute(k,at[k]);
   var go=document.createElement('button'); go.slot='ar-button'; go.className='arGo'; go.type='button'; go.innerHTML=ICON+'<span>View in your space (AR)</span>'; mv.appendChild(go);
-  mv.addEventListener('load',function(){ load.hidden=true; var anim=mv.availableAnimations&&mv.availableAnimations.length>0; playBtn.hidden=!anim; if(anim){ mv.play(); playBtn.textContent='Pause'; } updateNote(); });
+  mv.addEventListener('load',function(){ load.hidden=true; labels(MODELS[cur]); var anim=mv.availableAnimations&&mv.availableAnimations.length>0; playBtn.hidden=!anim; if(anim){ mv.play(); playBtn.textContent='Pause'; } updateNote(); });
   mv.addEventListener('error',function(){ load.hidden=false; load.textContent='Could not load the 3D model. Check your connection and try again.'; });
   mv.addEventListener('ar-status',function(e){ if(e.detail&&e.detail.status==='failed'){ note.textContent='AR could not start on this phone. You can still spin the model 360° here.'; } });
   load.parentNode.appendChild(mv);
 }
+function labels(m){
+  Array.prototype.forEach.call(mv.querySelectorAll('.hs'),function(h){ h.remove(); });
+  var lb=box.querySelector('.arLab'); lb.hidden=true; if(!m||!m.labels) return;
+  fetch(m.labels).then(function(r){ return r.json(); }).then(function(list){ if(MODELS[cur]!==m) return;
+    list.forEach(function(L,i){ var h=document.createElement('button'); h.type='button'; h.className='hs'; h.slot='hotspot-'+i;
+      h.setAttribute('data-position',L.p[0]+'m '+L.p[1]+'m '+L.p[2]+'m'); h.setAttribute('data-visibility-attribute','visible'); h.setAttribute('aria-label',L.t);
+      h.innerHTML='<span class="dot"></span><span class="nm"></span>'; h.querySelector('.nm').textContent=L.t;
+      h.onclick=function(e){ e.stopPropagation(); var was=h.classList.contains('open'); Array.prototype.forEach.call(mv.querySelectorAll('.hs.open'),function(o){ o.classList.remove('open'); }); if(!was) h.classList.add('open'); };
+      mv.appendChild(h); });
+    lb.hidden=false; updateNote(); }).catch(function(){}); }
 function updateNote(){
   var m=MODELS[cur]; var moving=mv&&mv.availableAnimations&&mv.availableAnimations.length>0;
-  var base=(moving?(m.moveText||'It runs through the full '+(m.cycle||'cycle')+'.')+' ':'')+'Drag to spin it 360°, pinch to zoom, two fingers to move. ';
+  var base=(moving?(m.moveText||'It runs through the full '+(m.cycle||'cycle')+'.')+' ':'')+(m.labels?'Tap an orange dot to see the part name. ':'')+'Drag to spin it 360°, pinch to zoom, two fingers to move. ';
   if(mv&&mv.canActivateAR) note.textContent=base+'Tap “View in your space” and point your camera at a table or the floor to place the '+(m.what||'model')+' at real size'+(moving?', running':'')+'.';
   else note.textContent=base+'AR placement works on an iPhone or iPad (Safari) or an Android phone with Google Play Services for AR. On this device you get the 360° view.';
 }
@@ -2033,6 +2064,24 @@ if(view){
   var sync=function(){ var k=CFG.current?CFG.current():keys[0]; btn.hidden=!k||document.body.classList.contains('hubOn'); };
   window.addEventListener('hashchange',function(){ setTimeout(sync,0); }); document.addEventListener('click',function(){ setTimeout(sync,0); },true); sync();
 }
+})();
+</script>
+<style>#strokeCap{position:absolute;left:8px;right:8px;bottom:8px;z-index:7;background:var(--panel,#fff);color:var(--fg,#111);border:1px solid var(--line,#ccd);border-left:4px solid #f5a524;border-radius:10px;padding:8px 12px;font-size:14.5px;line-height:1.4;box-shadow:0 2px 10px rgba(0,0,0,.18);pointer-events:none}#strokeCap[hidden]{display:none}html.explainOn #fscap{display:none!important}#explain[aria-pressed="true"]{border-color:#f5a524;font-weight:700}</style>
+<script>
+(function(){
+  var step=document.getElementById('step'), view=document.getElementById('view'), sp=document.getElementById('speed'); if(!step||!view||!sp) return;
+  var b=document.createElement('button'); b.id='explain'; b.type='button'; b.textContent='Explain slowly'; b.setAttribute('aria-pressed','false'); step.after(b);
+  var cap=document.createElement('div'); cap.id='strokeCap'; cap.hidden=true; cap.setAttribute('aria-live','polite'); view.appendChild(cap);
+  var on=false, prev=90, last=-1, hold=0, auto=false;
+  function set(v){ on=v; b.setAttribute('aria-pressed',String(v)); b.textContent=v?'Normal speed':'Explain slowly'; document.documentElement.classList.toggle('explainOn',v);
+    if(v){ prev=+sp.value; sp.value=24; setPlay(true); } else { sp.value=prev; clearTimeout(hold); if(auto){ auto=false; setPlay(true); } } cap.hidden=!v; last=-1; }
+  b.onclick=function(){ set(!on); };
+  document.getElementById('play').addEventListener('click',function(){ clearTimeout(hold); auto=false; });
+  function info(){ if(mode==='2'){ var s=state2(angle); return [s.i,STROKES2[s.i]]; } var i=Math.floor((angle%720)/180); return [i,(mode==='D'?STROKESD:STROKES4)[i]]; }
+  (function tick(){ requestAnimationFrame(tick); var eng=mode==='4'||mode==='2'||mode==='D'; b.hidden=!eng;
+    if(!on) return; if(!eng){ cap.hidden=true; return; } cap.hidden=false;
+    var r=info(); if(r[0]!==last){ last=r[0]; cap.innerHTML='<b>'+r[1].name+'</b><br>'+r[1].text;
+      if(playing){ setPlay(false); auto=true; clearTimeout(hold); hold=setTimeout(function(){ if(on&&auto){ auto=false; setPlay(true); } },2200); } } })();
 })();
 </script>
 </body>
