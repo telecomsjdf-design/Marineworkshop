@@ -597,6 +597,8 @@ function outboard(){
   [2.53,3.55].forEach(y=>add(blk,rbox(0.42,0.04,0.22,0.01),blk.m('cast'),CX,y,-0.1));
   add(blk,rbox(0.035,1.02,0.05,0.008),blk.m('mach'),CX-0.2,3.04,-0.025);
   [2.58,2.88,3.2,3.5].forEach(y=>bolt(blk,CX-0.2,y,0.008));
+  // main bearing caps holding the crankshaft journals
+  [2.56,2.88,3.2,3.52].forEach(y=>{ add(blk,rbox(0.05,0.056,0.13,0.01),blk.m('cast'),CX-0.07,y,-0.01); [-0.045,0.045].forEach(z=>bolt(blk,CX-0.1,y,z,'x',0.8)); });
   const hd=part('Cylinder head',true);
   add(hd,rbox(0.19,1.0,0.22,0.028),hd.m('cast'),0.288,3.04,-0.12);
   add(hd,rbox(0.185,0.995,0.02,0.005),hd.m('mach'),0.288,3.04,-0.012);
@@ -608,23 +610,37 @@ function outboard(){
 
   /* valve train */
   const vt=part('Valves and camshaft',true), valves=[];
-  const camG=new THREE.Group(); camG.position.set(0.385,0,0); vt.add(camG);
-  add(camG,cyl(0.015,1.0),vt.m('steel'),0,3.07,0);
-  YC.forEach((y,i)=>[[-1,90],[1,630]].forEach(([s,peak])=>{
-    const yy=y+s*0.055, v=new THREE.Group(); vt.add(v);
-    add(v,cyl(0.009,0.15),vt.m('steel'),0.272,yy,0.014).rotation.z=Math.PI/2;
+  const CAMX=0.385, SEATX=0.262, RETX=0.326;
+  const camG=new THREE.Group(); camG.position.set(CAMX,0,0); vt.add(camG);
+  add(camG,cyl(0.017,1.02),vt.m('steel'),0,3.06,0);
+  [2.56,2.88,3.2,3.52].forEach(y=>add(camG,cyl(0.026,0.034,32),vt.m('mach'),0,y,0));
+  // cam lobe: base circle with a nose that points at the valve (-x) when the valve is fully open
+  const lobeGeo=(()=>{ const base=0.026, top=0.054, sh=new THREE.Shape(), N=40;
+    for(let i=0;i<=N;i++){ const t=i/N*Math.PI*2, c=Math.max(0,-Math.cos(t)), r=base+(top-base)*Math.pow(c,3.2); const x=Math.cos(t)*r, z=Math.sin(t)*r; i?sh.lineTo(x,z):sh.moveTo(x,z); }
+    const g2=new THREE.ExtrudeGeometry(sh,{depth:0.03,bevelEnabled:true,bevelSize:0.003,bevelThickness:0.003,bevelSegments:2}); g2.translate(0,0,-0.015); g2.rotateX(Math.PI/2); return g2; })();
+  const helixX=(r,len,turns)=>{ const pts=[]; for(let i=0;i<=turns*20;i++){ const t=i/20*Math.PI*2; pts.push(V(i/(turns*20)*len,Math.cos(t)*r,Math.sin(t)*r)); } return new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),turns*20,0.0045,6); };
+  YC.forEach((y,i)=>[[-1,90],[1,630]].forEach(([s2,peak])=>{
+    const yy=y+s2*0.055, v=new THREE.Group(); vt.add(v);
     add(v,new THREE.CylinderGeometry(0.011,0.036,0.024,32),vt.m('mach'),0.206,yy,0.014).rotation.z=-Math.PI/2;
-    add(v,cyl(0.022,0.018),vt.m('brass'),0.342,yy,0.014).rotation.z=Math.PI/2;
-    for(let k=0;k<4;k++) add(vt,new THREE.TorusGeometry(0.022,0.0045,8,24),vt.m('gold'),0.282+k*0.014,yy,0.014).rotation.y=Math.PI/2;
+    cylX(v,0.008,0.14,vt.m('steel'),0.285,yy,0.014);
+    cylX(v,0.027,0.008,vt.m('steel'),RETX+0.004,yy,0.014);
+    cylX(v,0.03,0.03,vt.keep('bucket',()=>std('#cfd5d9',0.22,0.92,SMOOTH)),RETX+0.018,yy,0.014);
+    // static: valve guide, spring seat and the coil spring (squashes as the valve opens)
+    cylX(vt,0.013,0.05,vt.m('brass'),0.236,yy,0.014);
+    cylX(vt,0.025,0.004,vt.m('steel'),SEATX-0.002,yy,0.014);
+    const spr=new THREE.Group(); spr.position.set(SEATX,yy,0.014); vt.add(spr);
+    add(spr,helixX(0.021,RETX-SEATX,5),vt.m('gold'));
     const lobe=new THREE.Group(); lobe.position.y=yy; camG.add(lobe);
-    add(lobe,cyl(0.027,0.032,32),vt.m('mach'),-0.01,0,0);
-    valves.push({v,lobe,i,peak,intake:s<0});
+    add(lobe,lobeGeo,vt.keep('lobe',()=>std('#9aa4aa',0.3,0.9,SMOOTH)),0,0,0.014);
+    valves.push({v,lobe,i,peak,intake:s2<0,spr,len:RETX-SEATX});
   }));
   A('Valves and camshaft','Valves and camshaft',0.3,3.095,0.03,'P');
 
   /* pistons, rods, crankshaft, combustion */
   const ps=part('Pistons',true), cr=part('Connecting rods',true), ck=part('Crankshaft',true), cyls=[];
   add(ck,cyl(0.034,1.12),ck.m('steel'),CX,3.05,0);
+  [2.56,2.88,3.2,3.52].forEach(y=>{ add(ck,cyl(0.044,0.05,40),ck.m('mach'),CX,y,0); add(ck,new THREE.TorusGeometry(0.046,0.005,8,32),ck.m('brass'),CX,y+0.026,0).rotation.x=Math.PI/2; });
+  add(ck,gearGeo(0.05,0.042,16,0.025).rotateX(-Math.PI/2),ck.m('steel'),CX,3.59,0);
   YC.forEach(y=>{
     const piston=new THREE.Group(); piston.position.y=y; ps.add(piston);
     cylX(piston,BR-0.003,0.14,ps.m('mach'),0.01,0,0,48);
@@ -632,6 +648,9 @@ function outboard(){
     add(piston,cyl(0.024,BR*2),ps.m('steel'),0,0,0);
     const rod=new THREE.Group(); cr.add(rod);
     add(rod,rbox(ROD-0.05,0.036,0.03,0.01),cr.m('steel'));
+    [0.016,-0.016].forEach(z=>add(rod,rbox(ROD-0.15,0.014,0.004,0.002),cr.keep('web',()=>std('#8d969c',0.4,0.85)),0.01,0,z));
+    add(rod,rbox(0.03,0.1,0.046,0.008),cr.m('steel'),-ROD/2-0.05,0,0);
+    [-0.036,0.036].forEach(dy=>{ cylX(rod,0.0065,0.07,cr.m('black'),-ROD/2-0.03,dy,0); cylX(rod,0.011,0.012,cr.m('steel'),-ROD/2-0.068,dy,0,6); });
     [[-ROD/2,0.045],[ROD/2,0.03]].forEach(([x,r])=>{ add(rod,cyl(r,0.046),cr.m('steel'),x,0,0); add(rod,cyl(r*0.55,0.05),cr.m('brass'),x,0,0); });
     const thr=new THREE.Group(); thr.position.set(CX,y,0); ck.add(thr);
     [-0.04,0.04].forEach(dy=>{
@@ -885,9 +904,10 @@ function outboard(){
       c.gasMat.color.setHex(STROKES4[Math.floor(a/180)].color); c.gasMat.opacity=a>=360&&a<540?0.85-0.4*(a-360)/180:0.42;
       c.spark.visible=a>=348&&a<385; c.spark.scale.setScalar(0.7+Math.random()*0.8);
     });
-    valves.forEach(({v,lobe,i,peak,intake})=>{
+    valves.forEach(({v,lobe,i,peak,intake,spr,len})=>{
       const a=cyc(i), lift=intake?(a<180?Math.sin(rad(a)):0):(a>=540?Math.sin(rad(a-540)):0);
       v.position.x=-0.028*lift; lobe.rotation.y=rad((a-peak)/2);
+      if(spr) spr.scale.x=(len-0.028*lift)/len;
     });
     drops.forEach(({c,d})=>d.forEach((o,i)=>o.position.copy(c.getPoint((i/d.length+time*0.5)%1))));
   };
