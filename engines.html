@@ -240,21 +240,23 @@ function engine(two,diesel){
   const iron=std('#8b949a',0.45,0.75), cut=std('#dde2e5',0.28,0.9,SMOOTH), alu=std('#d9dde0',0.28,0.85), steel=std('#aab3b9',0.22,0.95), dark=std('#343c42',0.55,0.55), water=std('#2f8fe0',0.25,0.2);
   add(g,new THREE.CylinderGeometry(0.62,0.62,1.68,64,1,true,Math.PI/2,Math.PI), std('#66717a',0.22,0.85,Object.assign({side:THREE.DoubleSide},SMOOTH)),0,1.74,0);
   // sectioned wall: liner, water jacket and outer casting, with gaps at the ports
-  const wall=(sx,gapLo,gapHi)=>{
-    const seg=(a,b)=>{ if(b-a<0.03) return;
+  const wall=(sx,gapLo,gapHi,dryLow)=>{
+    const seg=(a,b,dry)=>{ if(b-a<0.03) return;
       add(g,rbox(0.16,b-a,0.34,0.012),cut,sx*0.70,(a+b)/2,-0.17);
-      add(g,rbox(0.1,b-a-0.02,0.28,0.008),water,sx*0.835,(a+b)/2,-0.17);
+      if(!dry) add(g,rbox(0.1,b-a-0.02,0.28,0.008),water,sx*0.835,(a+b)/2,-0.17); else add(g,rbox(0.1,b-a-0.02,0.28,0.008),std('#2b3237',0.6,0.4),sx*0.835,(a+b)/2,-0.17);
       add(g,rbox(0.11,b-a,0.34,0.025),iron,sx*0.94,(a+b)/2,-0.17);
       for(let y=a+0.12;y<b-0.06;y+=0.2) add(g,rbox(0.05,0.035,0.3,0.01),iron,sx*1.0,y,-0.17);
     };
-    if(gapLo==null) seg(0.9,HEAD); else { seg(0.9,gapLo); seg(gapHi,HEAD); }
+    if(gapLo==null) seg(0.9,HEAD); else { seg(0.9,gapLo,dryLow); seg(gapHi,HEAD); }
   };
-  if(two){ wall(1,PORT_BOT,EX_TOP); wall(-1,PORT_BOT,TR_TOP); } else { wall(1); wall(-1); }
+  if(two){ wall(1,PORT_BOT,EX_TOP); wall(-1,PORT_BOT,TR_TOP,true); } else { wall(1); wall(-1); }
   if(two){
     add(g,rbox(2.0,0.24,0.5,0.04),iron,0,HEAD+0.12,-0.26);
     [-0.68,0.68].forEach(x=>{ add(g,rbox(0.42,0.07,0.02,0.008),water,x,HEAD+0.11,-0.008); });
     [-0.92,0.92].forEach(x=>add(g,cyl(0.045,0.07,6),steel,x,HEAD+0.27,-0.12));
     [-0.62,-0.3,0.3,0.62].forEach(x=>{ add(g,cyl(0.04,0.06,6),steel,x,HEAD+0.27,-0.4); add(g,cyl(0.022,0.03,12),dark,x,HEAD+0.3,-0.4); });
+    { const prof=[[0.6,0],[0.46,0.0],[0.4,0.03],[0.28,0.1],[0.12,0.14],[0,0.15]].map(([r,y])=>new THREE.Vector2(r,y));
+      add(g,new THREE.LatheGeometry(prof,48,Math.PI/2,Math.PI),std('#5d666d',0.45,0.7,Object.assign({side:THREE.DoubleSide},SMOOTH)),0,HEAD-0.005,0); }
   } else {
     // sectioned cylinder head: cast body, cut face, water passages, and the cam carrier on top
     add(g,rbox(2.0,0.62,0.5,0.04),iron,0,HEAD+0.31,-0.26);
@@ -321,7 +323,9 @@ function engine(two,diesel){
   // piston
   const piston=new THREE.Group(); g.add(piston);
   add(piston,cyl(BORE-0.015,0.55),alu,0,CROWN-0.275,0);
-  [0.22,0.14,0.06].forEach(y=>add(piston,new THREE.TorusGeometry(BORE-0.012,0.018,12,72),dark,0,y,0).rotation.x=Math.PI/2);
+  (two?[0.22,0.14]:[0.22,0.14,0.06]).forEach(y=>add(piston,new THREE.TorusGeometry(BORE-0.012,0.018,12,72),dark,0,y,0).rotation.x=Math.PI/2);
+  if(two){ const dm=add(piston,new THREE.SphereGeometry(1.2,48,8,0,Math.PI*2,0,Math.asin((BORE-0.015)/1.2)),alu,0,CROWN-Math.cos(Math.asin((BORE-0.015)/1.2))*1.2,0); dm.scale.y=0.5;
+    add(piston,cyl(0.012,0.05,8),steel,BORE-0.04,0.18,0.35).rotation.z=Math.PI/2; }
   if(diesel){ // combustion bowl machined in the crown, where the fuel spray burns
     const prof=[[0,-0.075],[0.1,-0.07],[0.2,-0.045],[0.28,0.0],[0.31,0.0]].map(([r,y])=>new THREE.Vector2(r,y));
     const bm=std('#3a3f44',0.5,0.6,Object.assign({side:THREE.DoubleSide},SMOOTH));
@@ -345,8 +349,17 @@ function engine(two,diesel){
   [-0.155,0.155].forEach(x=>{ add(rod,cyl(0.022,0.3,12),dark,x,-L/2-0.06,0); add(rod,cyl(0.04,0.05,6),steel,x,-L/2-0.2,0); });
   rod.position.z=BORE+0.07;
   const crank=new THREE.Group(); g.add(crank);
-  const web=add(crank,new THREE.CylinderGeometry(0.62,0.62,0.14,64,1,false,-Math.PI/2,Math.PI),dark,0,0,0.38); web.rotation.x=Math.PI/2;
-  add(crank,rbox(0.32,R+0.2,0.14,0.05),iron,0,R/2,0.45);
+  if(two){
+    const ws=new THREE.Shape(); ws.absarc(0,0,0.66,0,Math.PI*2,false);
+    [[-0.27,0.3],[0.27,0.3],[0,0.47]].forEach(([x,y])=>{ const h=new THREE.Path(); h.absarc(x,y,0.09,0,Math.PI*2,true); ws.holes.push(h); });
+    const wg=new THREE.ExtrudeGeometry(ws,{depth:0.12,bevelEnabled:true,bevelSize:0.012,bevelThickness:0.012,bevelSegments:2,curveSegments:48}); wg.translate(0,0,-0.06);
+    add(crank,wg,iron,0,0,0.42);
+    add(crank,new THREE.TorusGeometry(0.66,0.008,6,96),dark,0,0,0.49);
+    [0.02].forEach(z=>add(g,new THREE.TorusGeometry(0.17,0.035,10,40),std('#b8392a',0.6,0.1),0,0,z));
+  } else {
+    const web=add(crank,new THREE.CylinderGeometry(0.62,0.62,0.14,64,1,false,-Math.PI/2,Math.PI),dark,0,0,0.38); web.rotation.x=Math.PI/2;
+    add(crank,rbox(0.32,R+0.2,0.14,0.05),iron,0,R/2,0.45);
+  }
   add(crank,cyl(0.09,0.4),steel,0,R,0.66).rotation.x=Math.PI/2;
   add(crank,cyl(0.14,0.9),steel,0,0,0.25).rotation.x=Math.PI/2;
   // crankcase
@@ -496,12 +509,17 @@ function engine(two,diesel){
   } else {
     const exY=(EX_TOP+PORT_BOT)/2, trY=(TR_TOP+PORT_BOT)/2;
     const exP=pipe(g,[[0.66,exY,-0.05],[1.3,exY,-0.05],[1.8,exY-0.35,-0.05]],0.15,'#9aa0a4',0.35);
-    const trP=pipe(g,[[-0.5,0.5,-0.05],[-1.17,0.72,-0.05],[-1.16,1.25,-0.05],[-0.85,trY,-0.05],[-0.55,trY,-0.05],[-0.2,trY+0.35,-0.05],[0,2.2,-0.05]],0.1,'#4aa8ff',0.3);
+    const trP=pipe(g,[[-0.45,0.62,-0.05],[-0.76,0.86,-0.05],[-0.835,1.25,-0.05],[-0.835,PORT_BOT+0.05,-0.05],[-0.7,trY,-0.05],[-0.45,trY+0.12,-0.05],[-0.15,trY+0.45,-0.05],[0,2.2,-0.05]],0.07,'#4aa8ff',0.34);
     const reedP=pipe(g,[[2.0,-0.1,0],[1.35,-0.15,0],[0.4,-0.2,0.05]],0.16,'#4aa8ff',0.28);
     e.exFlow=flow(g,exP,0x4c5357); e.inFlow=flow(g,trP,0x2f8fff); e.reedFlow=flow(g,reedP,0x2f8fff);
     const reed=new THREE.Group(); reed.position.set(0.94,0.04,0.22); g.add(reed);
     add(reed,rbox(0.035,0.36,0.14,0.008),std('#d33a2c',0.35,0.5),0,-0.18,0); e.reed=reed;
     add(g,rbox(0.1,0.1,0.18,0.02),dark,0.95,0.08,0.18);
+    // reed cage: a wedge-shaped block with a petal and a stop plate on each face
+    { const cage=new THREE.Group(); cage.position.set(1.12,-0.18,0.05); g.add(cage);
+      [[1,0.42],[-1,-0.42]].forEach(([k,ang])=>{ const f=add(cage,rbox(0.36,0.03,0.24,0.008),dark,0.05,k*0.07,0); f.rotation.z=ang;
+        const st=add(cage,rbox(0.3,0.012,0.18,0.004),steel,0.02,k*0.12,0); st.rotation.z=ang*1.35; });
+      add(cage,rbox(0.06,0.34,0.28,0.02),dark,0.24,0,0); }
     e.caseGas=add(g,new THREE.CircleGeometry(0.82,48), new THREE.MeshBasicMaterial({color:0x4aa8ff,transparent:true,opacity:0.15,depthWrite:false}),0,0,-0.08);
     // carburettor, air filter and the fuel-and-oil mix tank (the oil in the petrol lubricates a 2-stroke)
     const gh=(c,op)=>std(c,0.3,0.5,{transparent:true,opacity:op,depthWrite:false,side:THREE.DoubleSide}), brass=std('#c9a24a',0.3,0.8);
@@ -518,7 +536,7 @@ function engine(two,diesel){
     const ml=new THREE.CatmullRomCurve3([V(2.4,0.5,-0.05),V(2.3,0.15,0.2),V(2.25,-0.2,0.2)]);
     add(g,new THREE.TubeGeometry(ml,24,0.022,8),std('#e8b03a',0.35,0.2));
     A('Carburettor',2.25,-0.2,0.25); A('Air filter',2.78,0.0,0.3); A('Fuel and oil mix tank',2.6,0.85,0.25);
-    A('Exhaust port',1.15,exY,0.12); A('Transfer port',-1.17,1.0,0.07); A('Reed valve',0.96,-0.14,0.3); A('Inlet from carburettor',1.7,-0.12,0.16);
+    A('Exhaust port',1.15,exY,0.12); A('Transfer port',-0.835,1.3,0.07); A('Crankcase seal',0.15,0.12,0.05); A('Reed cage',1.2,-0.18,0.2); A('Reed valve',0.96,-0.14,0.3); A('Inlet from carburettor',1.7,-0.12,0.16);
   }
   return e;
 }
