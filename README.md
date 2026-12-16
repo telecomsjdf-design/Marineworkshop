@@ -29,7 +29,9 @@ Opening `battery.html` or `engines.html` with no `#` in the address shows a menu
 
 Every engine view (4-stroke, 2-stroke, diesel, outboard) and the battery bench has a **3D / AR** button in the top-right corner of the 3D view. It opens a viewer where students can spin the model 360° and pinch to zoom. On an iPhone or iPad (Safari) it opens Apple AR Quick Look. On an Android phone with Google Play Services for AR it opens the AR camera. Either way the model is placed on a table or the floor at real size.
 
-- Models live in `models/` as Draco-compressed `.glb` files (about 0.2–0.5 MB each). They are exported from the same 3D code the labs use, so after a model change they need re-exporting.
+- The models move: each engine runs through its full cycle (pistons, rods, crank, valves, cams, timing chain, gas colour by stroke). The outboard is shown see-through so its powerhead, driveshaft and gears are visible running, and the battery bank shows current flowing round the correctly wired bank. They don't spin by themselves; drag to turn them, and use Pause/Play to stop the motion.
+- `models/*.glb` (Draco-compressed, 0.4–1.2 MB) are used for the 360° view and Android AR. `models/*.usdz` (2–10 MB) are animated versions for iPhone/iPad AR Quick Look, because the viewer's automatic iPhone conversion would drop the motion.
+- Both are exported from the same 3D code the labs use, so after a model change they need re-exporting.
 - The viewer is Google's `<model-viewer>`, stored with the Draco decoder in `vendor/`, so it doesn't depend on another CDN.
 
 ## Sharing test results

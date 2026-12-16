@@ -912,7 +912,7 @@ body.hubOn>*:not(header):not(#hub):not(script):not(style):not(link){display:none
   if(CFG.resume&&CFG.resume()){ hide(); } else if(window.__hubStart){ show(); } else route();
 })();
 </script>
-<script>window.MW_AR={models:{bank:{title:'Battery bank',src:'models/battery-bank.glb',what:'battery bench'}},current:function(){return 'bank';}};</script>
+<script>window.MW_AR={models:{bank:{title:'Battery bank',src:'models/battery-bank.glb',ios:'models/battery-bank.usdz',what:'battery bank',moveText:'Three 12 V batteries wired correctly in series, so the blue dots show current flowing from + round to −.'}},current:function(){return 'bank';}};</script>
 <style>
 #arBtn{position:absolute;z-index:6;right:60px;top:8px;height:44px;padding:0 12px;border-radius:12px;border:1px solid var(--line,#ccd);background:var(--panel,#fff);color:var(--fg,#111);display:flex;align-items:center;gap:6px;cursor:pointer;font:700 13px system-ui,sans-serif;box-shadow:0 2px 8px rgba(0,0,0,.18)}
 #arBtn svg{width:20px;height:20px}
@@ -930,6 +930,8 @@ body.hubOn>*:not(header):not(#hub):not(script):not(style):not(link){display:none
 #arBox .arGo{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);height:48px;padding:0 20px;border-radius:999px;border:0;background:#f5a524;color:#10202e;font:800 15px system-ui,sans-serif;display:flex;align-items:center;gap:8px;box-shadow:0 4px 14px rgba(0,0,0,.25);cursor:pointer;white-space:nowrap}
 #arBox .arGo svg{width:22px;height:22px}
 #arBox .arNote{font-size:13px;line-height:1.4;color:var(--mute,#5b6b74);padding-top:8px;margin:0}
+#arBox .arPlay{position:absolute;right:12px;top:12px;z-index:2;height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--line,#ccd);background:var(--panel,#fff);color:var(--fg,#111);font:700 13px system-ui,sans-serif;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.15)}
+#arBox .arPlay[hidden]{display:none}
 #arBox .arLoad{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font:600 14px system-ui,sans-serif;color:#33434c;pointer-events:none}
 html.arOn,html.arOn body{overflow:hidden}
 </style>
@@ -944,10 +946,11 @@ function lib(){ if(loading) return loading;
   loading=new Promise(function(ok,no){ var s=document.createElement('script'); s.type='module'; s.src='vendor/model-viewer.min.js'; s.onload=ok; s.onerror=no; document.head.appendChild(s); })
     .then(function(){ return customElements.whenDefined('model-viewer'); });
   return loading; }
-var box=null,mv=null,title,chips,note,load,cur=null;
+var box=null,mv=null,title,chips,note,load,playBtn,cur=null;
 function build(){
   box=document.createElement('div'); box.id='arBox'; box.hidden=true; box.setAttribute('role','dialog'); box.setAttribute('aria-label','3D and AR view');
-  box.innerHTML='<div class="arTop"><h2></h2><button type="button" class="arX">Close</button></div><div class="arChips"></div><div class="arStage"><div class="arLoad">Loading 3D model…</div></div><p class="arNote"></p>';
+  box.innerHTML='<div class="arTop"><h2></h2><button type="button" class="arX">Close</button></div><div class="arChips"></div><div class="arStage"><button type="button" class="arPlay" hidden>Pause</button><div class="arLoad">Loading 3D model…</div></div><p class="arNote"></p>';
+  playBtn=box.querySelector('.arPlay'); playBtn.onclick=function(){ if(!mv) return; if(mv.paused){ mv.play(); playBtn.textContent='Pause'; } else { mv.pause(); playBtn.textContent='Play'; } };
   title=box.querySelector('h2'); chips=box.querySelector('.arChips'); note=box.querySelector('.arNote'); load=box.querySelector('.arLoad');
   box.querySelector('.arX').onclick=close;
   if(keys.length>1) keys.forEach(function(k){ var b=document.createElement('button'); b.type='button'; b.textContent=MODELS[k].short||MODELS[k].title; b.dataset.k=k; b.onclick=function(){ show(k); }; chips.appendChild(b); });
@@ -957,24 +960,25 @@ function build(){
 }
 function makeViewer(){
   mv=document.createElement('model-viewer');
-  var at={'camera-controls':'','auto-rotate':'','auto-rotate-delay':'1500','rotation-per-second':'20deg','touch-action':'pan-y','shadow-intensity':'1','shadow-softness':'0.8','environment-image':'neutral','exposure':'1.05','ar':'','ar-modes':'webxr scene-viewer quick-look','ar-scale':'auto','ar-placement':'floor','interaction-prompt':'auto','camera-orbit':'25deg 72deg auto','min-camera-orbit':'auto auto 5%','max-camera-orbit':'auto auto 300%'};
+  var at={'camera-controls':'','touch-action':'pan-y','shadow-intensity':'1','shadow-softness':'0.8','environment-image':'neutral','exposure':'1.05','ar':'','ar-modes':'webxr scene-viewer quick-look','ar-scale':'auto','ar-placement':'floor','autoplay':'','interaction-prompt':'none','camera-orbit':'25deg 72deg auto','min-camera-orbit':'auto auto 5%','max-camera-orbit':'auto auto 300%'};
   for(var k in at) mv.setAttribute(k,at[k]);
   var go=document.createElement('button'); go.slot='ar-button'; go.className='arGo'; go.type='button'; go.innerHTML=ICON+'<span>View in your space (AR)</span>'; mv.appendChild(go);
-  mv.addEventListener('load',function(){ load.hidden=true; updateNote(); });
+  mv.addEventListener('load',function(){ load.hidden=true; var anim=mv.availableAnimations&&mv.availableAnimations.length>0; playBtn.hidden=!anim; if(anim){ mv.play(); playBtn.textContent='Pause'; } updateNote(); });
   mv.addEventListener('error',function(){ load.hidden=false; load.textContent='Could not load the 3D model. Check your connection and try again.'; });
   mv.addEventListener('ar-status',function(e){ if(e.detail&&e.detail.status==='failed'){ note.textContent='AR could not start on this phone. You can still spin the model 360° here.'; } });
   load.parentNode.appendChild(mv);
 }
 function updateNote(){
-  var m=MODELS[cur]; var base='Drag to spin it 360°, pinch to zoom, two fingers to move. ';
-  if(mv&&mv.canActivateAR) note.textContent=base+'Tap “View in your space” and point your camera at a table or the floor to place the '+(m.what||'model')+' at real size.';
+  var m=MODELS[cur]; var moving=mv&&mv.availableAnimations&&mv.availableAnimations.length>0;
+  var base=(moving?(m.moveText||'It runs through the full '+(m.cycle||'cycle')+'.')+' ':'')+'Drag to spin it 360°, pinch to zoom, two fingers to move. ';
+  if(mv&&mv.canActivateAR) note.textContent=base+'Tap “View in your space” and point your camera at a table or the floor to place the '+(m.what||'model')+' at real size'+(moving?', running':'')+'.';
   else note.textContent=base+'AR placement works on an iPhone or iPad (Safari) or an Android phone with Google Play Services for AR. On this device you get the 360° view.';
 }
 function show(k){
   cur=k; var m=MODELS[k]; title.textContent=m.title+' · 3D / AR';
   Array.prototype.forEach.call(chips.children,function(b){ b.setAttribute('aria-pressed',String(b.dataset.k===k)); });
   load.hidden=false; load.textContent='Loading 3D model…';
-  lib().then(function(){ if(!mv) makeViewer(); mv.setAttribute('alt',m.title+' 3D model'); if(mv.getAttribute('src')!==m.src){ mv.setAttribute('src',m.src); } else { load.hidden=true; updateNote(); } })
+  lib().then(function(){ if(!mv) makeViewer(); mv.setAttribute('alt',m.title+' 3D model'); if(m.ios) mv.setAttribute('ios-src',m.ios); else mv.removeAttribute('ios-src'); if(mv.getAttribute('src')!==m.src){ playBtn.hidden=true; mv.setAttribute('src',m.src); } else { load.hidden=true; updateNote(); } })
        .catch(function(){ load.textContent='Could not load the 3D viewer. Check your connection and try again.'; });
 }
 function open(k){ if(!box) build(); box.hidden=false; document.documentElement.classList.add('arOn'); show(k&&MODELS[k]?k:keys[0]); }
