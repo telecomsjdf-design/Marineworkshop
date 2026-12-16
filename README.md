@@ -37,3 +37,9 @@ Every engine view (4-stroke, 2-stroke, diesel, outboard) and the battery bench h
 ## Sharing test results
 
 The engine quiz, the battery test and the battery fault-finding test each have a share button on their result screen. The links go to `quiz.html`, `battery-test.html` and `fault-test.html`. Each of these pages carries its own WhatsApp/Messages preview image (`og-*.jpg`) and then opens the test.
+
+## Engine tests
+
+- **Quiz:** 41 questions in five topics (4-stroke, 2-stroke, diesel, outboard, safety). Each attempt draws 3 from every topic, 15 in all, with the answers shuffled. The end screen shows the score by topic and reviews every wrong answer. The leaderboard is still out of 15.
+- **Find the fault:** 12 outboard faults. The test draws 5. After each one the screen lists the evidence that points to the cause and flags any of it the student never checked. The result shows cause and repair ticks for each fault and has a share button.
+- **Service order:** 8 jobs (strip the top end, water pump impeller, routine service, fit the propeller, thermostat, gear oil, spark plugs, fuel filter). The test draws 4. Practice has a hint button. The result lists each wrong tap with the step that should have come next, and has a share button.

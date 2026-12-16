@@ -35,6 +35,7 @@ main{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:12px;a
 label{display:grid;grid-template-columns:96px minmax(0,1fr);gap:8px;align-items:center;font-size:13.5px}
 input[type=range]{width:100%;accent-color:var(--accent)}
 .state{display:grid;grid-template-columns:1fr auto;border-bottom:1px solid var(--line);padding-block:3px}
+.okc{color:#1c8a4f}.noc{color:#c0392b}.hint{background:var(--panel2,rgba(47,143,224,.1));border-left:3px solid #2f8fe0;padding:8px 10px;border-radius:6px}
 .mute{color:var(--mute);font-size:13.5px}.ok{color:var(--good)}.no{color:var(--bad)}
 table{border-collapse:collapse;width:100%;font-size:14px}td,th{border-bottom:1px solid var(--line);padding:5px;text-align:left;vertical-align:top}
 .opts{display:flex;flex-direction:column;gap:6px}.opts button{text-align:left}
@@ -966,7 +967,7 @@ function outboard(){
   const bulb=add(fc,new THREE.SphereGeometry(0.1,24,16),fc.m('rubber'),1.42,2.18,0.1); bulb.scale.set(1.5,0.85,0.85); bulb.rotation.z=-0.42;
   [-1,1].forEach(k=>{ const c=add(fc,cyl(0.04,0.04,16),fc.m('steel'),1.42+k*0.15*Math.cos(0.42),2.18-k*0.15*Math.sin(0.42)*-1+0,0.1); c.rotation.z=Math.PI/2-0.42; });
   clamp(fc,1.55,2.07,0.1,0.034);
-  A('Primer bulb','Primer bulb',1.42,2.24,0.2,'F',1); A('Fuel hose','Fuel hose',1.66,1.65,0.08,'F',1);
+  A('Fuel hose and primer bulb','Primer bulb',1.42,2.24,0.2,'F',1); A('Fuel hose','Fuel hose',1.66,1.65,0.08,'F',1);
   // tilt lock lever on the transom clamp
   const tl=part('Tilt lock lever');
   add(tl,rbox(0.07,0.42,0.05,0.016),tl.m('black'),-0.82,2.4,0.45).rotation.z=0.5;
@@ -974,7 +975,7 @@ function outboard(){
   cylZ(tl,0.022,0.12,tl.m('steel'),-0.74,2.2,0.4);
   A('Tilt lock lever','Tilt lock lever',-0.92,2.5,0.5,'D',1);
   /* parts that can be taken off for the teardown tasks */
-  const OFF={'Cowling':[0,1.9],'Spark plugs':[0,0.8],'Timing belt':[-1.4,0.6],'Cylinder head':[1.3,0.4],'Pistons':[1.3,-0.6],'Gearcase':[0,-0.9],'Shift rod':[-1.2,0.3],'Water pump':[1.3,-0.3],'Propeller':[1.4,0],'Oil sump':[-1.4,-0.2],'Oil filter':[1.2,-0.3],'Fuel filter':[-1.3,0.3],'Kill switch':[-1.3,0.8],'Gear shift':[-1.2,-0.3],'Oil drain plug':[-1.2,-0.4],'Oil filler cap':[0,0.9],'Dipstick':[0.9,0.5],'Gear oil plugs':[-1.1,-0.5],'Anode':[0.9,-0.6]};
+  const OFF={'Cowling':[0,1.9],'Spark plugs':[0,0.8],'Timing belt':[-1.4,0.6],'Cylinder head':[1.3,0.4],'Pistons':[1.3,-0.6],'Gearcase':[0,-0.9],'Shift rod':[-1.2,0.3],'Water pump':[1.3,-0.3],'Propeller':[1.4,0],'Oil sump':[-1.4,-0.2],'Oil filter':[1.2,-0.3],'Fuel filter':[-1.3,0.3],'Kill switch':[-1.3,0.8],'Gear shift':[-1.2,-0.3],'Oil drain plug':[-1.2,-0.4],'Oil filler cap':[0,0.9],'Dipstick':[0.9,0.5],'Gear oil plugs':[-1.1,-0.5],'Anode':[0.9,-0.6],'Thermostat':[1.0,0.45],'Fuel hose and primer bulb':[0.9,-0.25]};
   const LINK={'Gearcase':['Gears and clutch','Propeller','Skeg','Anode','Trim tab','Anti-ventilation plate','Water intake'],'Pistons':['Connecting rods']};
   Object.values(parts).forEach(r=>{ r.cur=new THREE.Vector3(); r.tgt=new THREE.Vector3(); });
   anchors.forEach(a=>{ const r=parts[a.key]; if(!r) return; const base=a.live; a.live=()=>{ const p=base?base():a.pos; return p.clone().add(r.cur); }; });
@@ -1090,7 +1091,7 @@ function pose(e,a,two,time){
 /* ---- Camera framing ---- */
 const VIEWS={'4':{x:0,y:1.5,h:5.2,w:3.5,t:0.14},'2':{x:0.55,y:0.95,h:3.7,w:4.4,t:0.14},'D':{x:0.45,y:1.55,h:6.0,w:5.6,t:0.14}};
 const SYS={all:{x:-0.12,y:1.4,h:5.6,w:3.3},P:{x:-0.05,y:3.15,h:1.9,w:2.1},F:{x:0,y:3.06,h:1.9,w:2.2},C:{x:0.15,y:1.85,h:3.9,w:2.5},D:{x:-0.35,y:1.05,h:4.1,w:3.1}};
-const KEY=new Set(['Cowling','Flywheel','Cylinder block','Pistons','Crankshaft','Fuel filter','Water pump','Driveshaft','Gears and clutch','Gearcase','Propeller','Skeg','Tiller handle','Transom clamp','Primer bulb']);
+const KEY=new Set(['Cowling','Flywheel','Cylinder block','Pistons','Crankshaft','Fuel filter','Water pump','Driveshaft','Gears and clutch','Gearcase','Propeller','Skeg','Tiller handle','Transom clamp','Fuel hose and primer bulb']);
 let lgroup='all'; const groupOf=k=>/spark|inject|glow|fuel|leak|carb/i.test(k)?'fuel':/tappet|chain|sprocket|air filter|throttle|port|valve|spring|cam|turbo|intercool|charge|reed|transfer|intake|exhaust/i.test(k)?'air':'eng';
 let sys='all', look='cut', labelsOn=true, picked=[], onPick=null, labelSet=[];
 const isOut=()=>mode==='O'||mode==='F'||mode==='A';
@@ -1334,7 +1335,36 @@ const JOBS=[
   steps:[['Pull the kill switch clip and disconnect the battery','Kill switch','A turning prop can start the engine. Make it impossible first.',['-Kill switch']],
          ['Put the engine in neutral','Gear shift','In neutral the engine is disconnected from the propeller shaft, so the shaft can be turned by hand without turning the engine.',[]],
          ['Slide the thrust washer and propeller onto the shaft','Propeller','The thrust washer goes on first so the prop does not rub the gearcase.',['+Propeller']],
-         ['Tighten the nut and fit the split pin','Propeller','Torque to the manual, then lock the nut so it cannot back off.',[]]]}];
+         ['Tighten the nut and fit the split pin','Propeller','Torque to the manual, then lock the nut so it cannot back off.',[]]]},
+ {title:'Replace the thermostat', intro:'The engine runs hot with a weak tell-tale stream, and the impeller is new. Put the steps for changing the thermostat in order.',
+  steps:[['Pull the kill switch clip and let the engine cool','Kill switch','Safety first, and the cooling system can be hot and under pressure.',['-Kill switch']],
+         ['Remove the cowling','Cowling','The thermostat housing is on the cylinder head, under the cover.',['-Cowling']],
+         ['Unbolt the thermostat cover and lift out the old thermostat','Thermostat','Note which way round it sits before you take it out.',['-Thermostat']],
+         ['Test the old thermostat in hot water','Thermostat','A good one opens at its rated temperature. One that stays shut confirms the fault.',[]],
+         ['Fit the new thermostat with a new gasket and refit the cover','Thermostat','Fit it the right way round and tighten the cover bolts evenly.',['+Thermostat']],
+         ['Refit the cowling, run in water and check the tell-tale','Tell-tale','A steady stream and normal temperature prove the repair.',['+Cowling','+Kill switch']]]},
+ {title:'Change the gear oil', intro:'Gear oil is changed at every service, and any time it looks milky. Put the steps in order.',
+  steps:[['Pull the kill switch clip','Kill switch','Safety first.',['-Kill switch']],
+         ['Lower the engine so it stands upright and lock it','Tilt lock lever','Upright, the oil drains fully and fills to the correct level.',[]],
+         ['Remove the lower drain plug, then the upper vent plug','Gear oil plugs','Opening the vent lets the oil run out freely into the pan.',['-Gear oil plugs','!gear']],
+         ['Check the old oil and the drain plug magnet','Gear oil plugs','Milky oil means water is getting in. Metal paste on the magnet means gear wear.',[]],
+         ['Pump new gear oil in at the lower hole until it comes out of the upper hole','Gear oil plugs','Filling from the bottom pushes all the air out of the top.',[]],
+         ['Fit the upper plug first, then the lower plug, with new washers','Gear oil plugs','Upper first, so the oil cannot run out while you swap the pump for the lower plug.',['+Gear oil plugs']]]},
+ {title:'Replace the spark plugs', intro:'Fit new spark plugs at the service interval. Put the steps in order.',
+  steps:[['Pull the kill switch clip and let the engine cool','Kill switch','Safety first, and plug threads in a hot aluminium head damage easily.',['-Kill switch']],
+         ['Remove the cowling','Cowling','The plugs are under the cover.',['-Cowling']],
+         ['Pull the plug caps off by the boot, not the lead','Ignition coils','Pulling the lead can break the connection inside the cap.',[]],
+         ['Unscrew the old plugs and read their colour','Spark plugs','Light tan is healthy. Black and wet, or white and blistered, points to another fault.',['-Spark plugs']],
+         ['Gap the new plugs, start them by hand and torque them','Spark plugs','Use the plug type and gap in the manual. Starting by hand stops cross-threading.',['+Spark plugs']],
+         ['Refit the caps firmly and put the cowling back on','Cowling','Each cap must click on fully or the cylinder can misfire.',['+Cowling','+Kill switch']]]},
+ {title:'Replace the fuel filter', intro:'Fit a new fuel filter. Put the steps in order.',
+  steps:[['Pull the kill switch clip, keep sparks and flames away','Kill switch','Fuel vapour lights very easily.',['-Kill switch']],
+         ['Disconnect the fuel hose from the engine','Fuel hose and primer bulb','This stops fuel flowing from the tank while the filter is off.',['-Fuel hose and primer bulb']],
+         ['Remove the cowling','Cowling','The filter is under the cover.',['-Cowling']],
+         ['Remove the old filter over a rag and fit the new one','Fuel filter','Check the flow arrow points towards the engine.',['-Fuel filter']],
+         ['Reconnect the hose and squeeze the primer bulb until firm','Fuel hose and primer bulb','Priming fills the new filter. Check every joint for leaks as it fills.',['+Fuel hose and primer bulb','+Fuel filter']],
+         ['Refit the cowling, start and check again for leaks','Cowling','Leaks often show only under pressure, with the engine running.',['+Cowling','+Kill switch']]]}];
+const SVC_TEST=4;   // jobs drawn for each graded test
 let asm=null;
 const doAct=(a,instant)=>{ if(!out) return; const c=a[0], n=a.slice(1); if(c==='!') out.fx(n,instant); else out.detach(n,c==='-'); };
 const stage=(j,s)=>{ if(!out) return; out.restoreAll(); (j.start||[]).forEach(a=>doAct(a,true)); s.done.forEach(i=>(j.steps[i][3]||[]).forEach(a=>doAct(a,true))); };
@@ -1342,13 +1372,13 @@ const canTake=(j,s,i)=>{ const first=Math.min(...j.steps.map((_,k)=>k).filter(k=
 function assemblyPanel(){
   const P=$('panel'); live=null; if(asm&&asm.cur) asm.cur.staged=false; $('badge').textContent='Service order'; pick(null);
   const button=(text,fn)=>{ const b=el('button',text); b.type='button'; b.onclick=fn; return b; };
-  const fresh=j=>({order:shuffle(j.steps.map((x,i)=>i)), done:[], bad:0, msg:''});
+  const fresh=j=>({order:shuffle(j.steps.map((x,i)=>i)), done:[], bad:0, msg:'', mist:[], hint:''});
   const marks=s=>Math.max(0,10-2*s.bad);
   function menu(){
     P.innerHTML=''; rmPop(); setSlow(false); if(out) out.restoreAll(); focusOn(null); if(asm&&asm.cur) asm.cur.staged=false;
     P.append(el('h2','Service order'), el('p','Tap the steps in the order you would do them. A right step locks in and lights up its part on the model. A wrong step costs marks.'),
-      el('p',`<b>Test:</b> ${JOBS.length} jobs, 10 marks each, minus 2 for every wrong tap. Reasons are shown at the end.`));
-    P.append(button(asm&&asm.i<JOBS.length?'Resume test':'Start graded test',()=>{ if(!asm||asm.i>=JOBS.length) asm={i:0,scores:[],cur:null,log:[]}; testStep(); }));
+      el('p',`<b>Test:</b> ${SVC_TEST} random jobs, 10 marks each, minus 2 for every wrong tap. Reasons and your mistakes are shown at the end. In practice you can ask for a hint.`));
+    P.append(button(asm&&asm.i<asm.list.length?'Resume test':'Start graded test',()=>{ if(!asm||asm.i>=asm.list.length) asm={i:0,scores:[],cur:null,log:[],list:shuffle(JOBS.map((_,k)=>k)).slice(0,SVC_TEST)}; testStep(); }));
     P.append(el('h3','Practice one job, or watch it done'));
     const box=el('div',null,'opts');
     JOBS.forEach(j=>{ const r=el('div',null,'row'); const b=button(j.title,()=>run(j,fresh(j),false,menu)); b.style.flex='1 1 0'; b.style.textAlign='left'; r.append(b,button('▶ Watch',()=>watch(j))); box.append(r); });
@@ -1395,15 +1425,15 @@ function assemblyPanel(){
     sched(next,500);
   }
   function testStep(){
-    if(asm.i>=JOBS.length) return result();
-    const j=JOBS[asm.i]; asm.cur=asm.cur||fresh(j);
-    run(j,asm.cur,true,()=>{ asm.scores.push([j.title,marks(asm.cur)]); asm.log.push([j,asm.cur.bad]); asm.i++; asm.cur=null; testStep(); });
+    if(asm.i>=asm.list.length) return result();
+    const j=JOBS[asm.list[asm.i]]; asm.cur=asm.cur||fresh(j);
+    run(j,asm.cur,true,()=>{ asm.scores.push([j.title,marks(asm.cur)]); asm.log.push([j,asm.cur.bad,asm.cur.mist||[]]); asm.i++; asm.cur=null; testStep(); });
   }
   function run(j,s,graded,next){
     P.innerHTML=''; rmPop(); setSlow(false);
     if(!s.staged){ stage(j,s); s.staged=true; }
     const redraw=()=>run(j,s,graded,next), finished=s.done.length===j.steps.length;
-    P.append(el('p',graded?`Test job ${asm.i+1} of ${JOBS.length}`:'Practice','mute'), el('h2',j.title), el('p',j.intro), el('p',j.note||'','mute'));
+    P.append(el('p',graded?`Test job ${asm.i+1} of ${asm.list.length}`:'Practice','mute'), el('h2',j.title), el('p',j.intro), el('p',j.note||'','mute'));
     P.append(el('h3','Your order'));
     if(s.done.length) P.append(el('ol',s.done.map(i=>`<li><b>${j.steps[i][1]}.</b> ${j.steps[i][0]}${graded?'':`<br><span class="mute">${j.steps[i][2]}</span>`}</li>`).join('')));
     else P.append(el('p','Nothing yet. Choose the first step.','mute'));
@@ -1412,23 +1442,31 @@ function assemblyPanel(){
       P.append(el('h3','Steps left'));
       const box=el('div',null,'opts');
       s.order.filter(i=>!s.done.includes(i)).forEach(i=>box.append(button(j.steps[i][0],()=>{
-        if(canTake(j,s,i)){ s.done.push(i); s.msg=''; (j.steps[i][3]||[]).forEach(a=>doAct(a,false)); redraw(); pick(j.steps[i][1]); focusOn(j.steps[i][1]); }
-        else { s.bad++; s.msg=graded?'Not that one. Something must be done before it. -2 marks.':'Not yet. Something must be done before that step. -2 marks.'; redraw(); }
+        if(canTake(j,s,i)){ s.done.push(i); s.msg=''; s.hint=''; (j.steps[i][3]||[]).forEach(a=>doAct(a,false)); redraw(); pick(j.steps[i][1]); focusOn(j.steps[i][1]); }
+        else { s.bad++; const need=j.steps.map((_,k)=>k).filter(k=>!s.done.includes(k)&&canTake(j,s,k)); s.mist.push([j.steps[i][0],need.map(k=>j.steps[k][0]).join(' / ')]); s.hint=''; s.msg=graded?'Not that one. Something must be done before it. -2 marks.':'Not yet. Something must be done before that step. -2 marks.'; redraw(); }
       })));
-      P.append(box); return;
+      P.append(box);
+      if(!graded){ if(s.hint) P.append(el('p',s.hint,'hint'));
+        else P.append(button('Hint',()=>{ const nx=j.steps.map((_,k)=>k).find(k=>!s.done.includes(k)&&canTake(j,s,k)); s.hint='Think about this: '+j.steps[nx][2]; redraw(); })); }
+      return;
     }
     P.append(el('p',`<b>${marks(s)} / 10</b> with ${s.bad} wrong tap${s.bad===1?'':'s'}`,marks(s)>=8?'ok':'no'));
     if(!graded) P.append(button('Put it back together',()=>{ if(out) out.restoreAll(); focusOn(null); }));
-    P.append(button(graded?(asm.i+1<JOBS.length?'Next job':'See result'):'Back to job list',next));
+    P.append(button(graded?(asm.i+1<asm.list.length?'Next job':'See result'):'Back to job list',next));
   }
   function result(){
     P.innerHTML=''; if(out) out.restoreAll(); focusOn(null);
-    const total=asm.scores.reduce((a,x)=>a+x[1],0), max=JOBS.length*10, pct=Math.round(total/max*100);
+    const total=asm.scores.reduce((a,x)=>a+x[1],0), max=asm.list.length*10, pct=Math.round(total/max*100);
     P.append(el('h2',`Result: ${total} / ${max} (${pct}%)`));
     const text=['Outboard service order',...asm.scores.map(x=>`${x[0]}: ${x[1]}/10`),`Total: ${total}/${max}`].join('\n');
     const pre=el('pre'); pre.textContent=text; P.append(pre);
     P.append(el('h3','Correct orders'));
-    asm.log.forEach(([j])=>P.append(el('h3',j.title),el('ol',j.steps.map(x=>`<li>${x[0]}${x[4]?' [any order in this group]':''}<br><span class="mute">${x[2]}</span></li>`).join(''))));
+    asm.log.forEach(([j,bad,mist])=>{ P.append(el('h3',j.title));
+      if(mist.length) P.append(el('div','<b>Your mistakes</b><ul>'+mist.map(([tried,need])=>`<li>You chose “${tried}” too early. Next was: ${need}</li>`).join('')+'</ul>','hint'));
+      P.append(el('ol',j.steps.map(x=>`<li>${x[0]}${x[4]?' [any order in this group]':''}<br><span class="mute">${x[2]}</span></li>`).join(''))); });
+    const shareS=button('Share my score',()=>{ const url=location.origin+location.pathname+'#service'; const tx=`I scored ${total}/${max} on the Marine Workshop outboard service-order test. Can you beat me?`;
+      if(navigator.share) return navigator.share({title:'Marine Workshop virtual lab',text:tx,url}).catch(()=>{}); navigator.clipboard&&navigator.clipboard.writeText(tx+' '+url).then(()=>shareS.textContent='Link copied',()=>{}); });
+    P.append(shareS);
     P.append(button('Back to start',()=>{ asm=null; menu(); }));
   }
   menu();
@@ -1467,7 +1505,23 @@ const FAULTS=[
  {title:'Milky gear oil', symptom:'At a routine service the gear oil drains out creamy and light coloured.',
   checks:[['Inspect the drained gear oil','Milky, which means water is mixed in.','Gearcase',1],['Look behind the propeller','Fishing line is wound tight round the shaft and the seal is cut.','Propeller',1],['Check the fuel filter bowl','Clean fuel.','Fuel filter'],['Look at the tell-tale','Strong stream.','Water tube and tell-tale'],['Remove and inspect the spark plugs','All look normal.','Spark plugs']],
   cause:['Water entering past a damaged seal','Too much oil in the fuel','Worn spark plugs'], fix:['Replace the seal, pressure test the gearcase and refill with fresh gear oil','Just top up the oil','Use thicker grease on the propeller'],
-  steps:['Remove the lanyard and the propeller.','Remove the fishing line.','Replace the damaged seals and drain screw washers.','Pressure or vacuum test as the manual describes.','Fill from the bottom hole until oil comes out the top, then fit both screws.']}
+  steps:['Remove the lanyard and the propeller.','Remove the fishing line.','Replace the damaged seals and drain screw washers.','Pressure or vacuum test as the manual describes.','Fill from the bottom hole until oil comes out the top, then fit both screws.']},
+ {title:'Overheats with a new impeller', symptom:'The overheat alarm sounds after 15 minutes of running. The water pump impeller was replaced last month and the tell-tale stream is weak and very hot.',
+  checks:[['Look at the tell-tale','A weak, hot dribble.','Water tube and tell-tale'],['Check the water intake screen','The screen is clear.','Water intake'],['Remove the thermostat and test it in a pan of hot water','It stays shut, even in hot water.','Thermostat',1],['Check the service record for the impeller','Replaced last month, correct part.','Water pump'],['Test for spark with a spark tester','Good spark.','Spark plugs and coils']],
+  cause:['Thermostat stuck closed','Worn water pump impeller','Fouled spark plug'], fix:['Fit a new thermostat and gasket, then confirm a steady tell-tale stream','Run the engine without a thermostat','Only use the engine at idle'],
+  steps:['Stop the engine and let it cool before opening the cooling system.','Unbolt the thermostat cover and remove the old thermostat.','Clean the seat and fit the new thermostat the right way round with a new gasket.','Refit the cover and tighten evenly.','Run in water and check for a steady stream and normal temperature.']},
+ {title:'Alarm after running through rubbish', symptom:'Crossing a harbour full of floating rubbish, the overheat alarm sounds and the tell-tale stream fades away.',
+  checks:[['Tilt the engine up and look at the water intake on the gearcase','A plastic bag is stuck over the intake screen.','Water intake',1],['Look at the tell-tale','The stream has almost stopped.','Water tube and tell-tale'],['Test for spark with a spark tester','Good spark.','Spark plugs and coils'],['Check the fuel filter bowl','Clean fuel.','Fuel filter'],['Inspect the propeller','No damage.','Propeller']],
+  cause:['Blocked water intake','Thermostat stuck closed','Water in the fuel'], fix:['Stop, tilt up, clear the intake, then check for a strong stream before carrying on','Keep running at full speed to blow it clear','Disconnect the overheat alarm'],
+  steps:['Throttle back and stop the engine at once.','Remove the lanyard and tilt the engine up.','Pull the bag or weed off the intake screen.','Lower the engine, start it and watch for a strong tell-tale stream.','If the stream stays weak, the impeller may be damaged: inspect it before running again.']},
+ {title:'Primer bulb will not firm up', symptom:'You squeeze the primer bulb again and again but it never gets firm, and the engine will not start.',
+  checks:[['Squeeze the primer bulb and listen at the engine connector','It stays soft and you hear air hissing at the connector.','Fuel hose and primer bulb',1],['Inspect the fuel connector O-ring','The O-ring is cracked and flattened.','Fuel hose and primer bulb',1],['Check the tank vent','Open.','Fuel system'],['Check the fuel filter bowl','Nearly empty, no water.','Fuel system'],['Test for spark with a spark tester','Good spark.','Spark plugs and coils']],
+  cause:['Air leak at the fuel connector','Blocked fuel filter','Fouled spark plug'], fix:['Replace the connector O-ring (or the bulb if it leaks), reconnect and prime until firm','Squeeze the bulb harder','Wrap the connector in tape'],
+  steps:['Stop and keep sparks and flames away.','Disconnect the fuel hose at the engine.','Replace the O-ring in the connector, or the whole connector or bulb if it is cracked.','Reconnect firmly and squeeze the bulb until it is hard.','Check every joint for leaks, then start.']},
+ {title:'Propeller races in turns', symptom:'On a new boat, the engine revs up and the boat slows whenever it turns or hits a wave. The propeller is new.',
+  checks:[['Look at how high the engine sits on the transom','The anti-ventilation plate is well above the bottom of the hull.','Anti-ventilation plate',1],['Inspect the propeller','New, no damage, hub firm.','Propeller'],['Check the trim setting','Trimmed fully out.','Transom clamp'],['Check the fuel filter bowl','Clean fuel.','Fuel filter'],['Test for spark with a spark tester','Good spark.','Spark plugs and coils']],
+  cause:['Engine mounted too high, so the propeller draws in air','Spun propeller hub','Fuel tank vent closed'], fix:['Lower the engine so the plate is level with or just below the hull bottom, and trim in for turns','Fit a larger propeller','Only run at full throttle'],
+  steps:['Remove the lanyard and support the engine.','Loosen the transom clamp screws.','Lower the engine one mounting step, so the anti-ventilation plate is level with or just below the hull bottom.','Tighten the clamps and fit the safety bolts or rope.','Sea trial: trim in for turns and check the propeller no longer races.']}
 ];
 const TEST_SIZE=5;
 let faultTest=null;
@@ -1494,7 +1548,7 @@ function faultPanel(){
     if(t.i>=TEST_SIZE) return result();
     const f=FAULTS[t.list[t.i]];
     t.cur=t.cur||fresh(f);
-    run(f,t.cur,true,()=>{ t.scores.push([f.title,marks(t.cur)]); t.i++; t.cur=null; testStep(); });
+    run(f,t.cur,true,()=>{ const c=t.cur; t.scores.push([f.title,marks(c),c.cause===0,c.fix===0,c.done.length,c.evidence]); t.i++; t.cur=null; testStep(); });
   }
   function run(f,s,graded,next){
     P.innerHTML='';
@@ -1523,6 +1577,8 @@ function faultPanel(){
     if(s.cause!==null) choose('3. Repair',f.fix,s.order.b,'fix');
     if(!answered) return;
     if(graded) P.append(el('p',`<b>${marks(s)} / 10</b>${s.cause===0&&!s.evidence?' (no evidence found before naming the cause)':''}`, marks(s)>=8?'ok':'no'));
+    const key=f.checks.filter(c=>c[3]);
+    P.append(el('h3','The evidence that points to it'), el('ul',key.map(c=>`<li><b>${c[0]}:</b> ${c[1]}${s.done.includes(f.checks.indexOf(c))?'':' <span class="mute">(you did not check this)</span>'}</li>`).join('')));
     P.append(el('h3','Correct repair'), el('ol',f.steps.map(x=>`<li>${x}</li>`).join('')));
     P.append(button(graded?(faultTest.i+1<TEST_SIZE?'Next fault':'See result'):'Back to fault list',next));
   }
@@ -1532,35 +1588,67 @@ function faultPanel(){
     P.append(el('h2',`Result: ${total} / ${max} (${pct}%)`));
     const text=['Outboard fault finding',...faultTest.scores.map(x=>`${x[0]}: ${x[1]}/10`),`Total: ${total}/${max}`].join('\n');
     const pre=el('pre'); pre.textContent=text;
+    const tick=v=>v?'<b class="okc">✓</b>':'<b class="noc">✗</b>';
+    P.append(el('div',faultTest.scores.map(x=>`<div class="state"><span>${x[0]}<br><small class="mute">${x[4]} check${x[4]===1?'':'s'}${x[2]&&!x[5]?', no evidence first':''}</small></span><b>${tick(x[2])} cause ${tick(x[3])} repair · ${x[1]}/10</b></div>`).join(''),'states'));
+    const shareF=button('Share my score',()=>{ const url=location.origin+location.pathname+'#fault'; const tx=`I scored ${total}/${max} on the Marine Workshop outboard fault-finding test. Can you beat me?`;
+      if(navigator.share) return navigator.share({title:'Marine Workshop virtual lab',text:tx,url}).catch(()=>{}); navigator.clipboard&&navigator.clipboard.writeText(tx+' '+url).then(()=>shareF.textContent='Link copied',()=>{}); });
     const copy=button('Copy result',()=>{ const fail=()=>{ const r=document.createRange(); r.selectNodeContents(pre); getSelection().removeAllRanges(); getSelection().addRange(r); }; navigator.clipboard?navigator.clipboard.writeText(text).then(()=>copy.textContent='Copied',fail):fail(); });
-    P.append(pre, copy, button('Back to fault list',()=>{ faultTest=null; menu(); }), el('p','Show or send this to your instructor.','mute'));
+    P.append(pre, copy, shareF, button('Back to fault list',()=>{ faultTest=null; menu(); }), el('p','Show or send this to your instructor.','mute'));
   }
   if(faultTest&&faultTest.i<TEST_SIZE&&faultTest.cur) testStep(); else menu();
 }
 
 const QUIZ=[
- ['How many crankshaft turns make one full 4-stroke cycle?',['1','2','4'],1,'Four strokes take two full turns, so each cylinder fires once every two turns.'],
- ['Which is the correct 4-stroke order?',['Intake, compression, power, exhaust','Intake, power, compression, exhaust','Compression, intake, exhaust, power'],0,'Suck, squeeze, bang, blow.'],
- ['During the compression stroke of a 4-stroke, the valves are…',['both open','both closed','intake open only'],1,'Closed valves trap the mixture so it can be squeezed.'],
- ['What usually controls gas flow in a simple 2-stroke cylinder?',['A camshaft','Ports covered and uncovered by the piston','The propeller'],1,'The piston opens and closes the ports.'],
- ['How is a 2-stroke engine lubricated?',['Oil in a separate sump only','Cooling water','Oil mixed with the fuel or injected'],2,'The oil travels with the mixture through the crankcase.'],
- ['No water comes from the tell-tale while running. What should you do?',['Stop the engine and find the fault','Increase speed','Carry on, it is normal'],0,'The engine may not be cooling and can overheat.'],
- ['What does the thermostat do?',['Pumps the cooling water','Keeps the engine at its working temperature by controlling the cooling water flow','Measures the oil level'],1,'It stays closed while the engine is cold so it warms up quickly, then opens to let cooling water flow.'],
- ['Where is the water pump on a typical outboard?',['Inside the cowling on the flywheel','At the top of the gearcase, driven by the driveshaft','On the propeller'],1,'The impeller sits at the top of the gearcase and is turned by the driveshaft.'],
- ['What is the anode (zinc) for?',['It gives extra power','It filters the fuel','It corrodes instead of the gearcase'],2,'It is sacrificial: it wears away first so the metal parts last longer.'],
- ['What does the kill switch lanyard do?',['Stops the engine if the operator moves away from the controls','Raises the engine out of the water','Chokes the engine for starting'],0,'Pulling the clip cuts the ignition. Always clip it to yourself.'],
- ['Which part carries power from the crankshaft down to the gearcase?',['The tell-tale','The driveshaft','The thermostat'],1,'The driveshaft runs down the midsection to the gears.'],
- ['The gear oil drains out milky. What does this tell you?',['The oil is new','The engine is overheating','Water is getting into the gearcase'],2,'Water mixes with the oil. Find and replace the damaged seal.'],
- ['What should you do before working near the propeller?',['Take off the kill switch clip and disconnect the battery','Run the engine in gear to warm it up','Remove the cowling first'],0,'Make it impossible for the engine to start before touching the propeller.'],
- ['What lights the fuel in a diesel engine?',['A spark plug','The heat of the compressed air','The glow plug, all the time'],1,'Squeezing the air heats it above the fuel\'s ignition point. Glow plugs only help a cold start.'],
- ['What does a diesel engine draw in on its intake stroke?',['Air only','Air and fuel mixed','Fuel only'],0,'Fuel is injected near the top of the compression stroke, so only air comes in.']];
+ ['How many crankshaft turns make one full 4-stroke cycle?',['1','2','4'],1,'Four strokes take two full turns, so each cylinder fires once every two turns.','4-stroke'],
+ ['Which is the correct 4-stroke order?',['Intake, compression, power, exhaust','Intake, power, compression, exhaust','Compression, intake, exhaust, power'],0,'Suck, squeeze, bang, blow.','4-stroke'],
+ ['During the compression stroke of a 4-stroke, the valves are…',['both open','both closed','intake open only'],1,'Closed valves trap the mixture so it can be squeezed.','4-stroke'],
+ ['What usually controls gas flow in a simple 2-stroke cylinder?',['A camshaft','Ports covered and uncovered by the piston','The propeller'],1,'The piston opens and closes the ports.','2-stroke'],
+ ['How is a 2-stroke engine lubricated?',['Oil in a separate sump only','Cooling water','Oil mixed with the fuel or injected'],2,'The oil travels with the mixture through the crankcase.','2-stroke'],
+ ['No water comes from the tell-tale while running. What should you do?',['Stop the engine and find the fault','Increase speed','Carry on, it is normal'],0,'The engine may not be cooling and can overheat.','Outboard'],
+ ['What does the thermostat do?',['Pumps the cooling water','Keeps the engine at its working temperature by controlling the cooling water flow','Measures the oil level'],1,'It stays closed while the engine is cold so it warms up quickly, then opens to let cooling water flow.','Outboard'],
+ ['Where is the water pump on a typical outboard?',['Inside the cowling on the flywheel','At the top of the gearcase, driven by the driveshaft','On the propeller'],1,'The impeller sits at the top of the gearcase and is turned by the driveshaft.','Outboard'],
+ ['What is the anode (zinc) for?',['It gives extra power','It filters the fuel','It corrodes instead of the gearcase'],2,'It is sacrificial: it wears away first so the metal parts last longer.','Outboard'],
+ ['What does the kill switch lanyard do?',['Stops the engine if the operator moves away from the controls','Raises the engine out of the water','Chokes the engine for starting'],0,'Pulling the clip cuts the ignition. Always clip it to yourself.','Safety'],
+ ['Which part carries power from the crankshaft down to the gearcase?',['The tell-tale','The driveshaft','The thermostat'],1,'The driveshaft runs down the midsection to the gears.','Outboard'],
+ ['The gear oil drains out milky. What does this tell you?',['The oil is new','The engine is overheating','Water is getting into the gearcase'],2,'Water mixes with the oil. Find and replace the damaged seal.','Outboard'],
+ ['What should you do before working near the propeller?',['Take off the kill switch clip and disconnect the battery','Run the engine in gear to warm it up','Remove the cowling first'],0,'Make it impossible for the engine to start before touching the propeller.','Safety'],
+ ['What lights the fuel in a diesel engine?',['A spark plug','The heat of the compressed air','The glow plug, all the time'],1,'Squeezing the air heats it above the fuel\'s ignition point. Glow plugs only help a cold start.','Diesel'],
+ ['What does a diesel engine draw in on its intake stroke?',['Air only','Air and fuel mixed','Fuel only'],0,'Fuel is injected near the top of the compression stroke, so only air comes in.','Diesel'],
+ ['At what speed does the camshaft turn compared with the crankshaft in a 4-stroke?',['Half crank speed','The same speed','Twice crank speed'],0,'Each valve opens once every two crank turns, so the cam sprocket has twice the teeth of the crank sprocket.','4-stroke'],
+ ['What closes a valve after the cam lobe has pushed it open?',['The valve spring','Cylinder pressure only','The timing chain'],0,'The spring pulls the valve back onto its seat as the lobe turns away.','4-stroke'],
+ ['In a direct-acting overhead cam engine, what sits between the cam lobe and the valve?',['A bucket tappet','A reed valve','A glow plug'],0,'The lobe presses on the bucket, and the bucket pushes the valve stem.','4-stroke'],
+ ['What is the job of a valve guide?',['Keeps the valve stem in line so the valve seats squarely','Guides fuel into the cylinder','Holds the spark plug'],0,'A worn guide lets the valve wobble, burn oil and seal badly.','4-stroke'],
+ ['On the exhaust stroke of a 4-stroke, which valve is open?',['The exhaust valve','The intake valve','Neither'],0,'The piston rises and pushes the burnt gas out through the open exhaust valve.','4-stroke'],
+ ['What does the timing chain or belt do?',['Keeps the camshaft in step with the crankshaft','Drives the propeller','Charges the battery'],0,'If it slips or breaks the valves open at the wrong time, and in many engines they can hit the pistons.','4-stroke'],
+ ['What does the throttle body control on a petrol engine?',['How much air goes into the engine','The spark timing','The oil pressure'],0,'Opening the butterfly lets in more air, and the fuel system adds fuel to match.','4-stroke'],
+ ['What do the piston rings do?',['Seal the gas above the piston and scrape oil off the cylinder wall','Hold the piston on the rod','Cool the spark plug'],0,'Worn rings give low compression, blow-by and oil burning.','4-stroke'],
+ ['In a 2-stroke, where does the fresh mixture go before it enters the cylinder?',['Into the crankcase, then up the transfer port','Straight through an intake valve','Into the exhaust pipe'],0,'The piston underside squeezes it in the crankcase, then the transfer port lets it into the cylinder.','2-stroke'],
+ ['What does a 2-stroke reed valve do?',['Lets mixture into the crankcase but stops it blowing back out','Opens the exhaust port','Times the spark'],0,'The thin reeds open when crankcase pressure is low and snap shut when it rises.','2-stroke'],
+ ['Why do many 2-stroke cranks use full-circle webs?',['They keep the crankcase volume small, so the mixture is squeezed harder before it moves up','They make the engine lighter','They replace the piston rings'],0,'A smaller crankcase gives better primary compression and stronger scavenging.','2-stroke'],
+ ['How many power strokes does a single-cylinder 2-stroke make per crankshaft turn?',['One','Half of one','Two'],0,'Every downstroke is a power stroke, so it fires once per turn.','2-stroke'],
+ ['What stops 2-stroke piston rings turning and catching in the ports?',['A small locating pin in each ring groove','The wrist pin','The reed valve'],0,'If a ring end swings into a port it can snag and break.','2-stroke'],
+ ['As a 2-stroke piston moves down on the power stroke, which port opens first?',['The exhaust port','The transfer port','Both together'],0,'Exhaust opens first so the pressure drops before the fresh mixture is let in.','2-stroke'],
+ ['What spins a turbocharger\'s compressor?',['Exhaust gas flowing through the turbine','A belt from the crankshaft','An electric motor'],0,'The turbine and compressor share one shaft. Exhaust energy that would be wasted drives it.','Diesel'],
+ ['Why is an intercooler fitted after the turbocharger?',['Cooler air is denser, so more air fits in the cylinder','To heat the fuel','To cool the exhaust'],0,'Compressing air heats it. Cooling it again packs more oxygen into each cylinder.','Diesel'],
+ ['What is the leak-off line on a diesel injector for?',['It returns surplus fuel from the injector to the fuel system','It drains the sump','It vents the crankcase'],0,'A little fuel leaks past the injector needle by design to cool and lubricate it.','Diesel'],
+ ['Why must water be drained from a diesel fuel filter\'s water trap?',['Water damages the injection pump and injectors','It makes the fuel burn hotter','The engine needs it for cooling'],0,'The pump and injectors are built to very fine clearances and rely on fuel for lubrication.','Diesel'],
+ ['What is the bowl in a diesel piston crown for?',['It shapes the space where the injected fuel burns','It holds oil','It only saves weight'],0,'The spray is aimed into the bowl so it mixes with the hot air and burns well.','Diesel'],
+ ['Compared with a petrol engine, a diesel compresses the air…',['Much more','About the same','Less'],0,'The high compression makes the air hot enough to light the fuel without a spark.','Diesel'],
+ ['What does the primer bulb do?',['Pumps fuel from the tank to fill the engine fuel system before starting','Measures the oil','Cools the fuel'],0,'Squeeze it until it is firm. A bulb that stays soft points to an air leak.','Outboard'],
+ ['Where should the anti-ventilation plate sit on a correctly mounted outboard?',['About level with, or just below, the bottom of the hull','Well above the hull bottom','Right at the waterline'],0,'Mounted too high, the propeller draws in air and races in turns.','Outboard'],
+ ['Why do you fill gear oil from the lower hole?',['Oil fills from the bottom up and pushes the air out of the top hole','It is quicker','So water can escape'],0,'Fill until oil comes out of the upper hole, then fit the upper plug first.','Outboard'],
+ ['What does the flywheel do on an outboard?',['Smooths the turning, its magnets help make spark and charge, and the starter turns its teeth','Pumps cooling water','Drives the propeller directly'],0,'It sits on top of the crankshaft under the cowling.','Outboard'],
+ ['Before draining fuel or water from a fuel filter you should…',['Stop the engine and keep sparks and flames well away','Run the engine so it stays warm','Use a lighter to see better'],0,'Fuel vapour lights very easily.','Safety'],
+ ['What should you do with old oil and fuel after a service?',['Collect it and take it to an approved disposal point','Pour it overboard','Mix it into the fuel tank'],0,'Used oil and fuel pollute the water and are hazardous waste.','Safety']];
+const QUIZ_N=15;   // questions drawn for each attempt (the leaderboard is out of 15)
+const QUIZ_TOPICS=['4-stroke','2-stroke','Diesel','Outboard','Safety'];
 /* ---- Leaderboard: shared (Gun mesh or Supabase) with a local copy on this device ---- */
 const Board=(()=>{
   const CFG=Object.assign({supabaseUrl:'',supabaseKey:'',peers:[]},window.BOARD_CFG||{});
   const ROLES=['Engineer','Technician'], LOCAL='mw-board-local', NS='mw-virtual-lab-v1';
   const clean=n=>String(n||'').replace(/[<>&"'`]/g,'').replace(/\s+/g,' ').trim().slice(0,18);
   const num=(v,lo,hi)=>{ v=Math.round(+v); return isFinite(v)&&v>=lo&&v<=hi?v:null; };
-  const good=r=>r&&ROLES.includes(r.role)&&clean(r.name)&&num(r.score,0,QUIZ.length)!==null&&num(r.secs,QUIZ.length*2,7200)!==null;
+  const good=r=>r&&ROLES.includes(r.role)&&clean(r.name)&&num(r.score,0,QUIZ_N)!==null&&num(r.secs,QUIZ_N*2,7200)!==null;
   const rank=(a,b)=>b.score-a.score||a.secs-b.secs||a.at-b.at;
   const top=(list,role,n=5)=>{ const best=new Map(); list.filter(r=>good(r)&&r.role===role).forEach(r=>{ const k=r.id||r.name; const o=best.get(k); if(!o||rank(r,o)<0) best.set(k,r); }); return [...best.values()].sort(rank).slice(0,n); };
   const get=(k,d)=>{ try{ return JSON.parse(localStorage.getItem(k))??d; }catch(e){ return d; } };
@@ -1601,8 +1689,10 @@ const Board=(()=>{
 
 function quizPanel(){
   const P=$('panel'); live=null; $('badge').textContent='Quiz';
-  let i=0, score=0, t0=Date.now(), secs=0, me=null;
-  const N=QUIZ.length, qs=new URLSearchParams(location.search);
+  // each attempt draws 3 questions from every topic, in random order, with the answers shuffled
+  const draw=()=>shuffle(QUIZ_TOPICS.flatMap(tp=>shuffle(QUIZ.filter(x=>x[4]===tp)).slice(0,3))).slice(0,QUIZ_N).map(([q,o,r,why,topic])=>{ const ord=shuffle(o.map((_,k)=>k)); return {q,opts:ord.map(k=>o[k]),right:ord.indexOf(r),why,topic}; });
+  let i=0, score=0, t0=Date.now(), secs=0, me=null, set=draw(), ans=[];
+  const N=QUIZ_N, qs=new URLSearchParams(location.search);
   const beat=(()=>{ const b=Math.round(+qs.get('beat')); return qs.has('beat')&&b>=0&&b<=N?{s:b,who:Board.clean(qs.get('from'))}:null; })();
   const ls=(k,v)=>{ try{ if(v===undefined) return localStorage.getItem(k)||''; localStorage.setItem(k,v); }catch(e){ return ''; } };
   const fmt=t=>Math.floor(t/60)+':'+String(t%60).padStart(2,'0');
@@ -1640,6 +1730,8 @@ function quizPanel(){
     if(i>=N){
       secs=Math.max(1,Math.round((Date.now()-t0)/1000));
       P.append(el('h2',`Score: ${score} / ${N}`), el('p',`${Math.round(score/N*100)}% in ${fmt(secs)}. Show this screen to your instructor.`));
+      { const rows=QUIZ_TOPICS.map(tp=>{ const a=ans.filter(x=>x.topic===tp); return a.length?`<div class="state"><span>${tp}</span><b>${a.filter(x=>x.ok).length} / ${a.length}</b></div>`:''; }).join('');
+        P.append(el('h3','By topic'), el('div',rows,'states')); }
       if(beat) P.append(el('p',score>beat.s?`You beat ${beat.who||'the challenge'} (${beat.s}/${N}).`:score===beat.s?`You matched ${beat.who||'the challenge'} (${beat.s}/${N}).`:`${beat.who||'The challenge'} scored ${beat.s}/${N}.`,'ok'));
       const box=el('div');
       if(me){ P.append(el('p','Saved to the leaderboard as '+me.name+'.','ok')); }
@@ -1655,20 +1747,25 @@ function quizPanel(){
         P.append(el('h3','Add your score'),nm,chips,save,msg);
       }
       const sh=el('button','Share this quiz'); sh.onclick=share;
-      const again=el('button','Try again'); again.onclick=()=>{ i=0; score=0; t0=Date.now(); me=null; show(); };
+      const again=el('button','Try again (new questions)'); again.onclick=()=>{ i=0; score=0; t0=Date.now(); me=null; set=draw(); ans=[]; show(); };
       P.append(el('div',null,'row')); P.lastChild.append(sh,again,boardBtn()); P.append(note,box);
       if(me) renderBoards(box,me);
+      const wrong=ans.filter(x=>!x.ok);
+      if(wrong.length){ P.append(el('h3','Review what you missed')); const ol=el('ol');
+        wrong.forEach(x=>{ const li=el('li'); li.innerHTML=`<b>${x.q}</b><br>You chose: ${x.mine}<br>Answer: <b>${x.answer}</b><br><span class="mute">${x.why}</span>`; ol.append(li); }); P.append(ol); }
+      else P.append(el('p','A perfect score. Nothing to review.','ok'));
       return;
     }
-    const [q,opts,right,why]=QUIZ[i], box=el('div',null,'opts'), fb=el('p'), next=el('button',i+1<N?'Next question':'See score');
+    const {q,opts,right,why,topic}=set[i], box=el('div',null,'opts'), fb=el('p'), next=el('button',i+1<N?'Next question':'See score');
     next.hidden=true; next.onclick=()=>{i++;show();};
     opts.forEach((o,k)=>{ const b=el('button',o); b.onclick=()=>{
       [...box.children].forEach((c,j)=>{ c.disabled=true; if(j===right) c.className='right'; });
       if(k===right) score++; else b.className='wrong';
+      ans.push({q,topic,ok:k===right,mine:opts[k],answer:opts[right],why});
       fb.textContent=(k===right?'Correct. ':'Not correct. ')+why; fb.className=k===right?'ok':'no'; next.hidden=false; }; box.append(b); });
     if(i===0&&beat) P.append(el('p',`Challenge: beat ${beat.who||'this score'} (${beat.s}/${N}).`,'ok'));
     if(i===0){ const lb=boardBtn(); lb.style.marginBottom='8px'; P.append(lb); }
-    P.append(el('p',`Question ${i+1} of ${N}`,'mute'), el('h2',q), box, fb, next);
+    P.append(el('p',`Question ${i+1} of ${N} · ${topic}`,'mute'), el('h2',q), box, fb, next);
   };
   show();
 }
