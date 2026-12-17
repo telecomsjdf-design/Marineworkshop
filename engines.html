@@ -2084,5 +2084,37 @@ if(view){
       if(playing){ setPlay(false); auto=true; clearTimeout(hold); hold=setTimeout(function(){ if(on&&auto){ auto=false; setPlay(true); } },2200); } } })();
 })();
 </script>
+<script>
+(function(){
+  /* Voice for "Explain slowly": the phone reads each stroke caption aloud, and the engine waits until it has finished. */
+  if(!('speechSynthesis' in window)) return;
+  var ex=document.getElementById('explain'), cap=document.getElementById('strokeCap'); if(!ex||!cap) return;
+  var vb=document.createElement('button'); vb.id='voiceBtn'; vb.type='button'; ex.after(vb);
+  var on=true; try{ on=localStorage.getItem('mw-voice')!=='0'; }catch(e){}
+  var speaking=false, voice=null, guard=0;
+  function pick(){ var vs=speechSynthesis.getVoices()||[]; voice=vs.filter(function(v){ return /^en[-_](GB|JM|US)/i.test(v.lang); })[0]||vs.filter(function(v){ return /^en/i.test(v.lang); })[0]||null; }
+  pick(); if('onvoiceschanged' in speechSynthesis) speechSynthesis.onvoiceschanged=pick;
+  function explaining(){ return ex.getAttribute('aria-pressed')==='true'; }
+  function label(){ vb.textContent=on?'🔊 Voice on':'🔈 Voice off'; vb.setAttribute('aria-pressed',String(on)); }
+  function sync(){ vb.hidden=ex.hidden||!explaining(); }
+  function stop(){ speaking=false; clearTimeout(guard); try{ speechSynthesis.cancel(); }catch(e){} }
+  function text(){ return (cap.innerText||'').replace(/\s*\n+\s*/g,'. ').trim(); }
+  function say(t){ stop(); if(!on||!t) return;
+    var u=new SpeechSynthesisUtterance(t); if(voice){ u.voice=voice; u.lang=voice.lang; } else u.lang='en-GB'; u.rate=0.95;
+    var done=function(){ if(!speaking) return; speaking=false; clearTimeout(guard); setTimeout(function(){ if(explaining()&&!speaking&&!playing) setPlay(true); },500); };
+    u.onend=done; u.onerror=done; speaking=true; guard=setTimeout(done,1500+t.length*85);
+    try{ speechSynthesis.speak(u); }catch(e){ done(); } }
+  vb.onclick=function(){ on=!on; try{ localStorage.setItem('mw-voice',on?'1':'0'); }catch(e){} label(); if(on) say(text()); else stop(); };
+  // iPhone only allows speech that starts from a tap, so the first words are spoken inside the tap itself
+  ex.addEventListener('click',function(){ sync(); if(explaining()){ if(on){ var u=new SpeechSynthesisUtterance('Explaining slowly.'); u.rate=0.95; if(voice){ u.voice=voice; u.lang=voice.lang; } try{ speechSynthesis.cancel(); speechSynthesis.speak(u); }catch(e){} } } else stop(); });
+  new MutationObserver(function(){ if(explaining()&&!cap.hidden) say(text()); }).observe(cap,{childList:true,subtree:true,characterData:true});
+  document.getElementById('play').addEventListener('click',stop);
+  (function loop(){ requestAnimationFrame(loop); sync();
+    if(speaking&&explaining()&&playing) setPlay(false);       // hold the engine still while the caption is read
+    if(speaking&&!explaining()) stop(); })();
+  window.addEventListener('pagehide',stop);
+  label(); sync();
+})();
+</script>
 </body>
 </html>

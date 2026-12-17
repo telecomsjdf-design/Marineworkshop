@@ -59,4 +59,4 @@ The engine quiz, the battery test and the battery fault-finding test each have a
 ## Labels and slow explain mode
 
 - In the 3D / AR viewer, orange dots mark the parts. Tap one to see its name. **Hide labels** turns them off. Label positions are saved as `models/*.labels.json` when the models are exported.
-- On the 4-stroke, 2-stroke and diesel, **Explain slowly** runs the engine at low speed. It pauses at each stroke with a caption explaining what is happening.
+- On the 4-stroke, 2-stroke and diesel, **Explain slowly** runs the engine at low speed. It pauses at each stroke with a caption explaining what is happening. **🔊 Voice** reads each caption aloud using the phone's built-in voice, and the engine waits until it has finished. The choice is remembered on the device.
