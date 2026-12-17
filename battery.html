@@ -32,7 +32,7 @@ main{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(0,1fr);gap:12px;
 .stage{position:sticky;top:env(safe-area-inset-top,0px);background:var(--bg);display:flex;flex-direction:column;gap:8px;min-width:0;z-index:2}
 #view{position:relative;height:min(74vh,640px);background:var(--bench);border:1px solid var(--line);border-radius:8px;overflow:hidden;touch-action:none}
 #view canvas{display:block;cursor:pointer}
-#hint{position:absolute;left:8px;top:8px;max-width:calc(100% - 16px);pointer-events:none;font-size:12px;line-height:1.3;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:3px 8px;opacity:.92}
+#hint{position:absolute;left:8px;top:8px;max-width:calc(100% - 176px);pointer-events:none;font-size:12px;line-height:1.3;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:3px 8px;opacity:.92}
 #alarm{position:absolute;left:8px;right:8px;bottom:8px;background:#a81f16;color:#fff;border-radius:6px;padding:8px 12px;font-weight:600;font-size:14px}
 .tools{display:flex;gap:6px}
 .tools button{flex:1;padding:7px 6px;font-size:13px;white-space:nowrap}
@@ -821,10 +821,10 @@ go(test.name && test.i<TASKS.length ? 'test' : location.hash==='#faults' ? 'faul
 </script>
 
 <style>
-#fsBtn,#fsPlay{position:absolute;z-index:6;width:44px;height:44px;border-radius:12px;border:1px solid var(--line,#ccd);background:var(--panel,#fff);color:var(--fg,#111);display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0;box-shadow:0 2px 8px rgba(0,0,0,.18)}
+#fsBtn,#fsPlay{position:absolute;z-index:6;width:44px;height:44px;border-radius:12px;border:1px solid var(--line,#ccd);background:var(--panel,#fff);color:var(--ink,var(--fg,#111));display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0;box-shadow:0 2px 8px rgba(0,0,0,.18)}
 #fsBtn{right:8px;top:8px}#fsPlay{right:8px;top:60px;display:none;font:600 13px system-ui,sans-serif}
 #fsBtn svg{width:22px;height:22px}
-#fscap{position:absolute;left:8px;right:64px;bottom:8px;z-index:5;background:var(--panel,#fff);color:var(--fg,#111);border:1px solid var(--line,#ccd);border-radius:10px;padding:8px 12px;font-size:14px;line-height:1.35;pointer-events:none;box-shadow:0 2px 8px rgba(0,0,0,.18)}
+#fscap{position:absolute;left:8px;right:64px;bottom:8px;z-index:5;background:var(--panel,#fff);color:var(--ink,var(--fg,#111));border:1px solid var(--line,#ccd);border-radius:10px;padding:8px 12px;font-size:14px;line-height:1.35;pointer-events:none;box-shadow:0 2px 8px rgba(0,0,0,.18)}
 .stage.fs{position:fixed!important;inset:0;z-index:100;height:100vh;height:100dvh;padding:max(8px,env(safe-area-inset-top,0px)) max(8px,env(safe-area-inset-right,0px)) max(8px,env(safe-area-inset-bottom,0px)) max(8px,env(safe-area-inset-left,0px));background:var(--bg);overflow:hidden}
 .stage.fs #view{flex:1 1 auto;height:auto!important;min-height:0}
 .stage.fs>:not(#view){flex:0 0 auto}
@@ -952,10 +952,10 @@ body.hubOn>*:not(header):not(#hub):not(script):not(style):not(link){display:none
 </script>
 <script>window.MW_AR={models:{bank:{title:'Battery bank',src:'models/battery-bank.glb',ios:'models/battery-bank.usdz',what:'battery bank',moveText:'Three 12 V batteries wired correctly in series, so the blue dots show current flowing from + round to −.'}},current:function(){return 'bank';}};</script>
 <style>
-#arBtn{position:absolute;z-index:6;right:60px;top:8px;height:44px;padding:0 12px;border-radius:12px;border:1px solid var(--line,#ccd);background:var(--panel,#fff);color:var(--fg,#111);display:flex;align-items:center;gap:6px;cursor:pointer;font:700 13px system-ui,sans-serif;box-shadow:0 2px 8px rgba(0,0,0,.18)}
+#arBtn{position:absolute;z-index:6;right:60px;top:8px;height:44px;padding:0 12px;border-radius:12px;border:1px solid var(--line,#ccd);background:var(--panel,#fff);color:var(--ink,var(--ink,var(--fg,#111)));display:flex;align-items:center;gap:6px;cursor:pointer;font:700 13px system-ui,sans-serif;box-shadow:0 2px 8px rgba(0,0,0,.18)}
 #arBtn svg{width:20px;height:20px}
 #arBtn[hidden]{display:none}
-#arBox{position:fixed;inset:0;z-index:1000;display:flex;flex-direction:column;background:var(--bg,#f4f7f8);color:var(--fg,#111);padding:max(8px,env(safe-area-inset-top,0px)) max(12px,env(safe-area-inset-right,0px)) max(10px,env(safe-area-inset-bottom,0px)) max(12px,env(safe-area-inset-left,0px));font-family:system-ui,sans-serif}
+#arBox{position:fixed;inset:0;z-index:1000;display:flex;flex-direction:column;background:var(--bg,#f4f7f8);color:var(--ink,var(--ink,var(--fg,#111)));padding:max(8px,env(safe-area-inset-top,0px)) max(12px,env(safe-area-inset-right,0px)) max(10px,env(safe-area-inset-bottom,0px)) max(12px,env(safe-area-inset-left,0px));font-family:system-ui,sans-serif}
 #arBox[hidden]{display:none}
 #arBox .arTop{display:flex;align-items:center;gap:10px;padding:4px 0 8px}
 #arBox .arTop h2{font-size:18px;margin:0;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -968,9 +968,9 @@ body.hubOn>*:not(header):not(#hub):not(script):not(style):not(link){display:none
 #arBox .arGo{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);height:48px;padding:0 20px;border-radius:999px;border:0;background:#f5a524;color:#10202e;font:800 15px system-ui,sans-serif;display:flex;align-items:center;gap:8px;box-shadow:0 4px 14px rgba(0,0,0,.25);cursor:pointer;white-space:nowrap}
 #arBox .arGo svg{width:22px;height:22px}
 #arBox .arNote{font-size:13px;line-height:1.4;color:var(--mute,#5b6b74);padding-top:8px;margin:0}
-#arBox .arPlay{position:absolute;right:12px;top:12px;z-index:2;height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--line,#ccd);background:var(--panel,#fff);color:var(--fg,#111);font:700 13px system-ui,sans-serif;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.15)}
+#arBox .arPlay{position:absolute;right:12px;top:12px;z-index:2;height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--line,#ccd);background:var(--panel,#fff);color:var(--ink,var(--ink,var(--fg,#111)));font:700 13px system-ui,sans-serif;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.15)}
 #arBox .arPlay[hidden],#arBox .arLab[hidden]{display:none}
-#arBox .arLab{position:absolute;right:12px;top:60px;z-index:2;height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--line,#ccd);background:var(--panel,#fff);color:var(--fg,#111);font:700 13px system-ui,sans-serif;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.15)}
+#arBox .arLab{position:absolute;right:12px;top:60px;z-index:2;height:40px;padding:0 14px;border-radius:999px;border:1px solid var(--line,#ccd);background:var(--panel,#fff);color:var(--ink,var(--ink,var(--fg,#111)));font:700 13px system-ui,sans-serif;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.15)}
 #arBox .hs{background:none;border:0;padding:0;margin:0;display:flex;align-items:center;gap:4px;cursor:pointer;transform:translate(-8px,-8px);--min-hotspot-opacity:.3}
 #arBox .hs .dot{width:16px;height:16px;border-radius:50%;background:#f5a524;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.4);flex:none}
 #arBox .hs .nm{display:none;background:rgba(14,42,71,.92);color:#fff;font:600 12.5px system-ui,sans-serif;padding:4px 8px;border-radius:8px;white-space:nowrap}
