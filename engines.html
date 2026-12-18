@@ -1665,9 +1665,9 @@ const QUIZ=[
  ['What should you do with old oil and fuel after a service?',['Collect it and take it to an approved disposal point','Pour it overboard','Mix it into the fuel tank'],0,'Used oil and fuel pollute the water and are hazardous waste.','Safety']];
 const QUIZ_N=15;   // questions drawn for each attempt (the leaderboard is out of 15)
 const QUIZ_TOPICS=['4-stroke','2-stroke','Diesel','Outboard','Safety'];
-/* ---- Leaderboard: shared (Gun mesh or Supabase) with a local copy on this device ---- */
+/* ---- Leaderboard: shared through Supabase when board-config.js is filled in; otherwise kept on this device only ---- */
 const Board=(()=>{
-  const CFG=Object.assign({supabaseUrl:'',supabaseKey:'',peers:[]},window.BOARD_CFG||{});
+  const CFG=Object.assign({supabaseUrl:'',supabaseKey:''},window.BOARD_CFG||{});
   const ROLES=['Engineer','Technician'], LOCAL='mw-board-local', NS='mw-virtual-lab-v1';
   const clean=n=>String(n||'').replace(/[<>&"'`]/g,'').replace(/\s+/g,' ').trim().slice(0,18);
   const num=(v,lo,hi)=>{ v=Math.round(+v); return isFinite(v)&&v>=lo&&v<=hi?v:null; };
@@ -1677,24 +1677,17 @@ const Board=(()=>{
   const get=(k,d)=>{ try{ return JSON.parse(localStorage.getItem(k))??d; }catch(e){ return d; } };
   const set=(k,v)=>{ try{ localStorage.setItem(k,JSON.stringify(v)); }catch(e){} };
   let id=get('mw-device',null); if(!id){ id=Math.random().toString(36).slice(2,10)+Date.now().toString(36); set('mw-device',id); }
-  const mode=CFG.supabaseUrl&&CFG.supabaseKey?'supabase':'gun';
-  let gunP=null;
-  const loadGun=()=>gunP||(gunP=new Promise(res=>{
-    const done=()=>{ try{ res(window.Gun?Gun({peers:CFG.peers,localStorage:false,radisk:false}):null); }catch(e){ res(null); } };
-    if(window.Gun) return done();
-    const s=document.createElement('script'); s.src='https://cdn.jsdelivr.net/npm/gun@0.2020.1240/gun.js'; s.onload=done; s.onerror=()=>res(null); document.head.append(s); setTimeout(()=>res(null),6000);
-  }));
+  const mode=CFG.supabaseUrl&&CFG.supabaseKey?'supabase':'local';
   const sb=(path,opt)=>fetch(CFG.supabaseUrl.replace(/\/$/,'')+'/rest/v1/'+path,Object.assign({headers:{apikey:CFG.supabaseKey,Authorization:'Bearer '+CFG.supabaseKey,'Content-Type':'application/json',Prefer:'return=minimal'}},opt));
   const remote={
     async save(r){
-      if(mode==='supabase'){ const x=await sb('quiz_scores',{method:'POST',body:JSON.stringify({device:id,name:r.name,role:r.role,score:r.score,secs:r.secs})}); return x.ok; }
-      const g=await loadGun(); if(!g||!CFG.peers.length) return false;
-      g.get(NS).get('quiz').get(r.role).get(id).put({n:r.name,s:r.score,t:r.secs,d:r.at}); return true;
+      if(mode!=='supabase') return false;
+      const x=await sb('quiz_scores',{method:'POST',body:JSON.stringify({device:id,name:r.name,role:r.role,score:r.score,secs:r.secs})}); return x.ok;
     },
     async list(role){
-      if(mode==='supabase'){ const x=await sb(`quiz_scores?role=eq.${role}&select=device,name,role,score,secs,created_at&order=score.desc,secs.asc&limit=60`); if(!x.ok) throw 0; return (await x.json()).map(o=>({id:o.device,name:o.name,role:o.role,score:o.score,secs:o.secs,at:Date.parse(o.created_at)||0})); }
-      const g=await loadGun(); if(!g||!CFG.peers.length) throw 0;
-      return new Promise(res=>{ const out=[]; g.get(NS).get('quiz').get(role).map().once((v,k)=>{ if(v&&typeof v.n==='string') out.push({id:k,name:v.n,role,score:v.s,secs:v.t,at:v.d||0}); }); setTimeout(()=>res(out),2800); });
+      if(mode!=='supabase') throw 0;
+      { const x=await sb(`quiz_scores?role=eq.${role}&select=device,name,role,score,secs,created_at&order=score.desc,secs.asc&limit=60`); if(!x.ok) throw 0; return (await x.json()).map(o=>({id:o.device,name:o.name,role:o.role,score:o.score,secs:o.secs,at:Date.parse(o.created_at)||0})); }
+      throw 0;
     }
   };
   return {
@@ -1703,7 +1696,8 @@ const Board=(()=>{
     async save(r){ r.at=Date.now(); this.saveLocal(r); try{ return await remote.save(r); }catch(e){ return false; } },
     async boards(){
       const local=get(LOCAL,[]).map(r=>Object.assign({id},r)); let shared=true, all=local.slice();
-      try{ const lists=await Promise.all(ROLES.map(r=>remote.list(r))); lists.forEach(l=>all.push(...l)); }catch(e){ shared=false; }
+      if(mode!=='supabase') shared=false;
+      else try{ const lists=await Promise.all(ROLES.map(r=>remote.list(r))); lists.forEach(l=>all.push(...l)); }catch(e){ shared=false; }
       return {shared, Engineer:top(all,'Engineer'), Technician:top(all,'Technician'), id};
     },
     mode
@@ -1733,7 +1727,7 @@ function quizPanel(){
           const n=document.createElement('span'); n.textContent=x.name+(you?' (you)':''); const sc=document.createElement('b'); sc.textContent=`${x.score}/${N} · ${fmt(x.secs)}`; li.append(n,sc); ol.append(li); });
         box.append(ol);
       });
-      box.append(el('p',d.shared?'Shared board. Ties are ranked by the faster time.':'The shared board could not be reached, so this shows scores saved on this device.','mute'));
+      box.append(el('p',d.shared?'Shared board. Ties are ranked by the faster time.':Board.mode==='supabase'?'The shared board could not be reached, so this shows scores saved on this phone.':'Scores saved on this phone only. Ties are ranked by the faster time.','mute'));
     });
   };
   const showBoard=()=>{

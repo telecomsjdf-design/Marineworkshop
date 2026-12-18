@@ -53,8 +53,10 @@
       s.count=(last===t-1)?s.count+1:1; s.best=Math.max(s.best||0,s.count); s.last=today(); s.total=(s.total||0)+1;
       s.right=(s.right||0)+right; s.asked=(s.asked||0)+of; d.s=s; save(d); return MW.streak(); },
     // the same 3 questions for everyone on a given day
-    dailyPick:function(n,ds){ var x=MW.dayNum(ds)*2654435761>>>0, idx=[], i; var rnd=function(){ x^=x<<13; x>>>=0; x^=x>>>17; x^=x<<5; x>>>=0; return x/4294967296; };
-      for(i=0;i<n;i++) idx.push(i); for(i=n-1;i>0;i--){ var j=Math.floor(rnd()*(i+1)), t=idx[i]; idx[i]=idx[j]; idx[j]=t; } return idx.slice(0,3); },
+    // the same 3 questions for everyone on a given day; the whole bank is used before any question repeats
+    dailyPick:function(n,ds){ var x=2654435761>>>0, idx=[], i; var rnd=function(){ x^=x<<13; x>>>=0; x^=x>>>17; x^=x<<5; x>>>=0; return x/4294967296; };
+      for(i=0;i<n;i++) idx.push(i); for(i=n-1;i>0;i--){ var j=Math.floor(rnd()*(i+1)), t=idx[i]; idx[i]=idx[j]; idx[j]=t; }
+      var start=(MW.dayNum(ds)*3)%n, out=[]; for(i=0;i<3;i++) out.push(idx[(start+i)%n]); return out; },
     // ---- badges ----
     badges:function(){ var S=MW.status(), st=MW.streak(), v=S.visits, T=S.tests, sv=function(k){ return !!v[k]; };
       var anyVisit=Object.keys(v).length>0;

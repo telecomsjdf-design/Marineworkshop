@@ -16,8 +16,7 @@ The engine quiz ends with "Add your score": the player types a name and picks **
 
 Scores are always saved on the device. To share them between devices, edit `board-config.js`:
 
-1. **Supabase (recommended):** create a free project, run `supabase.sql` in its SQL editor, then paste the project URL and the public anon key into `board-config.js`.
-2. **No account:** leave the keys blank. The page then tries the open Gun network using the relays listed in `board-config.js`. Those public relays are not under your control and may be offline.
+Create a free Supabase project, run `supabase.sql` in its SQL editor, then paste the project URL and the public anon key into `board-config.js`. While the keys are blank, each phone keeps its own scores and the leaderboard says "Scores saved on this phone only".
 
 The leaderboard is open: anyone can post a score, so treat it as friendly competition, not as an official result.
 
@@ -49,7 +48,7 @@ The engine quiz, the battery test and the battery fault-finding test each have a
 - `progress.js` keeps each student's progress on their own device: sections opened and best score per test. Menu cards show "✓ Opened" or "Best 80%", and the home page shows tests passed.
 - Every test ends with **Send your result to your instructor**. The student types their name, then taps Copy or Send. The slip includes a check code that changes if the score is edited.
 - `instructor.html` (instructor only: password locked, not linked from the home page, and hidden from search engines): paste one or many slips (a whole WhatsApp chat works). Each slip's check code is verified, and a summary shows how many tests each student has passed. **Download spreadsheet (CSV)** exports everything. Results are kept in that browser only, until a shared database is set up.
-- `badges.html`: **daily streak** (3 short questions a day from `daily.js`, the same for everyone that day) and **13 badges** for exploring the labs, streaks of 3/7/30 days and passing each test. `certificate.html` now forwards here.
+- `badges.html`: **daily streak** (3 short questions a day from the 125 in `daily.js`, the same for everyone that day; the whole bank is used before any question repeats) and **13 badges** for exploring the labs, streaks of 3/7/30 days and passing each test. `certificate.html` now forwards here.
 - `glossary.html`: 68 parts and terms in plain words, with search and a print layout.
 
 ## Offline

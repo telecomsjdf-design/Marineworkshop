@@ -78,6 +78,7 @@ input,select{border-radius:10px}
 #alarm{border-radius:10px}
 #topTitle{font-weight:700;letter-spacing:-.02em}
 h2{letter-spacing:-.02em}
+details.howm{border:1px solid var(--line);border-radius:10px;padding:0 12px}details.howm>summary{cursor:pointer;padding:9px 0;font-weight:600;color:var(--mute)}details.howm ul{margin:0 0 10px;padding-left:18px;line-height:1.5}
 </style>
 </head>
 <body>
@@ -632,7 +633,9 @@ function testView(){
   const P=$('panel'); P.innerHTML=''; liveMeter=null;
   if(!test.name){
     setLocked(true); setBench(4);
-    P.append(el('h2','Graded test'), el('p',`${TASKS.length} tasks, drawn at random for each student (a series job, a parallel job and two series-parallel jobs), 25 marks each. Wire each job to reach the target voltage and current: 10 marks for the connection, 8 for voltage and 7 for current. Every short circuit costs ${SHORT_PENALTY} marks (at most ${SHORT_PENALTY*2} per task). Each battery supplies ${BATT_A} A. Current flows when the wiring is right and sparks when it is wrong. Each task can be submitted once.`));
+    const how=document.createElement('details'); how.className='howm';
+    how.innerHTML=`<summary>How it's marked</summary><ul><li>Each student gets ${TASKS.length} random jobs: one series, one parallel and two series-parallel.</li><li>25 marks a job: 10 for the connection, 8 for the voltage, 7 for the current.</li><li>Each short circuit costs ${SHORT_PENALTY} marks (at most ${SHORT_PENALTY*2} a job).</li><li>Each battery is 12 V and supplies ${BATT_A} A.</li><li>Each job can be submitted once.</li></ul>`;
+    P.append(el('h2','Graded test'), el('p',`Wire ${TASKS.length} battery banks to the right voltage and current. Avoid short circuits.`), how);
     const name=el('input'); name.id='sname'; name.placeholder='Full name or student ID'; name.setAttribute('aria-label','Full name or student ID');
     const err=el('p','', 'no');
     P.append(name, row(btn('Start test',()=>{ if(name.value.trim().length<2){ err.textContent='Enter your name or ID to start.'; return; }

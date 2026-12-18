@@ -1,8 +1,8 @@
 /* Leaderboard settings. Safe to edit on GitHub.
-   Option A (more reliable): paste a Supabase project URL and public "anon" key, then run supabase.sql once.
-   Option B (no account): leave blank. Scores then sync through the open Gun network using the peers below. */
+   To share scores across phones: create a free Supabase project, run supabase.sql once in its SQL editor,
+   then paste the project URL and its public "anon" key below (never the secret service key).
+   Left blank, each phone keeps its own scores and the leaderboard says so. */
 window.BOARD_CFG={
   supabaseUrl:'',
-  supabaseKey:'',
-  peers:['https://gun-manhattan.herokuapp.com/gun','https://peer.wallie.io/gun','https://relay.peer.ooo/gun']
+  supabaseKey:''
 };
