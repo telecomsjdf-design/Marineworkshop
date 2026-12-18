@@ -295,8 +295,62 @@ function buildGenset(THREE){
   const cylX=(r,l,s=32)=>{ const g=new THREE.CylinderGeometry(r,r,l,s); g.rotateZ(Math.PI/2); return g; };
   const cylZ=(r,l,s=32)=>{ const g=new THREE.CylinderGeometry(r,r,l,s); g.rotateX(Math.PI/2); return g; };
   const cylY=(r,l,s=32)=>new THREE.CylinderGeometry(r,r,l,s);
-  function pipe(pts,r,M,closed=false,seg){ const c=new THREE.CatmullRomCurve3(pts.map(p=>V(...p)),closed,'catmullrom',0.2); return add(new THREE.TubeGeometry(c,seg||Math.max(16,pts.length*14),r,12,closed),M); }
+  function pipe(pts,r,M,closed=false,seg){ const c=new THREE.CatmullRomCurve3(pts.map(p=>V(...p)),closed,'catmullrom',0.2); return add(new THREE.TubeGeometry(c,seg||Math.max(16,pts.length*(r<0.007?9:14)),r,r<0.007?8:12,closed),M); }
   function flow(id,pts,color,count,speed){ const c=new THREE.CatmullRomCurve3(pts.map(p=>V(...p)),false,'catmullrom',0.2); flows[id]={id,curve:c,color,count,speed}; return c; }
+
+  /* ----- fittings: small repeated pieces (bolts, clamps, clips) are merged into one mesh per material,
+     so hundreds of them cost a handful of draw calls and still highlight with their part ----- */
+  const _Y=V(0,1,0), BOXG=new THREE.BoxGeometry(1,1,1), HEXG=new THREE.CylinderGeometry(1,1,0.62,6), WSHG=new THREE.CylinderGeometry(1.4,1.4,0.16,10),
+    SCRG=new THREE.CylinderGeometry(1,1,1,8), TORG=new THREE.TorusGeometry(1,0.22,5,14);
+  const DIR={'+x':V(1,0,0),'-x':V(-1,0,0),'+y':V(0,1,0),'-y':V(0,-1,0),'+z':V(0,0,1),'-z':V(0,0,-1)};
+  const dirOf=d=>(typeof d==='string'?DIR[d]:d).clone().normalize();
+  const qTo=d=>new THREE.Quaternion().setFromUnitVectors(_Y,d);
+  const M4=(p,q,sc)=>new THREE.Matrix4().compose(p,q,sc);
+  function merged(items){ let nv=0, ni=0; items.forEach(([g])=>{ nv+=g.attributes.position.count; ni+=g.index?g.index.count:g.attributes.position.count; });
+    const P=new Float32Array(nv*3), N=new Float32Array(nv*3), UV=new Float32Array(nv*2), I=new (nv>65535?Uint32Array:Uint16Array)(ni), nm=new THREE.Matrix3(), v=new THREE.Vector3(); let o=0, k=0;
+    items.forEach(([g,m])=>{ nm.getNormalMatrix(m); const p=g.attributes.position, n=g.attributes.normal, uv=g.attributes.uv;
+      for(let i=0;i<p.count;i++){ v.fromBufferAttribute(p,i).applyMatrix4(m); P[(o+i)*3]=v.x; P[(o+i)*3+1]=v.y; P[(o+i)*3+2]=v.z;
+        v.fromBufferAttribute(n,i).applyMatrix3(nm).normalize(); N[(o+i)*3]=v.x; N[(o+i)*3+1]=v.y; N[(o+i)*3+2]=v.z; if(uv){ UV[(o+i)*2]=uv.getX(i); UV[(o+i)*2+1]=uv.getY(i); } }
+      if(g.index) for(let i=0;i<g.index.count;i++) I[k++]=g.index.getX(i)+o; else for(let i=0;i<p.count;i++) I[k++]=o+i; o+=p.count; });
+    const out=new THREE.BufferGeometry(); out.setAttribute('position',new THREE.BufferAttribute(P,3)); out.setAttribute('normal',new THREE.BufferAttribute(N,3)); out.setAttribute('uv',new THREE.BufferAttribute(UV,2));
+    out.setIndex(new THREE.BufferAttribute(I,1)); out.computeBoundingSphere(); return out; }
+  // a hex-head bolt (or nut) with its washer, standing out of a surface at p along d; s = head size (m)
+  function boltItems(p,d,s){ const n=dirOf(d), q=qTo(n).multiply(new THREE.Quaternion().setFromAxisAngle(_Y,(Math.abs(p.x*131+p.y*71+p.z*37)%1)*1.05)), S=V(s,s,s);
+    return [[WSHG,M4(p.clone().addScaledVector(n,s*0.08),q,S)],[HEXG,M4(p.clone().addScaledVector(n,s*0.47),q,S)]]; }
+  function bolts(list,M,parent=eng){ const it=[]; list.forEach(([x,y,z,d,sz])=>it.push(...boltItems(V(x,y,z),d,sz||0.0075))); return add(merged(it),M,0,0,0,parent); }
+  // a box between two points (straps, arms, J-bolts)
+  function barItem(a,b,w,t,up){ const A=V(...a), B=V(...b), d=B.clone().sub(A), L=d.length(); d.normalize(); let u=dirOf(up||'+y'); u.addScaledVector(d,-u.dot(d)).normalize();
+    return [BOXG,M4(A.clone().add(B).multiplyScalar(0.5),new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(new THREE.Vector3().crossVectors(u,d),u,d)),V(w,t,L))]; }
+  // hose clamp: stainless band with its screw housing on the side you can reach; tb = T-bolt clamp (charge air, exhaust)
+  function clampItems(p,d,R,w,tb){ const n=dirOf(d), q=qTo(n); let u=new THREE.Vector3().crossVectors(n,Math.abs(n.y)>0.85?V(0,0,1):V(0,1,0)).normalize(); if(u.y<-0.01||(Math.abs(u.y)<0.01&&u.z<0)) u.negate();
+    const t=new THREE.Vector3().crossVectors(u,n).normalize(), hb=new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(t,u,n)), hp=p.clone().addScaledVector(u,R+0.0035), sq=qTo(t);
+    const it=[[new THREE.CylinderGeometry(R,R,w,22,1,true),M4(p,q,V(1,1,1))],[BOXG,M4(hp,hb,V(tb?0.028:0.02,0.008,w*1.2))],[SCRG,M4(hp.clone().addScaledVector(u,tb?0.006:0.0045),sq,tb?V(0.0035,0.042,0.0035):V(0.003,0.028,0.003))]];
+    if(tb) it.push([HEXG,M4(hp.clone().addScaledVector(u,0.006).addScaledVector(t,0.022),sq,V(0.0055,0.0055,0.0055))]);
+    return it; }
+  function clamps(list,M,parent=G){ const it=[]; list.forEach(c=>it.push(...clampItems(...c))); return add(merged(it),M,0,0,0,parent); }
+  // clamps near the ends of a hose: two at each end below the waterline, as the rules ask
+  function hoseClamps(curve,r,ends,tb,n){ const L=curve.getLength(), out=[]; (ends||['start','end']).forEach(e=>{ for(let k=0;k<(n||2);k++){ const dd=(0.016+k*0.022)/L, u=e==='start'?dd:1-dd;
+      out.push([curve.getPointAt(u),curve.getTangentAt(u),r+0.0035,tb?0.014:0.01,tb]); } }); return out; }
+  const curveOf=m=>m.geometry.parameters.path;
+  // corrugated (convoluted) loom for wiring
+  function loom(pts,r,M,parent=G){ const c=new THREE.CatmullRomCurve3(pts.map(p=>V(...p)),false,'catmullrom',0.2), L=c.getLength(), seg=Math.max(12,Math.round(L/0.0065)), rs=8;
+    const g=new THREE.TubeGeometry(c,seg,r,rs,false), P=g.attributes.position, v=new THREE.Vector3();
+    for(let i=0;i<=seg;i++){ const cp=c.getPointAt(i/seg), k=i%2?0.84:1.08; for(let j=0;j<=rs;j++){ const ix=i*(rs+1)+j; v.fromBufferAttribute(P,ix).sub(cp).multiplyScalar(k).add(cp); P.setXYZ(ix,v.x,v.y,v.z); } }
+    g.computeVertexNormals(); const m=add(g,M,0,0,0,parent); m.userData.curve=c; return m; }
+  // P-clip holding a loom or pipe, with its tab and screw pointing at what it is fixed to
+  function pclipItems(c,u,r,toward){ const p=c.getPointAt(u), t=c.getTangentAt(u), d=dirOf(toward); d.addScaledVector(t,-d.dot(t)).normalize();
+    const y=new THREE.Vector3().crossVectors(d,t).normalize(), q=new THREE.Quaternion().setFromUnitVectors(V(0,0,1),t), rr=r+0.003;
+    const tq=new THREE.Quaternion().setFromRotationMatrix(new THREE.Matrix4().makeBasis(t,y,d)), tp=p.clone().addScaledVector(d,rr+0.008);
+    return [[TORG,M4(p,q,V(rr,rr,rr))],[BOXG,M4(tp,tq,V(0.012,0.0025,0.017))],...boltItems(tp.clone().addScaledVector(d,0.004),y,0.0042)]; }
+  // printed labels (canvas textures); skipped where there is no document
+  function canvasTex(w,h,draw){ if(typeof document==='undefined') return null; const c=document.createElement('canvas'); c.width=w; c.height=h; draw(c.getContext('2d'),w,h);
+    const t=new THREE.CanvasTexture(c); t.format=THREE.RGBFormat; t.encoding=THREE.sRGBEncoding; t.anisotropy=4; return t; }   // no alpha: exported as JPEG
+  const FONT='Arial, Helvetica, sans-serif';
+  function printed(o){ return (x,w,h)=>{ x.fillStyle=o.bg; x.fillRect(0,0,w,h); if(o.band){ x.fillStyle=o.band; x.fillRect(0,0,w,h*0.15); x.fillRect(0,h*0.85,w,h*0.15); }
+    x.fillStyle=o.fg; x.textAlign='center'; x.textBaseline='middle'; x.font='800 '+Math.round(h*(o.big||0.19))+'px '+FONT; x.fillText(o.title,w/2,h*(o.lines&&o.lines.length>1?0.34:0.42));
+    x.font='600 '+Math.round(h*0.105)+'px '+FONT; (o.lines||[]).forEach((l,i)=>x.fillText(l,w/2,h*(0.55+i*0.13))); }; }
+  function labelMat(tex){ return mat('#ffffff',0.55,0.02,tex?{map:tex}:{}); }
+  function wrapLabel(R,h,center,span,axis){ const g=new THREE.CylinderGeometry(R,R,h,28,1,true,center-span/2,span); if(axis==='z') g.rotateX(Math.PI/2); return g; }
 
   /* ===== Base frame and mounts ===== */
   part('base','Base frame and drip pan','frame',true);
@@ -415,11 +469,11 @@ function buildGenset(THREE){
   addE(cylY(0.008,0.02,8),mat('#e03a2c',0.4,0.2),-0.72,0.16,0.31); addE(rbox(0.12,0.03,0.12,0.008),mat(STEEL,0.4,0.7),-0.72,0.405,0.31);
   at(V(-0.72,0.42,0.36));
   part('fpump','Electric fuel priming pump','fuel elec');
-  addE(rbox(0.06,0.05,0.05,0.01),mat(BLK,0.4,0.4),-0.64,0.57,0.27); addE(cylZ(0.016,0.03,12),mat(STEEL,0.3,0.8),-0.64,0.57,0.30);
-  at(V(-0.64,0.59,0.30));
+  addE(rbox(0.06,0.05,0.05,0.01),mat(BLK,0.4,0.4),-0.64,0.57,0.30); addE(cylZ(0.016,0.03,12),mat(STEEL,0.3,0.8),-0.64,0.57,0.33);
+  at(V(-0.64,0.59,0.33));
   part('fsec','Secondary fuel filter','fuel',true);
-  addE(cylY(0.042,0.13,32),mat('#e2b10f',0.35,0.3),-0.62,0.68,0.25); addE(rbox(0.10,0.03,0.09,0.008),mat(STEEL,0.4,0.7),-0.62,0.76,0.25);
-  at(V(-0.62,0.79,0.27));
+  addE(cylY(0.042,0.13,32),mat('#e2b10f',0.35,0.3),-0.62,0.68,0.31); addE(rbox(0.10,0.03,0.09,0.008),mat(STEEL,0.4,0.7),-0.62,0.76,0.31);
+  at(V(-0.62,0.79,0.33));
   part('injpump','Fuel injection pump','fuel',true);
   addE(cylX(0.055,0.15,32),mat('#7f8a90',0.35,0.75),-0.53,0.56,0.22); addE(rbox(0.06,0.07,0.06,0.01),mat('#7f8a90',0.35,0.75),-0.49,0.62,0.22);
   at(V(-0.52,0.56,0.29));
@@ -434,7 +488,7 @@ function buildGenset(THREE){
   for(let i=0;i<4;i++) addE(cylY(0.012,0.06,12),mat(STEEL,0.3,0.85),-0.57+i*0.14,0.90,0.08);
   at(V(-0.29,0.93,0.08));
   part('freturn','Fuel return (leak-off) line','fuel');
-  pipe([[-0.57,0.93,0.08],[-0.36,0.935,0.10],[-0.15,0.93,0.08],[-0.10,0.90,0.18],[-0.12,0.70,0.26],[-0.16,0.30,0.30],[-0.30,0.19,0.33]],0.005,mat('#202427',0.7,0.1));
+  pipe([[-0.57,0.93,0.08],[-0.36,0.935,0.10],[-0.15,0.93,0.08],[-0.10,0.90,0.18],[-0.12,0.70,0.26],[-0.15,0.42,0.31],[-0.20,0.26,0.305],[-0.25,0.19,0.298],[-0.26,0.172,0.296]],0.005,mat('#202427',0.7,0.1));
   at(V(-0.12,0.62,0.28));
   part('glow','Glow plugs and bus bar','elec');
   addE(box(0.46,0.008,0.012),mat(COPPER,0.35,0.85),-0.36,0.86,0.165);
@@ -452,7 +506,7 @@ function buildGenset(THREE){
   addE(cylY(0.05,0.06,24),mat(ALU,0.35,0.7),-0.16,0.95,-0.25);
   at(V(-0.12,0.88,-0.35));
   part('chargepipe','Charge-air pipe','air');
-  pipe([[-0.16,0.90,-0.19],[-0.13,0.98,-0.10],[-0.12,1.00,0.06],[-0.15,0.92,0.20],[-0.18,0.78,0.215]],0.028,mat(ALU,0.35,0.7));
+  const chg=pipe([[-0.16,0.90,-0.19],[-0.13,0.98,-0.10],[-0.12,1.00,0.06],[-0.15,0.92,0.20],[-0.18,0.78,0.215]],0.028,mat(ALU,0.35,0.7));
   at(V(-0.12,1.01,0.02));
   part('intake','Intake manifold','air');
   addE(rbox(0.46,0.05,0.05,0.012),mat(YEL,0.4,0.3),-0.38,0.825,0.175);
@@ -466,7 +520,7 @@ function buildGenset(THREE){
   addE(cylY(0.014,0.06,12),mat(BRONZE,0.35,0.8),-0.06,0.81,-0.42);
   at(V(-0.06,0.84,-0.42));
   part('exhose','Exhaust hose to the silencer','air');
-  pipe([[0.06,0.74,-0.43],[0.16,0.72,-0.45],[0.26,0.62,-0.52],[0.32,0.40,-0.62],[0.36,0.22,-0.72]],0.05,mat(RUBBER,0.75,0.05));
+  const exHose=pipe([[0.06,0.74,-0.43],[0.16,0.72,-0.45],[0.26,0.62,-0.52],[0.32,0.40,-0.62],[0.36,0.22,-0.72]],0.05,mat(RUBBER,0.75,0.05));
   at(V(0.28,0.55,-0.55));
 
   /* ===== DC electrical on the engine ===== */
@@ -485,9 +539,6 @@ function buildGenset(THREE){
   at(V(-0.03,0.75,0.08));
   part('jbox','Engine junction box (wiring harness)','elec');
   addE(rbox(0.10,0.13,0.06,0.01),mat('#2b2f33',0.45,0.4),0.0,0.58,0.27);
-  pipe([[0.0,0.52,0.27],[-0.08,0.48,0.23],[-0.16,0.50,0.21]],0.006,mat(BLK,0.7,0.1));
-  pipe([[0.0,0.64,0.27],[-0.10,0.72,0.24],[-0.30,0.80,0.20],[-0.49,0.72,0.22]],0.006,mat(BLK,0.7,0.1));
-  pipe([[0.0,0.64,0.25],[-0.02,0.72,0.12],[-0.03,0.73,0.08]],0.005,mat(BLK,0.7,0.1));
   at(V(0.0,0.66,0.31));
 
   /* ===== Generator (alternator): brushless, AREP excitation, 400 V 50 Hz, 107 kVA ===== */
@@ -582,16 +633,16 @@ function buildGenset(THREE){
   const bb=mat('#1b1f22',0.6,0.2);
   add(rbox(0.56,0.05,0.26,0.01),mat('#3a4248',0.6,0.3),-1.20,0.025,-0.55);
   for(const x of [-1.33,-1.07]){ add(rbox(0.24,0.20,0.17,0.012),bb,x,0.15,-0.55); add(box(0.245,0.03,0.175),mat('#f2b705',0.5,0.2),x,0.205,-0.55);
-    add(cylY(0.013,0.02,12),mat('#c4291c',0.4,0.3),x-0.08,0.26,-0.51); add(cylY(0.013,0.02,12),mat('#2b2f33',0.4,0.3),x+0.08,0.26,-0.51); }
+    add(cylY(0.013,0.02,12),mat('#2b2f33',0.4,0.3),x-0.08,0.26,-0.51); add(cylY(0.013,0.02,12),mat('#c4291c',0.4,0.3),x+0.08,0.26,-0.51); }
   pipe([[-1.25,0.26,-0.51],[-1.20,0.31,-0.50],[-1.15,0.26,-0.51]],0.008,mat('#c4291c',0.5,0.2));
-  pipe([[-0.99,0.26,-0.51],[-0.85,0.25,-0.45],[-0.62,0.12,-0.38],[-0.36,0.20,-0.26],[-0.14,0.33,-0.20]],0.011,mat('#c4291c',0.5,0.2));
-  pipe([[-1.41,0.26,-0.51],[-1.44,0.15,-0.42],[-1.10,0.03,-0.30],[-0.80,0.06,-0.26],[-0.70,0.18,-0.24]],0.011,mat('#202326',0.6,0.2));
+  pipe([[-0.99,0.275,-0.51],[-0.85,0.25,-0.45],[-0.62,0.12,-0.38],[-0.38,0.22,-0.28],[-0.30,0.36,-0.215],[-0.272,0.40,-0.185]],0.011,mat('#c4291c',0.5,0.2));
+  pipe([[-1.41,0.275,-0.51],[-1.44,0.15,-0.42],[-1.10,0.03,-0.30],[-0.80,0.06,-0.26],[-0.60,0.25,-0.235],[-0.53,0.38,-0.19],[-0.52,0.40,-0.18]],0.011,mat('#202326',0.6,0.2));
   add(rbox(0.07,0.10,0.05,0.008),mat('#c4291c',0.5,0.2),-0.88,0.22,-0.42);          // battery isolator
   at(V(-1.20,0.30,-0.55));
   part('strainer','Sea cock and sea water strainer','cool',true);
   add(cylY(0.07,0.15,32),mat(BRONZE,0.3,0.85),-1.12,0.12,0.30); add(cylY(0.075,0.03,32),mat('#bfe3ff',0.05,0,{transparent:true,opacity:0.6}),-1.12,0.21,0.30);
   add(cylX(0.03,0.16,16),mat(BRONZE,0.3,0.85),-1.24,0.06,0.30); add(box(0.02,0.02,0.14),mat('#c4291c',0.5,0.2),-1.30,0.10,0.30);
-  pipe([[-1.05,0.12,0.30],[-0.95,0.12,0.26],[-0.86,0.20,0.22],[-0.78,0.24,0.20],[-0.735,0.24,0.19]],0.022,mat(RUBBER,0.75,0.05));
+  const strHose=pipe([[-1.05,0.12,0.30],[-0.95,0.12,0.26],[-0.86,0.20,0.22],[-0.78,0.235,0.20],[-0.738,0.25,0.19],[-0.735,0.275,0.19]],0.024,mat(RUBBER,0.75,0.05));
   at(V(-1.12,0.26,0.30));
   part('panel','Control panel (start, stop, alarms)','elec',true);
   const pg=new THREE.Group(); pg.position.set(1.22,0,0.62); pg.rotation.y=0.55; G.add(pg);
@@ -604,6 +655,171 @@ function buildGenset(THREE){
   add(cylZ(0.035,0.02,24),mat('#ffd400',0.5,0.2),0.14,0.92,0.064,pg); add(cylZ(0.028,0.03,24),mat('#d8261b',0.4,0.2),0.14,0.92,0.08,pg);
   at(V(1.37,0.92,0.69));
 
+
+
+  /* ===== Fittings: bolts and gaskets, brackets, hoses and clamps, wiring, labels =====
+     Real gensets are held together by these, and most service faults start at one of them. */
+  const re=id=>{ cur=parts[id]; return cur; };
+  const zinc=()=>mat('#b9c0c5',0.32,0.85), boltY=()=>mat('#c99208',0.38,0.45), boltK=()=>mat('#2a2e32',0.42,0.6);
+
+  // covers and flanges: bolts painted over with the engine, as they leave the factory
+  re('rocker');
+  bolts([-0.56,-0.36,-0.16].flatMap(x=>[[x,0.95,0.075,'+y',0.0068],[x,0.95,-0.075,'+y',0.0068]]),boltY());
+  { const t=canvasTex(128,128,(x,w,h)=>{ x.fillStyle='#1d2023'; x.fillRect(0,0,w,h); x.fillStyle='#f2b705'; x.textAlign='center'; x.textBaseline='middle'; x.font='900 44px '+FONT; x.fillText('OIL',w/2,h/2+2); });
+    addE(new THREE.CircleGeometry(0.024,24).rotateX(-Math.PI/2),labelMat(t),-0.20,0.9808,0.03); }
+  re('sump');
+  addE(box(0.56,0.012,0.33),mat(YEL,0.45,0.25),-0.37,0.352,0);                      // sump flange
+  { const b=[]; for(let i=0;i<7;i++){ const x=-0.62+i*0.084; b.push([x,0.346,0.158,'-y',0.0066]); if(x<-0.33) b.push([x,0.346,-0.158,'-y',0.0066]); }
+    [-0.07,0.07].forEach(z=>b.push([-0.643,0.346,z,'-y',0.0066],[-0.097,0.346,z,'-y',0.0066])); bolts(b,boltY()); }
+  re('timing');
+  bolts([[0.29,-0.15],[0.29,-0.05],[0.29,0.05],[0.42,-0.16],[0.55,-0.16],[0.71,-0.10],[0.71,0.15],[0.47,0.16],[0.60,0.16]].map(([y,z])=>[-0.71,y,z,'-x',0.0068]),boltY());
+  re('flyhsg'); addE(cylX(0.268,0.016,56),mat(YEL,0.42,0.25),0.028,0.45,0);              // housing flange
+  re('genframe'); addE(cylX(0.268,0.016,56),genM(),0.046,0.45,0);                         // SAE adaptor flange
+  { const b=[]; for(let i=0;i<16;i++){ const a=i/16*Math.PI*2+0.1; b.push([0.054,0.45+Math.cos(a)*0.255,Math.sin(a)*0.255,'+x',0.0072]); }
+    [0.20,0.56].forEach(x=>[0.235,-0.235].forEach(z=>b.push([x,0.24,z,'+y',0.009]))); bolts(b,boltK()); }
+  re('exhman'); bolts([-0.585,-0.48,-0.38,-0.28,-0.175].flatMap(x=>[[x,0.851,-0.235,'-z',0.0068],[x,0.789,-0.235,'-z',0.0068]]),mat('#8f877c',0.5,0.6));
+  re('intake'); bolts([-0.585,-0.475,-0.36,-0.245,-0.175].map(x=>[x,0.825,0.20,'+z',0.006]),boltY());
+  re('jwpump'); bolts([0,1,2,3].map(i=>{ const a=i*Math.PI/2+Math.PI/4; return [-0.75,0.68+Math.cos(a)*0.056,0.06+Math.sin(a)*0.056,'-x',0.0058]; }),boltY());
+  re('thermo'); bolts([[-0.668,0.935,-0.092,'+y',0.0055],[-0.612,0.935,-0.092,'+y',0.0055]],boltY());
+  re('aftercooler');
+  addE(cylZ(0.016,0.03,14),mat(BRONZE,0.35,0.8),-0.18,0.74,0.283);                           // sea water out
+  bolts([[0.70,0.175],[0.70,0.255],[0.78,0.175],[0.78,0.255]].flatMap(([y,z])=>[[-0.60,y,z,'-x',0.0055],[-0.16,y,z,'+x',0.0055]]),mat(STEEL,0.35,0.8));
+  // heat exchanger: nuts on both end caps, sea water spigots, saddles and straps
+  re('hex');
+  { const hn=mat('#b9c0c5',0.3,0.85), b=[]; for(const zs of [1,-1]) for(let i=0;i<8;i++){ const a=i/8*Math.PI*2+0.2; b.push([-0.71+Math.cos(a)*0.068,0.985+Math.sin(a)*0.068,zs*0.27,zs>0?'+z':'-z',0.0058]); }
+    [0.17,-0.17].forEach(z=>b.push([-0.7855,0.985,z,'-x',0.0055],[-0.6345,0.985,z,'+x',0.0055],[-0.69,0.78,z+0.006*Math.sign(z),z>0?'+z':'-z',0.0055])); bolts(b,hn);
+    addE(cylX(0.018,0.045,16),cap,-0.62,1.02,0.25); addE(cylX(0.018,0.045,16),cap,-0.62,1.0,-0.25);
+    const sad=mat(YEL,0.42,0.25), st=mat(STEEL,0.35,0.8);
+    [0.17,-0.17].forEach(z=>{ addE(rbox(0.06,0.16,0.012,0.004),sad,-0.69,0.835,z); addE(new THREE.CylinderGeometry(0.0752,0.0752,0.022,28,1,true,Math.PI/2,Math.PI).rotateX(Math.PI/2),st,-0.71,0.985,z); }); }
+
+  // alternator: pivot bracket, through bolt, adjuster arm and the B+ output cable
+  re('chgalt');
+  { const brY=mat(YEL,0.42,0.25), brS=mat(STEEL,0.35,0.8);
+    addE(rbox(0.09,0.05,0.035,0.006),brY,-0.69,0.575,-0.205); addE(cylX(0.0055,0.16,10),brS,-0.70,0.588,-0.212);
+    add(merged([barItem([-0.70,0.728,-0.226],[-0.625,0.765,-0.145],0.02,0.005,'+y')]),brS,0,0,0,eng);
+    bolts([[-0.781,0.588,-0.212,'-x',0.0075],[-0.619,0.588,-0.212,'+x',0.0075],[-0.70,0.731,-0.226,'+y',0.0062],[-0.625,0.768,-0.145,'+y',0.0062]],brS);
+    const bp=pipe([[-0.632,0.69,-0.205],[-0.58,0.655,-0.20],[-0.42,0.595,-0.19],[-0.33,0.50,-0.188],[-0.29,0.43,-0.186],[-0.28,0.42,-0.19]],0.0055,mat('#c4291c',0.5,0.2));
+    add(merged([0.42,0.66].flatMap(u=>pclipItems(curveOf(bp),u,0.0055,'+z'))),brS,0,0,0,G);
+    addE(cylX(0.011,0.022,14),mat('#c4291c',0.55,0.1),-0.641,0.69,-0.205); }
+  re('starter');
+  { const stS=mat(STEEL,0.4,0.75); addE(cylX(0.08,0.012,28),mat('#2b2f33',0.4,0.5),-0.092,0.33,-0.19);
+    bolts([Math.PI/2,Math.PI*7/6,Math.PI*11/6].map(a=>[-0.098,0.33+Math.cos(a)*0.068,-0.19+Math.sin(a)*0.068,'-x',0.0075]).concat([[-0.262,0.405,-0.207,'-x',0.0045]]),stS);
+    addE(cylX(0.005,0.02,8),mat(COPPER,0.35,0.85),-0.262,0.405,-0.207); addE(cylX(0.014,0.026,16),mat('#c4291c',0.55,0.1),-0.27,0.40,-0.185); }
+  // fuel filters and priming pump on their brackets
+  re('fprim'); addE(box(0.04,0.035,0.09),mat(BLK,0.45,0.5),-0.70,0.40,0.235); bolts([[-0.70,0.4175,0.215,'+y',0.006],[-0.70,0.4175,0.255,'+y',0.006]],zinc());
+  re('fsec'); addE(box(0.05,0.03,0.11),mat(BLK,0.45,0.5),-0.62,0.76,0.21);
+  re('fpump'); addE(box(0.04,0.03,0.14),mat(BLK,0.45,0.5),-0.64,0.57,0.205);
+  // the battery side: terminal clamps, red boots on the positives, hold-down bar, earth lug on the block
+  re('battery');
+  { const lead=mat('#80878b',0.5,0.55), redB=mat('#c4291c',0.55,0.1), zn=zinc();
+    for(const x of [-1.33,-1.07]) for(const dx of [-0.08,0.08]) add(rbox(0.032,0.018,0.034,0.004),lead,x+dx,0.274,-0.51);
+    for(const x of [-1.25,-0.99]) add(new THREE.CylinderGeometry(0.016,0.022,0.03,16),redB,x,0.29,-0.51);
+    add(box(0.58,0.012,0.03),mat(BLK,0.5,0.4),-1.20,0.256,-0.60);
+    add(merged([barItem([-1.475,0.262,-0.60],[-1.475,0.05,-0.60],0.007,0.007),barItem([-0.925,0.262,-0.60],[-0.925,0.05,-0.60],0.007,0.007)]),zn);
+    bolts([[-1.475,0.262,-0.60,'+y',0.0065],[-0.925,0.262,-0.60,'+y',0.0065],[-0.52,0.40,-0.17,'-z',0.0065]],zn,G);
+    add(new THREE.TorusGeometry(0.011,0.004,8,16),zn,-0.52,0.40,-0.176); }
+  re('avm'); bolts([-0.525,0.525].flatMap(x=>[-0.238,0.238].flatMap(z=>[[x-0.045,0.008,z,'+y',0.008],[x+0.045,0.008,z,'+y',0.008]])),zinc(),G);
+  re('termbox'); bolts([[0.27,0.87,0.13],[0.27,0.87,-0.13],[0.53,0.87,0.13],[0.53,0.87,-0.13]].map(p=>[...p,'+y',0.005]),boltK());
+  re('gencable');
+  { const it=[]; for(let i=0;i<3;i++){ const p=V(0.552,0.82,-0.06+i*0.06); it.push([HEXG,M4(p.clone().add(V(0.007,0,0)),qTo(V(1,0,0)),V(0.024,0.024,0.024))],[new THREE.CylinderGeometry(0.019,0.015,0.02,16),M4(p.clone().add(V(0.022,0,0)),qTo(V(1,0,0)),V(1,1,1))]); }
+    add(merged(it),mat('#b08d45',0.35,0.85),0,0,0,eng); }
+
+  part('engfeet','Engine mounting feet','frame');
+  { const ef=mat(YEL,0.45,0.3); [1,-1].forEach(sg=>{ addE(rbox(0.08,0.21,0.014,0.004),ef,-0.60,0.29,sg*0.177); addE(rbox(0.09,0.014,0.08,0.004),ef,-0.60,0.187,sg*0.215); });
+    bolts([1,-1].flatMap(sg=>[[-0.63,0.194,sg*0.225,'+y',0.009],[-0.57,0.194,sg*0.225,'+y',0.009],[-0.62,0.37,sg*0.184,sg>0?'+z':'-z',0.0075],[-0.58,0.37,sg*0.184,sg>0?'+z':'-z',0.0075]]),boltK()); }
+  at(V(-0.60,0.22,0.27));
+  part('lifteye','Engine lifting eyes','frame');
+  { const le=mat(YEL,0.42,0.3); [[-0.60,-0.13],[-0.11,0.13]].forEach(([x,z])=>{ addE(rbox(0.05,0.09,0.012,0.004),le,x,0.925,z); addE(new THREE.TorusGeometry(0.017,0.0055,8,20),le,x,0.982,z); });
+    bolts([[-0.615,0.90,-0.124,'+z',0.0065],[-0.585,0.90,-0.124,'+z',0.0065],[-0.125,0.90,0.124,'-z',0.0065],[-0.095,0.90,0.124,'-z',0.0065]],boltY()); }
+  at(V(-0.11,1.01,0.13));
+  part('gaskets','Gaskets','engine');
+  { const gk=mat('#34302c',0.9,0.05), gs=mat('#6d747a',0.45,0.7);
+    addE(box(0.486,0.005,0.226),gk,-0.36,0.8815,0); addE(box(0.557,0.006,0.317),gs,-0.36,0.7825,0); addE(box(0.565,0.005,0.345),gk,-0.37,0.3595,0);
+    addE(box(0.005,0.505,0.405),gk,-0.6405,0.50,0); addE(box(0.47,0.098,0.008),mat('#4a443f',0.85,0.1),-0.38,0.82,-0.161);
+    addE(box(0.075,0.004,0.075),gk,-0.64,0.877,-0.06); addE(box(0.465,0.055,0.006),gk,-0.38,0.825,0.152); }
+  at(V(-0.36,0.79,0.17));
+
+  // sea water hoses (wire reinforced) between pump, aftercooler, heat exchanger and the exhaust elbow
+  part('swhose','Sea water hoses','cool');
+  const hoseM=mat(RUBBER,0.75,0.05);
+  const h1=pipe([[-0.735,0.395,0.19],[-0.738,0.44,0.192],[-0.745,0.52,0.215],[-0.72,0.61,0.225],[-0.66,0.655,0.225],[-0.60,0.668,0.218],[-0.58,0.70,0.215]],0.023,hoseM);
+  const h2=pipe([[-0.18,0.74,0.275],[-0.18,0.745,0.30],[-0.18,0.82,0.315],[-0.22,0.94,0.31],[-0.36,1.01,0.29],[-0.52,1.025,0.262],[-0.585,1.021,0.251],[-0.615,1.02,0.25]],0.021,hoseM);
+  const h3=pipe([[-0.615,1.0,-0.25],[-0.585,1.0,-0.262],[-0.52,1.0,-0.33],[-0.35,0.975,-0.42],[-0.14,0.91,-0.435],[-0.07,0.87,-0.425],[-0.06,0.83,-0.42]],0.018,hoseM);
+  at(V(-0.30,1.03,0.30));
+  // hose clamps: two at each end of every sea water hose; T-bolt clamps on charge air and exhaust
+  re('chargepipe');
+  const cc=curveOf(chg), cL=cc.getLength(), sil=mat('#2456a6',0.55,0.05);
+  const sleeve=(u0,u1)=>{ const pts=[]; for(let k=0;k<=6;k++) pts.push(cc.getPointAt(u0+(u1-u0)*k/6).toArray()); return pipe(pts,0.033,sil); };
+  sleeve(0,0.075/cL); sleeve(1-0.075/cL,1);
+  part('clamps','Hose clamps (stainless)','cool air');
+  { const at2=u=>[cc.getPointAt(u),cc.getTangentAt(u),0.0365,0.012,true];
+    clamps([...hoseClamps(curveOf(strHose),0.024),...hoseClamps(curveOf(h1),0.023),...hoseClamps(curveOf(h2),0.021),...hoseClamps(curveOf(h3),0.018),
+      ...hoseClamps(curveOf(exHose),0.05,['start'],true),at2(0.014/cL),at2(0.06/cL),at2(1-0.014/cL),at2(1-0.06/cL),[V(-0.16,0.937,-0.25),V(0,1,0),0.0535,0.012,true]],mat('#c9cfd3',0.28,0.9)); }
+  at(V(-0.745,0.47,0.24));
+
+  // fuel supply hoses with their brass fittings
+  part('fuellines','Fuel hoses and fittings','fuel');
+  { const fl=mat('#1b1d1f',0.7,0.1), F=[pipe([[-0.36,0.205,0.297],[-0.37,0.24,0.30],[-0.45,0.27,0.335],[-0.56,0.30,0.36],[-0.615,0.385,0.35],[-0.657,0.405,0.33]],0.0055,fl),
+      pipe([[-0.70,0.422,0.30],[-0.70,0.47,0.31],[-0.675,0.52,0.31],[-0.655,0.546,0.30]],0.005,fl),
+      pipe([[-0.645,0.597,0.30],[-0.672,0.62,0.305],[-0.69,0.68,0.31],[-0.685,0.74,0.31],[-0.672,0.76,0.31]],0.005,fl),
+      pipe([[-0.568,0.758,0.30],[-0.545,0.72,0.285],[-0.548,0.66,0.245],[-0.555,0.618,0.222]],0.005,fl)], it=[];
+    F.forEach((m,i)=>{ const c=curveOf(m); [0,1].forEach(e=>{ if(i===0&&e===0) return; const p=c.getPointAt(e), t=c.getTangentAt(e).multiplyScalar(e?1:-1); it.push(...boltItems(p.clone().addScaledVector(t,-0.013),t,0.0068)); }); });
+    add(merged(it),mat('#c9a35c',0.35,0.85));
+    // vessel side: two bulkhead unions on the base rail, lines down through the deck
+    const br=mat('#c9a35c',0.35,0.85), u=[];
+    [[-0.36,'supply'],[-0.26,'return']].forEach(([x])=>{ u.push(...boltItems(V(x,0.13,0.2755),'+z',0.011)); u.push([SCRG,M4(V(x,0.13,0.2925),qTo(V(0,0,1)),V(0.0065,0.012,0.0065))]); });
+    add(merged(u),br);
+    pipe([[-0.26,0.13,0.297],[-0.26,0.15,0.298],[-0.26,0.172,0.296]],0.005,mat('#202427',0.7,0.1));
+    [-0.36,-0.26].forEach(x=>{ pipe([[x,0.13,0.297],[x,0.11,0.30],[x,0.06,0.303],[x,0.0,0.303]],0.0055,mat('#3b3f42',0.5,0.6)); add(cylY(0.016,0.006,16),mat('#6d747a',0.45,0.7),x,0.003,0.303); }); }
+  at(V(-0.45,0.25,0.38));
+  part('fuelvalve','Fuel shut-off valve','fuel');
+  add(rbox(0.026,0.034,0.026,0.004),mat('#c9a35c',0.35,0.85),-0.36,0.165,0.297); add(cylZ(0.0055,0.016,10),mat(STEEL,0.3,0.85),-0.36,0.165,0.318);
+  add(merged([barItem([-0.36,0.158,0.329],[-0.36,0.222,0.329],0.012,0.004,'+z')]),mat('#c4291c',0.5,0.15));   // lever along the pipe: open
+  at(V(-0.33,0.22,0.32));
+
+  // wiring harness: corrugated loom, branches to every sensor, sealed connectors, P-clips to the block
+  part('harness','Wiring harness and connectors','elec');
+  { const lm=mat('#17191b',0.75,0.08), con=mat('#3b4045',0.55,0.2), clipM=mat('#b9c0c5',0.35,0.8);
+    const LH=loom([[-0.052,0.57,0.258],[-0.10,0.60,0.212],[-0.20,0.615,0.192],[-0.34,0.625,0.19],[-0.44,0.635,0.196]],0.0085,lm,eng);
+    const RH=loom([[0.022,0.645,0.25],[0.0,0.72,0.12],[-0.02,0.738,0.0],[-0.04,0.722,-0.12],[-0.08,0.65,-0.19],[-0.20,0.61,-0.195],[-0.40,0.61,-0.195],[-0.58,0.62,-0.195],[-0.626,0.645,-0.21]],0.0085,lm,eng);
+    [[[-0.165,0.612,0.194],[-0.17,0.58,0.205],[-0.163,0.545,0.218],[-0.16,0.535,0.226]],                       // oil pressure switch
+     [[-0.44,0.635,0.196],[-0.46,0.65,0.215],[-0.48,0.67,0.238],[-0.49,0.675,0.247]],                          // fuel shut-off solenoid
+     [[-0.10,0.60,0.212],[-0.115,0.70,0.19],[-0.125,0.80,0.176],[-0.13,0.852,0.168]],                         // glow plug bus bar
+     [[0.0,0.645,0.26],[-0.005,0.70,0.20],[-0.02,0.745,0.12],[-0.03,0.752,0.085]],                             // speed sensor
+     [[-0.44,0.635,0.196],[-0.47,0.645,0.27],[-0.55,0.60,0.335],[-0.62,0.585,0.345],[-0.64,0.573,0.333]],     // priming pump
+     [[-0.13,0.858,0.168],[-0.16,0.90,0.148],[-0.40,0.905,0.148],[-0.56,0.905,0.14],[-0.605,0.935,0.08],[-0.62,0.97,0.0],[-0.62,0.987,-0.028]],  // coolant temperature switch
+     [[-0.20,0.61,-0.195],[-0.20,0.55,-0.21],[-0.215,0.45,-0.21],[-0.225,0.428,-0.195]]].forEach(p=>loom(p,0.0055,lm,eng));  // starter solenoid
+    const cn=[[-0.16,0.52,0.233],[-0.49,0.675,0.252],[-0.03,0.757,0.08],[-0.64,0.57,0.334],[-0.62,0.99,-0.03],[-0.225,0.426,-0.19],[-0.628,0.648,-0.215]];
+    add(merged(cn.map(p=>[BOXG,M4(V(...p),new THREE.Quaternion(),V(0.022,0.016,0.02))])),con,0,0,0,eng);
+    addE(new THREE.TorusGeometry(0.006,0.002,6,12),clipM,-0.13,0.862,0.165);
+    const it=[]; [0.3,0.62,0.9].forEach(u=>it.push(...pclipItems(LH.userData.curve,u,0.0085,'-z'))); [0.45,0.62,0.8].forEach(u=>it.push(...pclipItems(RH.userData.curve,u,0.0085,'+z')));
+    add(merged(it),clipM,0,0,0,eng);
+    // control panel cable: along the floor and clipped up the pole
+    const pc=pipe([[0.03,0.515,0.29],[0.04,0.46,0.30],[0.10,0.25,0.33],[0.25,0.14,0.36],[0.60,0.05,0.48],[1.00,0.03,0.58],[1.17,0.035,0.60],[1.185,0.12,0.60],[1.185,0.84,0.60]],0.008,mat('#202326',0.6,0.15),false,90);
+    add(merged([0.76,0.86,0.95].flatMap(u=>pclipItems(curveOf(pc),u,0.008,V(0.035,0,0.02)))),clipM); }
+  at(V(-0.30,0.64,0.21));
+
+  part('earthstrap','Earth (bonding) strap','elec frame');
+  loom([[0.60,0.10,0.278],[0.615,0.06,0.30],[0.64,0.03,0.31],[0.66,0.012,0.30],[0.67,0.006,0.285]],0.0065,mat('#b9b4a6',0.5,0.8),G);
+  bolts([[0.60,0.10,0.2755,'+z',0.007],[0.67,0.0,0.285,'+y',0.007]],zinc(),G);
+  at(V(0.64,0.10,0.32));
+
+  // printed labels: filters, warning, rating plate
+  re('oilfilter'); addE(wrapLabel(0.0508,0.085,Math.PI*1.25,3.4,'z'),labelMat(canvasTex(512,192,printed({bg:'#f4f1e6',fg:'#1d2023',band:'#c4291c',title:'ENGINE OIL FILTER',lines:['Change at every oil service','Oil the seal, hand-tight + 3/4 turn']}))),-0.23,0.40,0.265);
+  re('fsec'); addE(wrapLabel(0.0428,0.08,0,2.0),labelMat(canvasTex(512,224,printed({bg:'#f4f1e6',fg:'#1d2023',band:'#1f6fb5',title:'FUEL FILTER',lines:['Secondary (fine)','Change at every oil service']}))),-0.62,0.672,0.31);
+  re('fprim'); addE(wrapLabel(0.0508,0.09,0,2.1),labelMat(canvasTex(512,224,printed({bg:'#f4f1e6',fg:'#1d2023',band:'#1f6fb5',title:'FUEL PRE-FILTER',lines:['Water separator','Drain the water daily']}))),-0.72,0.32,0.31);
+  re('aircleaner'); addE(wrapLabel(0.0908,0.075,-Math.PI/2,2.2),labelMat(canvasTex(512,192,printed({bg:'#f4f1e6',fg:'#1d2023',band:'#2b2f33',title:'AIR CLEANER',lines:['Change the element when','the indicator shows red']}))),-0.16,1.03,-0.25);
+  re('header'); addE(new THREE.PlaneGeometry(0.075,0.055),labelMat(canvasTex(256,192,(x,w,h)=>{ x.fillStyle='#f2c200'; x.fillRect(0,0,w,h); x.lineWidth=10; x.strokeStyle='#111'; x.strokeRect(5,5,w-10,h-10);
+    x.beginPath(); x.moveTo(52,26); x.lineTo(88,92); x.lineTo(16,92); x.closePath(); x.fillStyle='#111'; x.fill(); x.fillStyle='#f2c200'; x.font='900 46px '+FONT; x.textAlign='center'; x.textBaseline='middle'; x.fillText('!',52,70);
+    x.fillStyle='#111'; x.font='900 29px '+FONT; x.textAlign='left'; x.fillText('HOT',104,44); x.fillText('COOLANT',104,78); x.font='700 23px '+FONT; x.textAlign='center'; x.fillText('Do not open when hot',w/2,138); x.fillText('Under pressure',w/2,166); })),-0.71,1.075,0.1812);
+  part('nameplate','Generator rating plate','gen');
+  addE(rbox(0.17,0.10,0.03,0.004),genM(),0.30,0.50,0.222);
+  addE(new THREE.PlaneGeometry(0.16,0.09),mat('#ffffff',0.35,0.55,{map:canvasTex(512,288,(x,w,h)=>{ const g=x.createLinearGradient(0,0,w,h); g.addColorStop(0,'#e3e6e8'); g.addColorStop(1,'#bfc4c7'); x.fillStyle=g; x.fillRect(0,0,w,h);
+    x.strokeStyle='#30363b'; x.lineWidth=6; x.strokeRect(8,8,w-16,h-16); x.fillStyle='#1d2226'; x.textBaseline='middle'; x.font='800 34px '+FONT; x.textAlign='center'; x.fillText('GENERATOR SET  ·  50 Hz',w/2,42);
+    const R=[['Rating','86 ekW  ·  107 kVA'],['Voltage','400 / 230 V  3~'],['Current','155 A  ·  cos \u03c6 0.8'],['Speed','1500 rpm'],['Enclosure','IP23  ·  class H']];
+    R.forEach(([k,v],i)=>{ x.font='600 24px '+FONT; x.textAlign='left'; x.fillText(k,34,92+i*40); x.font='800 26px '+FONT; x.fillText(v,190,92+i*40); }); })||null}),0.30,0.50,0.2375);
+  bolts([[0.226,0.541,0.2375],[0.374,0.541,0.2375],[0.226,0.459,0.2375],[0.374,0.459,0.2375]].map(p=>[...p,'+z',0.003]),zinc());
+  at(V(0.30,0.57,0.25));
 
   /* ===== Inside the engine (shown in the X-ray view) =====
      C4.4: 105 mm bore, 127 mm stroke, 4 cylinders at 140 mm pitch, firing order 1-3-4-2.
@@ -693,13 +909,13 @@ function buildGenset(THREE){
   cur=null; const flash=CYL.map(x=>{ const m=new THREE.Mesh(new THREE.SphereGeometry(0.042,16,12),new THREE.MeshBasicMaterial({color:0xff8a2a,transparent:true,opacity:0,depthWrite:false,blending:THREE.AdditiveBlending})); m.position.set(x,0.765,0); m.visible=false; eng.add(m); return m; });
 
   /* ===== Flows (shown when a system is picked or the set is running) ===== */
-  flow('sea',[[-1.30,0.06,0.30],[-1.12,0.10,0.30],[-0.95,0.12,0.26],[-0.80,0.23,0.20],[-0.735,0.30,0.18],[-0.735,0.39,0.19],[-0.66,0.60,0.24],[-0.58,0.74,0.22],[-0.18,0.74,0.22],[-0.16,0.86,0.24],[-0.40,1.00,0.30],[-0.71,0.985,0.30],[-0.71,0.985,-0.30],[-0.40,0.95,-0.40],[-0.06,0.84,-0.42],[0.06,0.74,-0.43],[0.26,0.62,-0.52],[0.36,0.22,-0.72]],'#2f9bff',46,0.10);
+  flow('sea',[[-1.30,0.06,0.30],[-1.12,0.10,0.30],[-0.95,0.12,0.26],[-0.80,0.23,0.20],[-0.735,0.30,0.18],[-0.735,0.40,0.19],[-0.745,0.52,0.215],[-0.72,0.61,0.225],[-0.66,0.655,0.225],[-0.60,0.668,0.218],[-0.58,0.72,0.215],[-0.38,0.74,0.215],[-0.18,0.74,0.25],[-0.18,0.80,0.31],[-0.22,0.94,0.31],[-0.36,1.01,0.29],[-0.52,1.025,0.262],[-0.66,1.02,0.25],[-0.71,0.985,0.12],[-0.71,0.985,-0.12],[-0.62,1.0,-0.25],[-0.52,1.0,-0.33],[-0.35,0.975,-0.42],[-0.14,0.91,-0.435],[-0.06,0.84,-0.42],[0.06,0.74,-0.43],[0.26,0.62,-0.52],[0.36,0.22,-0.72]],'#2f9bff',60,0.09);
   flow('fresh',[[-0.725,0.68,0.06],[-0.62,0.55,0.12],[-0.40,0.48,0.19],[-0.22,0.50,0.15],[-0.12,0.66,0.0],[-0.36,0.80,0.0],[-0.58,0.82,-0.20],[-0.20,0.82,-0.21],[-0.40,0.86,-0.14],[-0.64,0.91,-0.06],[-0.71,0.985,-0.15],[-0.71,0.985,0.10],[-0.73,0.80,0.08],[-0.725,0.68,0.06]],'#19c37d',34,0.08);
-  flow('fuel',[[-0.30,0.19,0.33],[-0.60,0.16,0.34],[-0.72,0.31,0.31],[-0.66,0.48,0.30],[-0.64,0.57,0.30],[-0.62,0.68,0.29],[-0.58,0.62,0.24],[-0.53,0.56,0.22],[-0.50,0.76,0.20],[-0.36,0.88,0.12],[-0.15,0.90,0.08]],'#f5a524',26,0.06);
+  flow('fuel',[[-0.36,0.0,0.303],[-0.36,0.13,0.30],[-0.36,0.21,0.297],[-0.45,0.27,0.335],[-0.56,0.30,0.36],[-0.64,0.40,0.335],[-0.72,0.34,0.31],[-0.72,0.24,0.31],[-0.70,0.43,0.30],[-0.67,0.53,0.31],[-0.64,0.57,0.31],[-0.685,0.68,0.31],[-0.62,0.71,0.31],[-0.55,0.67,0.25],[-0.53,0.56,0.22],[-0.50,0.76,0.20],[-0.36,0.88,0.12],[-0.15,0.90,0.08]],'#f5a524',30,0.06);
   flow('air',[[-0.16,1.20,-0.25],[-0.16,1.04,-0.25],[-0.16,0.90,-0.22],[-0.13,0.98,-0.10],[-0.12,1.00,0.06],[-0.18,0.78,0.215],[-0.38,0.74,0.215],[-0.56,0.80,0.18],[-0.36,0.83,0.12]],'#bfe6ff',26,0.10);
   flow('exh',[[-0.57,0.82,-0.17],[-0.38,0.82,-0.21],[-0.18,0.84,-0.25],[-0.16,0.88,-0.31],[-0.12,0.80,-0.40],[0.06,0.74,-0.43],[0.26,0.62,-0.52],[0.36,0.22,-0.72]],'#8f7a66',24,0.10);
   flow('power',[[0.40,0.75,0],[0.55,0.82,0],[0.80,0.80,-0.02],[0.90,0.45,-0.03],[0.95,0.10,-0.04],[1.20,0.03,0.01],[1.48,0.03,0.13],[1.64,0.05,0.23],[1.73,0.15,0.23]],'#ffd400',22,0.12);
-  flow('dc',[[-0.99,0.26,-0.51],[-0.85,0.25,-0.45],[-0.62,0.12,-0.38],[-0.36,0.20,-0.26],[-0.14,0.33,-0.20]],'#ff5a4a',12,0.10);
+  flow('dc',[[-0.99,0.275,-0.51],[-0.85,0.25,-0.45],[-0.62,0.12,-0.38],[-0.38,0.22,-0.28],[-0.30,0.36,-0.215],[-0.272,0.40,-0.185]],'#ff5a4a',12,0.10);
 
   const flowMeshes={};
   const dotG=new THREE.SphereGeometry(1,10,8);
@@ -753,7 +969,7 @@ function buildGenset(THREE){
     hi=id; if(id&&parts[id]) parts[id].mats.forEach(M=>{ if(!M.emissive) return; M.userData.e0=M.userData.e0||M.emissive.clone(); M.userData.ei0=M.userData.ei0??M.emissiveIntensity; M.emissive.set('#1fa8ff'); M.emissiveIntensity=0.7; });
     refresh(); }
   // cut-away: see inside the generator and terminal box
-  function setCutaway(on){ cutaway=on; ['genframe','ndecover','termbox'].forEach(id=>parts[id].mats.forEach(M=>{ if(M.userData.o0===undefined){ M.userData.o0=M.opacity; M.userData.t0=M.transparent; M.userData.d0=M.depthWrite; }
+  function setCutaway(on){ cutaway=on; ['genframe','ndecover','termbox','nameplate'].forEach(id=>parts[id].mats.forEach(M=>{ if(M.userData.o0===undefined){ M.userData.o0=M.opacity; M.userData.t0=M.transparent; M.userData.d0=M.depthWrite; }
       if(on){ M.transparent=true; M.opacity=Math.min(M.opacity,0.16); M.depthWrite=false; } else if(M.opacity<=0.16&&M.userData.o0>0.5){ M.opacity=M.userData.o0; M.transparent=M.userData.t0; M.depthWrite=true; } M.needsUpdate=true; })); refresh(); }
   function setXray(on){ xray=!!on; refresh(); }
   function setBoard(b){ const L=(m,on,c)=>{ m.userData.m0.emissive.set(on?c:'#000000'); }; L(q1Lamp,b.q1,'#ff3b30'); L(q2Lamp,b.q2,'#ff3b30'); L(q3Lamp,b.q3,'#ff3b30'); L(busStrip,b.live,'#ffd400'); syncPtr.rotation.x=-(b.sync||0)*Math.PI/180; }
@@ -1253,6 +1469,16 @@ const INFO={
  avr:['Automatic voltage regulator. It measures the output and adjusts the exciter field to hold 400 V (±0.5%) as the load changes. AREP: it is powered by auxiliary windings in the stator.',''],
  heater:['Keeps the windings warm and dry while the set is stopped, so damp does not harm the insulation.',''],
  gencable:['Three-phase cables (L1, L2, L3, N) from the terminal box to breaker Q1 on the main switchboard, sized for about 155 A full load. A loop of slack lets the set move on its mounts.','Look for chafing where the cables pass the base frame.'],
+ engfeet:['Brackets that bolt the engine to the base frame. The generator is bolted to the engine’s flywheel housing, so the two stay lined up.','Check the bolts are tight and the brackets are not cracked. A loose foot makes the set vibrate.'],
+ lifteye:['Lifting eyes for the engine on its own, for example when it is taken off the base frame for an overhaul.','Never lift the complete generator set by these. Use the lifting points on the base frame and a spreader bar.'],
+ gaskets:['Seals between the parts bolted together: the steel head gasket holds in combustion pressure, coolant and oil, and softer gaskets seal the rocker cover, sump, timing case and manifolds.','Fit a new gasket every time a joint is opened and tighten the bolts in the order and to the torque in the manual. Coolant loss with white exhaust smoke can mean a failed head gasket.'],
+ swhose:['Wire-reinforced rubber hoses carry sea water from the pump to the aftercooler, the heat exchanger and the exhaust elbow. The wire stops them collapsing under suction.','Squeeze them during checks: replace a hose that is cracked, soft or bulging. A burst sea water hose can flood the engine room.'],
+ clamps:['Stainless steel clamps hold every hose on its fitting. Sea water hoses below the waterline get two at each end, so the hose still holds if one clamp fails. The turbo air pipe and the exhaust hose use stronger T-bolt clamps.','Check them for tightness and rust. Hoses shrink with heat, so recheck new hoses after the first runs. Do not overtighten: the band can cut the hose.'],
+ fuellines:['Fire-resistant hoses carry fuel from the shut-off valve to the filters, the priming pump and the injection pump. The supply and return lines from the tank connect at unions on the base frame.','Look for wet spots and chafing. Diesel spraying onto a hot exhaust can start a fire.'],
+ fuelvalve:['Ball valve in the fuel supply. Lever along the pipe is open; lever across the pipe is closed.','Close it before changing the fuel filters, then open it and prime the system before starting.'],
+ harness:['The engine wiring: wires in a corrugated loom, held to the block with P-clips so they cannot rub or touch hot parts. Sealed plugs connect each sensor, the fuel solenoid, the glow plugs and the starter. A separate cable runs to the control panel.','Many sensor faults are really bad connections. Check the plugs for corrosion and loose pins, and the loom for chafing.'],
+ earthstrap:['Braided copper strap that earths the set. The rubber mounts insulate it from the hull, so if a 400 V cable touched the frame, the strap carries the fault current and the protection trips.','Keep it tight, clean and unpainted at both ends. Replace it if it is frayed.'],
+ nameplate:['The rating plate shows what the generator is built for: 86 ekW (107 kVA) at 400 V, 3-phase, 50 Hz and 1500 rpm, 155 A at power factor 0.8, IP23 enclosure, class H insulation.','Check it before ordering parts or adding loads. Do not run above the rated current.'],
  msb:['The 400 V main switchboard. DG1, DG2 and the shore supply feed its busbar through breakers Q1, Q2 and Q3. It has the meters, the synchroscope and the feeder breakers for every consumer. See “Ship’s power”.','Only qualified, authorised people open a live switchboard. Use the mimic and meters on the front.'],
  acb:['Breaker Q1 connects this generator to the busbar. It trips on overload, short circuit, undervoltage and reverse power. The lamp above shows it closed.','Close it only at about 400 V and 50 Hz, and synchronise first if the busbar is already live.'],
  shorebox:['Where the shore cable plugs in alongside. It feeds breaker Q3, which is interlocked with Q1 and Q2, and shows the phase sequence.','Check the phase sequence before closing Q3: the wrong order runs every motor backwards.'],
@@ -1280,7 +1506,7 @@ const SYSTXT={
  all:'A diesel engine turning a generator on one steel frame. Pick a system to see how it works, or tap a dot to learn a part.',
  engine:'Cat C4.4: 4 cylinders, 4-stroke diesel, turbocharged and aftercooled, 4.4 litres. The electronic governor holds it at exactly 1500 rpm.',
  cool:'Two circuits. Fresh water (green): jacket pump → oil cooler → block and head → exhaust manifold → thermostat → heat exchanger → back to the pump. Sea water (blue): sea cock → strainer → sea water pump → aftercooler → heat exchanger → exhaust elbow → overboard.',
- fuel:'Tank → primary filter / water separator → priming pump → secondary filter → injection pump → injectors. Spare fuel returns to the tank.',
+ fuel:'Tank → shut-off valve → primary filter / water separator → priming pump → secondary filter → injection pump → injectors. Spare fuel returns to the tank.',
  air:'Air: air cleaner → turbo compressor → aftercooler → intake manifold → cylinders. Exhaust: water-cooled manifold → turbo → wet elbow (sea water added) → hose → silencer → overboard.',
  lube:'Oil from the sump is pumped through the oil cooler and filter to the bearings, then drains back. Check the dipstick daily.',
  elec:'24 V DC: batteries → isolator → starter and control panel. Running, the charging alternator recharges the batteries. Sensors report to the panel, which can stop the engine through the fuel solenoid. The 400 V output goes through the main cables to breaker Q1 on the main switchboard (see “Ship’s power”).',
@@ -1599,6 +1825,11 @@ const QUIZ=[
  ['What voltage are the start batteries?',['24 V (two 12 V in series)','12 V','400 V'],0,'Series wiring adds the voltages.'],
  ['Which part lets the generator work without brushes?',['The rotating diodes on the shaft','The AVR','The fan'],0,'They turn the exciter’s AC into DC for the rotor.'],
  ['Coolant temperature is climbing and the high exhaust temperature alarm is on. Most likely cause?',['Sea water flow has stopped','Low oil level','A flat battery'],0,'Check the sea cock, strainer and impeller.'],
+ ['A sea water hose below the waterline should be held on by…',['Two stainless clamps at each end','One clamp in the middle','A cable tie at each end'],0,'If one clamp fails, the second still holds. A burst sea water hose can flood the engine room.'],
+ ['You are going to change the fuel filters. What do you do first?',['Stop the engine and close the fuel shut-off valve','Loosen the injector pipes','Run the engine to warm the fuel'],0,'Afterwards open the valve and prime with the electric pump before starting.'],
+ ['What are the lifting eyes on the engine for?',['Lifting the engine on its own','Lifting the complete generator set','Tying the set down at sea'],0,'Lift the complete set by the base frame lifting points, with a spreader bar.'],
+ ['Why is there a braided copper strap across the rubber mounts?',['To earth the set, because the rubber mounts insulate it from the hull','To stop the set moving','To carry the 400 V output'],0,'If a live cable touched the frame, the strap carries the fault current and the protection trips.'],
+ ['A sensor alarm keeps coming and going. What should you check first?',['Its plug and the wiring harness','The coolant level','The fuel filter'],0,'Corroded or loose plugs and chafed wires cause most faults that come and go.'],
  ['Before closing the generator breaker you should see…',['About 400 V and 50 Hz','0 V','The engine still cranking'],0,'Only put the load on a generator that is up to voltage and frequency.']];
 let qz=null;
 function quizView(){ P.innerHTML=''; SIM.onLog=null; if(!qz) qz={qs:QUIZ.slice().sort(()=>Math.random()-0.5),i:0,score:0,ans:null};
