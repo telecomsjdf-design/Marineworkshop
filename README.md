@@ -29,7 +29,7 @@ Opening `battery.html` or `engines.html` with no `#` in the address shows a menu
 
 ## Moving around (phones)
 
-`nav.js` (on every lab page) adds a bottom bar on phones: Home · Technician · Engineer · Generator · Badges, with the current lab highlighted and a dot on Badges when today's questions are waiting. It hides in full screen, in the AR viewer and while typing. Inside a lab, the top-left button names the lab menu it goes back to ("← Technician", "← Engineer", "← Generator"). 3D views show "Loading 3D model…" until the picture appears, and say so if it fails to load. Chips are at least 40 px tall on touch screens.
+`nav.js` (on every lab page) adds a floating glass nav pill on phones, styled like the Yaad Adz tab bar: Home · Technician · Engineer · Generator · Badges. A glass drop sits under the open lab and slides to the one you tap; the pill slims to icons while you scroll down and comes back when you scroll up; a dot on Badges means today's questions are waiting. It hides in full screen, in the AR viewer and while typing, and also shows on the lab menus. Inside a lab, the top-left button names the lab menu it goes back to ("← Technician", "← Engineer", "← Generator"). 3D views show "Loading 3D model…" until the picture appears, and say so if it fails to load. Chips are at least 40 px tall on touch screens.
 
 ## Results straight to the instructor
 
