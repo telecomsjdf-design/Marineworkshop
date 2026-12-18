@@ -1677,8 +1677,13 @@ const Board=(()=>{
   const get=(k,d)=>{ try{ return JSON.parse(localStorage.getItem(k))??d; }catch(e){ return d; } };
   const set=(k,v)=>{ try{ localStorage.setItem(k,JSON.stringify(v)); }catch(e){} };
   let id=get('mw-device',null); if(!id){ id=Math.random().toString(36).slice(2,10)+Date.now().toString(36); set('mw-device',id); }
-  const mode=CFG.supabaseUrl&&CFG.supabaseKey?'supabase':'local';
-  const sb=(path,opt)=>fetch(CFG.supabaseUrl.replace(/\/$/,'')+'/rest/v1/'+path,Object.assign({headers:{apikey:CFG.supabaseKey,Authorization:'Bearer '+CFG.supabaseKey,'Content-Type':'application/json',Prefer:'return=minimal'}},opt));
+  // Never use a secret key in a public page: if one is pasted by mistake, stay on this-phone-only scores.
+  const secretKey=(()=>{ const k=(CFG.supabaseKey||'').trim(); if(/^sb_secret_/.test(k)) return true; try{ return /^eyJ/.test(k)&&JSON.parse(atob(k.split('.')[1].replace(/-/g,'+').replace(/_/g,'/'))).role==='service_role'; }catch(e){ return false; } })();
+  if(secretKey) console.warn('board-config.js holds a SECRET Supabase key. It is ignored. Use the publishable (or anon) key and rotate the secret key in Supabase.');
+  const mode=CFG.supabaseUrl&&CFG.supabaseKey&&!secretKey?'supabase':'local';
+  // New publishable keys (sb_publishable_…) go in the apikey header only; old anon keys are JWTs and also go in Authorization.
+  const sbHead=()=>{ const k=(CFG.supabaseKey||'').trim(), h={apikey:k,'Content-Type':'application/json',Prefer:'return=minimal'}; if(/^eyJ/.test(k)) h.Authorization='Bearer '+k; return h; };
+  const sb=(path,opt)=>fetch(CFG.supabaseUrl.trim().replace(/\/+$/,'').replace(/\/rest\/v1$/,'')+'/rest/v1/'+path,Object.assign({headers:sbHead()},opt));
   const remote={
     async save(r){
       if(mode!=='supabase') return false;

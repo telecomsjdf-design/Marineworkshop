@@ -16,7 +16,10 @@ The engine quiz ends with "Add your score": the player types a name and picks **
 
 Scores are always saved on the device. To share them between devices, edit `board-config.js`:
 
-Create a free Supabase project, run `supabase.sql` in its SQL editor, then paste the project URL and the public anon key into `board-config.js`. While the keys are blank, each phone keeps its own scores and the leaderboard says "Scores saved on this phone only".
+1. In the Supabase project, open **SQL Editor → New query**, paste all of `supabase.sql`, and press **Run**. It creates the `quiz_scores` table, lets visitors read scores and add one (never edit or delete), rejects impossible scores, and grants the website access (newer Supabase projects don't expose new tables automatically). It is safe to run again.
+2. Put the **Project URL** (`https://….supabase.co`) and the **Publishable key** (`sb_publishable_…`, or the older "anon" key) into `board-config.js`. Both are meant to be public. Never use the **secret** key (`sb_secret_…` or "service_role"): the page refuses it and stays phone-only.
+
+While the keys are blank, each phone keeps its own scores and the leaderboard says "Scores saved on this phone only". Once they are set, the board says "Shared board".
 
 The leaderboard is open: anyone can post a score, so treat it as friendly competition, not as an official result.
 
