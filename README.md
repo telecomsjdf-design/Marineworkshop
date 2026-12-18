@@ -37,6 +37,18 @@ Every engine view (4-stroke, 2-stroke, diesel, outboard) and the battery bench h
 - Both are exported from the same 3D code the labs use, so after a model change they need re-exporting.
 - The viewer is Google's `<model-viewer>`, stored with the Draco decoder in `vendor/`, so it doesn't depend on another CDN.
 
+## Generator (generator.html)
+
+The ship’s generator set of the **Damen Stan Patrol 4207**. Damen’s product sheet lists two generator sets of **86 ekW** on a 400/230 V 50 Hz network. The model is built to the **Caterpillar C4.4 marine generator set**, which is rated exactly 86 ekW (107 kVA) at 50 Hz, 1500 rpm: open set 1589 × 724 × 1132 mm, mounting holes 1050 × 476.5 mm, single-side service on the left, heat exchanger cooled, brushless AREP generator. The main engines are Caterpillar too, but the yard can fit other makes, so check the nameplate on your own vessel.
+
+- **Explore:** the 3D genset with 58 named parts. Pick a system (cooling, fuel, air and exhaust, oil, electrical, generator, frame) to fade the rest and see the flows (sea water blue, coolant green, fuel amber, power yellow). **See inside** opens the generator: stator, rotor, exciter, rotating diodes, AVR.
+- **Start it up:** a working control panel. Start (pre-heat, crank, run-up), wait for 400 V / 50 Hz, close the breaker, add load and watch rpm, Hz, V, A, kW, oil pressure, coolant temperature and battery volts. **Set a hidden fault** gives a random fault (blocked sea water, low oil, overspeed, no fuel, flat batteries, broken belt) to diagnose from the gauges and alarms.
+- **Schematics:** five drawings: the 24 V start/stop circuit as a ladder diagram, the AREP excitation, the ship’s one-line diagram, the cooling water piping and the fuel system. Tap any symbol to see what it is and where it is on the 3D genset above. “Follow it step by step” traces each sequence; each drawing has questions, and **Test yourself** is a 10-question schematic reading test.
+- **Parts and photos:** a picture of every part taken from the model, plus links to Caterpillar’s and Damen’s own photos (those are not copied onto this site).
+- **Quiz:** 12 questions, scored, with a result slip for the instructor.
+- Two new tests (Generator quiz, Schematic reading test) appear on the instructor page and earn badges, plus a “Lights on” badge for putting the genset on load.
+- The AR model (`models/genset.*`) is real size and shows the engine turning and the water, fuel, exhaust and power flowing.
+
 ## Sharing test results
 
 The engine quiz, the battery test and the battery fault-finding test each have a share button on their result screen. The links go to `quiz.html`, `battery-test.html` and `fault-test.html`. Each of these pages carries its own WhatsApp/Messages preview image (`og-*.jpg`) and then opens the test.
@@ -52,7 +64,7 @@ The engine quiz, the battery test and the battery fault-finding test each have a
 - `progress.js` keeps each student's progress on their own device: sections opened and best score per test. Menu cards show "✓ Opened" or "Best 80%", and the home page shows tests passed.
 - Every test ends with **Send your result to your instructor**. The student types their name, then taps Copy or Send. The slip includes a check code that changes if the score is edited.
 - `instructor.html` (instructor only: password locked, not linked from the home page, and hidden from search engines): paste one or many slips (a whole WhatsApp chat works). Each slip's check code is verified, and a summary shows how many tests each student has passed. **Download spreadsheet (CSV)** exports everything. Results are kept in that browser only, until a shared database is set up.
-- `badges.html`: **daily streak** (3 short questions a day from the 125 in `daily.js`, the same for everyone that day; the whole bank is used before any question repeats) and **13 badges** for exploring the labs, streaks of 3/7/30 days and passing each test. `certificate.html` now forwards here.
+- `badges.html`: **daily streak** (3 short questions a day from the 125 in `daily.js`, the same for everyone that day; the whole bank is used before any question repeats) and **16 badges** for exploring the labs, streaks of 3/7/30 days and passing each test. `certificate.html` now forwards here.
 - `glossary.html`: 68 parts and terms in plain words, with search and a print layout.
 
 ## Offline

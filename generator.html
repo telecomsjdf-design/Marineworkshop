@@ -1,0 +1,1648 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Ship’s Generator</title>
+<meta name="theme-color" content="#0e2a47"><link rel="apple-touch-icon" href="icon-180.png">
+<meta name="description" content="The 86 ekW generator set of the Damen Stan Patrol 4207 in 3D: run it, find faults and read its schematics.">
+<meta property="og:type" content="website"><meta property="og:site_name" content="Marine Workshop virtual lab"><meta property="og:title" content="Ship’s generator - Marine Workshop"><meta property="og:description" content="The Stan Patrol 4207 generator set in 3D, with schematics to read."><meta property="og:image" content="https://telecomsjdf-design.github.io/Marineworkshop/og-generator.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Ship’s generator - Marine Workshop"><meta name="twitter:description" content="Run the genset and read its schematics."><meta name="twitter:image" content="https://telecomsjdf-design.github.io/Marineworkshop/og-generator.jpg">
+<link rel="icon" href="icon-192.png">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600;700&display=swap">
+<style>
+/* Layout: 3D bench left (top on phones), job card right (below on phones) */
+:root{--bg:#e9edee;--panel:#ffffff;--ink:#152127;--mute:#56676f;--line:#cdd6da;--accent:#f2b705;--on:#1b1500;--pos:#c4291c;--good:#13744a;--bad:#b3261e;--bench:#d5dde0;
+--head:'Inter Tight',Inter,system-ui,sans-serif;--body:Inter,system-ui,sans-serif}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1619;--panel:#182226;--ink:#e8eef0;--mute:#9badb5;--line:#2c3b41;--pos:#ff6b5e;--good:#4fd39a;--bad:#ff7d72;--bench:#1d292e;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0f1619;--panel:#182226;--ink:#e8eef0;--mute:#9badb5;--line:#2c3b41;--pos:#ff6b5e;--good:#4fd39a;--bad:#ff7d72;--bench:#1d292e;color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font:15px/1.5 var(--body);padding-block:10px 24px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1,h2,h3{font-family:var(--head);margin:0;line-height:1.15;text-wrap:balance}
+h1{font-size:26px}h2{font-size:22px}h3{font-size:18px;margin-top:6px}
+p{margin:0}
+header{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;justify-content:space-between;margin-bottom:10px}
+nav{display:flex;gap:6px;flex-wrap:wrap}
+button{font:600 14px var(--body);border:1px solid var(--line);background:var(--panel);color:var(--ink);padding:8px 14px;border-radius:6px;cursor:pointer}
+button:disabled{opacity:.45;cursor:default}
+button.pri,button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--on)}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+main{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(0,1fr);gap:12px;align-items:start}
+.stage{position:sticky;top:env(safe-area-inset-top,0px);background:var(--bg);display:flex;flex-direction:column;gap:8px;min-width:0;z-index:2}
+#view{position:relative;height:min(74vh,640px);background:var(--bench);border:1px solid var(--line);border-radius:8px;overflow:hidden;touch-action:none}
+#view canvas{display:block;cursor:pointer}
+#hint{position:absolute;left:8px;top:8px;max-width:calc(100% - 176px);pointer-events:none;font-size:12px;line-height:1.3;background:var(--panel);border:1px solid var(--line);border-radius:6px;padding:3px 8px;opacity:.92}
+#alarm{position:absolute;left:8px;right:8px;bottom:8px;background:#a81f16;color:#fff;border-radius:6px;padding:8px 12px;font-weight:600;font-size:14px}
+.tools{display:flex;gap:6px}
+.tools button{flex:1;padding:7px 6px;font-size:13px;white-space:nowrap}
+.links{display:flex;gap:6px}
+@media(max-width:480px){h1{font-size:21px}.navlink{padding:6px 8px!important}header{flex-wrap:nowrap;gap:8px}}
+.navlink{font-size:13px!important;padding:6px 10px!important}
+nav.seg{display:flex;gap:0;margin-bottom:10px}
+nav.seg button{flex:1;border-radius:0;margin-left:-1px;padding:9px 4px;white-space:nowrap}
+nav.seg button:first-child{border-radius:8px 0 0 8px;margin-left:0}
+nav.seg button:last-child{border-radius:0 8px 8px 0}
+nav.seg button[aria-pressed="true"]{position:relative;z-index:1}
+details.more>summary{cursor:pointer;font:600 14px var(--body);color:var(--mute);padding:4px 0}
+
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:8px;padding:16px;display:flex;flex-direction:column;gap:12px;min-width:0}
+.mute{color:var(--mute);font-size:13.5px}
+.meter{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;background:#33444b;border-radius:6px;overflow:hidden}
+.meter div{background:#0c1215;color:#7dfcb4;padding:7px 8px;font:700 22px var(--head);font-variant-numeric:tabular-nums}
+.meter small{display:block;color:#9badb5;font:500 11px var(--body)}
+.meter.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+.q{display:grid;grid-template-columns:minmax(0,1fr) 112px;gap:8px;align-items:center}
+input,select{font:500 16px var(--body);padding:7px 9px;border-radius:6px;border:1px solid var(--line);background:var(--bg);color:var(--ink);width:100%;min-width:0}
+.row{display:flex;gap:6px;flex-wrap:wrap}
+button.opt{display:block;width:100%;text-align:left;white-space:normal;margin:6px 0;padding:10px 14px;line-height:1.3}
+.chk{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;border-bottom:1px solid var(--line);padding-block:4px;font-size:14px}
+.chk b{font-variant-numeric:tabular-nums}
+.ok{color:var(--good)}.no{color:var(--bad)}
+.f{font:600 17px var(--head);background:var(--bg);border-radius:6px;padding:7px 10px}
+.score{font:700 54px/1 var(--head);font-variant-numeric:tabular-nums}
+pre{background:var(--bg);border-radius:6px;padding:10px;white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px;margin:0;user-select:all}
+@media (max-width:820px){main{grid-template-columns:minmax(0,1fr)}#view{height:46vh;height:46svh}}
+.navlink{font:600 14px var(--body);border:1px solid var(--line);background:var(--panel);color:var(--ink);padding:8px 14px;border-radius:6px;text-decoration:none}
+</style>
+<style>body{margin:0}[hidden]{display:none!important}</style>
+<link rel="manifest" href="manifest.webmanifest"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Marine Lab"><script src="progress.js"></script>
+<style>
+body{letter-spacing:-.005em}
+button{border-radius:10px}
+#view{border-radius:16px}
+.panel{border-radius:16px;padding:18px}
+.meter{border-radius:10px}
+input,select{border-radius:10px}
+#hint{border-radius:10px;padding:5px 10px;font-size:12.5px}
+#alarm{border-radius:10px}
+#topTitle{font-weight:700;letter-spacing:-.02em}
+h2{letter-spacing:-.02em}
+details.howm{border:1px solid var(--line);border-radius:10px;padding:0 12px}details.howm>summary{cursor:pointer;padding:9px 0;font-weight:600;color:var(--mute)}details.howm ul{margin:0 0 10px;padding-left:18px;line-height:1.5}
+</style>
+<style>
+#view{background:var(--bench)}
+#view canvas{display:block;touch-action:none}
+#hint{z-index:4}
+.labs{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:3}
+.lab{position:absolute;left:0;top:0;margin:-9px 0 0 -9px;pointer-events:auto;background:none!important;border:0!important;padding:0!important;display:flex;align-items:center;gap:5px;cursor:pointer;min-height:0!important;box-shadow:none!important}
+.lab i{width:18px;height:18px;border-radius:50%;background:#f5a524;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.45);flex:none}
+.lab span{display:none;background:rgba(14,42,71,.93);color:#fff;font:600 12px var(--body);padding:3px 8px;border-radius:8px;white-space:nowrap}
+.lab.nm span{display:block}
+.lab.on{z-index:2}.lab.on i{background:#fff;border-color:#f5a524;transform:scale(1.15)}
+.tools button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--on)}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chips button{border-radius:999px;padding:7px 12px;font-size:13.5px}
+.sys{font-size:14.5px;line-height:1.5;background:var(--bg);border-radius:12px;padding:10px 12px;margin:0}
+.key{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:var(--mute)}
+.key i{display:inline-block;width:11px;height:11px;border-radius:50%;margin-right:5px;vertical-align:-1px}
+.selwrap{border:1px solid var(--line);border-radius:14px;padding:12px 14px;display:flex;flex-direction:column;gap:6px}
+.pcard{display:flex;flex-direction:column;gap:6px}.pcard h3{margin:0}.pcard p{margin:0;line-height:1.5}
+.tip{font-size:13.5px;color:var(--mute);border-left:3px solid var(--accent);padding-left:9px}
+.plist{display:flex;flex-wrap:wrap;gap:6px}.plist button{font-size:13px;padding:6px 10px;border-radius:999px}
+button.ghost{background:transparent}
+.row button.ghost{font-size:13px}
+details.more{border-top:1px solid var(--line);padding-top:8px}
+table.spec{width:100%;border-collapse:collapse;font-size:13.5px;margin-top:6px}
+.spec th{text-align:left;color:var(--mute);font-weight:600;padding:6px 10px 6px 0;vertical-align:top;width:34%;border-bottom:1px solid var(--line)}
+.spec td{padding:6px 0;border-bottom:1px solid var(--line)}
+ul.src{margin:6px 0 0;padding-left:18px;font-size:13.5px;line-height:1.6}
+ul.src a{color:inherit}
+.gauges{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;background:#33444b;border-radius:12px;overflow:hidden}
+.gauges div{background:#0c1215;color:#7dfcb4;padding:7px 10px;min-width:0}
+.gauges small{display:block;color:#9badb5;font:500 11px var(--body)}
+.gauges b{font:700 22px var(--head);font-variant-numeric:tabular-nums}
+.gauges em{font-style:normal;color:#9badb5;font-size:12px;margin-left:4px}
+.gauges .bad{color:#ff8a7f}.gauges .bad b{animation:blink 1s steps(2) infinite}
+@keyframes blink{50%{opacity:.35}}
+.status{font-weight:700;padding:10px 12px;border-radius:12px;background:var(--bg)}
+.status.good{color:var(--good)}.status.bad{background:#a81f16;color:#fff}
+.ctl button{flex:1;min-width:0}
+button.go{background:#13744a;color:#fff;border-color:#13744a}
+button.estop{background:#d8261b;color:#fff;border-color:#d8261b;font-weight:800}
+button.estop.on{box-shadow:inset 0 0 0 3px #ffd400}
+.load{display:flex;flex-direction:column;gap:6px;font-weight:600}
+.load input{width:100%;padding:0;accent-color:var(--accent)}
+ul.log{list-style:none;margin:0;padding:0;font-size:13.5px;max-height:170px;overflow:auto}
+.log li{padding:5px 0;border-bottom:1px solid var(--line)}.log li.al{color:var(--bad);font-weight:600}
+.prac{border-top:1px solid var(--line);padding-top:10px;display:flex;flex-direction:column;gap:8px}
+.sv{background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:auto;color:var(--ink);-webkit-overflow-scrolling:touch}
+.sv svg{display:block;width:100%;height:auto}
+.sv.big svg{width:920px;max-width:none}
+:is(.sv,.legend) svg .s{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+:is(.sv,.legend) svg .w{fill:none;stroke:currentColor;stroke-width:1.6;opacity:.85}
+.sv .w.heavy{stroke-width:3.4}.sv .w.thin{stroke-width:1.1}
+.sv .w.sea{stroke:#2f9bff;stroke-width:3;opacity:1}.sv .w.fresh{stroke:#19a86b;stroke-width:3;opacity:1}.sv .w.dash{stroke-dasharray:6 4}
+.sv .w.fuel{stroke:#e39a00;stroke-width:3;opacity:1}.sv .w.ret{stroke:#e39a00;stroke-width:1.4;stroke-dasharray:5 4}.sv .w.exh{stroke:#8f7a66;stroke-width:5}
+.sv .w.mech{stroke-dasharray:9 5;stroke-width:2.2}.sv .w.hp{stroke-width:1.7}
+.sv .bus{stroke:currentColor;stroke-width:6;stroke-linecap:round;fill:none}
+.sv .mag{stroke:currentColor;stroke-width:1.4;stroke-dasharray:4 4;fill:none;opacity:.7}
+.sv .rot{fill:rgba(47,123,214,.07);stroke:#2f7bd6;stroke-dasharray:6 4}
+.sv .rotl{fill:#2f7bd6;font:600 11px var(--body)}
+:is(.sv,.legend) .box{fill:rgba(127,127,127,.07)}
+:is(.sv,.legend) .fillr{fill:#d8261b;stroke:#d8261b}:is(.sv,.legend) .fillk{fill:currentColor}
+.sv .arr{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+:is(.sv,.legend) svg text{fill:currentColor;font-family:var(--body)}
+.sv .tag{font:700 11.5px var(--body)}.sv .lbl{font:500 10.5px var(--body);fill:var(--mute)}
+.sv .note,.sv .note2{font:500 10px var(--body);fill:var(--mute)}.sv .note2{font-style:italic}
+.sv .rail{font:800 12px var(--body)}.sv .pin{font:600 9.5px var(--body);fill:var(--mute)}
+.sv .boxt{font:700 12.5px var(--body)}.sv .sm{font-size:10.5px}:is(.sv,.legend) .sym{font:700 13px var(--body)}:is(.sv,.legend) .sym.sm{font-size:10px}
+:is(.sv,.legend) .jn{fill:currentColor}
+.sv .hit{fill:transparent;stroke:none}
+.sv .cmp{cursor:pointer;outline:none}
+.sv .cmp:hover .hit,.sv .cmp:focus-visible .hit{fill:rgba(245,165,36,.13)}
+.sv .cmp.sel .hit{fill:rgba(245,165,36,.24);stroke:#f5a524;stroke-width:1.6}
+.sv .lit .s{stroke:#f5a524}.sv .lit .hit{fill:rgba(245,165,36,.18)}
+.sv .w.lit{stroke:#f5a524!important;opacity:1;stroke-width:3.6;stroke-dasharray:9 6;animation:flow .7s linear infinite}
+@keyframes flow{to{stroke-dashoffset:-15}}
+@media (prefers-reduced-motion:reduce){.sv .w.lit{animation:none}}
+.legend{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:8px;color:var(--ink)}
+.legend>div{display:flex;gap:10px;align-items:center;border:1px solid var(--line);border-radius:12px;padding:8px 10px}
+.legend svg{width:62px;height:52px;flex:none}
+.legend b{display:block;font-size:14px}.legend span{display:block;font-size:12.5px;color:var(--mute);line-height:1.35}
+.rules{padding-left:18px;margin:0;line-height:1.55;font-size:14px}
+.trace{display:flex;flex-direction:column;gap:8px}.trace>button{text-align:left}
+.trace .row button{flex:1}
+.stepTxt{font-size:15px;line-height:1.5;background:var(--bg);border-radius:12px;padding:10px 12px;border-left:4px solid var(--accent);margin:0}
+.qs{display:flex;flex-direction:column;gap:12px}
+.q1{border:1px solid var(--line);border-radius:14px;padding:10px 12px}
+.q1 p{margin:0 0 4px;line-height:1.45}
+button.opt.right{border-color:var(--good);background:rgba(19,116,74,.13)}
+button.opt.wrong{border-color:var(--bad);background:rgba(179,38,30,.11)}
+.qh{font:600 17px/1.35 var(--head)}
+.score{font:700 54px/1 var(--head);font-variant-numeric:tabular-nums}
+.pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px}
+.pthumb{padding:0!important;overflow:hidden;display:flex;flex-direction:column;text-align:left;border-radius:12px!important}
+.pthumb img{width:100%;aspect-ratio:3/2;object-fit:cover;display:block;background:var(--bench)}
+.pthumb span{padding:6px 9px 8px;font-size:12.5px;line-height:1.25}
+.real{border-top:1px solid var(--line);padding-top:10px;display:flex;flex-direction:column;gap:6px}
+#panel h3{margin:4px 0 0}
+
+</style>
+</head>
+<body>
+<script>window.__hubStart=!location.hash||location.hash==='#menu';if(window.__hubStart)document.body.classList.add('hubOn');</script>
+<header>
+  <h1>Ship’s Generator</h1>
+  <div class="links"><a class="navlink" href="index.html">← Home</a></div>
+</header>
+<nav class="seg" aria-label="Mode">
+  <button id="mLearn" aria-pressed="true">Explore</button>
+  <button id="mRun" aria-pressed="false">Start it up</button>
+  <button id="mSchem" aria-pressed="false">Schematics</button>
+  <button id="mParts" aria-pressed="false">Parts</button>
+  <button id="mQuiz" aria-pressed="false">Quiz</button>
+</nav>
+<main>
+  <section class="stage">
+    <div id="view"><div id="hint">Drag to turn · pinch to zoom · tap a part</div></div>
+    <div class="tools">
+      <button id="cutBtn" aria-pressed="false">See inside</button>
+      <button id="labBtn" aria-pressed="true">Labels</button>
+      <button id="resetView">Reset view</button>
+    </div>
+  </section>
+  <section class="panel" id="panel"></section>
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+/* Marine generator set, as fitted to the Damen Stan Patrol 4207 (2 x 86 ekW, 400 V 50 Hz).
+   Modelled on the Caterpillar C4.4 marine generator set, heat exchanger cooled, open set:
+   1589 x 724 x 1132 mm (L x W x H), mounting holes 1050 x 476.5 mm, single-side service on the left.
+   Units are metres. x runs from the front (pulley end, -x) to the generator end (+x); y is up;
+   +z is the engine's LEFT side (viewed from the flywheel end), the service side. */
+function buildGenset(THREE){
+  const G=new THREE.Group(); G.name='genset';
+  const parts={};            // id -> {id,name,sys,meshes:[],mats:[],anchor:Vector3,key}
+  const flows={};            // id -> {curve,color,mesh,count,speed}
+  const spin=[];             // {obj,axis,ratio}
+  const V=(x,y,z)=>new THREE.Vector3(x,y,z);
+  const col=c=>new THREE.Color(c).convertSRGBToLinear();
+  const YEL='#e9ac0c', BLK='#1d2023', STEEL='#9aa3a9', ALU='#c4c9cc', BRONZE='#a8743a', COPPER='#c36a2d', RUBBER='#15171a';
+  let cur=null;
+  function part(id,name,sys,key){ cur=parts[id]=parts[id]||{id,name,sys:sys.split(' '),meshes:[],mats:[],anchor:null,key:!!key}; return cur; }
+  function mat(c,r=0.5,m=0.3,x={}){ const M=new THREE.MeshStandardMaterial(Object.assign({color:col(c),roughness:r,metalness:m},x)); if(cur) cur.mats.push(M); return M; }
+  function add(geo,M,x=0,y=0,z=0,parent=G){ const o=new THREE.Mesh(geo,M); o.position.set(x,y,z); o.castShadow=o.receiveShadow=true; parent.add(o); if(cur){ cur.meshes.push(o); o.userData.part=cur.id; } return o; }
+  function at(v){ cur.anchor=v; }
+  // rounded box: w (x) h (y) d (z)
+  function rbox(w,h,d,r){ r=Math.min(r,w/2-1e-4,h/2-1e-4,d/2-1e-4); const s=new THREE.Shape(), x=-w/2+r, y=-h/2+r, W=w-2*r, H=h-2*r;
+    s.moveTo(x,y-r); s.lineTo(x+W,y-r); s.quadraticCurveTo(x+W+r,y-r,x+W+r,y); s.lineTo(x+W+r,y+H); s.quadraticCurveTo(x+W+r,y+H+r,x+W,y+H+r);
+    s.lineTo(x,y+H+r); s.quadraticCurveTo(x-r,y+H+r,x-r,y+H); s.lineTo(x-r,y); s.quadraticCurveTo(x-r,y-r,x,y-r);
+    const g=new THREE.ExtrudeGeometry(s,{depth:Math.max(d-2*r,1e-4),bevelEnabled:true,bevelThickness:r,bevelSize:r,bevelSegments:3,curveSegments:4}); g.translate(0,0,-(d-2*r)/2); g.computeVertexNormals(); return g; }
+  const box=(w,h,d)=>new THREE.BoxGeometry(w,h,d);
+  const cylX=(r,l,s=32)=>{ const g=new THREE.CylinderGeometry(r,r,l,s); g.rotateZ(Math.PI/2); return g; };
+  const cylZ=(r,l,s=32)=>{ const g=new THREE.CylinderGeometry(r,r,l,s); g.rotateX(Math.PI/2); return g; };
+  const cylY=(r,l,s=32)=>new THREE.CylinderGeometry(r,r,l,s);
+  function pipe(pts,r,M,closed=false,seg){ const c=new THREE.CatmullRomCurve3(pts.map(p=>V(...p)),closed,'catmullrom',0.2); return add(new THREE.TubeGeometry(c,seg||Math.max(16,pts.length*14),r,12,closed),M); }
+  function flow(id,pts,color,count,speed){ const c=new THREE.CatmullRomCurve3(pts.map(p=>V(...p)),false,'catmullrom',0.2); flows[id]={id,curve:c,color,count,speed}; return c; }
+
+  /* ===== Base frame and mounts ===== */
+  part('base','Base frame and drip pan','frame',true);
+  const baseM=mat(BLK,0.55,0.35);
+  for(const z of [-0.238,0.238]){ add(rbox(1.50,0.12,0.075,0.008),baseM,0,0.12,z); }
+  for(const x of [-0.70,-0.25,0.25,0.70]) add(box(0.06,0.08,0.40),baseM,x,0.12,0);
+  add(box(1.44,0.012,0.40),mat('#2a2e31',0.4,0.4),0,0.085,0);                     // drip pan
+  for(const x of [-0.74,0.74]) for(const z of [-0.238,0.238]) add(cylY(0.012,0.02,12),mat(STEEL,0.3,0.9),x,0.19,z); // lifting points
+  at(V(0.35,0.17,0.29));
+  part('avm','Anti-vibration mounts','frame');
+  const rub=mat(RUBBER,0.85,0.05), plate=mat(STEEL,0.4,0.8);
+  for(const x of [-0.525,0.525]) for(const z of [-0.238,0.238]){ add(cylY(0.045,0.035,24),rub,x,0.035,z); add(cylY(0.055,0.008,24),plate,x,0.056,z); add(box(0.13,0.008,0.07),plate,x,0.004,z); }
+  at(V(-0.525,0.04,0.29));
+
+  /* ===== Engine: Cat C4.4, in-line 4, turbocharged and aftercooled ===== */
+  const eng=new THREE.Group(); eng.name='engine'; G.add(eng);   // engine + generator vibrate together on the mounts
+  const addE=(geo,M,x,y,z)=>add(geo,M,x,y,z,eng);
+  part('block','Cylinder block','engine',true);
+  const yel=mat(YEL,0.42,0.25);
+  addE(rbox(0.56,0.20,0.34,0.02),yel,-0.36,0.455,0);           // crankcase
+  addE(rbox(0.56,0.24,0.27,0.02),yel,-0.36,0.665,0);           // cylinder section
+  for(let i=0;i<4;i++){ addE(rbox(0.11,0.20,0.03,0.01),yel,-0.57+i*0.14,0.66,0.145); addE(rbox(0.11,0.20,0.03,0.01),yel,-0.57+i*0.14,0.66,-0.145); }  // ribs
+  at(V(-0.36,0.62,0.16));
+  part('head','Cylinder head','engine',true);
+  addE(rbox(0.55,0.10,0.31,0.015),mat(YEL,0.42,0.25),-0.36,0.83,0);
+  at(V(-0.30,0.84,-0.16));
+  part('rocker','Rocker cover and oil filler','engine lube');
+  const rk=mat(YEL,0.35,0.3);
+  addE(rbox(0.48,0.07,0.22,0.03),rk,-0.36,0.915,0);
+  addE(cylY(0.028,0.03,24),mat(BLK,0.5,0.2),-0.20,0.965,0.03);
+  at(V(-0.20,0.98,0.03));
+  part('sump','Oil sump','engine lube');
+  addE(rbox(0.52,0.15,0.30,0.02),mat(YEL,0.45,0.25),-0.37,0.285,0);
+  addE(cylZ(0.012,0.03,12),mat(STEEL,0.3,0.9),-0.55,0.23,0.15);  // drain plug
+  at(V(-0.45,0.26,0.16));
+  part('timing','Timing case (front cover)','engine');
+  addE(rbox(0.07,0.50,0.40,0.04),mat(YEL,0.42,0.25),-0.675,0.50,0);
+  at(V(-0.70,0.38,0.12));
+  part('flyhsg','Flywheel housing','engine');
+  addE(cylX(0.245,0.10,48),mat(YEL,0.42,0.25),-0.03,0.45,0);
+  at(V(-0.03,0.66,-0.15));
+
+  // pulley, belt, charging alternator
+  part('pulley','Crankshaft pulley and damper','engine');
+  const pul=new THREE.Group(); pul.name='spin_pulley'; pul.position.set(-0.75,0.45,0); eng.add(pul);
+  add(cylX(0.10,0.035,40),mat('#33383c',0.4,0.7),0,0,0,pul); add(cylX(0.085,0.03,40),mat(STEEL,0.35,0.8),-0.03,0,0,pul);
+  for(let i=0;i<6;i++){ const b=add(box(0.04,0.012,0.02),mat('#555b60',0.4,0.7),-0.048,0,0,pul); b.position.set(-0.048,Math.cos(i)*0.05,Math.sin(i)*0.05); b.rotation.x=i; }
+  spin.push({obj:pul,axis:'x',ratio:1});
+  at(V(-0.79,0.45,0.06));
+  part('chgalt','Charging alternator (24 V)','elec',true);
+  const alt=addE(cylX(0.065,0.13,32),mat('#b9bec2',0.35,0.75),-0.70,0.66,-0.22);
+  for(let i=0;i<10;i++){ const f=addE(box(0.13,0.004,0.02),mat('#8e959a',0.4,0.7),-0.70,0.66,-0.22); f.rotation.x=i*Math.PI/10; }
+  const ap=new THREE.Group(); ap.name='spin_altpulley'; ap.position.set(-0.775,0.66,-0.22); eng.add(ap); add(cylX(0.038,0.025,24),mat('#33383c',0.4,0.7),0,0,0,ap);
+  add(box(0.03,0.006,0.05),mat(STEEL,0.3,0.8),-0.014,0,0,ap);
+  spin.push({obj:ap,axis:'x',ratio:2.6});
+  at(V(-0.70,0.74,-0.24));
+  part('belt','Drive belt','engine elec');
+  { const pts=[], c1={y:0.45,z:0,r:0.102}, c2={y:0.66,z:-0.22,r:0.041}; const dy=c2.y-c1.y, dz=c2.z-c1.z, L=Math.hypot(dy,dz), a=Math.atan2(dz,dy), ph=Math.acos((c1.r-c2.r)/L);
+    for(let k=0;k<=24;k++){ const t=a+ph+(2*Math.PI-2*ph)*k/24; pts.push([-0.765,c1.y+c1.r*Math.cos(t),c1.z+c1.r*Math.sin(t)]); }
+    for(let k=0;k<=12;k++){ const t=a-ph+2*ph*k/12; pts.push([-0.765,c2.y+c2.r*Math.cos(t),c2.z+c2.r*Math.sin(t)]); }
+    const c=new THREE.CatmullRomCurve3(pts.map(p=>V(...p)),true); add(new THREE.TubeGeometry(c,120,0.006,6,true),mat(RUBBER,0.8,0.05),0,0,0,eng); }
+  at(V(-0.77,0.56,-0.12));
+
+  /* ===== Cooling: heat exchanger, header tank, pumps ===== */
+  part('hex','Heat exchanger (cupro-nickel tube bundle)','cool',true);
+  const hexShell=mat('#c99a1d',0.35,0.45);
+  addE(cylZ(0.072,0.46,40),hexShell,-0.71,0.985,0);
+  const cap=mat(BRONZE,0.35,0.8);
+  addE(cylZ(0.08,0.04,40),cap,-0.71,0.985,0.25); addE(cylZ(0.08,0.04,40),cap,-0.71,0.985,-0.25);
+  for(let i=0;i<8;i++){ const a=i/8*Math.PI*2; addE(cylZ(0.006,0.05,8),mat(STEEL,0.3,0.9),-0.71+Math.cos(a)*0.07,0.985+Math.sin(a)*0.07,0.25); }
+  at(V(-0.71,0.99,-0.28));
+  part('header','Expansion (header) tank and filler cap','cool',true);
+  addE(rbox(0.16,0.08,0.40,0.02),mat(YEL,0.4,0.25),-0.71,1.075,-0.02);
+  addE(cylY(0.035,0.035,32),mat(BLK,0.45,0.3),-0.71,1.13,-0.13);
+  at(V(-0.71,1.15,-0.13));
+  part('anode','Zinc anode','cool');
+  addE(cylZ(0.016,0.03,16),mat('#bfc5c9',0.6,0.6),-0.71,0.985,0.285); addE(cylZ(0.022,0.012,6),mat(BRONZE,0.35,0.8),-0.71,0.985,0.30);
+  at(V(-0.71,0.985,0.31));
+  part('swpump','Sea water pump (rubber impeller)','cool',true);
+  const swb=mat(BRONZE,0.3,0.85);
+  addE(cylX(0.065,0.07,32),swb,-0.735,0.33,0.15); addE(cylX(0.07,0.012,32),swb,-0.775,0.33,0.15);
+  for(let i=0;i<6;i++){ const a=i/6*Math.PI*2; addE(cylX(0.007,0.02,8),mat(STEEL,0.3,0.9),-0.784,0.33+Math.cos(a)*0.058,0.15+Math.sin(a)*0.058); }
+  addE(cylY(0.022,0.06,16),swb,-0.735,0.27,0.19); addE(cylY(0.022,0.06,16),swb,-0.735,0.39,0.19);
+  at(V(-0.79,0.33,0.15));
+  part('jwpump','Jacket water pump','cool');
+  addE(cylX(0.075,0.05,32),mat(YEL,0.4,0.3),-0.725,0.68,0.06);
+  at(V(-0.75,0.70,0.08));
+  part('thermo','Thermostat housing','cool');
+  addE(rbox(0.07,0.06,0.07,0.012),mat(YEL,0.4,0.3),-0.64,0.905,-0.06);
+  addE(cylY(0.022,0.06,16),mat(YEL,0.4,0.3),-0.66,0.95,-0.06);
+  at(V(-0.62,0.93,-0.08));
+  part('aftercooler','Aftercooler (sea water cooled)','air cool',true);
+  addE(rbox(0.36,0.09,0.09,0.012),mat('#c99a1d',0.35,0.45),-0.38,0.74,0.215);
+  addE(rbox(0.04,0.11,0.11,0.01),mat(BRONZE,0.35,0.8),-0.58,0.74,0.215); addE(rbox(0.04,0.11,0.11,0.01),mat(BRONZE,0.35,0.8),-0.18,0.74,0.215);
+  at(V(-0.38,0.80,0.25));
+  part('oilcooler','Plate-type oil cooler','lube cool');
+  addE(rbox(0.18,0.10,0.04,0.008),mat('#d0a21c',0.4,0.4),-0.31,0.48,0.185);
+  for(let i=0;i<7;i++) addE(box(0.17,0.004,0.046),mat('#8d6d14',0.5,0.4),-0.31,0.44+i*0.013,0.185);
+  at(V(-0.40,0.50,0.21));
+
+  /* ===== Lubrication ===== */
+  part('oilfilter','Engine oil filter','lube',true);
+  addE(cylZ(0.05,0.13,32),mat('#e2b10f',0.35,0.3),-0.23,0.40,0.27); addE(cylZ(0.052,0.02,32),mat(BLK,0.5,0.3),-0.23,0.40,0.335);
+  addE(cylZ(0.03,0.03,16),mat(STEEL,0.3,0.8),-0.23,0.40,0.205);
+  at(V(-0.23,0.40,0.34));
+  part('dipstick','Oil dipstick','lube');
+  addE(cylY(0.008,0.40,8),mat('#ffd400',0.4,0.2),-0.50,0.58,0.19); addE(new THREE.TorusGeometry(0.022,0.006,8,20),mat('#ffd400',0.4,0.2),-0.50,0.80,0.19);
+  at(V(-0.50,0.82,0.19));
+  part('breather','Crankcase breather (closed)','engine lube');
+  pipe([[-0.14,0.95,-0.05],[-0.10,0.98,-0.12],[-0.06,0.92,-0.20],[-0.10,0.86,-0.27]],0.012,mat(RUBBER,0.8,0.05));
+  at(V(-0.08,0.97,-0.14));
+
+  /* ===== Fuel ===== */
+  part('fprim','Primary fuel filter / water separator','fuel',true);
+  addE(cylY(0.05,0.16,32),mat('#2c3135',0.45,0.4),-0.72,0.31,0.31); addE(cylY(0.045,0.07,32),mat('#bfe3ff',0.05,0.0,{transparent:true,opacity:0.55}),-0.72,0.20,0.31);
+  addE(cylY(0.008,0.02,8),mat('#e03a2c',0.4,0.2),-0.72,0.16,0.31); addE(rbox(0.12,0.03,0.12,0.008),mat(STEEL,0.4,0.7),-0.72,0.405,0.31);
+  at(V(-0.72,0.42,0.36));
+  part('fpump','Electric fuel priming pump','fuel elec');
+  addE(rbox(0.06,0.05,0.05,0.01),mat(BLK,0.4,0.4),-0.64,0.57,0.27); addE(cylZ(0.016,0.03,12),mat(STEEL,0.3,0.8),-0.64,0.57,0.30);
+  at(V(-0.64,0.59,0.30));
+  part('fsec','Secondary fuel filter','fuel',true);
+  addE(cylY(0.042,0.13,32),mat('#e2b10f',0.35,0.3),-0.62,0.68,0.25); addE(rbox(0.10,0.03,0.09,0.008),mat(STEEL,0.4,0.7),-0.62,0.76,0.25);
+  at(V(-0.62,0.79,0.27));
+  part('injpump','Fuel injection pump','fuel',true);
+  addE(cylX(0.055,0.15,32),mat('#7f8a90',0.35,0.75),-0.53,0.56,0.22); addE(rbox(0.06,0.07,0.06,0.01),mat('#7f8a90',0.35,0.75),-0.49,0.62,0.22);
+  at(V(-0.52,0.56,0.29));
+  part('shutoff','Fuel shut-off solenoid (energise to run)','fuel elec',true);
+  addE(cylY(0.022,0.05,20),mat(BLK,0.4,0.4),-0.49,0.675,0.22); addE(cylY(0.004,0.03,6),mat(COPPER,0.4,0.8),-0.49,0.71,0.22);
+  at(V(-0.49,0.72,0.23));
+  part('hplines','High-pressure fuel lines (double wall)','fuel');
+  const hp=mat('#c9cdd0',0.3,0.9);
+  for(let i=0;i<4;i++){ const x=-0.57+i*0.14; pipe([[-0.53+i*0.01,0.64,0.22],[-0.50+i*0.03,0.76,0.20],[x,0.86,0.15],[x,0.89,0.09]],0.0045,hp); }
+  at(V(-0.40,0.84,0.17));
+  part('injectors','Fuel injectors','fuel');
+  for(let i=0;i<4;i++) addE(cylY(0.012,0.06,12),mat(STEEL,0.3,0.85),-0.57+i*0.14,0.90,0.08);
+  at(V(-0.29,0.93,0.08));
+  part('freturn','Fuel return (leak-off) line','fuel');
+  pipe([[-0.57,0.93,0.08],[-0.36,0.935,0.10],[-0.15,0.93,0.08],[-0.10,0.90,0.18],[-0.12,0.70,0.26],[-0.16,0.30,0.30],[-0.30,0.19,0.33]],0.005,mat('#202427',0.7,0.1));
+  at(V(-0.12,0.62,0.28));
+  part('glow','Glow plugs and bus bar','elec');
+  addE(box(0.46,0.008,0.012),mat(COPPER,0.35,0.85),-0.36,0.86,0.165);
+  for(let i=0;i<4;i++) addE(cylZ(0.006,0.03,8),mat(STEEL,0.3,0.9),-0.57+i*0.14,0.86,0.15);
+  at(V(-0.36,0.87,0.18));
+
+  /* ===== Air and exhaust ===== */
+  part('aircleaner','Air cleaner with service indicator and rain cap','air',true);
+  addE(cylY(0.09,0.17,40),mat('#2c3135',0.5,0.3),-0.16,1.035,-0.25); addE(cylY(0.095,0.02,40),mat(BLK,0.5,0.3),-0.16,1.125,-0.25);
+  addE(cylY(0.012,0.03,12),mat('#ffd400',0.4,0.2),-0.10,1.14,-0.22);
+  at(V(-0.16,1.15,-0.25));
+  part('turbo','Turbocharger','air',true);
+  addE(cylZ(0.075,0.06,36),mat(ALU,0.35,0.7),-0.16,0.90,-0.25);                    // compressor
+  addE(cylZ(0.07,0.07,36),mat('#6c6f72',0.55,0.7),-0.16,0.88,-0.31);              // turbine (water cooled)
+  addE(cylY(0.05,0.06,24),mat(ALU,0.35,0.7),-0.16,0.95,-0.25);
+  at(V(-0.12,0.88,-0.35));
+  part('chargepipe','Charge-air pipe','air');
+  pipe([[-0.16,0.90,-0.19],[-0.13,0.98,-0.10],[-0.12,1.00,0.06],[-0.15,0.92,0.20],[-0.18,0.78,0.215]],0.028,mat(ALU,0.35,0.7));
+  at(V(-0.12,1.01,0.02));
+  part('intake','Intake manifold','air');
+  addE(rbox(0.46,0.05,0.05,0.012),mat(YEL,0.4,0.3),-0.38,0.825,0.175);
+  at(V(-0.42,0.85,0.20));
+  part('exhman','Water-cooled exhaust manifold','air cool',true);
+  addE(rbox(0.46,0.09,0.07,0.02),mat('#7d6a4f',0.6,0.5),-0.38,0.82,-0.20);
+  for(let i=0;i<4;i++) addE(cylZ(0.02,0.04,12),mat('#7d6a4f',0.6,0.5),-0.57+i*0.14,0.82,-0.165);
+  at(V(-0.42,0.86,-0.24));
+  part('wetelbow','Wet exhaust elbow (sea water injection)','air cool',true);
+  pipe([[-0.16,0.86,-0.35],[-0.12,0.80,-0.40],[-0.04,0.76,-0.42],[0.06,0.74,-0.43]],0.04,mat('#b8bfc4',0.25,0.9));
+  addE(cylY(0.014,0.06,12),mat(BRONZE,0.35,0.8),-0.06,0.81,-0.42);
+  at(V(-0.06,0.84,-0.42));
+  part('exhose','Exhaust hose to the silencer','air');
+  pipe([[0.06,0.74,-0.43],[0.16,0.72,-0.45],[0.26,0.62,-0.52],[0.32,0.40,-0.62],[0.36,0.22,-0.72]],0.05,mat(RUBBER,0.75,0.05));
+  at(V(0.28,0.55,-0.55));
+
+  /* ===== DC electrical on the engine ===== */
+  part('starter','Starter motor and solenoid (24 V)','elec',true);
+  addE(cylX(0.055,0.22,32),mat('#2b2f33',0.4,0.5),-0.20,0.33,-0.19); addE(cylX(0.03,0.11,24),mat('#a7adb1',0.35,0.75),-0.20,0.39,-0.19);
+  addE(cylX(0.04,0.04,24),mat(STEEL,0.4,0.7),-0.07,0.33,-0.19);
+  at(V(-0.22,0.34,-0.25));
+  part('ops','Oil pressure switch','elec lube');
+  addE(cylZ(0.014,0.035,6),mat(STEEL,0.35,0.85),-0.16,0.52,0.185); addE(cylZ(0.016,0.02,16),mat(BLK,0.5,0.3),-0.16,0.52,0.21);
+  at(V(-0.16,0.52,0.23));
+  part('wts','Coolant temperature switch','elec cool');
+  addE(cylY(0.012,0.03,6),mat(STEEL,0.35,0.85),-0.62,0.95,-0.03); addE(cylY(0.014,0.016,16),mat(BLK,0.5,0.3),-0.62,0.97,-0.03);
+  at(V(-0.62,0.99,-0.03));
+  part('speed','Speed sensor (flywheel pick-up)','elec');
+  addE(cylY(0.012,0.05,12),mat(STEEL,0.35,0.85),-0.03,0.70,0.08); addE(cylY(0.014,0.02,12),mat(BLK,0.5,0.3),-0.03,0.73,0.08);
+  at(V(-0.03,0.75,0.08));
+  part('jbox','Engine junction box (wiring harness)','elec');
+  addE(rbox(0.10,0.13,0.06,0.01),mat('#2b2f33',0.45,0.4),0.0,0.58,0.27);
+  pipe([[0.0,0.52,0.27],[-0.08,0.48,0.23],[-0.16,0.50,0.21]],0.006,mat(BLK,0.7,0.1));
+  pipe([[0.0,0.64,0.27],[-0.10,0.72,0.24],[-0.30,0.80,0.20],[-0.49,0.72,0.22]],0.006,mat(BLK,0.7,0.1));
+  pipe([[0.0,0.64,0.25],[-0.02,0.72,0.12],[-0.03,0.73,0.08]],0.005,mat(BLK,0.7,0.1));
+  at(V(0.0,0.66,0.31));
+
+  /* ===== Generator (alternator): brushless, AREP excitation, 400 V 50 Hz, 107 kVA ===== */
+  const genM=()=>mat('#24282b',0.45,0.45);
+  part('genframe','Generator frame (stator housing)','gen',true);
+  const gf=genM(); gf.side=THREE.DoubleSide;
+  addE(new THREE.CylinderGeometry(0.235,0.235,0.56,64,1,true).rotateZ(Math.PI/2),gf,0.38,0.45,0);
+  addE(cylX(0.245,0.06,64),genM(),0.07,0.45,0);                                      // SAE adaptor
+  for(const x of [0.20,0.56]) addE(box(0.06,0.05,0.52),genM(),x,0.215,0);          // feet
+  at(V(0.40,0.70,0.12));
+  part('ndecover','Non-drive end cover and air outlet','gen');
+  const nd=genM(); addE(cylX(0.225,0.06,64),nd,0.69,0.45,0);
+  for(let i=0;i<9;i++){ const s=addE(box(0.012,0.014,0.30),mat('#111315',0.6,0.3),0.722,0.36+i*0.022,0); }
+  addE(cylY(0.02,0.08,12),mat(STEEL,0.3,0.9),0.62,0.72,0);                          // lifting eye post
+  addE(new THREE.TorusGeometry(0.03,0.008,8,20),mat(STEEL,0.3,0.9),0.62,0.78,0);
+  at(V(0.73,0.45,0.10));
+  // internals (seen in the cut-away view)
+  part('stator','Main stator windings','gen',true);
+  const stM=mat(COPPER,0.35,0.8), stI=mat('#5a6168',0.45,0.6);
+  stI.side=THREE.DoubleSide;
+  for(let i=0;i<36;i++){ const a=i/36*Math.PI*2; if(Math.sin(a)>0.2) continue; const c=addE(box(0.30,0.045,0.036),stI,0.36,0.45+Math.cos(a)*0.215,Math.sin(a)*0.215); c.rotation.x=-a;
+    const w=addE(box(0.34,0.016,0.014),stM,0.36,0.45+Math.cos(a)*0.19,Math.sin(a)*0.19); w.rotation.x=-a; }
+  addE(new THREE.TorusGeometry(0.19,0.018,10,48).rotateY(Math.PI/2),stM,0.20,0.45,0); addE(new THREE.TorusGeometry(0.19,0.018,10,48).rotateY(Math.PI/2),stM,0.52,0.45,0);
+  at(V(0.30,0.62,0.10));
+  const rot=new THREE.Group(); rot.name='spin_rotor'; rot.position.set(0,0.45,0); eng.add(rot); spin.push({obj:rot,axis:'x',ratio:1});
+  part('rotor','Main rotor (4-pole field)','gen',true);
+  add(cylX(0.035,0.66,24),mat(STEEL,0.3,0.9),0.39,0,0,rot);
+  const pole=mat('#666e75',0.4,0.7), pw=mat(COPPER,0.35,0.8);
+  for(let i=0;i<4;i++){ const a=i*Math.PI/2; const p=add(rbox(0.28,0.12,0.09,0.01),pole,0.36,Math.cos(a)*0.11,Math.sin(a)*0.11,rot); p.rotation.x=-a;
+    const w=add(rbox(0.30,0.07,0.12,0.02),pw,0.36,Math.cos(a)*0.09,Math.sin(a)*0.09,rot); w.rotation.x=-a; }
+  at(V(0.30,0.55,0.05));
+  part('exciter','Exciter (stator and rotor)','gen',true);
+  addE(new THREE.TorusGeometry(0.11,0.03,12,40).rotateY(Math.PI/2),mat('#4c545b',0.45,0.6),0.60,0.45,0);
+  add(cylX(0.075,0.05,32),mat(COPPER,0.4,0.75),0.60,0,0,rot);
+  at(V(0.60,0.58,0.06));
+  part('diodes','Rotating rectifier (diode wheel)','gen',true);
+  add(cylX(0.06,0.012,32),mat('#2a6fb0',0.4,0.4),0.645,0,0,rot);
+  for(let i=0;i<6;i++){ const a=i/6*Math.PI*2; add(cylX(0.009,0.02,10),mat('#d8dde0',0.3,0.8),0.655,Math.cos(a)*0.042,Math.sin(a)*0.042,rot); }
+  at(V(0.65,0.51,0.04));
+  part('fan','Generator cooling fan','gen');
+  for(let i=0;i<10;i++){ const a=i/10*Math.PI*2; const b=add(box(0.035,0.10,0.012),mat('#8e959a',0.4,0.7),0.13,Math.cos(a)*0.13,Math.sin(a)*0.13,rot); b.rotation.x=-a; b.rotation.y=0.35; }
+  add(cylX(0.06,0.04,24),mat('#8e959a',0.4,0.7),0.13,0,0,rot);
+  at(V(0.13,0.62,0.10));
+  part('termbox','Terminal box (12-lead output)','gen elec',true);
+  const tb=mat('#24282b',0.45,0.45);
+  addE(rbox(0.30,0.20,0.30,0.02),tb,0.40,0.77,0);
+  for(let i=0;i<4;i++) addE(cylY(0.012,0.04,12),mat(COPPER,0.35,0.85),0.32+i*0.055,0.69,-0.08);
+  at(V(0.30,0.88,-0.10));
+  part('avr','Automatic voltage regulator (AVR)','gen elec',true);
+  addE(box(0.14,0.02,0.10),mat('#1f6b3a',0.5,0.2),0.45,0.71,0.07); addE(box(0.05,0.03,0.03),mat(BLK,0.5,0.2),0.42,0.73,0.07);
+  addE(cylY(0.008,0.02,10),mat('#e0e0e0',0.4,0.3),0.48,0.73,0.09);
+  at(V(0.45,0.74,0.09));
+  part('heater','Anti-condensation space heater','gen elec');
+  addE(cylX(0.012,0.26,10),mat('#c0c4c7',0.4,0.7),0.36,0.27,0.08);
+  at(V(0.36,0.27,0.14));
+  part('gencable','Main power cables to the switchboard','gen elec',true);
+  const cb=mat('#111316',0.6,0.1);
+  for(let i=0;i<3;i++) pipe([[0.55,0.82,-0.06+i*0.06],[0.64,0.86,-0.06+i*0.06],[0.80,0.80,-0.08+i*0.06],[0.90,0.45,-0.10+i*0.07],[0.95,0.10,-0.12+i*0.08],[1.20,0.03,-0.12+i*0.08]],0.016,cb);
+  at(V(0.90,0.50,0.0));
+
+  /* ===== Off the frame: batteries, sea water inlet, control panel ===== */
+  part('battery','24 V start batteries (2 x 12 V in series)','elec',true);
+  const bb=mat('#1b1f22',0.6,0.2);
+  add(rbox(0.56,0.05,0.26,0.01),mat('#3a4248',0.6,0.3),-1.20,0.025,-0.55);
+  for(const x of [-1.33,-1.07]){ add(rbox(0.24,0.20,0.17,0.012),bb,x,0.15,-0.55); add(box(0.245,0.03,0.175),mat('#f2b705',0.5,0.2),x,0.205,-0.55);
+    add(cylY(0.013,0.02,12),mat('#c4291c',0.4,0.3),x-0.08,0.26,-0.51); add(cylY(0.013,0.02,12),mat('#2b2f33',0.4,0.3),x+0.08,0.26,-0.51); }
+  pipe([[-1.25,0.26,-0.51],[-1.20,0.31,-0.50],[-1.15,0.26,-0.51]],0.008,mat('#c4291c',0.5,0.2));
+  pipe([[-0.99,0.26,-0.51],[-0.85,0.25,-0.45],[-0.62,0.12,-0.38],[-0.36,0.20,-0.26],[-0.14,0.33,-0.20]],0.011,mat('#c4291c',0.5,0.2));
+  pipe([[-1.41,0.26,-0.51],[-1.44,0.15,-0.42],[-1.10,0.03,-0.30],[-0.80,0.06,-0.26],[-0.70,0.18,-0.24]],0.011,mat('#202326',0.6,0.2));
+  add(rbox(0.07,0.10,0.05,0.008),mat('#c4291c',0.5,0.2),-0.88,0.22,-0.42);          // battery isolator
+  at(V(-1.20,0.30,-0.55));
+  part('strainer','Sea cock and sea water strainer','cool',true);
+  add(cylY(0.07,0.15,32),mat(BRONZE,0.3,0.85),-1.12,0.12,0.30); add(cylY(0.075,0.03,32),mat('#bfe3ff',0.05,0,{transparent:true,opacity:0.6}),-1.12,0.21,0.30);
+  add(cylX(0.03,0.16,16),mat(BRONZE,0.3,0.85),-1.24,0.06,0.30); add(box(0.02,0.02,0.14),mat('#c4291c',0.5,0.2),-1.30,0.10,0.30);
+  pipe([[-1.05,0.12,0.30],[-0.95,0.12,0.26],[-0.86,0.20,0.22],[-0.78,0.24,0.20],[-0.735,0.24,0.19]],0.022,mat(RUBBER,0.75,0.05));
+  at(V(-1.12,0.26,0.30));
+  part('panel','Control panel (start, stop, alarms)','elec',true);
+  const pg=new THREE.Group(); pg.position.set(1.22,0,0.62); pg.rotation.y=0.55; G.add(pg);
+  add(cylY(0.03,0.85,16),mat('#3a4248',0.5,0.5),0,0.425,0,pg); add(box(0.26,0.02,0.26),mat('#3a4248',0.5,0.5),0,0.01,0,pg);
+  add(rbox(0.42,0.32,0.12,0.015),mat('#2b3136',0.45,0.4),0,1.0,0,pg);
+  const scr=add(box(0.20,0.12,0.01),mat('#0b1a24',0.2,0.1,{emissive:col('#0b2a3a'),emissiveIntensity:1}),0,1.05,0.061,pg); scr.userData.screen=true;
+  add(cylZ(0.02,0.012,16),mat('#2fbf71',0.4,0.2),-0.13,0.92,0.062,pg); add(cylZ(0.02,0.012,16),mat('#c4291c',0.4,0.2),-0.07,0.92,0.062,pg);
+  at(V(1.22,1.20,0.62));
+  part('estop','Emergency stop button','elec');
+  add(cylZ(0.035,0.02,24),mat('#ffd400',0.5,0.2),0.14,0.92,0.064,pg); add(cylZ(0.028,0.03,24),mat('#d8261b',0.4,0.2),0.14,0.92,0.08,pg);
+  at(V(1.37,0.92,0.69));
+
+  /* ===== Flows (shown when a system is picked or the set is running) ===== */
+  flow('sea',[[-1.30,0.06,0.30],[-1.12,0.10,0.30],[-0.95,0.12,0.26],[-0.80,0.23,0.20],[-0.735,0.30,0.18],[-0.735,0.39,0.19],[-0.66,0.60,0.24],[-0.58,0.74,0.22],[-0.18,0.74,0.22],[-0.16,0.86,0.24],[-0.40,1.00,0.30],[-0.71,0.985,0.30],[-0.71,0.985,-0.30],[-0.40,0.95,-0.40],[-0.06,0.84,-0.42],[0.06,0.74,-0.43],[0.26,0.62,-0.52],[0.36,0.22,-0.72]],'#2f9bff',46,0.10);
+  flow('fresh',[[-0.725,0.68,0.06],[-0.62,0.55,0.12],[-0.40,0.48,0.19],[-0.22,0.50,0.15],[-0.12,0.66,0.0],[-0.36,0.80,0.0],[-0.58,0.82,-0.20],[-0.20,0.82,-0.21],[-0.40,0.86,-0.14],[-0.64,0.91,-0.06],[-0.71,0.985,-0.15],[-0.71,0.985,0.10],[-0.73,0.80,0.08],[-0.725,0.68,0.06]],'#19c37d',34,0.08);
+  flow('fuel',[[-0.30,0.19,0.33],[-0.60,0.16,0.34],[-0.72,0.31,0.31],[-0.66,0.48,0.30],[-0.64,0.57,0.30],[-0.62,0.68,0.29],[-0.58,0.62,0.24],[-0.53,0.56,0.22],[-0.50,0.76,0.20],[-0.36,0.88,0.12],[-0.15,0.90,0.08]],'#f5a524',26,0.06);
+  flow('air',[[-0.16,1.20,-0.25],[-0.16,1.04,-0.25],[-0.16,0.90,-0.22],[-0.13,0.98,-0.10],[-0.12,1.00,0.06],[-0.18,0.78,0.215],[-0.38,0.74,0.215],[-0.56,0.80,0.18],[-0.36,0.83,0.12]],'#bfe6ff',26,0.10);
+  flow('exh',[[-0.57,0.82,-0.17],[-0.38,0.82,-0.21],[-0.18,0.84,-0.25],[-0.16,0.88,-0.31],[-0.12,0.80,-0.40],[0.06,0.74,-0.43],[0.26,0.62,-0.52],[0.36,0.22,-0.72]],'#8f7a66',24,0.10);
+  flow('power',[[0.40,0.75,0],[0.55,0.82,0],[0.80,0.80,-0.02],[0.90,0.45,-0.03],[0.95,0.10,-0.04],[1.30,0.03,-0.04]],'#ffd400',18,0.12);
+  flow('dc',[[-0.99,0.26,-0.51],[-0.85,0.25,-0.45],[-0.62,0.12,-0.38],[-0.36,0.20,-0.26],[-0.14,0.33,-0.20]],'#ff5a4a',12,0.10);
+
+  const flowMeshes={};
+  const dotG=new THREE.SphereGeometry(1,10,8);
+  Object.values(flows).forEach(f=>{ const M=new THREE.MeshBasicMaterial({color:col(f.color),transparent:true,opacity:0.95,depthTest:true});
+    const im=new THREE.InstancedMesh(dotG,M,f.count); im.visible=false; im.frustumCulled=false; G.add(im); f.mesh=im; f.t=0; flowMeshes[f.id]=im; });
+  const SYSFLOW={cool:['sea','fresh'],fuel:['fuel'],air:['air','exh'],elec:['dc','power'],gen:['power'],lube:[],engine:[],frame:[]};
+
+  /* ===== State ===== */
+  let rpm=0, ang=0, shown=new Set(), cranking=false, glowing=0;
+  const tmp=new THREE.Object3D();
+  function update(dt,s){
+    rpm=s.rpm||0; cranking=!!s.cranking; glowing=s.glow?1:0;
+    const w=rpm/60*2*Math.PI; ang+=w*dt;
+    spin.forEach(p=>{ p.obj.rotation.x=ang*p.ratio; });
+    // vibration on the mounts while running (the base frame stays still)
+    const amp=rpm>200?0.0007:rpm>0?0.0015:0; eng.position.set(0,Math.sin(ang*2)*amp,Math.cos(ang*3)*amp*0.6);
+    // flows
+    const show=new Set(s.flows||[]);
+    Object.values(flows).forEach(f=>{ const on=show.has(f.id); f.mesh.visible=on; if(!on) return;
+      const sp=(f.id==='dc'? (cranking?1:0.15) : f.id==='power'?(s.loadOn?1:0.25):Math.max(0.15,rpm/1500))*f.speed;
+      f.t=(f.t+dt*sp)%1; const n=f.count, L=f.curve.getLength();
+      for(let i=0;i<n;i++){ const u=(i/n+f.t)%1; const p=f.curve.getPointAt(u); tmp.position.copy(p); const r=f.id==='power'||f.id==='dc'?0.011:0.013; tmp.scale.setScalar(r); tmp.updateMatrix(); f.mesh.setMatrixAt(i,tmp.matrix); }
+      f.mesh.instanceMatrix.needsUpdate=true; });
+    // glow plugs and starter
+    const gp=parts.glow; gp.mats.forEach(M=>{ M.emissive=M.emissive||new THREE.Color(); M.emissive.setRGB(glowing*0.9,glowing*0.25,0); });
+  }
+  // fade everything not in a system; highlight one part
+  let hi=null;
+  function focusSystems(list){ const set=list&&list.length?new Set(list):null;
+    Object.values(parts).forEach(p=>{ const keep=!set||p.sys.some(x=>set.has(x)); p.mats.forEach(M=>{ if(M.userData.o0===undefined){ M.userData.o0=M.opacity; M.userData.t0=M.transparent; }
+      if(keep){ M.opacity=M.userData.o0; M.transparent=M.userData.t0; M.depthWrite=true; } else { M.transparent=true; M.opacity=0.13; M.depthWrite=false; } M.needsUpdate=true; }); });
+    if(cutaway) setCutaway(true); }
+  function highlight(id){ if(hi&&parts[hi]) parts[hi].mats.forEach(M=>{ if(M.userData.e0){ M.emissive.copy(M.userData.e0); M.emissiveIntensity=M.userData.ei0; } });
+    hi=id; if(!id||!parts[id]) return; parts[id].mats.forEach(M=>{ if(!M.emissive) return; M.userData.e0=M.userData.e0||M.emissive.clone(); M.userData.ei0=M.userData.ei0??M.emissiveIntensity; M.emissive.set('#1fa8ff'); M.emissiveIntensity=0.7; }); }
+  // cut-away: see inside the generator and terminal box
+  let cutaway=false;
+  function setCutaway(on){ cutaway=on; ['genframe','ndecover','termbox'].forEach(id=>parts[id].mats.forEach(M=>{ if(M.userData.o0===undefined){ M.userData.o0=M.opacity; M.userData.t0=M.transparent; }
+      if(on){ M.transparent=true; M.opacity=Math.min(M.opacity,0.16); M.depthWrite=false; } else if(M.opacity<=0.16&&M.userData.o0>0.5){ M.opacity=M.userData.o0; M.transparent=M.userData.t0; M.depthWrite=true; } M.needsUpdate=true; })); }
+  // where a part is, for the camera and the labels
+  function centre(id){ const p=parts[id]; if(!p) return null; const b=new THREE.Box3(); p.meshes.forEach(m=>b.expandByObject(m)); return b.isEmpty()?p.anchor.clone():b.getCenter(new THREE.Vector3()); }
+  function size(id){ const p=parts[id]; const b=new THREE.Box3(); p.meshes.forEach(m=>b.expandByObject(m)); return b.isEmpty()?0.2:b.getSize(new THREE.Vector3()).length(); }
+  return {group:G,engine:eng,parts,flows,SYSFLOW,update,focusSystems,highlight,setCutaway,centre,size,get cutaway(){ return cutaway; }};
+}
+
+
+</script>
+<script>
+/* Schematics for the generator set. Each diagram: components (tap = info + show on the 3D model),
+   wires, step-by-step traces and practice questions. Drawn the way real ship and engine drawings are. */
+const SCHEM=(function(){
+  const esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;');
+  // ---- symbol helpers: each returns SVG for a component group ----
+  function g(id,inner,tag,tx,ty,anchor='middle'){ return `<g class="cmp" data-c="${id}">${inner}${tag?`<text class="tag" x="${tx}" y="${ty}" text-anchor="${anchor}">${esc(tag)}</text>`:''}</g>`; }
+  const hit=(x,y,w,h)=>`<rect class="hit" x="${x}" y="${y}" width="${w}" height="${h}" rx="6"/>`;
+  const W=(id,d,cls='')=>`<path class="w ${cls}" data-w="${id}" d="${d}"/>`;
+  const dot=(x,y)=>`<circle class="jn" cx="${x}" cy="${y}" r="3.2"/>`;
+  const txt=(x,y,s,cls='lbl',a='middle')=>`<text class="${cls}" x="${x}" y="${y}" text-anchor="${a}">${esc(s)}</text>`;
+  // horizontal symbols between x1 and x2 on line y
+  const noC=(x1,x2,y)=>`<path class="s" d="M${x1} ${y}h8M${x2} ${y}h-8M${x1+8} ${y}L${x2-6} ${y-11}"/>`;                // normally open contact
+  const ncC=(x1,x2,y)=>`<path class="s" d="M${x1} ${y}h8M${x2} ${y}h-8M${x1+8} ${y}L${x2-4} ${y+4}M${x2-8} ${y}v-10"/>`;    // normally closed
+  const push=(x1,x2,y,nc)=>(nc?ncC(x1,x2,y):noC(x1,x2,y))+`<path class="s" d="M${(x1+x2)/2} ${y-8}v-12M${(x1+x2)/2-7} ${y-20}h14" stroke-dasharray="${nc?'0':'3 2'}"/>`;
+  const estop=(x1,x2,y)=>ncC(x1,x2,y)+`<path class="s" d="M${(x1+x2)/2} ${y-6}v-12"/><path class="s fillr" d="M${(x1+x2)/2-9} ${y-18}a9 7 0 0 1 18 0z"/>`;
+  const coil=(x,y,w=34,h=18)=>`<rect class="s" x="${x-w/2}" y="${y-h/2}" width="${w}" height="${h}" rx="2"/>`;
+  const sol=(x,y)=>coil(x,y)+`<path class="s" d="M${x-17} ${y+9}L${x+17} ${y-9}"/>`;
+  const motor=(x,y,ch='M',r=15)=>`<circle class="s" cx="${x}" cy="${y}" r="${r}"/><text class="sym" x="${x}" y="${y+5}" text-anchor="middle">${ch}</text>`;
+  const gen=(x,y,r=17)=>`<circle class="s" cx="${x}" cy="${y}" r="${r}"/><text class="sym" x="${x}" y="${y+1}" text-anchor="middle">G</text><path class="s" d="M${x-6} ${y+9}q3-4 6 0t6 0"/>`;
+  const heater=(x,y)=>`<rect class="s" x="${x-20}" y="${y-7}" width="40" height="14"/><path class="s" d="M${x-14} ${y}l4-5 4 10 4-10 4 10 4-10 4 5"/>`;
+  const fuse=(x1,x2,y)=>`<rect class="s" x="${x1}" y="${y-6}" width="${x2-x1}" height="12" rx="1"/><path class="s" d="M${x1-2} ${y}h${x2-x1+4}"/>`;
+  const psw=(x1,x2,y,ch)=>noC(x1,x2,y)+`<path class="s" d="M${(x1+x2)/2} ${y-6}v-8"/><rect class="s" x="${(x1+x2)/2-8}" y="${y-30}" width="16" height="15" rx="2"/><text class="sym sm" x="${(x1+x2)/2}" y="${y-18}" text-anchor="middle">${ch}</text>`;
+  const sensor=(x,y)=>`<circle class="s" cx="${x}" cy="${y}" r="11"/><path class="s" d="M${x-6} ${y+3}l3-6 3 6 3-6"/>`;
+  const batt=(x,y)=>`<path class="s" d="M${x-26} ${y}h12M${x-14} ${y-12}v24M${x-8} ${y-6}v12M${x+2} ${y-12}v24M${x+8} ${y-6}v12M${x+8} ${y}h18"/><text class="sym sm" x="${x-20}" y="${y-14}">+</text>`;
+  const breaker=(x,y1,y2)=>`<path class="s" d="M${x} ${y1}v8M${x} ${y2}v-8M${x} ${y2-8}L${x-10} ${y1+12}M${x-4} ${y1+6}l8 4M${x-4} ${y1+10}l8-4"/>`;
+  const diode=(x,y,up)=>up?`<path class="s fillk" d="M${x-6} ${y+5}h12l-6-10z"/><path class="s" d="M${x-6} ${y-5}h12"/>`:`<path class="s fillk" d="M${x-6} ${y-5}h12l-6 10z"/><path class="s" d="M${x-6} ${y+5}h12"/>`;
+  const wind=(x,y,n=4,vert)=>{ let d=`M${x} ${y}`; for(let i=0;i<n;i++) d+=vert?`a5 5 0 0 1 0 10`:`a5 5 0 0 1 10 0`; return `<path class="s" d="${d}"/>`; };
+  const pump=(x,y)=>`<circle class="s" cx="${x}" cy="${y}" r="13"/><path class="s fillk" d="M${x-6} ${y+8}L${x+9} ${y}L${x-6} ${y-8}z"/>`;
+  const valve=(x,y,vert)=>vert?`<path class="s" d="M${x-8} ${y-9}L${x+8} ${y+9}H${x-8}L${x+8} ${y-9}z"/>`:`<path class="s" d="M${x-9} ${y-8}L${x+9} ${y+8}V${y-8}L${x-9} ${y+8}z"/>`;
+  const filt=(x,y)=>`<path class="s" d="M${x} ${y-13}L${x+13} ${y}L${x} ${y+13}L${x-13} ${y}z"/><path class="s" d="M${x-9} ${y-4}h18" stroke-dasharray="3 2"/>`;
+  const arrow=(x,y,dir)=>{ const a={r:`M${x-6} ${y-5}L${x+2} ${y}L${x-6} ${y+5}`,l:`M${x+6} ${y-5}L${x-2} ${y}L${x+6} ${y+5}`,u:`M${x-5} ${y+6}L${x} ${y-2}L${x+5} ${y+6}`,d:`M${x-5} ${y-6}L${x} ${y+2}L${x+5} ${y-6}`}[dir]; return `<path class="arr" d="${a}"/>`; };
+
+  const D={};
+  /* ================= 1. Start, run and shutdown (24 V DC ladder) ================= */
+  D.dc={title:'Start, run and stop circuit (24 V DC)', short:'Start/stop', vb:[0,0,560,594], kind:'Ladder diagram',
+    intro:'A ladder diagram: the +24 V rail is on the left, 0 V on the right, and each rung is one circuit. Read each rung from left to right. Contacts are drawn at rest.',
+    svg:()=>{ let s='';
+      s+=txt(50,58,'+24 V','rail','middle')+txt(510,58,'0 V','rail','middle');
+      s+=W('top+','M250 25H175M135 25H50V566','')+W('top-','M310 25H510V566','');
+      s+=g('BT',hit(222,8,92,34)+batt(280,25),'BT  24 V batteries',280,52);
+      s+=g('Q0',hit(130,10,50,28)+noC(135,175,25),'Q0 isolator',155,12);
+      // rung 1 starter motor (heavy)
+      s+=W('r1a','M50 80H120','heavy')+W('r1b','M160 80H285','heavy')+W('r1c','M315 80H510','heavy');
+      s+=g('KMc',hit(118,62,46,30)+noC(120,160,80),'KM',140,66)+g('M1',hit(283,63,34,34)+motor(300,80),'M1 starter motor',300,108);
+      // rung 2 glow plugs
+      s+=W('r2a','M50 135H120','heavy')+W('r2b','M160 135H280','heavy')+W('r2c','M320 135H510','heavy');
+      s+=g('K3c',hit(118,117,46,30)+noC(120,160,135),'K3',140,121)+g('R',hit(276,124,48,24)+heater(300,135),'R1–R4 glow plugs',300,160);
+      // control supply via F1
+      s+=W('f1a','M50 180H66')+W('f1b','M96 180H110V488','');
+      s+=g('F1',hit(62,168,38,24)+fuse(68,94,180),'F1',81,170);
+      // rung 3 starter solenoid
+      s+=W('r3a','M110 195H150')+W('r3b','M190 195H283')+W('r3c','M317 195H510');
+      s+=g('K1c',hit(148,177,46,30)+noC(150,190,195),'K1',170,181)+g('KM',hit(280,184,40,24)+coil(300,195),'KM starter solenoid',300,220);
+      s+=dot(110,195);
+      // rung 4 fuel solenoid
+      s+=W('r4a','M110 245H140')+W('r4b','M180 245H210')+W('r4c','M250 245H283')+W('r4d','M317 245H510');
+      s+=g('S0',hit(136,218,48,36)+estop(140,180,245),'S0 E-stop',120,226,'end')+g('K2c',hit(208,227,46,30)+noC(210,250,245),'K2',230,231);
+      s+=g('Y1',hit(280,234,40,24)+sol(300,245),'Y1 fuel solenoid',300,270);
+      s+=dot(110,245);
+      // controller
+      s+=W('a1p','M110 300H140M180 300H215','')+dot(110,300);
+      s+=`<path class="s" d="M160 254v34" stroke-dasharray="3 3"/>`;  // the same E-stop button operates both contacts
+      s+=g('S0b',hit(136,286,48,26)+ncC(140,180,300),'',0,0);
+      s+=g('A1',hit(215,280,170,270)+`<rect class="s box" x="215" y="280" width="170" height="268" rx="6"/>`+txt(300,302,'A1 controller','boxt')+txt(300,318,'(EMCP)','lbl')
+        +txt(222,344,'START','pin','start')+txt(222,388,'STOP','pin','start')+txt(222,440,'OIL P','pin','start')+txt(222,492,'TEMP','pin','start')+txt(222,534,'SPEED','pin','start')
+        +txt(378,344,'CRANK','pin','end')+txt(378,394,'RUN','pin','end')+txt(378,444,'PREHEAT','pin','end')+txt(378,534,'0 V','pin','end'),'',0,0);
+      // inputs: each device switches the + rail onto a controller input
+      const inp=(id,y,sym,tag)=>W('i'+id,`M110 ${y}H140M180 ${y}H215`)+dot(110,y)+g(id,hit(136,y-32,48,46)+sym,tag,160,y+14);
+      s+=inp('S1',340,push(140,180,340),'S1 start')+inp('S2',384,push(140,180,384),'S2 stop')+inp('B2',436,psw(140,180,436,'P'),'B2 oil pressure')+inp('B3',488,psw(140,180,488,'θ'),'B3 coolant temp');
+      s+=W('iB1','M171 530H215')+g('B1',hit(146,517,30,26)+sensor(160,530),'B1 speed',160,556);
+      // outputs to relay coils
+      s+=W('o1','M385 340H425')+W('o1b','M459 340H510')+g('K1',hit(422,329,40,24)+coil(442,340),'K1',442,327);
+      s+=W('o2','M385 390H425')+W('o2b','M459 390H510')+g('K2',hit(422,379,40,24)+coil(442,390),'K2',442,377);
+      s+=W('o3','M385 440H425')+W('o3b','M459 440H510')+g('K3',hit(422,429,40,24)+coil(442,440),'K3',442,427);
+      s+=W('o4','M385 530H510');
+      s+=txt(280,584,'Thick lines carry the heavy starter and glow-plug current. Negative is isolated: 0 V is a wire, not the engine block.','note');
+      return s; },
+    cmp:{
+      BT:['Batteries','Two 12 V batteries in series make 24 V. The + goes to the isolator, the − to the 0 V rail.','battery'],
+      Q0:['Isolator switch (Q0)','Main battery switch. Off = nothing on the engine is live. It must handle the starter current (at least 1000 A momentary).','battery'],
+      KMc:['KM main contact','The heavy contact inside the starter solenoid. It closes when the KM coil is energised and connects the batteries to the starter motor.','starter'],
+      M1:['Starter motor (M1)','Turns the flywheel to start the engine. Draws hundreds of amps, so it has its own heavy cable.','starter'],
+      K3c:['K3 contact (glow relay)','Closes when the controller energises the K3 coil, sending current to the glow plugs.','glow'],
+      R:['Glow plugs (R1–R4)','Heaters in each cylinder that help a cold start. Drawn as resistors (heaters).','glow'],
+      F1:['Fuse F1','Protects the control wiring. If it blows, the controller, fuel solenoid and starter solenoid all lose power.',null],
+      K1c:['K1 contact (crank relay)','Closes when the controller energises K1 (CRANK). It feeds the starter solenoid coil KM.',null],
+      KM:['Starter solenoid coil (KM)','Small current in this coil closes the heavy KM contact in rung 1. Same name = same device.','starter'],
+      S0:['Emergency stop (S0)','Normally closed (NC): current flows until it is pressed. Pressing it opens the fuel solenoid circuit directly, so the engine stops even if the controller has failed.','estop'],
+      S0b:['Emergency stop, second contact','The dashed line shows it is the same button as S0. This contact also cuts the controller supply.','estop'],
+      K2c:['K2 contact (run relay)','Closes while the controller holds the RUN output on. Feeds the fuel solenoid.',null],
+      Y1:['Fuel shut-off solenoid (Y1)','Energise to run: it must have 24 V to let fuel through. No power = no fuel = engine stops. This is fail-safe.','shutoff'],
+      A1:['Controller (A1)','The engine control panel. It reads the buttons and sensors, then switches the relays: PREHEAT (K3), RUN (K2) and CRANK (K1). It shuts the engine down on a fault.','panel'],
+      S1:['Start button (S1)','Normally open push button. Pressing it tells the controller to start the sequence.','panel'],
+      S2:['Stop button (S2)','Push button that tells the controller to stop: it switches RUN (K2) off.','panel'],
+      B2:['Oil pressure switch (B2)','Changes state when oil pressure is too low. The controller gives an alarm, then a shutdown.','ops'],
+      B3:['Coolant temperature switch (B3)','Changes state when coolant is too hot. Alarm, then shutdown.','wts'],
+      B1:['Speed sensor (B1)','Magnetic pick-up on the flywheel housing. Tells the controller the rpm: stop cranking once the engine fires, and shut down on overspeed.','speed'],
+      K1:['K1 coil (crank relay)','Energised by the controller CRANK output. Its contact K1 is in rung 3.',null],
+      K2:['K2 coil (run relay)','Energised by the RUN output while the engine should run. Its contact K2 feeds the fuel solenoid in rung 4.',null],
+      K3:['K3 coil (glow relay)','Energised by PREHEAT before cranking. Its contact K3 feeds the glow plugs in rung 2.',null]},
+    traces:[
+      {name:'Start the engine',steps:[
+        ['Q0 is switched on, so the +24 V rail is live.',['BT','Q0','w:top+','w:top-']],
+        ['The operator presses S1 START. The controller A1 sees it.',['S1','w:iS1','A1']],
+        ['A1 switches on PREHEAT: coil K3 is energised…',['A1','K3','w:o3','w:o3b']],
+        ['…so contact K3 closes in rung 2 and the glow plugs heat up.',['K3c','R','w:r2a','w:r2b','w:r2c']],
+        ['A1 switches on RUN: K2 is energised, contact K2 closes and the fuel solenoid Y1 opens the fuel.',['K2','w:o2','K2c','S0','Y1','w:r4a','w:r4b','w:r4c','w:r4d']],
+        ['A1 switches on CRANK: K1 closes, which energises the starter solenoid coil KM.',['K1','w:o1','K1c','KM','w:r3a','w:r3b','w:r3c']],
+        ['KM closes the heavy contact in rung 1. The starter motor M1 turns the engine.',['KMc','M1','w:r1a','w:r1b','w:r1c']],
+        ['The engine fires. B1 tells A1 the speed is up, so A1 drops CRANK. RUN stays on to keep the fuel flowing.',['B1','w:iB1','A1','K2c','Y1']]]},
+      {name:'Normal stop',steps:[
+        ['The operator presses S2 STOP.',['S2','w:iS2','A1']],
+        ['A1 switches RUN off: coil K2 drops out.',['K2','w:o2']],
+        ['Contact K2 opens. Y1 loses power and shuts off the fuel. The engine stops.',['K2c','Y1','w:r4c','w:r4d']]]},
+      {name:'Emergency stop',steps:[
+        ['S0 is pressed. Both of its contacts open at once (dashed link).',['S0','S0b']],
+        ['Rung 4 is broken before K2, so Y1 loses power whatever the controller does.',['S0','Y1','w:r4a','w:r4b']],
+        ['The controller supply is cut too. Turn S0 to release it before a restart.',['S0b','A1','w:a1p']]]},
+      {name:'Shutdown on low oil pressure',steps:[
+        ['Oil pressure falls. B2 changes state.',['B2','w:iB2']],
+        ['A1 raises the alarm and starts a shutdown: RUN off.',['A1','K2','w:o2']],
+        ['K2 opens, Y1 cuts the fuel and the engine stops, protecting the bearings.',['K2c','Y1']]]}],
+    qs:[
+      ['The engine cranks but will not start. Y1 measures 0 V. Which parts are worth checking first?',['S0, the K2 contact and fuse F1 in Y1’s supply','The starter motor and KM contact','The glow plug relay K3'],0,'Y1 is fed through F1, S0 and K2. If the engine cranks, the starter side is fine. Find where the 24 V stops.'],
+      ['S0 is drawn closed. What does that tell you?',['It is normally closed: current flows until it is pressed','It is broken','It is always open'],0,'Contacts are drawn at rest. An NC contact is closed until it is operated.'],
+      ['Why is the fuel solenoid “energise to run”?',['If power or a wire is lost, the engine stops: it fails safe','It saves battery power','It makes the engine start faster'],0,'No power = no fuel. A broken wire stops the engine instead of leaving it unable to stop.'],
+      ['Which device tells the controller the engine has started?',['B1 speed sensor','B2 oil pressure switch','KM starter solenoid'],0,'B1 counts flywheel teeth. Once rpm is up, cranking stops.'],
+      ['K1 coil is in the controller rung. Where is the K1 contact?',['In rung 3, feeding the starter solenoid KM','In rung 1, beside the motor','There isn’t one'],0,'A relay coil and its contacts share the same name, even when they are drawn far apart.']]};
+
+  /* ================= 2. Generator excitation (AREP + AVR) ================= */
+  D.avr={title:'How the generator makes 400 V (AREP excitation)', short:'Excitation', vb:[0,0,560,420], kind:'Generator wiring',
+    intro:'The parts inside the dashed box turn with the shaft. Dashed lines between coils mean they are linked by magnetism, not wires.',
+    svg:()=>{ let s='';
+      s+=`<rect class="rot" x="100" y="250" width="330" height="128" rx="10"/>`+txt(110,266,'Turns with the shaft','rotl','start');
+      s+=W('shaft','M60 360H450','mech')+g('ENG',hit(18,340,46,40)+`<rect class="s box" x="18" y="342" width="44" height="36" rx="4"/>`+txt(40,364,'Engine','boxt sm'),'1500 rpm',40,396);
+      s+=g('AVR',hit(40,40,150,72)+`<rect class="s box" x="40" y="40" width="150" height="70" rx="6"/>`+txt(115,62,'AVR','boxt')+txt(115,78,'sensing · power · field','lbl')+txt(115,94,'holds 400 V ±0.5%','lbl'),'',0,0);
+      s+=W('fld','M130 110V180M170 110V180');
+      s+=g('EF',hit(120,170,70,36)+wind(130,180,4),'Exciter field',155,214);
+      s+=`<path class="mag" d="M150 222V272"/>`;
+      s+=g('ER',hit(120,276,70,40)+wind(130,292,4)+`<path class="s" d="M130 292v-6M170 292v-6"/>`,'Exciter rotor (AC)',150,330);
+      s+=W('er-d','M170 288H205M170 300H205');
+      s+=g('D',hit(200,266,90,56)+diode(220,284,1)+diode(240,284,1)+diode(260,284,1)+diode(220,306,1)+diode(240,306,1)+diode(260,306,1)+`<path class="s" d="M210 274h60M210 316h60M220 289v12M240 289v12M260 289v12"/>`,'Rotating diodes',240,346);
+      s+=W('d-rf','M270 274H330M270 316H330');
+      s+=g('RF',hit(320,266,80,56)+wind(335,276,4,1),'Main rotor field (DC)',370,336);
+      s+=`<path class="mag" d="M355 262V214"/>`;
+      s+=g('MS',hit(300,90,120,120)+wind(320,100,3,1)+wind(350,100,3,1)+wind(380,100,3,1)+`<path class="s" d="M320 130v20h60v-20M350 130v20"/>`+txt(350,166,'N','sym sm'),'Main stator',350,200);
+      s+=W('L1','M320 100V60H470')+W('L2','M350 100V72H470')+W('L3','M380 100V84H470')+W('N','M350 150V172H405V96H470','thin');
+      s+=txt(476,64,'L1','pin','start')+txt(476,76,'L2','pin','start')+txt(476,88,'L3','pin','start')+txt(476,100,'N','pin','start');
+      s+=g('Q1',hit(490,52,40,56)+breaker(512,56,100),'Q1 breaker',512,122)+W('q1a','M470 60H488','thin');
+      s+=txt(512,140,'to the 400 V','lbl')+txt(512,152,'switchboard','lbl');
+      s+=W('sense','M440 60V26H115V40','thin')+dot(440,60)+txt(280,20,'sensing (measures the output)','pin');
+      s+=g('X',hit(436,188,62,40)+wind(442,206,3),'Aux windings',470,242);
+      s+=W('aux','M442 206V230H60V110','thin')+txt(250,226,'AREP power for the AVR','pin');
+      return s; },
+    cmp:{
+      ENG:['Engine','The diesel engine turns the generator shaft at a steady 1500 rpm. The governor holds the speed; the AVR holds the voltage.','flyhsg'],
+      EF:['Exciter field (stator)','A small fixed coil. The AVR feeds it a few amps of DC. More current here means more output voltage.','exciter'],
+      ER:['Exciter rotor','Coils on the shaft that turn inside the exciter field and make AC.','exciter'],
+      D:['Rotating diodes','Six diodes on the shaft turn the exciter’s AC into DC for the main rotor. That is why this generator needs no brushes. A failed diode can leave the set with low or no voltage.','diodes'],
+      RF:['Main rotor field','A 4-pole electromagnet fed with DC from the diodes. As it turns, its field sweeps past the stator coils.','rotor'],
+      MS:['Main stator','Three sets of fixed coils (star connected, with neutral N). The turning field makes 400 V, 50 Hz here.','stator'],
+      Q1:['Generator circuit breaker (Q1)','Connects the generator to the switchboard and protects it from overload and short circuit. It is in the main switchboard, not on the genset.',null],
+      X:['Auxiliary windings (AREP)','Extra coils in the stator that power the AVR. Because they do not rely on the output voltage, the set can support a short circuit (300% current for 10 s) so breakers can trip.','stator'],
+      AVR:['Automatic voltage regulator','Measures the output (sensing) and adjusts the exciter field current to keep 400 V as the load changes.','avr']},
+    traces:[
+      {name:'How 400 V is made',steps:[
+        ['The engine turns the shaft and everything in the dashed box at 1500 rpm.',['ENG','w:shaft']],
+        ['The AVR sends DC to the exciter field.',['AVR','w:fld','EF']],
+        ['The exciter rotor turns in that field and makes AC.',['ER']],
+        ['The rotating diodes turn the AC into DC…',['D','w:er-d']],
+        ['…which makes the main rotor an electromagnet.',['RF','w:d-rf']],
+        ['The turning field induces 400 V, 50 Hz in the main stator.',['MS','w:L1','w:L2','w:L3','w:N']],
+        ['The AVR senses the output and the auxiliary windings power it. It trims the field to hold 400 V.',['AVR','w:sense','X','w:aux']],
+        ['Close Q1 and the power goes to the switchboard.',['Q1']]]},
+      {name:'A big load is switched on',steps:[
+        ['Extra current is drawn from the stator and the voltage starts to dip.',['MS','w:L1','w:L2','w:L3']],
+        ['The AVR senses the dip…',['AVR','w:sense']],
+        ['…and raises the exciter field current…',['EF','w:fld']],
+        ['…so the rotor field is stronger and the voltage returns to 400 V. Meanwhile the governor adds fuel to hold 1500 rpm.',['RF','MS','ENG']]]}],
+    qs:[
+      ['Why does this generator need no brushes or slip rings?',['The rotating diodes make the rotor’s DC on the shaft','It has no rotor','The AVR is on the shaft'],0,'The exciter makes AC on the shaft and the diodes rectify it there.'],
+      ['What sets the 50 Hz frequency?',['Engine speed (1500 rpm) with 4 poles','The AVR','The number of stator wires'],0,'Hz = rpm × poles ÷ 120 = 1500 × 4 ÷ 120 = 50. Frequency is the governor’s job, voltage is the AVR’s.'],
+      ['The set runs at 1500 rpm but makes very little voltage. What is a likely cause?',['A fault in the AVR, exciter or rotating diodes','A blocked fuel filter','Low coolant'],0,'Speed is right, so the engine is fine. The excitation path is the place to look.'],
+      ['In AREP excitation, what powers the AVR?',['Auxiliary windings in the stator','The 24 V batteries','The rotating diodes'],0,'The auxiliary windings keep the AVR powered even when the output voltage collapses in a short circuit.']]};
+
+  /* ================= 3. Ship's power: one-line diagram ================= */
+  D.oneline={title:'Ship’s power: one-line diagram (400 V 50 Hz)', short:'One-line', vb:[0,0,560,440], kind:'One-line diagram',
+    intro:'A one-line (single-line) diagram draws a three-phase circuit as one line. It shows where the power comes from and where it goes.',
+    svg:()=>{ let s='';
+      s+=g('G1',hit(100,20,80,64)+gen(140,48),'DG1  86 ekW',140,88)+g('G2',hit(260,20,80,64)+gen(300,48),'DG2  86 ekW',300,88);
+      s+=W('g1','M140 65V110')+W('g2','M300 65V110')+W('g1b','M140 150V200')+W('g2b','M300 150V200');
+      s+=g('Q1',hit(122,106,40,48)+breaker(140,110,150),'Q1',156,135,'start')+g('Q2',hit(282,106,40,48)+breaker(300,110,150),'Q2',316,135,'start');
+      s+=g('SY',hit(190,112,60,34)+`<circle class="s" cx="220" cy="128" r="14"/><path class="s" d="M220 128l8-8"/>`,'sync',220,160);
+      s+=g('SC',hit(430,14,70,52)+`<path class="s" d="M450 28h30v18h-30z M458 46v8M472 46v8"/>`,'Shore supply',465,72);
+      s+=W('sc','M465 54V110')+W('scb','M465 150V200')+g('Q3',hit(447,106,40,48)+breaker(465,110,150),'Q3',481,135,'start');
+      s+=txt(465,172,'interlocked','note2');
+      s+=g('BUS',hit(60,192,460,18)+`<path class="bus" d="M60 200H520"/>`,'',0,0)+txt(80,226,'400 V main switchboard busbar','lbl','start');
+      s+=W('f1','M120 200V250')+W('f1b','M120 290V330')+g('Q4',hit(102,246,40,48)+breaker(120,250,290),'Q4',136,275,'start')+g('M',hit(100,330,40,40)+motor(120,350),'Pumps, fans',120,388);
+      s+=W('f2','M260 200V250')+W('f2b','M260 290V318')+g('Q5',hit(242,246,40,48)+breaker(260,250,290),'Q5',276,275,'start');
+      s+=g('T1',hit(238,316,44,54)+`<circle class="s" cx="260" cy="330" r="11"/><circle class="s" cx="260" cy="346" r="11"/>`,'T1 400/230 V',260,374);
+      s+=W('f2c','M260 357V396H220')+g('LV',hit(150,386,72,24)+`<path class="bus" d="M152 396H220"/>`,'230 V: lights, sockets',186,420);
+      s+=W('f3','M400 200V250')+W('f3b','M400 290V330')+g('Q6',hit(382,246,40,48)+breaker(400,250,290),'Q6',416,275,'start');
+      s+=g('CH',hit(372,328,56,40)+`<rect class="s" x="378" y="332" width="44" height="30" rx="3"/><text class="sym sm" x="400" y="351" text-anchor="middle">~/=</text>`,'24 V charger',400,384);
+      return s; },
+    cmp:{
+      G1:['Diesel generator 1 (DG1)','This genset: 86 ekW, 400 V, 50 Hz. The Stan Patrol 4207 has two.','genframe'],
+      G2:['Diesel generator 2 (DG2)','The second, identical genset. One can carry the ship while the other is stopped for maintenance.','genframe'],
+      Q1:['Generator breaker Q1','Connects DG1 to the busbar. Close it only when DG1 is running at 400 V, 50 Hz.','gencable'],
+      Q2:['Generator breaker Q2','Connects DG2. If DG1 is already on the bar, DG2 must be synchronised first.',null],
+      SY:['Synchroscope / sync check','Before two generators are connected (paralleled), their voltage, frequency and phase must match. Closing out of sync can damage both sets.',null],
+      SC:['Shore supply connection','Power from the dock when the generators are stopped.',null],
+      Q3:['Shore breaker Q3','Interlocked with Q1 and Q2 so shore power and a generator can never be connected together.',null],
+      BUS:['Main busbar','The copper bars in the main switchboard that all supplies feed and all consumers take from.',null],
+      Q4:['Feeder breaker Q4','Protects the cable to the 400 V motors.',null],
+      M:['400 V consumers','Pumps, fans, compressors and other three-phase motors.',null],
+      Q5:['Feeder breaker Q5','Feeds the transformer.',null],
+      T1:['Transformer T1','Steps 400 V down to 230 V for lighting and sockets.',null],
+      LV:['230 V distribution board','Lighting, sockets and small equipment.',null],
+      Q6:['Feeder breaker Q6','Feeds the battery charger.',null],
+      CH:['Battery charger','Keeps the 24 V batteries charged from the 400 V supply.','battery']},
+    traces:[
+      {name:'Put DG1 on load',steps:[
+        ['Start DG1. Wait for 400 V and 50 Hz.',['G1','w:g1']],
+        ['Close breaker Q1.',['Q1']],
+        ['The busbar is live…',['BUS','w:g1b']],
+        ['…and the feeder breakers supply the motors, the 230 V board and the charger.',['Q4','M','Q5','T1','LV','Q6','CH','w:f1','w:f1b','w:f2','w:f2b','w:f2c','w:f3','w:f3b']]]},
+      {name:'Add DG2 (parallel running)',steps:[
+        ['Start DG2. Bring it to 400 V, 50 Hz.',['G2','w:g2']],
+        ['Use the sync check: voltage, frequency and phase must match the busbar.',['SY']],
+        ['Close Q2 at the moment they match. The two sets now share the load.',['Q2','BUS','w:g2b']]]},
+      {name:'Change to shore power',steps:[
+        ['Shore power is connected at the shore box.',['SC','w:sc']],
+        ['Q1 and Q2 must be open: the interlock blocks Q3 otherwise.',['Q1','Q2','Q3']],
+        ['Close Q3. The busbar is fed from shore and the generators can stop.',['Q3','BUS','w:scb']]]}],
+    qs:[
+      ['Why must DG2 be synchronised before Q2 is closed?',['Two supplies out of step fight each other and can cause huge currents','To save fuel','The breaker will not close otherwise'],0,'Voltage, frequency and phase must match before paralleling.'],
+      ['Why is the shore breaker interlocked with Q1 and Q2?',['So shore and generator supplies can never be connected together','To stop the batteries draining','So the lights stay on'],0,'Two unsynchronised supplies on one busbar would be a serious fault.'],
+      ['Where does the 230 V for lighting come from?',['Transformer T1 fed from the 400 V busbar','A separate 230 V generator','The batteries'],0,'Q5 feeds T1, which steps 400 V down to 230 V.'],
+      ['A one-line diagram draws a three-phase cable as…',['One line','Three lines always','A dashed line'],0,'That is why it is called a one-line or single-line diagram.']]};
+
+  /* ================= 4. Cooling water (piping diagram) ================= */
+  D.cool={title:'Cooling water: sea water and fresh water', short:'Cooling', vb:[0,0,560,470], kind:'Piping diagram (P&ID)',
+    intro:'A piping diagram. Arrows show the flow. Blue is sea water (it goes overboard), green is fresh-water coolant (a closed loop).',
+    svg:()=>{ let s='';
+      // sea water (blue)
+      s+=g('V1',hit(20,402,44,40)+valve(40,422,1),'Sea cock',62,426,'start')+W('sw1','M40 411V373','sea');
+      s+=g('ST',hit(20,342,44,40)+filt(40,360),'Strainer',62,364,'start')+W('sw2','M40 347V308','sea');
+      s+=g('P1',hit(20,276,44,40)+pump(40,295),'Sea water pump',62,299,'start')+W('sw3','M40 282V144H60','sea')+arrow(52,144,'r');
+      s+=g('AC',hit(60,128,80,32)+`<rect class="s" x="60" y="130" width="80" height="28" rx="4"/><path class="s" d="M68 137h64M68 144h64M68 151h64"/>`,'Aftercooler',100,176);
+      s+=W('sw4','M140 144H200V110H230','sea')+arrow(214,110,'r');
+      s+=g('HX',hit(226,80,148,60)+`<rect class="s" x="230" y="84" width="140" height="52" rx="22"/><path class="s" d="M242 102h116M242 110h116M242 118h116" stroke-dasharray="6 3"/>`,'Heat exchanger',226,72,'end');
+      s+=g('ZN',hit(368,98,18,22)+`<rect class="s" x="372" y="104" width="10" height="10"/>`,'',0,0);
+      s+=W('sw5','M370 110H470V196','sea')+arrow(470,160,'d');
+      s+=g('WE',hit(450,194,40,44)+`<path class="s" d="M455 198h30l-6 34h-18z"/>`,'Exhaust elbow',448,214,'end');
+      s+=W('exg','M545 178L486 206','exh')+txt(545,170,'exhaust gas','lbl','end');
+      s+=W('sw6','M470 232V262H540','sea')+arrow(530,262,'r')+txt(540,252,'overboard','lbl','end');
+      // fresh water (green)
+      s+=g('ET',hit(268,10,66,34)+`<rect class="s" x="270" y="14" width="60" height="26" rx="4"/>`,'Expansion tank',338,31,'start')+W('vent','M300 40V84','fresh thin');
+      s+=g('P2',hit(156,356,40,40)+pump(176,375),'Jacket water pump',176,410);
+      s+=W('fw1','M189 375H202','fresh')+g('OC',hit(200,358,40,36)+`<rect class="s" x="202" y="362" width="34" height="26" rx="2"/><path class="s" d="M208 367v16M214 367v16M220 367v16M226 367v16"/>`,'Oil cooler',219,352);
+      s+=W('fw2','M236 375H250','fresh')+g('ENG',hit(250,326,160,96)+`<rect class="s box" x="250" y="330" width="160" height="90" rx="6"/>`+txt(330,372,'Block and head','boxt sm'),'',0,0);
+      s+=W('fw3','M330 330V314','fresh')+g('EM',hit(288,292,84,26)+`<rect class="s" x="290" y="296" width="80" height="18" rx="3"/>`,'Exhaust manifold',330,288);
+      s+=W('fw4','M370 305H421','fresh')+g('TH',hit(414,288,34,34)+valve(430,305,0),'Thermostat',448,322,'start');
+      s+=W('fw5','M430 296V160H350V136','fresh')+arrow(392,160,'l');
+      s+=W('fw6','M250 136V160H176V362','fresh')+arrow(176,240,'d');
+      s+=W('byp','M430 314V446H176V388','fresh dash')+txt(290,460,'bypass when cold','lbl');
+      return s; },
+    cmp:{
+      V1:['Sea cock','The valve in the hull. It must be open before starting. Close it to work on the sea water side.','strainer'],
+      ST:['Sea water strainer','Catches weed and debris. A blocked strainer starves the pump: high temperature follows.','strainer'],
+      P1:['Sea water pump','Gear-driven, self-priming, with a rubber impeller. Never let it run dry.','swpump'],
+      AC:['Aftercooler','Sea water cools the charge air from the turbocharger.','aftercooler'],
+      HX:['Heat exchanger','Sea water in the tubes, fresh water around them. Heat passes through the tube walls; the two waters never mix.','hex'],
+      WE:['Wet exhaust elbow','Sea water is sprayed into the exhaust to cool it, then both go overboard. Loss of sea water flow sets off the high exhaust temperature alarm.','wetelbow'],
+      ET:['Expansion tank','Gives the coolant room to expand and lets air escape. Fill here when cold.','header'],
+      P2:['Jacket water pump','Circulates the fresh-water coolant.','jwpump'],
+      OC:['Oil cooler','The coolant takes heat out of the engine oil.','oilcooler'],
+      ENG:['Engine block and head','Coolant flows through passages around the cylinders and valves.','block'],
+      EM:['Water-cooled exhaust manifold','Coolant keeps the manifold surface cool.','exhman'],
+      TH:['Thermostat','Cold: sends coolant straight back to the pump (bypass) so the engine warms up. Hot (about 80 °C): opens to the heat exchanger.','thermo'],
+      ZN:['Zinc anode','Sacrificial zinc in the sea water side of the heat exchanger.','anode']},
+    traces:[
+      {name:'Sea water path',steps:[
+        ['Sea water comes in through the open sea cock…',['V1']],
+        ['…through the strainer…',['ST','w:sw1']],
+        ['…and the sea water pump pushes it on.',['P1','w:sw2']],
+        ['It cools the charge air in the aftercooler…',['AC','w:sw3']],
+        ['…then the fresh water in the heat exchanger.',['HX','w:sw4']],
+        ['It is sprayed into the exhaust at the elbow and goes overboard.',['WE','w:sw5','w:sw6']]]},
+      {name:'Fresh water when warm',steps:[
+        ['The jacket water pump pushes coolant through the oil cooler…',['P2','w:fw1','OC']],
+        ['…into the block and head…',['ENG','w:fw2']],
+        ['…and the water-cooled exhaust manifold.',['EM','w:fw3']],
+        ['The thermostat is open, so coolant goes to the heat exchanger…',['TH','w:fw4','w:fw5','HX']],
+        ['…and back to the pump.',['w:fw6','P2']]]},
+      {name:'Fresh water when cold',steps:[
+        ['When the engine is cold the thermostat is closed to the heat exchanger.',['TH']],
+        ['Coolant takes the bypass straight back to the pump, so the engine warms up quickly.',['w:byp','P2']]]}],
+    qs:[
+      ['Coolant temperature is climbing and the high exhaust temperature alarm comes on. What do you check first?',['Sea water flow: sea cock, strainer, pump impeller','The thermostat bypass','The expansion tank cap'],0,'No sea water: the heat exchanger can’t cool and the exhaust elbow gets no water.'],
+      ['Where do the sea water and the fresh water exchange heat?',['In the heat exchanger','In the expansion tank','In the jacket water pump'],0,'Through the walls of the cupro-nickel tubes.'],
+      ['What does the thermostat do when the engine is cold?',['Sends the coolant back to the pump through the bypass','Opens fully to the heat exchanger','Dumps coolant overboard'],0,'That warms the engine up quickly.'],
+      ['Why is sea water sprayed into the exhaust elbow?',['To cool the gas so a rubber hose can carry it','To clean the turbo','To make the exhaust quieter only'],0,'Cooling the exhaust makes it safe to pipe in hose; it also helps silence it.']]};
+
+  /* ================= 5. Fuel ================= */
+  D.fuel={title:'Fuel system', short:'Fuel', vb:[0,0,560,380], kind:'Piping diagram',
+    intro:'Fuel flows from the day tank, is cleaned twice, then the injection pump sends it to the injectors at very high pressure.',
+    svg:()=>{ let s='';
+      s+=g('T',hit(30,30,90,90)+`<rect class="s box" x="32" y="34" width="86" height="84" rx="4"/>`+txt(75,74,'Day tank','boxt sm'),'',0,0);
+      s+=W('f1','M75 118V150','fuel')+g('V2',hit(55,148,40,36)+valve(75,166,1),'Quick-closing valve',100,170,'start');
+      s+=W('f2','M75 175V215','fuel')+g('F1',hit(55,212,40,40)+filt(75,230)+`<path class="s" d="M75 243v10M70 253h10"/>`,'Primary filter / water separator',100,234,'start');
+      s+=W('f3','M75 243V300H160','fuel')+arrow(130,300,'r')+g('P3',hit(160,280,40,40)+pump(180,300),'Priming pump',180,336);
+      s+=W('f4','M193 300H252','fuel')+g('F2',hit(252,280,40,40)+filt(272,300),'Secondary filter',272,336);
+      s+=W('f5','M285 300H340','fuel')+arrow(325,300,'r');
+      s+=g('IP',hit(340,272,90,58)+`<rect class="s box" x="340" y="276" width="90" height="50" rx="6"/>`+txt(385,305,'Injection pump','boxt sm'),'',0,0);
+      s+=g('Y1',hit(366,240,40,30)+sol(386,254),'Shut-off solenoid',430,250,'start')+W('y1','M386 263V276','thin');
+      for(let i=0;i<4;i++){ const y=70+i*40; s+=W('hp'+i,`M${410+i*4} 276V${y+8}H486`,'fuel hp'); s+=g('INJ'+i,hit(482,y-6,52,28)+`<path class="s" d="M486 ${y+2}h30l10 6-10 6h-30z"/>`,i===0?'Injectors':'',514,y-8); }
+      s+=W('ret','M530 196V20H96V34','ret')+arrow(300,20,'l')+txt(300,14,'return (leak-off) to tank','lbl');
+      return s; },
+    cmp:{
+      T:['Day tank','Holds the fuel for the engines and generators.',null],
+      V2:['Quick-closing valve','Shuts the fuel off at the tank. It can be closed remotely in a fire.',null],
+      F1:['Primary filter / water separator','Catches dirt and water. Water collects in the bowl: drain it daily.','fprim'],
+      P3:['Electric priming pump','Fills the filters and pushes out air after a filter change.','fpump'],
+      F2:['Secondary filter','Fine filter that protects the injection pump and injectors.','fsec'],
+      IP:['Injection pump','Pressurises the fuel and times each injection. Driven by the timing gears.','injpump'],
+      Y1:['Fuel shut-off solenoid','Energise to run. No power = no fuel = engine stops. The same Y1 as in the start/stop circuit.','shutoff'],
+      INJ0:['Injectors','Spray fuel into the cylinders as a fine mist.','injectors'],INJ1:['Injectors','Spray fuel into the cylinders.','injectors'],INJ2:['Injectors','Spray fuel into the cylinders.','injectors'],INJ3:['Injectors','Spray fuel into the cylinders.','injectors']},
+    traces:[
+      {name:'Fuel path',steps:[
+        ['Fuel leaves the day tank through the quick-closing valve.',['T','V2','w:f1']],
+        ['The primary filter removes dirt and water.',['F1','w:f2']],
+        ['The priming pump and secondary filter.',['P3','F2','w:f3','w:f4']],
+        ['The injection pump raises the pressure, if Y1 is energised.',['IP','Y1','w:f5','w:y1']],
+        ['High-pressure lines feed each injector.',['INJ0','INJ1','INJ2','INJ3','w:hp0','w:hp1','w:hp2','w:hp3']],
+        ['Spare fuel returns to the tank.',['w:ret']]]},
+      {name:'After a filter change',steps:[
+        ['Air has got into the filters.',['F1','F2']],
+        ['Run the electric priming pump to fill them and push the air to the return.',['P3','w:f3','w:f4','w:ret']],
+        ['Now the engine will start.',['IP','INJ0']]]}],
+    qs:[
+      ['Water is found in the primary filter bowl. What do you do?',['Drain it and look for where the water is getting in','Ignore it','Change the injectors'],0,'Water damages the pump and injectors. Drain daily and find the source.'],
+      ['After changing the secondary filter the engine cranks but won’t start. Why?',['Air in the fuel system: prime it','The AVR has failed','The sea cock is shut'],0,'Use the electric priming pump to push the air out.'],
+      ['Which part stops the fuel when STOP is pressed?',['The fuel shut-off solenoid Y1','The quick-closing valve','The priming pump'],0,'Y1 is de-energised by the stop circuit.']]};
+
+  const LEGEND=[
+    ['Normally open (NO) contact',noC(6,46,22),'Open at rest. Closes when operated.'],
+    ['Normally closed (NC) contact',ncC(6,46,22),'Closed at rest. Opens when operated.'],
+    ['Push button',push(6,46,26),'Dashed line = the button pushes the contact.'],
+    ['Emergency stop',estop(6,46,26),'Mushroom head, NC contact.'],
+    ['Relay coil',coil(26,22),'A coil and its contacts share a name, e.g. K1.'],
+    ['Solenoid',sol(26,22),'A coil that moves something, e.g. the fuel valve.'],
+    ['Fuse',fuse(12,40,22),'Melts on overload to protect the wiring.'],
+    ['Battery',batt(28,22),'Long plate = +.'],
+    ['Motor',motor(26,22,'M',13),'M in a circle.'],
+    ['Generator',gen(26,22,14),'G with a wave: AC.'],
+    ['Heater / glow plug',heater(26,22),'A resistor that makes heat.'],
+    ['Pressure switch',psw(6,46,32,'P'),'Operated by pressure.'],
+    ['Circuit breaker',breaker(26,4,40),'A switch that trips on overload.'],
+    ['Diode',diode(26,22,1),'Lets current flow one way.'],
+    ['Pump',pump(26,22),'Triangle points the way it pumps.'],
+    ['Valve',valve(26,22,0),'Bow-tie shape.'],
+    ['Filter',filt(26,22),'Diamond with a dashed line.'],
+    ['Junction',`<path class="w" d="M6 22h40M26 6v32"/>`+dot(26,22),'A dot means the wires are joined.']];
+  const RULES=['A schematic shows how parts are connected, not where they sit on the engine.',
+    'Switches and contacts are drawn at rest: no power, nothing pressed. NO = normally open, NC = normally closed.',
+    'A relay coil and its contacts have the same name (K1). They can be drawn far apart.',
+    'In a ladder diagram, + is the left rail and 0 V the right rail. Each rung is one circuit, read from left to right.',
+    'Thick lines carry heavy current. Dashed lines show a mechanical link (one button, two contacts; one shaft).',
+    'Wires that cross without a dot are not joined.',
+    'In piping diagrams arrows show the flow, and colours tell the fluids apart.'];
+  return {D,LEGEND,RULES};
+})();
+
+</script>
+<script>
+(function(){
+const $=id=>document.getElementById(id);
+function el(t,html,cls){ const e=document.createElement(t); if(html!=null) e.innerHTML=html; if(cls) e.className=cls; return e; }
+function btn(t,fn,cls){ const b=el('button',t,cls); b.type='button'; b.onclick=fn; return b; }
+
+/* ===================== Part notes ===================== */
+const INFO={
+ base:['Steel frame the engine and generator are bolted to. The drip pan catches oil and fuel leaks so they do not reach the bilge.','Keep the drip pan clean so a new leak is easy to spot.'],
+ avm:['Rubber mounts between the base frame and the ship. They stop engine vibration and noise going into the hull.','Look for cracked or oil-soaked rubber. A failed mount makes the set shake and can crack pipes.'],
+ block:['Holds the four cylinders (105 mm bore, 127 mm stroke, 4.4 litres) and the crankshaft. Coolant passages surround the cylinders.','Look for coolant or oil weeping from joints.'],
+ head:['Closes the top of the cylinders and holds the valves, injectors and glow plugs.',''],
+ rocker:['Covers the valve gear. New engine oil goes in through the filler cap on top.','Refit the cap tightly before starting.'],
+ sump:['Holds the engine oil under the crankshaft (8.5 litres in the whole system). The drain plug is at the bottom.','Oil and filter change every 500 hours.'],
+ timing:['Covers the gears that drive the camshaft, injection pump, jacket water pump and sea water pump.',''],
+ flyhsg:['Bell housing over the flywheel. The generator bolts straight onto it, so engine and generator always turn together at 1500 rpm.',''],
+ pulley:['Front end of the crankshaft. The damper smooths twisting vibration and the pulley drives the alternator belt.',''],
+ chgalt:['Belt-driven alternator that recharges the 24 V start batteries and powers the controls while the engine runs.','Running, battery voltage should rise to about 27–28 V.'],
+ belt:['Drives the charging alternator from the crankshaft pulley.','Check for cracks, glazing and the right tension.'],
+ hex:['Cools the engine’s fresh water using sea water. Sea water runs inside the cupro-nickel tubes; coolant flows around them. The two never mix.','A blocked tube bundle causes high coolant temperature. Inspect and clean it as scheduled.'],
+ header:['Expansion tank for the fresh-water coolant, with the pressure cap. It lets air escape and gives the coolant room to expand.','Check the level when cold. Never open the cap when hot.'],
+ anode:['Zinc plug in the sea water side. It corrodes instead of the heat exchanger’s copper and bronze.','Replace it when about half worn away. Never paint it.'],
+ swpump:['Gear-driven, self-priming pump with a rubber impeller. It draws sea water in and pushes it through the aftercooler, heat exchanger and exhaust elbow.','A dry run destroys the impeller in seconds. Check for water at the exhaust every start and carry spare impellers.'],
+ jwpump:['Gear-driven centrifugal pump that circulates the fresh-water coolant.',''],
+ thermo:['Keeps coolant in the engine until it is warm, then opens to send it through the heat exchanger. The coolant temperature switch sits here.',''],
+ aftercooler:['Cools the air from the turbocharger with sea water. Cooler air is denser, so more fuel burns cleanly.',''],
+ oilcooler:['Plate-type cooler: the coolant keeps the oil temperature down.',''],
+ oilfilter:['Spin-on filter that cleans the engine oil. It is on the left, the service side.','Change it with the oil every 500 hours.'],
+ dipstick:['Shows the oil level in the sump.','Check every day with the engine stopped and level.'],
+ breather:['Closed crankcase breather: oil fumes go back into the air intake instead of the engine room.',''],
+ fprim:['First filter after the tank. It catches dirt and separates water, which collects in the clear bowl.','Drain the water every day.'],
+ fpump:['Electric pump used to fill the fuel system and push out air after a filter change.',''],
+ fsec:['Fine filter just before the injection pump. It protects the very close-fitting pump and injectors.','After changing it, prime with the electric pump.'],
+ injpump:['Gear-driven pump that sends fuel at very high pressure to each injector at the right moment. The electronic governor sets the fuel to hold 1500 rpm at any load.',''],
+ shutoff:['Energise to run: it must have 24 V to let fuel through. The stop button, E-stop or a shutdown removes the power and the engine stops.','Cranks but won’t start? Check this solenoid gets 24 V.'],
+ hplines:['Steel pipes carrying fuel at very high pressure. Marine sets use double-wall lines so a leak is caught and alarmed.',''],
+ injectors:['Spray fuel into each cylinder as a fine mist at the top of compression.',''],
+ freturn:['Carries spare fuel back to the tank.',''],
+ glow:['Glow plugs heat the combustion chambers to help a cold start. The controller switches them on before cranking.',''],
+ aircleaner:['Air filter on the turbo inlet. The service indicator shows red when the element is blocked; the rain cap stops drips getting in.','Replace the element when the indicator shows red.'],
+ turbo:['Exhaust gas spins a turbine, which drives a compressor that pushes more air into the engine.','On this marine set the turbo is insulated and the manifold water-cooled to keep hot surfaces safe.'],
+ chargepipe:['Carries compressed air from the turbo to the aftercooler.',''],
+ intake:['Shares the cooled air between the four cylinders.',''],
+ exhman:['Collects the exhaust gas. A coolant jacket keeps its surface cool, as required in an engine room.',''],
+ wetelbow:['Sea water is sprayed in here after the heat exchanger. It cools the exhaust so a rubber hose can carry it to the silencer and overboard.','A high exhaust temperature alarm means sea water flow has dropped.'],
+ exhose:['Carries the cooled wet exhaust to the silencer and out through the hull.',''],
+ starter:['24 V motor that turns the flywheel to start the engine. Its solenoid switches the heavy battery current.','Crank for no more than 30 seconds, then let it cool for 2 minutes.'],
+ ops:['Senses engine oil pressure. Low pressure gives an alarm, then a shutdown to protect the bearings.',''],
+ wts:['Senses coolant temperature. High temperature gives an alarm, then a shutdown.',''],
+ speed:['Magnetic pick-up that counts flywheel teeth. The controller uses it for rpm, to stop cranking once the engine fires, and for the overspeed shutdown.',''],
+ jbox:['Where the engine wiring harness meets the cable to the control panel.',''],
+ genframe:['Steel housing that holds the main stator. Drip-proof (IP23) and cooled by its own fan.',''],
+ ndecover:['Non-drive end cover with the cooling-air outlet.','Keep it clear: blocked air flow overheats the windings.'],
+ stator:['Fixed coils where the 400 V, 3-phase output is made. 12 leads come out so it can be reconnected for other voltages. Class H insulation.',''],
+ rotor:['Turning electromagnet with 4 poles. At 1500 rpm it makes 50 Hz: 1500 × 4 ÷ 120 = 50.',''],
+ exciter:['A small generator on the same shaft. Its fixed field is fed by the AVR; its rotor makes AC for the main rotor.',''],
+ diodes:['Six diodes that turn with the shaft. They change the exciter’s AC into DC for the main rotor, so no brushes are needed.',''],
+ fan:['Draws cooling air through the generator.',''],
+ termbox:['Holds the main output terminals (L1, L2, L3, N), the AVR and the space heater connection.','Isolate and lock off before opening.'],
+ avr:['Automatic voltage regulator. It measures the output and adjusts the exciter field to hold 400 V (±0.5%) as the load changes. AREP: it is powered by auxiliary windings in the stator.',''],
+ heater:['Keeps the windings warm and dry while the set is stopped, so damp does not harm the insulation.',''],
+ gencable:['Three-phase cables from the generator to its breaker on the main switchboard.',''],
+ battery:['Two 12 V batteries in series give 24 V for starting and controls. The red isolator switch disconnects them.','Series wiring adds the voltages: see the Battery lab.'],
+ strainer:['Sea cock (the valve in the hull) and the strainer that stops weed and debris reaching the pump.','Open the sea cock before starting. Clean the strainer regularly.'],
+ panel:['The control panel, mounted on a bulkhead in the engine room: start, stop, gauges, alarms and shutdowns.',''],
+ estop:['Emergency stop: cuts power to the fuel solenoid at once. Turn it to release before restarting.','']};
+const SYS=[['all','Whole set'],['engine','Engine'],['cool','Cooling'],['fuel','Fuel'],['air','Air & exhaust'],['lube','Oil'],['elec','Electrical'],['gen','Generator'],['frame','Frame']];
+const SYSTXT={
+ all:'A diesel engine turning a generator on one steel frame. Pick a system to see how it works, or tap a dot to learn a part.',
+ engine:'Cat C4.4: 4 cylinders, 4-stroke diesel, turbocharged and aftercooled, 4.4 litres. The electronic governor holds it at exactly 1500 rpm.',
+ cool:'Two circuits. Fresh water (green): jacket pump → oil cooler → block and head → exhaust manifold → thermostat → heat exchanger → back to the pump. Sea water (blue): sea cock → strainer → sea water pump → aftercooler → heat exchanger → exhaust elbow → overboard.',
+ fuel:'Tank → primary filter / water separator → priming pump → secondary filter → injection pump → injectors. Spare fuel returns to the tank.',
+ air:'Air: air cleaner → turbo compressor → aftercooler → intake manifold → cylinders. Exhaust: water-cooled manifold → turbo → wet elbow (sea water added) → hose → silencer → overboard.',
+ lube:'Oil from the sump is pumped through the oil cooler and filter to the bearings, then drains back. Check the dipstick daily.',
+ elec:'24 V DC: batteries → isolator → starter and control panel. Running, the charging alternator recharges the batteries. Sensors report to the panel, which can stop the engine through the fuel solenoid.',
+ gen:'The engine turns the generator at 1500 rpm. AVR → exciter → rotating diodes → main rotor → main stator → 400 V 50 Hz → cables → switchboard breaker. Turn on “See inside” to look into it.',
+ frame:'Base frame with a drip pan, sitting on anti-vibration mounts. Watch it while running: the set shakes, the frame does not.'};
+const FLOWKEY=[['sea','#2f9bff','Sea water'],['fresh','#19c37d','Fresh water'],['fuel','#f5a524','Fuel'],['air','#9fd8ff','Air'],['exh','#8f7a66','Exhaust'],['power','#ffd400','400 V AC'],['dc','#ff5a4a','24 V DC']];
+const SPEC=[['Fitted to','Damen Stan Patrol 4207: 2 generator sets of 86 ekW each'],['Generator set','Caterpillar C4.4 marine generator set, heat exchanger cooled (the match for 86 ekW, 50 Hz)'],['Output','86 ekW · 107 kVA · 400 V · 3-phase · 50 Hz · power factor 0.8'],['Speed','1500 rpm, electronic governor'],['Engine','In-line 4, 4-stroke diesel, turbocharged and aftercooled, 4.4 L (105 × 127 mm)'],['Generator','Brushless, AREP excitation, solid-state AVR (±0.5%), Class H, IP23, 12 leads'],['Full-load current','about 155 A per phase'],['Fuel at full load','24.6 L per hour'],['Capacities','Coolant 16.5 L · lube oil 8.5 L · oil change every 500 h'],['Size (open set)','1589 × 724 × 1132 mm, about 1030 kg'],['Ship’s supply','400/230 V 50 Hz AC and 24 V DC (Damen standard)']];
+const SOURCES=[['Damen: Stan Patrol 4207 product sheet','https://res.cloudinary.com/damen-shipyards2/image/upload/v1632482645/catalogue/defence-and-security/stan-patrol/stan-patrol-4207/product-sheet-stan-patrol-4207.pdf'],['Caterpillar: C4.4 marine generator set (photos and 360° view)','https://www.cat.com/en_US/products/new/power-systems/marine-power-systems/marine-generator-sets/18414775.html'],['Caterpillar: C4.4 86 ekW 50 Hz spec sheet','https://s7d2.scene7.com/is/content/Caterpillar/LEHM5095-03'],['Damen: Stan Patrol 4207','https://www.damen.com/vessels/defence-and-security/stan-patrol-vessels/stan-patrol-4207'],['JDF County class (Wikipedia)','https://en.wikipedia.org/wiki/County-class_patrol_vessel']];
+
+/* ===================== 3D ===================== */
+const view=$('view'); let R,S,C,M,needs=true;
+const cam={az:-0.85,el:0.36,r:3.6,t:new THREE.Vector3(-0.05,0.55,0.05)}, goal={az:null,el:null,r:null,t:null};
+const HOME={az:-0.85,el:0.36,r:3.6,t:new THREE.Vector3(-0.05,0.55,0.05)};
+let sysSel='all', sel=null, flowsOn=true, labelsOn=true, mode='learn';
+function init3D(){
+  R=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'}); R.setPixelRatio(Math.min(devicePixelRatio,2));
+  R.outputEncoding=THREE.sRGBEncoding; R.toneMapping=THREE.ACESFilmicToneMapping; R.toneMappingExposure=1.05; R.shadowMap.enabled=true; R.shadowMap.type=THREE.PCFSoftShadowMap;
+  view.prepend(R.domElement);
+  S=new THREE.Scene();
+  S.add(new THREE.HemisphereLight(0xffffff,0x7b858b,0.8));
+  const d=new THREE.DirectionalLight(0xffffff,1.05); d.position.set(-2.2,3.4,2.6); d.castShadow=true; d.shadow.mapSize.set(2048,2048); Object.assign(d.shadow.camera,{left:-2.2,right:2.2,top:2,bottom:-2,near:0.5,far:9}); d.shadow.bias=-0.0004; S.add(d);
+  const d2=new THREE.DirectionalLight(0xcfe0ff,0.45); d2.position.set(2.6,1.6,-2.2); S.add(d2);
+  // engine-room deck plate
+  const c=document.createElement('canvas'); c.width=c.height=256; const x=c.getContext('2d'); x.fillStyle='#8f989d'; x.fillRect(0,0,256,256); x.strokeStyle='rgba(0,0,0,.18)'; x.lineWidth=2;
+  for(let i=0;i<8;i++) for(let j=0;j<8;j++){ x.save(); x.translate(i*32+16,j*32+16); x.rotate((i+j)%2?0.8:-0.8); x.beginPath(); x.moveTo(-8,0); x.lineTo(8,0); x.stroke(); x.restore(); }
+  const tex=new THREE.CanvasTexture(c); tex.wrapS=tex.wrapT=THREE.RepeatWrapping; tex.repeat.set(10,10); tex.encoding=THREE.sRGBEncoding; tex.anisotropy=4;
+  const fl=new THREE.Mesh(new THREE.PlaneGeometry(7,7),new THREE.MeshStandardMaterial({map:tex,roughness:0.75,metalness:0.35})); fl.rotation.x=-Math.PI/2; fl.receiveShadow=true; S.add(fl);
+  M=buildGenset(THREE); S.add(M.group); window.__gen=M;
+  C=new THREE.PerspectiveCamera(36,1,0.05,40);
+  resize(); new ResizeObserver(resize).observe(view);
+  controls(); buildLabels(); applyView();
+  requestAnimationFrame(loop);
+}
+function themeBg(){ const dark=getComputedStyle(document.documentElement).colorScheme==='dark'||document.documentElement.dataset.theme==='dark'||(!document.documentElement.dataset.theme&&matchMedia('(prefers-color-scheme: dark)').matches); S.background=new THREE.Color(dark?'#1d272c':'#dfe6e9'); S.fog=new THREE.Fog(S.background,5,11); needs=true; }
+function resize(){ const w=view.clientWidth,h=view.clientHeight; if(!w||!h) return; R.setSize(w,h); C.aspect=w/h; C.updateProjectionMatrix(); themeBg(); needs=true; }
+function placeCam(){ const t=cam.t, r=cam.r*(C.aspect<0.8?1.35:1); C.position.set(t.x+r*Math.cos(cam.el)*Math.sin(cam.az),t.y+r*Math.sin(cam.el),t.z+r*Math.cos(cam.el)*Math.cos(cam.az)); C.lookAt(t); }
+function flyTo(id){ const c=M.centre(id); if(!c) return; const sz=Math.max(0.45,Math.min(1.6,M.size(id)*2.6)); goal.t=c; goal.r=sz+0.6; }
+function home(){ goal.t=HOME.t.clone(); goal.r=HOME.r; goal.az=HOME.az; goal.el=HOME.el; }
+function controls(){
+  const cv=R.domElement, P=new Map(); let last=null, moved=0;
+  cv.addEventListener('pointerdown',e=>{ cv.setPointerCapture(e.pointerId); P.set(e.pointerId,{x:e.clientX,y:e.clientY}); moved=0; goal.az=goal.el=goal.r=null; goal.t=null; });
+  cv.addEventListener('pointermove',e=>{ if(!P.has(e.pointerId)) return; const p=P.get(e.pointerId), dx=e.clientX-p.x, dy=e.clientY-p.y; moved+=Math.abs(dx)+Math.abs(dy);
+    if(P.size===1){ cam.az-=dx*0.008; cam.el=Math.max(0.03,Math.min(1.45,cam.el+dy*0.006)); }
+    else if(P.size===2){ const pts=[...P.values()], other=pts.find(q=>q!==p), d0=Math.hypot(p.x-other.x,p.y-other.y), d1=Math.hypot(e.clientX-other.x,e.clientY-other.y);
+      cam.r=Math.max(0.5,Math.min(7,cam.r*d0/Math.max(1,d1)));
+      const right=new THREE.Vector3().subVectors(C.position,cam.t).cross(C.up).normalize(); const k=cam.r*0.0012; cam.t.addScaledVector(right,dx*k*0.5).add(new THREE.Vector3(0,dy*k*0.5,0)); }
+    p.x=e.clientX; p.y=e.clientY; needs=true; });
+  const up=e=>{ P.delete(e.pointerId); };
+  cv.addEventListener('pointerup',e=>{ const tap=moved<6&&P.size===1; up(e); if(tap) pick(e); });
+  cv.addEventListener('pointercancel',up);
+  cv.addEventListener('wheel',e=>{ e.preventDefault(); cam.r=Math.max(0.5,Math.min(7,cam.r*Math.exp(e.deltaY*0.0012))); goal.r=null; needs=true; },{passive:false});
+  cv.addEventListener('dblclick',()=>home());
+}
+const ray=new THREE.Raycaster();
+function pick(e){ const b=R.domElement.getBoundingClientRect(); ray.setFromCamera({x:(e.clientX-b.left)/b.width*2-1,y:-(e.clientY-b.top)/b.height*2+1},C);
+  const hits=ray.intersectObject(M.group,true).filter(h=>h.object.userData.part&&h.object.visible&&!(h.object.material.transparent&&h.object.material.opacity<0.2));
+  if(hits.length) select(hits[0].object.userData.part,false); }
+/* labels: a dot per part; the name shows for the picked part (and key parts on wide screens) */
+let labs=[];
+const KEYALL=new Set(['block','hex','header','swpump','oilfilter','fprim','aircleaner','turbo','wetelbow','starter','genframe','termbox','battery','panel']);
+function buildLabels(){ const box=el('div',null,'labs'); view.append(box);
+  labs=Object.values(M.parts).map(p=>{ const b=el('button','<i></i><span></span>','lab'); b.type='button'; b.querySelector('span').textContent=p.name; b.setAttribute('aria-label',p.name); b.onclick=ev=>{ ev.stopPropagation(); select(p.id,true); }; box.append(b); return {p,b}; }); }
+const v3=new THREE.Vector3();
+function placeLabels(){ const w=view.clientWidth,h=view.clientHeight, wide=w>700;
+  labs.forEach(L=>{ const p=L.p; const inSys=sysSel==='all'?(KEYALL.has(p.id)||p.id===sel):p.sys.includes(sysSel)||p.id===sel; const show=labelsOn&&inSys&&(mode!=='run'||p.id===sel);
+    if(!show){ L.b.hidden=true; return; } v3.copy(p.anchor).applyMatrix4(M.group.matrixWorld).project(C);
+    if(v3.z>1||Math.abs(v3.x)>1.05||Math.abs(v3.y)>1.05){ L.b.hidden=true; return; }
+    const x=(v3.x+1)/2*w, y=(1-v3.y)/2*h; L.b.hidden=false; L.b.style.transform=`translate(${x}px,${y}px)`; L.b.classList.toggle('on',p.id===sel);
+    L.x=x; L.y=y; L.want=p.id===sel||(wide&&sysSel!=='all'); });
+  // names: the picked part first, then any that do not overlap a name already shown
+  const placed=[]; const order=labs.filter(L=>!L.b.hidden&&L.want).sort((a,b)=>(b.p.id===sel)-(a.p.id===sel));
+  labs.forEach(L=>{ if(L.b.hidden||!L.want) L.b.classList.remove('nm'); });
+  order.forEach(L=>{ if(!L.tw){ L.b.classList.add('nm'); L.tw=L.b.offsetWidth||140; }
+    const r={x:L.x-9,y:L.y-12,w:L.tw,h:24}; const hit=placed.some(q=>r.x<q.x+q.w&&q.x<r.x+r.w&&r.y<q.y+q.h&&q.y<r.y+r.h);
+    const show=L.p.id===sel||!hit; L.b.classList.toggle('nm',show); if(show) placed.push(r); }); }
+let lastT=performance.now();
+function loop(t){ const raw=Math.max(0,(t-lastT)/1000), dt=Math.min(0.05,raw); lastT=t;
+  // camera easing
+  const k=1-Math.pow(0.0015,dt);
+  if(goal.t){ cam.t.lerp(goal.t,k); if(cam.t.distanceTo(goal.t)<0.002) goal.t=null; needs=true; }
+  if(goal.r!=null){ cam.r+=(goal.r-cam.r)*k; if(Math.abs(goal.r-cam.r)<0.003) goal.r=null; needs=true; }
+  if(goal.az!=null){ cam.az+=(goal.az-cam.az)*k; cam.el+=(goal.el-cam.el)*k; if(Math.abs(goal.az-cam.az)<0.002){ goal.az=goal.el=null; } needs=true; }
+  SIM.step(Math.min(0.25,raw));
+  const st=SIM.s, running=st.rpm>1;
+  const fl=mode==='run'?(running?['sea','fresh','fuel','air','exh'].concat(st.breaker?['power']:[]).concat(st.phase==='crank'?['dc']:[]):(st.phase==='crank'?['dc']:[]))
+          :(flowsOn&&sysSel!=='all'?(M.SYSFLOW[sysSel]||[]):[]);
+  M.update(dt,{rpm:st.rpm,flows:fl,cranking:st.phase==='crank',glow:st.phase==='preheat',loadOn:st.breaker});
+  screenGlow(st);
+  if(running||fl.length||needs){ placeCam(); R.render(S,C); placeLabels(); needs=false; }
+  requestAnimationFrame(loop); }
+function screenGlow(st){ const p=M.parts.panel; if(!p) return; p.meshes.forEach(m=>{ if(m.userData.screen){ const c=st.phase==='shutdown'?'#5a0e0a':st.rpm>1?'#0d4a2a':'#0b2a3a'; m.material.emissive.set(c); } }); }
+function applyView(){ M.focusSystems(sysSel==='all'?null:[sysSel]); M.update(0,{rpm:SIM.s.rpm,flows:[]}); needs=true; }
+function select(id,fly){ sel=id; M.highlight(id); if(fly||mode!=='learn') flyTo(id); needs=true; if(onSelect) onSelect(id); }
+let onSelect=null;
+
+/* ===================== Simulation ===================== */
+const SIM={s:{phase:'off',rpm:0,V:0,Hz:0,A:0,kW:0,oilP:0,coolT:30,exhT:false,batV:25.4,breaker:false,load:0.4,hours:1287.4,alarms:[],fault:null,t:0,why:''},
+  start(){ const s=this.s; if(s.phase==='shutdown'){ this.log('Reset the shutdown first.'); return; } if(s.estop){ this.log('Release the emergency stop first.'); return; } if(s.phase!=='off') return; s.phase='preheat'; s.t=0; this.log('Start pressed: pre-heating (glow plugs on).'); },
+  stop(){ const s=this.s; if(s.phase==='off') return; if(s.breaker){ s.breaker=false; this.log('Breaker opened.'); } s.phase='stopping'; s.t=0; this.log('Stop pressed: fuel solenoid off.'); },
+  estop(){ const s=this.s; s.estop=!s.estop; if(s.estop){ if(s.phase!=='off'){ s.breaker=false; this.shut('Emergency stop pressed'); } else this.log('Emergency stop pressed.'); } else this.log('Emergency stop released.'); },
+  reset(){ const s=this.s; if(s.phase==='shutdown'&&s.rpm<1){ s.phase='off'; s.alarms=[]; s.why=''; this.log('Shutdown reset.'); } },
+  close(){ const s=this.s; if(s.phase!=='run') return this.log('The generator must be running first.');
+    if(s.V<380||s.V>420||s.Hz<49||s.Hz>51) return this.log('Wait: voltage and frequency are not up to 400 V, 50 Hz yet.'); s.breaker=true; if(window.MW) MW.visit('generator:onload'); this.log('Breaker closed: the generator is supplying the ship.'); },
+  open(){ if(this.s.breaker){ this.s.breaker=false; this.log('Breaker opened: no load.'); } },
+  shut(why){ const s=this.s; s.phase='shutdown'; s.why=why; s.breaker=false; s.t=0; this.log('SHUTDOWN: '+why); },
+  log(m){ this.s.alarms.unshift(m); this.s.alarms=this.s.alarms.slice(0,7); if(SIM.onLog) SIM.onLog(); },
+  step(dt){ const s=this.s, f=s.fault; s.t+=dt;
+    const approach=(v,to,r)=>v+(to-v)*(1-Math.exp(-r*dt));
+    if(s.phase==='preheat'){ s.batV=approach(s.batV,23.6,4); if(s.t>2.5){ s.phase='crank'; s.t=0; this.log('Cranking.'); } }
+    else if(s.phase==='crank'){ const flat=f==='flat'; s.batV=approach(s.batV,flat?14.5:19.8,6); s.rpm=approach(s.rpm,flat?35:190,5);
+      if(!flat&&f!=='nofuel'&&s.t>1.8){ s.phase='run'; s.t=0; this.log('Engine fired. Crank cut-out at '+Math.round(s.rpm+400)+' rpm.'); }
+      if(s.t>(flat?6:12)){ s.phase='off'; s.t=0; this.log(flat?'Starter only clicks / turns slowly. Fail to start.':'Fail to start: cranked for 12 s.'); } }
+    else if(s.phase==='run'){ const target=f==='overspeed'?1820:1500; s.rpm=approach(s.rpm,target+(s.breaker?-6*s.load:0),1.6);
+      if(s.rpm>1725){ this.shut('Overspeed (over 1725 rpm, 115%)'); }
+      s.batV=approach(s.batV,f==='belt'?24.3:27.8,0.8); s.oilP=approach(s.oilP,f==='lowoil'?0.6:3.8,f==='lowoil'?0.35:1.5);
+      const hot=f==='sea'?112:82+6*(s.breaker?s.load:0); s.coolT=approach(s.coolT,hot,f==='sea'?0.07:0.06); s.exhT=f==='sea'&&s.t>4;
+      if(f==='belt'&&s.t>5&&!s.cf){ s.cf=1; this.log('ALARM: charge fail (battery not charging).'); }
+      if(s.exhT&&!s.ea){ s.ea=1; this.log('ALARM: high exhaust temperature.'); }
+      if(s.oilP<1.4&&s.t>3&&!s.oa){ s.oa=1; this.log('ALARM: low oil pressure.'); }
+      if(s.oilP<1.0&&s.t>4) this.shut('Low oil pressure');
+      if(s.coolT>98&&!s.ta){ s.ta=1; this.log('ALARM: high coolant temperature.'); }
+      if(s.coolT>103) this.shut('High coolant temperature');
+      s.hours+=dt/3600; }
+    else if(s.phase==='stopping'||s.phase==='shutdown'){ s.rpm=approach(s.rpm,0,1.4); if(s.rpm<3){ s.rpm=0; if(s.phase==='stopping'){ s.phase='off'; this.log('Engine stopped.'); } } s.oilP=approach(s.oilP,0,2); s.batV=approach(s.batV,25.2,0.5); }
+    else { s.rpm=approach(s.rpm,0,3); s.oilP=0; s.batV=approach(s.batV,f==='flat'?21.2:25.4,0.5); s.cf=s.ea=s.oa=s.ta=0; s.exhT=false; }
+    if(s.phase!=='run'){ s.coolT=approach(s.coolT,s.phase==='off'?30:s.coolT,0.01); }
+    const exc=s.rpm>900; s.Hz=s.rpm/30; s.V=exc?400*Math.min(1,(s.rpm-900)/500):s.rpm>200?12:0;
+    s.kW=s.breaker?86*s.load:0; s.A=s.breaker?Math.round(s.kW/0.8*1000/(1.732*400)):0; }};
+const FAULTS={
+  sea:{name:'Sea water flow blocked (strainer, sea cock or pump impeller)',part:'swpump',schem:'cool',why:'Coolant temperature climbed and the high exhaust temperature alarm came on: no sea water was reaching the heat exchanger or the exhaust elbow.'},
+  lowoil:{name:'Low engine oil (oil level or oil pump)',part:'dipstick',schem:'dc',why:'Oil pressure stayed low after starting, the alarm came on, then the low oil pressure shutdown (B2) stopped the engine.'},
+  overspeed:{name:'Governor fault: the engine ran too fast',part:'injpump',schem:'dc',why:'rpm rose past 1725 (115%). The speed sensor B1 saw it and the controller cut the fuel solenoid.'},
+  nofuel:{name:'No fuel: the shut-off solenoid gets no power, or there is air in the fuel',part:'shutoff',schem:'fuel',why:'The engine cranked normally but never fired. Starter and batteries are fine, so the fuel side is the place to look.'},
+  flat:{name:'Flat batteries or a bad battery connection',part:'battery',schem:'dc',why:'Battery voltage dropped below 15 V when cranking and the starter could hardly turn the engine.'},
+  belt:{name:'Charging alternator belt broken',part:'belt',schem:'dc',why:'Running, the battery voltage stayed about 24 V instead of rising to 27–28 V, and the charge fail alarm came on.'}};
+
+/* ===================== Panel and modes ===================== */
+const P=$('panel');
+const MODES=['learn','run','schem','parts','quiz'];
+function setMode(m){ mode=m; MODES.forEach(k=>{ const b=$('m'+k[0].toUpperCase()+k.slice(1)); if(b) b.setAttribute('aria-pressed',String(k===m)); });
+  onSelect=null; if(m!=='run'&&SIM.s.phase!=='off'&&SIM.s.phase!=='shutdown'){ /* keep running quietly */ }
+  ({learn:learnView,run:runView,schem:schemView,parts:partsView,quiz:quizView})[m](); needs=true; }
+MODES.forEach(k=>{ const b=$('m'+k[0].toUpperCase()+k.slice(1)); if(b) b.onclick=()=>setMode(k); });
+$('resetView').onclick=()=>home();
+$('cutBtn').onclick=()=>{ M.setCutaway(!M.cutaway); $('cutBtn').setAttribute('aria-pressed',String(M.cutaway)); if(M.cutaway){ goal.t=new THREE.Vector3(0.4,0.48,0); goal.r=1.3; goal.az=0.55; goal.el=0.28; } needs=true; };
+$('labBtn').onclick=()=>{ labelsOn=!labelsOn; $('labBtn').setAttribute('aria-pressed',String(labelsOn)); needs=true; };
+
+function partCard(id,opts){ const p=M.parts[id]; const w=el('div',null,'pcard'); if(!p) return w; const i=INFO[id]||['',''];
+  w.append(el('h3',null)); w.querySelector('h3').textContent=p.name; const a=el('p'); a.textContent=i[0]; w.append(a);
+  if(i[1]){ const c=el('p',null,'tip'); c.textContent=i[1]; w.append(c); }
+  const sch=Object.keys(SCHEM.D).filter(k=>Object.values(SCHEM.D[k].cmp).some(c=>c[2]===id));
+  const row=el('div',null,'row');
+  if(!(opts&&opts.noSchem)) sch.forEach(k=>row.append(btn('See it in the '+SCHEM.D[k].short.toLowerCase()+' schematic',()=>{ setMode('schem'); openDiagram(k,id); },'ghost')));
+  if(row.children.length) w.append(row);
+  return w; }
+
+/* ---- Learn ---- */
+function learnView(){ P.innerHTML=''; SIM.onLog=null;
+  P.append(el('h2','Ship’s generator set'));
+  const intro=el('p','Two of these supply the 400 V power on a <b>Damen Stan Patrol 4207</b>. Each is 86 ekW, modelled on the <b>Caterpillar C4.4</b> marine generator set.','mute'); P.append(intro);
+  const chips=el('div',null,'chips'); SYS.forEach(([k,t])=>{ const b=btn(t,()=>{ sysSel=k; sel=null; M.highlight(null); applyView(); learnView(); if(k==='all') home(); }); b.setAttribute('aria-pressed',String(sysSel===k)); chips.append(b); }); P.append(chips);
+  const ex=el('p',null,'sys'); ex.textContent=SYSTXT[sysSel]; P.append(ex);
+  if(sysSel!=='all'&&(M.SYSFLOW[sysSel]||[]).length){ const k=el('div',null,'key'); FLOWKEY.filter(f=>M.SYSFLOW[sysSel].includes(f[0])).forEach(f=>k.append(el('span',`<i style="background:${f[1]}"></i>${f[2]}`))); P.append(k);
+    const fb=btn(flowsOn?'Hide the flow':'Show the flow',()=>{ flowsOn=!flowsOn; learnView(); },'ghost'); P.append(fb); }
+  const card=el('div',null,'selwrap'); P.append(card);
+  const draw=id=>{ card.innerHTML=''; if(id) card.append(partCard(id)); else card.append(el('p','Tap an orange dot, or a part in the list, to see what it does.','mute')); };
+  draw(sel); onSelect=id=>{ draw(id); markList(); };
+  const list=el('div',null,'plist'); const ids=Object.values(M.parts).filter(p=>sysSel==='all'?KEYALL.has(p.id):p.sys.includes(sysSel)).map(p=>p.id);
+  ids.forEach(id=>{ const b=btn(M.parts[id].name,()=>select(id,true)); b.dataset.id=id; list.append(b); }); P.append(el('h3',sysSel==='all'?'Key parts':'Parts in this system'),list);
+  function markList(){ [...list.children].forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.id===sel))); } markList();
+  const spec=el('details',null,'more'); spec.append(el('summary','Specification and sources'));
+  const tb=el('table',null,'spec'); SPEC.forEach(([a,b])=>{ const tr=el('tr'); tr.append(el('th',a),el('td',b)); tb.append(tr); }); spec.append(tb);
+  spec.append(el('p','The Damen sheet lists “2 × 86 ekW” generator sets; Caterpillar’s C4.4 marine set is rated exactly 86 ekW at 50 Hz, and the main engines are Caterpillar too. Check the nameplate on your own vessel: the yard can fit other makes.','mute'));
+  const ul=el('ul',null,'src'); SOURCES.forEach(([t,u])=>{ const li=el('li'); const a=el('a'); a.href=u; a.target='_blank'; a.rel='noopener'; a.textContent=t; li.append(a); ul.append(li); }); spec.append(ul);
+  P.append(spec); }
+
+/* ---- Run it ---- */
+let practice=null;
+function runView(){ P.innerHTML=''; sysSel='all'; applyView();
+  P.append(el('h2','Start it up'));
+  P.append(el('p','Use the control panel like the real one: start, wait for 400 V and 50 Hz, close the breaker, then add load. Watch the gauges.','mute'));
+  const g=el('div',null,'gauges'); P.append(g);
+  const status=el('div',null,'status'); P.append(status);
+  const b1=el('div',null,'row ctl');
+  const st=btn('Start',()=>SIM.start(),'go'), sp=btn('Stop',()=>SIM.stop()), es=btn('E-STOP',()=>SIM.estop(),'estop'), rs=btn('Reset',()=>SIM.reset());
+  b1.append(st,sp,es,rs); P.append(b1);
+  const b2=el('div',null,'row ctl'); const cl=btn('Close breaker',()=>SIM.close(),'pri'), op=btn('Open breaker',()=>SIM.open()); b2.append(cl,op); P.append(b2);
+  const lw=el('label',null,'load'); lw.innerHTML='Ship’s load <b></b><input type="range" min="0" max="100" step="5">'; const inp=lw.querySelector('input'); inp.value=Math.round(SIM.s.load*100); inp.oninput=()=>{ SIM.s.load=inp.value/100; };
+  P.append(lw);
+  const log=el('ul',null,'log'); P.append(el('h3','Alarms and events'),log);
+  const pr=el('div',null,'prac'); P.append(pr);
+  function drawPrac(){ pr.innerHTML=''; if(!practice){ pr.append(el('h3','Fault finding'),el('p','A hidden fault is set. Start and run the set, watch the gauges and alarms, then say what is wrong.','mute'),btn('Set a hidden fault',()=>{ const k=Object.keys(FAULTS); practice={f:k[Math.floor(Math.random()*k.length)]}; SIM.s.fault=practice.f; if(SIM.s.phase!=='off'){ SIM.s.phase='off'; SIM.s.rpm=0; SIM.s.breaker=false; } SIM.s.alarms=[]; drawPrac(); },'pri')); return; }
+    pr.append(el('h3','Fault finding'),el('p','Run the set, then pick the cause.','mute'));
+    if(practice.ans==null){ Object.keys(FAULTS).forEach(k=>pr.append(btn(FAULTS[k].name,()=>{ practice.ans=k; drawPrac(); },'opt'))); }
+    else { const ok=practice.ans===practice.f, F=FAULTS[practice.f]; pr.append(el('p',(ok?'<b class="ok">Right.</b> ':'<b class="no">Not this time.</b> ')+'It was: <b>'+F.name+'</b>.'),el('p',F.why));
+      const r=el('div',null,'row'); r.append(btn('Show on the genset',()=>select(F.part,true),'ghost'),btn('Open the schematic',()=>{ setMode('schem'); openDiagram(F.schem,F.part); },'ghost'),btn('Clear the fault',()=>{ practice=null; SIM.s.fault=null; SIM.s.alarms=[]; drawPrac(); }));
+      pr.append(r); } }
+  drawPrac();
+  const G=[['rpm','Engine','rpm'],['Hz','Frequency','Hz'],['V','Voltage','V'],['A','Current','A'],['kW','Power','kW'],['oilP','Oil pressure','bar'],['coolT','Coolant','°C'],['batV','Battery','V'],['hours','Hours','h']];
+  const cells={}; G.forEach(([k,n,u])=>{ const c=el('div',`<small>${n}</small><b>0</b><em>${u}</em>`); g.append(c); cells[k]=c; });
+  SIM.onLog=()=>{ log.innerHTML=''; SIM.s.alarms.forEach(a=>{ const li=el('li'); li.textContent=a; if(/ALARM|SHUTDOWN|Fail/.test(a)) li.className='al'; log.append(li); }); };
+  SIM.onLog();
+  (function tick(){ if(mode!=='run') return; const s=SIM.s;
+    const fmt={rpm:v=>Math.round(v),Hz:v=>v.toFixed(1),V:v=>Math.round(v),A:v=>Math.round(v),kW:v=>v.toFixed(1),oilP:v=>v.toFixed(1),coolT:v=>Math.round(v),batV:v=>v.toFixed(1),hours:v=>v.toFixed(1)};
+    G.forEach(([k])=>{ cells[k].querySelector('b').textContent=fmt[k](s[k]); });
+    cells.oilP.classList.toggle('bad',s.phase==='run'&&s.oilP<1.4); cells.coolT.classList.toggle('bad',s.coolT>98); cells.batV.classList.toggle('bad',s.batV<20||(s.phase==='run'&&s.batV<25.5&&s.t>5)); cells.rpm.classList.toggle('bad',s.rpm>1650);
+    const txt={off:s.estop?'Emergency stop pressed':'Stopped. Ready to start.',preheat:'Pre-heating…',crank:'Cranking…',run:s.V>=380?(s.breaker?'Running on load':'Running. Ready to close the breaker.'):'Running up to speed…',stopping:'Stopping…',shutdown:'SHUTDOWN: '+s.why}[s.phase];
+    status.textContent=txt; status.className='status '+(s.phase==='shutdown'?'bad':s.phase==='run'?'good':'');
+    lw.querySelector('b').textContent=Math.round(86*s.load)+' kW';
+    cl.disabled=!(s.phase==='run'&&s.V>=380)||s.breaker; op.disabled=!s.breaker; st.disabled=s.phase!=='off'; rs.disabled=s.phase!=='shutdown'; es.classList.toggle('on',!!s.estop);
+    setTimeout(tick,150); })();
+}
+
+/* ---- Schematics ---- */
+let diag='dc', trace=null, tStep=0, schemQ=null;
+function openDiagram(k,partId){ diag=k; trace=null; schemView(); if(partId){ const c=Object.keys(SCHEM.D[k].cmp).find(c=>SCHEM.D[k].cmp[c][2]===partId); if(c) setTimeout(()=>tapCmp(c),60); } }
+function schemView(){ P.innerHTML=''; SIM.onLog=null;
+  P.append(el('h2','Read the schematics'));
+  const tabs=el('div',null,'chips'); Object.keys(SCHEM.D).forEach(k=>{ const b=btn(SCHEM.D[k].short,()=>{ diag=k; trace=null; schemView(); }); b.setAttribute('aria-pressed',String(k===diag)); tabs.append(b); });
+  const lg=btn('How to read them',()=>{ diag='legend'; schemView(); }); lg.setAttribute('aria-pressed',String(diag==='legend')); tabs.append(lg);
+  const tst=btn('Test yourself',()=>{ diag='test'; schemQ=null; schemView(); }); tst.setAttribute('aria-pressed',String(diag==='test')); tabs.append(tst);
+  P.append(tabs);
+  if(diag==='legend') return legendView();
+  if(diag==='test') return schemTest();
+  const D=SCHEM.D[diag];
+  P.append(el('h3',D.title)); const it=el('p',null,'mute'); it.textContent=D.intro; P.append(it);
+  const wrap=el('div',null,'sv'); const vb=D.vb; wrap.innerHTML=`<svg viewBox="${vb.join(' ')}" role="img" aria-label="${D.title}">${D.svg()}</svg>`; P.append(wrap);
+  const zoom=btn('Zoom',()=>{ wrap.classList.toggle('big'); zoom.textContent=wrap.classList.contains('big')?'Fit to screen':'Zoom'; },'ghost'); P.append(zoom);
+  wrap.querySelectorAll('.cmp').forEach(g=>{ g.addEventListener('click',()=>tapCmp(g.dataset.c)); g.setAttribute('tabindex','0'); g.addEventListener('keydown',e=>{ if(e.key==='Enter') tapCmp(g.dataset.c); }); });
+  const info=el('div',null,'selwrap'); info.id='cinfo'; info.append(el('p','Tap any symbol to see what it is and where it is on the genset above.','mute')); P.append(info);
+  // traces
+  const tr=el('div',null,'trace'); tr.id='trace'; P.append(el('h3','Follow it step by step'),tr); drawTrace();
+  // questions for this diagram
+  const qd=el('div',null,'qs'); P.append(el('h3','Check yourself'),qd);
+  D.qs.forEach((q,i)=>{ const box=el('div',null,'q1'); const h=el('p'); h.innerHTML='<b>'+(i+1)+'.</b> '; h.append(document.createTextNode(q[0])); box.append(h);
+    const opts=q[1].map((o,j)=>({o,j})).sort(()=>Math.random()-0.5); opts.forEach(({o,j})=>{ const b=btn('',()=>{ box.querySelectorAll('button').forEach(x=>x.disabled=true); b.classList.add(j===q[2]?'right':'wrong'); const r=el('p',(j===q[2]?'<b class="ok">Right.</b> ':'<b class="no">Not quite.</b> ')+q[3]); box.append(r); },'opt'); b.textContent=o; box.append(b); });
+    qd.append(box); });
+}
+function tapCmp(c){ const D=SCHEM.D[diag]; if(!D) return; const d=D.cmp[c]; if(!d) return; const svg=P.querySelector('.sv svg'); if(!svg) return;
+  svg.querySelectorAll('.cmp').forEach(g=>g.classList.toggle('sel',g.dataset.c===c));
+  const box=$('cinfo'); box.innerHTML=''; const h=el('h3'); h.textContent=d[0]; const p=el('p'); p.textContent=d[1]; box.append(h,p);
+  if(d[2]&&M.parts[d[2]]){ box.append(el('p','On the genset: <b>'+M.parts[d[2]].name+'</b> (highlighted above).','tip')); select(d[2],true); }
+  else { box.append(el('p','This one is not on the genset itself: it is in the switchboard or the wiring.','tip')); M.highlight(null); needs=true; }
+  if(innerWidth<820) view.scrollIntoView({block:'nearest'}); }
+function drawTrace(){ const D=SCHEM.D[diag], box=$('trace'); if(!box) return; box.innerHTML='';
+  const svg=P.querySelector('.sv svg');
+  const clear=()=>{ svg.querySelectorAll('.lit').forEach(x=>x.classList.remove('lit')); };
+  if(trace==null){ D.traces.forEach((t,i)=>box.append(btn(t.name,()=>{ trace=i; tStep=0; drawTrace(); },'ghost'))); clear(); return; }
+  const T=D.traces[trace], st=T.steps[tStep];
+  clear(); st[1].forEach(k=>{ if(k.startsWith('w:')) svg.querySelectorAll(`[data-w="${k.slice(2)}"]`).forEach(x=>x.classList.add('lit')); else { const g=svg.querySelector(`.cmp[data-c="${k}"]`); if(g) g.classList.add('lit'); } });
+  const first=st[1].find(k=>!k.startsWith('w:')&&D.cmp[k]&&D.cmp[k][2]); if(first) select(D.cmp[first][2],true);
+  box.append(el('p','<b>'+T.name+'</b> · step '+(tStep+1)+' of '+T.steps.length));
+  const p=el('p',null,'stepTxt'); p.textContent=st[0]; box.append(p);
+  const r=el('div',null,'row'); r.append(btn('Back',()=>{ tStep=Math.max(0,tStep-1); drawTrace(); }),btn(tStep<T.steps.length-1?'Next step':'Finish',()=>{ if(tStep<T.steps.length-1){ tStep++; drawTrace(); } else { trace=null; drawTrace(); } },'pri'));
+  box.append(r); }
+function legendView(){ const w=el('div',null,'legend');
+  P.append(el('h3','How to read a schematic'));
+  const ul=el('ul',null,'rules'); SCHEM.RULES.forEach(t=>{ const li=el('li'); li.textContent=t; ul.append(li); }); P.append(ul);
+  P.append(el('h3','Symbols'));
+  SCHEM.LEGEND.forEach(([n,sv,d])=>{ const c=el('div',`<svg viewBox="0 0 52 44">${sv}</svg><div><b></b><span></span></div>`); c.querySelector('b').textContent=n; c.querySelector('span').textContent=d; w.append(c); });
+  P.append(w); }
+function schemTest(){ if(!schemQ){ const all=[]; Object.keys(SCHEM.D).forEach(k=>SCHEM.D[k].qs.forEach(q=>all.push(Object.assign([],q,{d:k})))); schemQ={qs:all.sort(()=>Math.random()-0.5).slice(0,10),i:0,score:0,ans:null}; }
+  const Q=schemQ; P.append(el('h3','Schematic reading test'));
+  if(Q.i>=Q.qs.length){ const pct=Math.round(Q.score/Q.qs.length*100); if(window.MW&&!Q.saved){ Q.saved=1; MW.record('gen-schem',Q.score,Q.qs.length); }
+    P.append(el('p',`<span class="score">${Q.score}/${Q.qs.length}</span>`),el('p',pct>=70?'<b class="ok">Passed.</b> You can read the genset schematics.':'<b class="no">Not passed yet.</b> Go through the step-by-step traces, then try again.'));
+    if(window.MW) P.append(MW.slipBox('gen-schem',Q.score,Q.qs.length));
+    P.append(btn('Try again',()=>{ schemQ=null; schemView(); },'pri')); return; }
+  const q=Q.qs[Q.i]; P.append(el('p','Question '+(Q.i+1)+' of '+Q.qs.length+' · '+SCHEM.D[q.d].short,'mute')); const h=el('p',null,'qh'); h.textContent=q[0]; P.append(h);
+  q[1].map((o,j)=>({o,j})).sort(()=>Math.random()-0.5).forEach(({o,j})=>{ const b=btn('',()=>{ if(Q.ans!=null) return; Q.ans=j; if(j===q[2]) Q.score++; schemView(); },'opt'); b.textContent=o; if(Q.ans!=null){ b.disabled=true; if(j===q[2]) b.classList.add('right'); else if(j===Q.ans) b.classList.add('wrong'); } P.append(b); });
+  if(Q.ans!=null){ P.append(el('p',(Q.ans===q[2]?'<b class="ok">Right.</b> ':'<b class="no">Not quite.</b> ')+q[3]),btn(Q.i<Q.qs.length-1?'Next question':'See score',()=>{ Q.i++; Q.ans=null; schemView(); },'pri')); } }
+
+/* ---- Parts and photos ---- */
+function partsView(){ P.innerHTML=''; SIM.onLog=null; sysSel='all'; applyView();
+  P.append(el('h2','Parts and photos'));
+  P.append(el('p','Every part of the model, pictured from the 3D view. Tap one to see it on the genset above and read what it does.','mute'));
+  const card=el('div',null,'selwrap'); card.append(el('p','Tap a picture: the part lights up blue on the genset and its notes appear here.','mute')); P.append(card); onSelect=id=>{ card.innerHTML=''; card.append(partCard(id)); };
+  SYS.filter(s=>s[0]!=='all').forEach(([k,t])=>{ const ids=Object.values(M.parts).filter(p=>p.sys[0]===k).map(p=>p.id); if(!ids.length) return;
+    P.append(el('h3',t)); const grid=el('div',null,'pgrid');
+    ids.forEach(id=>{ const b=el('button',`<img loading="lazy" alt="" src="gen/parts/${id}.jpg"><span></span>`,'pthumb'); b.type='button'; b.querySelector('span').textContent=M.parts[id].name; b.onclick=()=>{ select(id,true); if(innerWidth<820) view.scrollIntoView({block:'nearest'}); }; grid.append(b); });
+    P.append(grid); });
+  const real=el('div',null,'real'); real.append(el('h3','Real photos of this generator set'));
+  real.append(el('p','Caterpillar and Damen publish photos of the C4.4 marine generator set and the Stan Patrol 4207. They are not copied here; open them and compare them with the model.','mute'));
+  const ul=el('ul',null,'src'); SOURCES.slice(1,2).concat(SOURCES.slice(3)).forEach(([t,u])=>{ const li=el('li'); const a=el('a'); a.href=u; a.target='_blank'; a.rel='noopener'; a.textContent=t; li.append(a); ul.append(li); }); real.append(ul);
+  P.append(real); }
+
+/* ---- Quiz ---- */
+const QUIZ=[
+ ['At what speed must this generator run to make 50 Hz?',['1500 rpm','1800 rpm','3000 rpm'],0,'A 4-pole generator makes 50 Hz at 1500 rpm (1500 × 4 ÷ 120).'],
+ ['What keeps the output at 400 V as the load changes?',['The automatic voltage regulator (AVR)','The governor','The thermostat'],0,'The AVR adjusts the exciter field. The governor holds the speed.'],
+ ['Which pump draws sea water through the strainer?',['The gear-driven sea water pump with a rubber impeller','The jacket water pump','The fuel priming pump'],0,'Never run it dry: the impeller is destroyed in seconds.'],
+ ['Sea water and fresh-water coolant meet in the…',['Heat exchanger, without mixing','Expansion tank','Oil cooler'],0,'Sea water in the tubes, coolant around them.'],
+ ['Why is sea water sprayed into the exhaust elbow?',['To cool the exhaust so a rubber hose can carry it overboard','To clean the turbo','To raise the exhaust pressure'],0,'It also helps silence the exhaust.'],
+ ['The fuel shut-off solenoid is “energise to run”. So if its wire breaks…',['The engine stops','The engine keeps running','The engine overspeeds'],0,'Fail-safe: no power, no fuel.'],
+ ['What does the zinc anode do?',['Corrodes instead of the heat exchanger metals','Filters the sea water','Measures temperature'],0,'Replace it when about half worn away.'],
+ ['What are the anti-vibration mounts for?',['Stopping engine vibration going into the hull','Holding the oil','Lifting the set'],0,'Watch the model while running: the set shakes, the base frame does not.'],
+ ['What voltage are the start batteries?',['24 V (two 12 V in series)','12 V','400 V'],0,'Series wiring adds the voltages.'],
+ ['Which part lets the generator work without brushes?',['The rotating diodes on the shaft','The AVR','The fan'],0,'They turn the exciter’s AC into DC for the rotor.'],
+ ['Coolant temperature is climbing and the high exhaust temperature alarm is on. Most likely cause?',['Sea water flow has stopped','Low oil level','A flat battery'],0,'Check the sea cock, strainer and impeller.'],
+ ['Before closing the generator breaker you should see…',['About 400 V and 50 Hz','0 V','The engine still cranking'],0,'Only put the load on a generator that is up to voltage and frequency.']];
+let qz=null;
+function quizView(){ P.innerHTML=''; SIM.onLog=null; if(!qz) qz={qs:QUIZ.slice().sort(()=>Math.random()-0.5),i:0,score:0,ans:null};
+  P.append(el('h2','Generator quiz'));
+  if(qz.i>=qz.qs.length){ const pct=Math.round(qz.score/qz.qs.length*100); if(window.MW&&!qz.saved){ qz.saved=1; MW.record('gen-quiz',qz.score,qz.qs.length); }
+    P.append(el('p',`<span class="score">${qz.score}/${qz.qs.length}</span>`),el('p',pct>=70?'<b class="ok">Passed.</b>':'<b class="no">Not passed yet.</b> Look at the model and the schematics again, then retry.'));
+    if(window.MW) P.append(MW.slipBox('gen-quiz',qz.score,qz.qs.length));
+    P.append(btn('Try again',()=>{ qz=null; quizView(); },'pri')); return; }
+  const q=qz.qs[qz.i]; P.append(el('p','Question '+(qz.i+1)+' of '+qz.qs.length,'mute')); const h=el('p',null,'qh'); h.textContent=q[0]; P.append(h);
+  q[1].map((o,j)=>({o,j})).sort(()=>Math.random()-0.5).forEach(({o,j})=>{ const b=btn('',()=>{ if(qz.ans!=null) return; qz.ans=j; if(j===q[2]) qz.score++; quizView(); },'opt'); b.textContent=o; if(qz.ans!=null){ b.disabled=true; if(j===q[2]) b.classList.add('right'); else if(j===qz.ans) b.classList.add('wrong'); } P.append(b); });
+  if(qz.ans!=null){ P.append(el('p',(qz.ans===q[2]?'<b class="ok">Right.</b> ':'<b class="no">Not quite.</b> ')+q[3]),btn(qz.i<qz.qs.length-1?'Next question':'See score',()=>{ qz.i++; qz.ans=null; quizView(); },'pri')); } }
+
+/* ===================== Start ===================== */
+init3D();
+const start=(location.hash||'').slice(1); setMode(MODES.includes(start)?start:'learn');
+window.addEventListener('hashchange',()=>{ const h=location.hash.slice(1); if(MODES.includes(h)&&h!==mode) setMode(h); });
+new MutationObserver(()=>themeBg()).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',themeBg);
+window.GEN={select,setMode,SIM,openDiagram,home,INFO,KEYALL,get mode(){ return mode; }};
+})();
+
+</script>
+<style>
+#fsBtn,#fsPlay{position:absolute;z-index:6;width:44px;height:44px;border-radius:12px;border:1px solid var(--line,#ccd);background:var(--panel,#fff);color:var(--ink,var(--fg,#111));display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0;box-shadow:0 2px 8px rgba(0,0,0,.18)}
+#fsBtn{right:8px;top:8px}#fsPlay{right:8px;top:60px;display:none;font:600 13px system-ui,sans-serif}
+#fsBtn svg{width:22px;height:22px}
+#fscap{position:absolute;left:8px;right:64px;bottom:8px;z-index:5;background:var(--panel,#fff);color:var(--ink,var(--fg,#111));border:1px solid var(--line,#ccd);border-radius:10px;padding:8px 12px;font-size:14px;line-height:1.35;pointer-events:none;box-shadow:0 2px 8px rgba(0,0,0,.18)}
+.stage.fs{position:fixed!important;inset:0;z-index:100;height:100vh;height:100dvh;padding:max(8px,env(safe-area-inset-top,0px)) max(8px,env(safe-area-inset-right,0px)) max(8px,env(safe-area-inset-bottom,0px)) max(8px,env(safe-area-inset-left,0px));background:var(--bg);overflow:hidden}
+.stage.fs #view{flex:1 1 auto;height:auto!important;min-height:0}
+.stage.fs>:not(#view){flex:0 0 auto}
+.stage.fs .hintline{display:none}
+.stage.fs #fsPlay.has{display:flex}
+html.fsOn,html.fsOn body{overflow:hidden}
+@media(max-height:520px){.stage.fs>:not(#view){display:none}}
+</style>
+<script>
+(function(){
+var stage=document.querySelector('.stage'),view=document.getElementById('view'),panel=document.getElementById('panel');
+if(!stage||!view)return;
+var OPEN='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>',
+CLOSE='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/></svg>';
+var btn=document.createElement('button');btn.id='fsBtn';btn.type='button';btn.setAttribute('aria-label','Full screen');btn.title='Full screen';btn.innerHTML=OPEN;view.appendChild(btn);
+var cap=document.createElement('div');cap.id='fscap';cap.hidden=true;view.appendChild(cap);
+var pl=document.getElementById('play'),pb=null;
+if(pl){pb=document.createElement('button');pb.id='fsPlay';pb.type='button';view.appendChild(pb);pb.onclick=function(){pl.click();sp();};}
+var on=false;
+function sp(){if(pb){pb.textContent=pl.textContent;pb.classList.toggle('has',on);}}
+function sync(){var i=panel&&panel.querySelector('.info');var t=i?Array.prototype.map.call(i.childNodes,function(n){return n.textContent.trim()}).filter(Boolean).map(function(x){return /[.!?:]$/.test(x)?x:x+'.'}).join(' '):'';cap.textContent=t;cap.hidden=!(on&&t);sp();}
+function set(v){on=v;stage.classList.toggle('fs',v);document.documentElement.classList.toggle('fsOn',v);btn.innerHTML=v?CLOSE:OPEN;var l=v?'Exit full screen':'Full screen';btn.setAttribute('aria-label',l);btn.title=l;sync();if(v)window.scrollTo(0,0);}
+btn.onclick=function(){
+ if(!on){set(true);try{if(stage.requestFullscreen){var p=stage.requestFullscreen({navigationUI:'hide'});if(p&&p.catch)p.catch(function(){});}}catch(e){}}
+ else{try{if(document.fullscreenElement)document.exitFullscreen();}catch(e){}set(false);}
+};
+document.addEventListener('fullscreenchange',function(){if(on&&!document.fullscreenElement)set(false);});
+document.addEventListener('keydown',function(e){if(e.key==='Escape'&&on)set(false);});
+if(panel)new MutationObserver(sync).observe(panel,{subtree:true,childList:true,characterData:true});
+if(pl)new MutationObserver(sp).observe(pl,{childList:true,characterData:true,subtree:true});
+})();
+</script>
+<style>
+header>.top,header>h1,header>.links,header>.nav2,nav.seg,nav.tabs{display:none!important}
+header{justify-content:flex-start!important}
+#topbar{display:flex;align-items:center;gap:12px;min-width:0;width:100%}
+#topbar button,#topbar a{font:700 15px var(--body,inherit);display:inline-flex;align-items:center;gap:6px;padding:9px 14px;border-radius:10px;border:1px solid var(--line,#cdd6da);background:var(--panel,#fff);color:var(--ink,inherit);text-decoration:none;cursor:pointer;min-height:40px}
+#topbar svg{width:16px;height:16px}
+#topTitle{font:700 24px/1.1 var(--head,inherit);margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body.hubOn #topTitle{display:none}
+body.hubOn>*:not(header):not(#hub):not(script):not(style):not(link){display:none!important}
+#hub{max-width:900px;margin:6px auto 0;--c1:#2f7bd6;--c2:#e39a00;--c3:#7a4fd0}
+#hub .eyebrow{font:700 12px var(--body,inherit);letter-spacing:.14em;text-transform:uppercase;color:var(--mute,#56676f);margin:8px 0 2px}
+#hub h2{font:700 34px/1.05 var(--head,inherit);margin:0 0 6px}
+#hub .sub{color:var(--mute,#56676f);margin:0 0 6px;font-size:15.5px;max-width:46ch}
+#hub{--t1:#fff1d6;--t2:#ffe4e0;--t3:#e1ecff;--t4:#dff3e7;--t5:#ece4fa;--t6:#e3e8ec;--t1f:#7a4b00;--t2f:#8e2a1f;--t3f:#1f4a9c;--t4f:#1d6a3c;--t5f:#4d2d8f;--t6f:#3b4a56;--go:#fff;--cfg:#1d1d1f}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) #hub{--t1:#3a2c10;--t2:#3d1f1b;--t3:#17284a;--t4:#14301f;--t5:#271c42;--t6:#232c33;--t1f:#ffcf7a;--t2f:#ff9d90;--t3f:#9cc0ff;--t4f:#8fdcae;--t5f:#c9b4ff;--t6f:#b4c4d0;--go:#2c2c2e;--cfg:#f5f5f7}}
+:root[data-theme="dark"] #hub{--t1:#3a2c10;--t2:#3d1f1b;--t3:#17284a;--t4:#14301f;--t5:#271c42;--t6:#232c33;--t1f:#ffcf7a;--t2f:#ff9d90;--t3f:#9cc0ff;--t4f:#8fdcae;--t5f:#c9b4ff;--t6f:#b4c4d0;--go:#2c2c2e;--cfg:#f5f5f7}
+#hub .cards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:18px}
+#hub .card{position:relative;overflow:hidden;display:flex;flex-direction:column;justify-content:space-between;gap:20px;min-height:200px;padding:26px;border-radius:28px;border:1px solid transparent;text-align:left;font:inherit;color:var(--ink,inherit);cursor:pointer;transition:box-shadow .15s,transform .15s}
+#hub .card:hover{box-shadow:0 10px 30px rgba(0,0,0,.16)}#hub .card:active{transform:scale(.99)}
+#hub .card:focus-visible{outline:3px solid var(--accent,#f2b705);outline-offset:3px}
+#hub .tone-t1{background:var(--t1)}#hub .tone-t1 .sb{color:var(--t1f)}
+#hub .tone-t2{background:var(--t2)}#hub .tone-t2 .sb{color:var(--t2f)}
+#hub .tone-t3{background:var(--t3)}#hub .tone-t3 .sb{color:var(--t3f)}
+#hub .tone-t4{background:var(--t4)}#hub .tone-t4 .sb{color:var(--t4f)}
+#hub .tone-t5{background:var(--t5)}#hub .tone-t5 .sb{color:var(--t5f)}
+#hub .tone-t6{background:var(--t6)}#hub .tone-t6 .sb{color:var(--t6f)}
+#hub .tone-dk{background:radial-gradient(ellipse at 78% 35%,#4a3410 0%,#0e151d 68%);color:#fff;border-color:#0e151d}#hub .tone-dk .sb{color:#a9b4c2}
+#hub .card .art{position:absolute;pointer-events:none;right:24px;top:16px;bottom:auto;opacity:.6;width:auto;height:calc(100% - 104px);min-height:70px;max-height:130px;max-width:40%}
+#hub .card .art.ob{right:76px;top:14px;bottom:auto;height:calc(100% - 64px);max-height:230px;max-width:none;min-height:0;opacity:1}
+#hub .card .nm{position:relative;z-index:1;font:700 34px/1.05 var(--head,inherit);max-width:70%}
+#hub .card .rw{position:relative;z-index:1;display:flex;justify-content:space-between;align-items:flex-end;gap:12px}
+#hub .card .sb{font-size:16px;line-height:1.3}
+#hub .card .gb{flex:none;width:44px;height:44px;border-radius:22px;background:var(--go);color:var(--cfg);display:grid;place-items:center}
+#hub .tone-dk .gb{background:rgba(255,255,255,.16);color:#fff}
+#hub .gb svg{width:18px;height:18px}
+@media(max-width:700px){#hub .cards{grid-template-columns:1fr}#hub .card{min-height:190px;padding:22px;gap:16px}#hub .card .nm{font-size:28px}#hub h2{font-size:30px}}
+</style>
+<script>
+(function(){
+  var CFG={"title": "Ship’s Generator", "sub": "The 86 ekW generator set of the Damen Stan Patrol 4207. Explore it in 3D, run it, find faults and read its schematics.", "click": true, "groups": [{"label": "x", "items": [{"name": "Explore", "sub": "3D · Every part and system", "btn": "mLearn", "hash": "learn", "tone": "t3", "art": "g_learn"}, {"name": "Start it up", "sub": "Run it · Find the fault", "btn": "mRun", "hash": "run", "tone": "t4", "art": "g_run"}, {"name": "Schematics", "sub": "Read the wiring and pipe diagrams", "btn": "mSchem", "hash": "schem", "tone": "t2", "art": "g_schem"}, {"name": "Parts and photos", "sub": "See every part", "btn": "mParts", "hash": "parts", "tone": "t6", "art": "g_parts"}, {"name": "Quiz", "sub": "Test · Scored for your instructor", "btn": "mQuiz", "hash": "quiz", "tone": "t5", "art": "g_quiz"}]}]};
+  var ICON={
+   book:'<path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 0 6.5 23H20"/><path d="M9 8h7M9 12h5"/>',
+   cable:'<path d="M5 19V9a3 3 0 0 1 3-3h8a3 3 0 0 1 3 3v10"/><circle cx="5" cy="20" r="1.6"/><circle cx="19" cy="20" r="1.6"/><path d="M12 6V3"/>',
+   bolt:'<path d="M13 2 4 14h7l-1 8 9-12h-7z"/>',
+   warn:'<path d="M12 3 2 20h20z"/><path d="M12 10v5M12 18v.5"/>',
+   check:'<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1M8.5 12.5l2 2 4-4.5M8.5 17.5h7"/>',
+   piston:'<rect x="6" y="3" width="12" height="18" rx="2"/><rect x="8" y="10" width="8" height="5" rx="1"/><path d="M12 15v5"/>',
+   two:'<rect x="6" y="3" width="12" height="18" rx="2"/><path d="M9.5 8.5c0-1.2 5-1.2 5 0 0 1.6-5 2.6-5 4.5h5"/>',
+   drop:'<path d="M12 3s6 6.5 6 11a6 6 0 0 1-12 0c0-4.5 6-11 6-11z"/><path d="M9.5 15a2.8 2.8 0 0 0 2.5 2.5"/>',
+   motor:'<path d="M8 3h8l1 6H7z"/><path d="M9 9v9h6V9"/><path d="M7 21h10l-1.5-3h-7z"/>',
+   wrench:'<path d="M14.5 6.5a4 4 0 0 0 4.8 4.8L9 21.5a2.1 2.1 0 0 1-3-3z"/><path d="M14.5 6.5 17 4l3 3-2.5 2.5"/>',
+   search:'<circle cx="10.5" cy="10.5" r="6"/><path d="m15 15 6 6"/>',
+   quiz:'<path d="M8 4h8v5a4 4 0 0 1-8 0z"/><path d="M8 6H4v1a3 3 0 0 0 4 3M16 6h4v1a3 3 0 0 1-4 3M12 13v4M8.5 20h7"/>'
+  };
+  function svg(n,cls){ return '<svg class="'+(cls||'')+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+n+'</svg>'; }
+  var body=document.body, head=document.querySelector('header');
+  var hub=document.createElement('section'); hub.id='hub'; hub.hidden=true;
+  hub.innerHTML='<div class="eyebrow">Marine Workshop virtual lab</div><h2></h2><p class="sub"></p>';
+  hub.querySelector('h2').textContent=CFG.title; hub.querySelector('.sub').textContent=CFG.sub;
+  var ART={"g_learn": "<svg class=\"art\" width=\"140\" height=\"100\" viewBox=\"0 0 140 100\" aria-hidden=\"true\"><rect x=\"6\" y=\"78\" width=\"128\" height=\"10\" rx=\"2\" fill=\"#1d2023\"/><rect x=\"10\" y=\"30\" width=\"62\" height=\"48\" rx=\"8\" fill=\"#e9ac0c\"/><rect x=\"16\" y=\"18\" width=\"50\" height=\"14\" rx=\"5\" fill=\"#e9ac0c\"/><circle cx=\"20\" cy=\"56\" r=\"10\" fill=\"#33383c\"/><rect x=\"72\" y=\"36\" width=\"58\" height=\"40\" rx=\"18\" fill=\"#24282b\"/><rect x=\"88\" y=\"24\" width=\"26\" height=\"14\" rx=\"3\" fill=\"#24282b\"/></svg>", "g_run": "<svg class=\"art\" width=\"110\" height=\"100\" viewBox=\"0 0 110 100\" aria-hidden=\"true\"><rect x=\"10\" y=\"10\" width=\"90\" height=\"80\" rx=\"10\" fill=\"#2b3136\"/><rect x=\"20\" y=\"20\" width=\"70\" height=\"30\" rx=\"4\" fill=\"#0d4a2a\"/><text x=\"55\" y=\"41\" fill=\"#7dfcb4\" font-family=\"Arial\" font-weight=\"700\" font-size=\"15\" text-anchor=\"middle\">400 V</text><circle cx=\"32\" cy=\"70\" r=\"9\" fill=\"#2fbf71\"/><circle cx=\"56\" cy=\"70\" r=\"9\" fill=\"#c4291c\"/><circle cx=\"82\" cy=\"70\" r=\"11\" fill=\"#ffd400\"/><circle cx=\"82\" cy=\"70\" r=\"8\" fill=\"#d8261b\"/></svg>", "g_schem": "<svg class=\"art\" width=\"130\" height=\"100\" viewBox=\"0 0 130 100\" fill=\"none\" stroke=\"#8e2a1f\" stroke-width=\"3\" stroke-linecap=\"round\" aria-hidden=\"true\"><path d=\"M12 10v80M118 10v80M12 30h30M58 30h60M12 60h40M74 60h44\"/><path d=\"M42 30l14-10M52 60h22\"/><rect x=\"52\" y=\"52\" width=\"22\" height=\"16\" rx=\"2\"/><circle cx=\"96\" cy=\"30\" r=\"9\"/></svg>", "g_parts": "<svg class=\"art\" width=\"120\" height=\"100\" viewBox=\"0 0 120 100\" aria-hidden=\"true\"><rect x=\"8\" y=\"10\" width=\"48\" height=\"36\" rx=\"6\" fill=\"#b4c4d0\"/><rect x=\"64\" y=\"10\" width=\"48\" height=\"36\" rx=\"6\" fill=\"#b4c4d0\"/><rect x=\"8\" y=\"54\" width=\"48\" height=\"36\" rx=\"6\" fill=\"#b4c4d0\"/><rect x=\"64\" y=\"54\" width=\"48\" height=\"36\" rx=\"6\" fill=\"#e9ac0c\"/></svg>", "g_quiz": "<svg class=\"art\" width=\"100\" height=\"100\" viewBox=\"0 0 100 100\" fill=\"none\" stroke=\"#4d2d8f\" stroke-width=\"6\" stroke-linecap=\"round\" aria-hidden=\"true\"><path d=\"M30 18h40v24a20 20 0 0 1-40 0z\"/><path d=\"M50 62v14M34 86h32\"/></svg>"}, w=document.createElement('div'); w.className='cards';
+  CFG.groups.forEach(function(g){ g.items.forEach(function(it){
+    var b=document.createElement('button'); b.type='button'; b.className='card tone-'+it.tone; b.dataset.btn=it.btn; b.dataset.hash=it.hash;
+    b.innerHTML=(ART[it.art]||'')+'<div class="nm"></div><div class="pg" hidden></div><div class="rw"><span class="sb"></span><span class="gb">'+svg('<path d="M4 12h15M13 6l6 6-6 6"/>')+'</span></div>';
+    b.querySelector('.nm').textContent=it.name; b.querySelector('.sb').textContent=it.sub; w.append(b); }); });
+  hub.append(w);
+  head.after(hub);
+  var bar=document.createElement('div'); bar.id='topbar';
+  var back=document.createElement('button'); back.type='button'; back.id='backBtn';
+  var home=document.createElement('a'); home.id='homeBtn'; home.href='index.html';
+  var title=document.createElement('h1'); title.id='topTitle';
+  var arrow=svg('<path d="M19 12H5M11 6l-6 6 6 6"/>');
+  back.innerHTML=arrow+'<span>Back</span>'; home.innerHTML=arrow+'<span>Home</span>';
+  bar.append(back,home,title); head.append(bar);
+  function items(){ var a=[]; CFG.groups.forEach(function(g){ g.items.forEach(function(x){ a.push(x); }); }); return a; }
+  function current(h){ var l=items(), k=null; l.forEach(function(x){ if(x.hash===h) k=x; }); if(!k) l.forEach(function(x){ var b=document.getElementById(x.btn); if(!k&&b&&b.getAttribute('aria-pressed')==='true') k=x; }); return k||l[0]; }
+  function chrome(inHub){ back.hidden=inHub; home.hidden=!inHub; if(!inHub) title.textContent=current(location.hash.slice(1)).name; }
+  function paint(){ if(!window.MW) return; Array.prototype.forEach.call(hub.querySelectorAll('.card'),function(c){ var r=MW.badge(MW.page,c.dataset.hash), p=c.querySelector('.pg'); if(!p) return; p.hidden=!r; if(r){ p.textContent=r.text; p.className='pg'+(r.ok?'':' no'); } }); }
+  function seen(k){ if(window.MW&&k&&k!=='menu') MW.visit(MW.page+':'+k); }
+  function show(){ paint(); body.classList.add('hubOn'); hub.hidden=false; chrome(true); try{ history.replaceState(null,'','#menu'); }catch(e){} window.scrollTo(0,0); }
+  function hide(){ body.classList.remove('hubOn'); hub.hidden=true; chrome(false); setTimeout(function(){ window.dispatchEvent(new Event('resize')); },0); }
+  back.onclick=show;
+  hub.addEventListener('click',function(e){ var c=e.target.closest('.card'); if(!c) return;
+    var b=document.getElementById(c.dataset.btn); if(b) b.click();
+    try{ history.replaceState(null,'','#'+c.dataset.hash); }catch(e2){} seen(c.dataset.hash); hide(); window.scrollTo(0,0); });
+  function route(){ var k=location.hash.slice(1);
+    if(!k||k==='menu') return show();
+    var it=null; items().forEach(function(x){ if(x.hash===k) it=x; });
+    if(it&&CFG.click){ var b=document.getElementById(it.btn); if(b&&b.getAttribute('aria-pressed')!=='true') b.click(); }
+    seen(k); hide(); }
+  window.addEventListener('hashchange',route);
+  if(CFG.resume&&CFG.resume()){ hide(); } else if(window.__hubStart){ show(); } else route();
+})();
+</script>
+<script>window.MW_AR={models:{gen:{title:'Generator set (86 ekW)',src:'models/genset.glb',ios:'models/genset.usdz',labels:'models/genset.labels.json',what:'generator set',orbit:'-40deg 68deg 72%',
+ groups:[['key','Key parts'],['engine','Engine'],['cool','Cooling'],['fuel','Fuel'],['air','Air & exhaust'],['elec','Electrical'],['gen','Generator']],
+ moveText:'The engine and generator turn, and the sea water, fuel and exhaust flow, slowed right down so you can follow them.'}},current:function(){return 'gen';}};</script>
+<style>
+#arBtn{position:absolute;z-index:6;right:60px;top:8px;height:44px;padding:0 12px;border-radius:12px;border:1px solid var(--line,#ccd);background:var(--panel,#fff);color:var(--ink,var(--fg,#111));display:flex;align-items:center;gap:6px;cursor:pointer;font:700 13px system-ui,sans-serif;box-shadow:0 2px 8px rgba(0,0,0,.18)}
+#arBtn svg{width:20px;height:20px}
+#arBtn[hidden]{display:none}
+#arBox{position:fixed;inset:0;z-index:1000;display:flex;flex-direction:column;background:var(--bg,#f4f7f8);color:var(--ink,var(--fg,#111));padding:max(8px,env(safe-area-inset-top,0px)) max(12px,env(safe-area-inset-right,0px)) max(10px,env(safe-area-inset-bottom,0px)) max(12px,env(safe-area-inset-left,0px));font-family:Inter,system-ui,sans-serif;--mvbg:radial-gradient(120% 95% at 50% 30%,#eef3f5,#cfd9dd 62%,#aebcc4)}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]) #arBox{--mvbg:radial-gradient(120% 95% at 50% 30%,#4a5a65,#2c3a43 62%,#1b252c)}}
+:root[data-theme="dark"] #arBox{--mvbg:radial-gradient(120% 95% at 50% 30%,#4a5a65,#2c3a43 62%,#1b252c)}
+#arBox[hidden]{display:none}
+#arBox .arTop{display:flex;align-items:center;gap:10px;padding:4px 0 8px}
+#arBox .arTop h2{font-size:18px;margin:0;flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+#arBox .arX{height:40px;padding:0 14px;border-radius:12px;border:1px solid var(--line,#ccd);background:var(--panel,#fff);color:inherit;font:700 14px system-ui,sans-serif;cursor:pointer}
+#arBox .arChips{display:flex;gap:6px;overflow-x:auto;padding-bottom:8px;scrollbar-width:none}
+#arBox .arChips::-webkit-scrollbar{display:none}
+#arBox .arChips button{flex:none;padding:7px 12px;border-radius:999px;border:1px solid var(--line,#ccd);background:var(--panel,#fff);color:inherit;font:600 13px system-ui,sans-serif;cursor:pointer}
+#arBox .arChips button[aria-pressed="true"]{background:#0e2a47;color:#fff;border-color:#0e2a47}
+#arBox .arStage{position:relative;flex:1 1 auto;min-height:0}
+#arBox model-viewer{position:absolute;inset:0;width:100%;height:100%;border-radius:16px;background:var(--mvbg);--poster-color:transparent;font-family:Inter,system-ui,sans-serif}
+#arBox .arGo{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);height:46px;padding:0 18px;border-radius:999px;border:0;background:#f5a524;color:#10202e;font:800 15px system-ui,sans-serif;display:flex;align-items:center;gap:8px;box-shadow:0 4px 14px rgba(0,0,0,.25);cursor:pointer;white-space:nowrap}
+#arBox .arGo svg{width:22px;height:22px}
+#arBox .arNote{font-size:13px;line-height:1.45;color:var(--mute,#5b6b74);padding-top:8px;margin:0}
+/* overlay controls live inside model-viewer so they stay on screen in Android AR */
+#arBox .ov{position:absolute;z-index:4;font:600 13px system-ui,sans-serif;color:#fff}
+#arBox .pill{background:rgba(14,26,36,.84);border:1px solid rgba(255,255,255,.14);border-radius:999px;color:#fff;font:600 12.5px system-ui,sans-serif;height:34px;padding:0 10px;display:inline-flex;align-items:center;gap:5px;cursor:pointer;white-space:nowrap;box-shadow:0 2px 8px rgba(0,0,0,.2)}
+#arBox .pill svg{width:16px;height:16px;flex:none}
+#arBox .pill[aria-pressed="true"]{background:#f5a524;color:#10202e;border-color:#f5a524}
+#arBox .arGrp{top:10px;left:10px;right:10px;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
+#arBox .arGrp::-webkit-scrollbar{display:none}
+#arBox .arGrp .pill{flex:none;height:32px;padding:0 11px;font-size:12.5px}
+#arBox .arStep{top:50px;left:10px;max-width:min(320px,calc(100% - 20px));background:rgba(14,26,36,.8);border-radius:11px;padding:6px 10px 7px;line-height:1.3;pointer-events:none}
+#arBox .arStep b{display:flex;align-items:center;gap:7px;font-size:13.5px}
+#arBox .arStep b i{width:10px;height:10px;border-radius:50%;flex:none}
+#arBox .arStep span{display:block;font-weight:500;font-size:12px;opacity:.9;margin-top:1px}
+#arBox .arStep .seg{display:flex;gap:3px;margin-top:5px}
+#arBox .arStep .seg u{flex:1;height:3px;border-radius:2px;background:rgba(255,255,255,.22);text-decoration:none}
+#arBox .arStep .seg u.on{background:var(--c,#f5a524)}
+#arBox .arCtl{left:8px;right:8px;bottom:70px;display:flex;justify-content:center;gap:5px;flex-wrap:nowrap}
+#arBox model-viewer[ar-status="session-started"] .arCtl{bottom:max(18px,env(safe-area-inset-bottom,0px))}
+#arBox .arPart{left:10px;right:10px;bottom:114px;margin:0 auto;max-width:420px;background:rgba(14,26,36,.92);border-radius:14px;padding:10px 40px 11px 13px;line-height:1.4;box-shadow:0 4px 16px rgba(0,0,0,.3)}
+#arBox model-viewer[ar-status="session-started"] .arPart{bottom:62px}
+#arBox .arPart b{display:block;font-size:14.5px;color:#ffd27a}
+#arBox .arPart span{display:block;font-weight:500;font-size:13px;margin-top:2px}
+#arBox .arPart button{position:absolute;right:6px;top:6px;width:32px;height:32px;border-radius:50%;border:0;background:rgba(255,255,255,.12);color:#fff;font:700 16px system-ui;cursor:pointer}
+#arBox .arHint{left:50%;top:50%;transform:translate(-50%,-50%);background:rgba(14,26,36,.84);padding:8px 12px;border-radius:10px;pointer-events:none}
+#arBox .arBar{position:absolute;left:16px;right:16px;top:0;height:3px;border-radius:2px;overflow:hidden;z-index:5;pointer-events:none}
+#arBox .arBar i{display:block;height:100%;width:0;background:#f5a524;transition:width .2s}
+#arBox [hidden]{display:none!important}
+#arBox .hs{background:none;border:0;padding:0;margin:0;display:flex;align-items:center;gap:4px;cursor:pointer;transform:translate(-9px,-9px);--min-hotspot-opacity:.25}
+#arBox .hs .dot{width:18px;height:18px;border-radius:50%;background:#f5a524;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.45);flex:none}
+#arBox .hs .nm{display:none;background:rgba(14,42,71,.94);color:#fff;font:600 12.5px system-ui,sans-serif;padding:4px 8px;border-radius:8px;white-space:nowrap}
+#arBox .hs.open .nm{display:block}#arBox .hs.open{z-index:3}#arBox .hs.open .dot{background:#fff;border-color:#f5a524}
+#arBox .hs:not([data-visible]){opacity:.3}
+#arBox .arLoad{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font:600 14px system-ui,sans-serif;color:var(--mute,#33434c);pointer-events:none;text-align:center;padding:0 24px}
+html.arOn,html.arOn body{overflow:hidden}
+</style>
+<script>
+(function(){
+var CFG=window.MW_AR||{};var MODELS=CFG.models||{};var keys=Object.keys(MODELS);if(!keys.length)return;
+var view=document.getElementById('view');
+var ICON='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l8 4.5v9L12 20l-8-4.5v-9z"/><path d="M12 11l8-4.5M12 11v9M12 11L4 6.5"/></svg>';
+var SVG={pause:'<svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg>',
+ play:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 5l12 7-12 7z"/></svg>',
+ slow:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9 2h6"/></svg>',
+ next:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M5 5l9 7-9 7zM16 5h3v14h-3z"/></svg>',
+ voice:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16.5 8.5a5 5 0 010 7M19 6a8.5 8.5 0 010 12"/></svg>'};
+var isIOS=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+var canSpeak='speechSynthesis' in window&&typeof SpeechSynthesisUtterance!=='undefined';
+var loading=null;
+function lib(){ if(loading) return loading;
+  self.ModelViewerElement=self.ModelViewerElement||{}; self.ModelViewerElement.dracoDecoderLocation=new URL('vendor/draco/',location.href).href;
+  loading=new Promise(function(ok,no){ var s=document.createElement('script'); s.type='module'; s.src='vendor/model-viewer.min.js'; s.onload=ok; s.onerror=function(){ loading=null; no(); }; document.head.appendChild(s); })
+    .then(function(){ return customElements.whenDefined('model-viewer'); });
+  return loading; }
+function el(tag,cls,html){ var e=document.createElement(tag); if(cls) e.className=cls; if(html!=null) e.innerHTML=html; return e; }
+var box=null,mv=null,title,chips,note,load,cur=null,labelsData=[],grp='key',stepIdx=-1,raf=0,wasPlaying=true,slow=false,voice=false,openHs=null,ui={};
+function build(){
+  box=el('div'); box.id='arBox'; box.hidden=true; box.setAttribute('role','dialog'); box.setAttribute('aria-label','3D and AR view');
+  box.innerHTML='<div class="arTop"><h2></h2><button type="button" class="arX">Close</button></div><div class="arChips"></div><div class="arStage"><div class="arBar"><i></i></div><div class="arLoad">Loading 3D model…</div></div><p class="arNote"></p>';
+  title=box.querySelector('h2'); chips=box.querySelector('.arChips'); note=box.querySelector('.arNote'); load=box.querySelector('.arLoad'); ui.bar=box.querySelector('.arBar i');
+  box.querySelector('.arX').onclick=close;
+  if(keys.length>1) keys.forEach(function(k){ var b=el('button'); b.type='button'; b.textContent=MODELS[k].short||MODELS[k].title; b.dataset.k=k; b.onclick=function(){ show(k); }; chips.appendChild(b); });
+  else chips.hidden=true;
+  document.body.appendChild(box);
+  document.addEventListener('keydown',function(e){ if(box.hidden) return; if(e.key==='Escape') close(); else if(e.key===' '&&mv&&ui.step&&!ui.step.hidden&&document.activeElement===document.body){ e.preventDefault(); togglePlay(); } });
+}
+function pill(cls,html,label,fn){ var b=el('button','pill '+(cls||''),html); b.type='button'; if(label) b.setAttribute('aria-label',label); b.onclick=function(e){ e.stopPropagation(); fn(b); }; return b; }
+function makeViewer(){
+  mv=document.createElement('model-viewer');
+  var at={'camera-controls':'','touch-action':'pan-y','shadow-intensity':'1','shadow-softness':'0.8','environment-image':'neutral','exposure':'1.05','ar':'','ar-modes':'webxr scene-viewer quick-look','ar-scale':'auto','ar-placement':'floor','autoplay':'','interaction-prompt':'none','min-camera-orbit':'auto auto 5%','max-camera-orbit':'auto auto 300%','interpolation-decay':'120'};
+  for(var k in at) mv.setAttribute(k,at[k]);
+  var go=el('button','arGo',ICON+'<span>View in your space (AR)</span>'); go.slot='ar-button'; go.type='button'; mv.appendChild(go);
+  ui.grp=el('div','ov arGrp'); mv.appendChild(ui.grp);
+  ui.step=el('div','ov arStep','<b><i></i><em style="font-style:normal"></em></b><span></span><div class="seg"></div>'); ui.step.setAttribute('aria-live','polite'); ui.step.hidden=true; mv.appendChild(ui.step);
+  ui.part=el('div','ov arPart','<b></b><span></span><button type="button" aria-label="Close part note">×</button>'); ui.part.hidden=true; mv.appendChild(ui.part);
+  ui.part.querySelector('button').onclick=function(e){ e.stopPropagation(); closePart(); };
+  ui.ctl=el('div','ov arCtl'); mv.appendChild(ui.ctl);
+  ui.play=pill('',SVG.pause+'<span>Pause</span>','Pause',togglePlay);
+  ui.slow=pill('',SVG.slow+'<span>Slow</span>','Slow motion',function(){ setSlow(!slow); });
+  ui.next=pill('',SVG.next+'<span>Next stroke</span>','Next stroke',nextStep);
+  ui.voice=pill('',SVG.voice+'<span>Voice</span>','Talk me through it',function(){ setVoice(!voice); });
+  ui.ctl.append(ui.play,ui.slow,ui.next); if(canSpeak) ui.ctl.append(ui.voice);
+  ui.hint=el('div','ov arHint','Move your phone slowly to find the floor or a table.'); ui.hint.hidden=true; mv.appendChild(ui.hint);
+  mv.addEventListener('progress',function(e){ var p=e.detail&&e.detail.totalProgress||0; ui.bar.style.width=(p*100)+'%'; ui.bar.parentNode.style.opacity=p>=1?0:1; });
+  mv.addEventListener('load',function(){ load.hidden=true; var m=MODELS[cur]; labels(m); var anim=mv.availableAnimations&&mv.availableAnimations.length>0;
+    ui.ctl.hidden=!anim; ui.next.hidden=ui.voice.hidden=!(m.steps&&m.steps.length); ui.step.hidden=!(anim&&m.steps);
+    mv.timeScale=slow?0.25:1; if(anim){ mv.play(); setPlayBtn(); } stepIdx=-1; loop(); updateNote(); });
+  mv.addEventListener('error',function(){ load.hidden=false; load.textContent='Could not load the 3D model. Check your connection and try again.'; });
+  mv.addEventListener('ar-status',function(e){ var s=e.detail&&e.detail.status; if(s==='failed') note.textContent='AR could not start on this phone. You can still spin the model 360° here.'; if(s!=='session-started') ui.hint.hidden=true; });
+  mv.addEventListener('ar-tracking',function(e){ ui.hint.hidden=!(e.detail&&e.detail.status==='not-tracking'); });
+  var down=null; mv.addEventListener('pointerdown',function(e){ down=[e.clientX,e.clientY]; });
+  mv.addEventListener('click',function(e){ if(openHs&&down&&Math.hypot(e.clientX-down[0],e.clientY-down[1])<8&&!e.target.closest('.ov')) closePart(); });
+  load.parentNode.appendChild(mv);
+}
+function setPlayBtn(){ var p=mv.paused; ui.play.innerHTML=(p?SVG.play:SVG.pause)+'<span>'+(p?'Play':'Pause')+'</span>'; ui.play.setAttribute('aria-label',p?'Play':'Pause'); }
+function togglePlay(){ if(!mv) return; if(mv.paused) mv.play(); else mv.pause(); setPlayBtn(); }
+function setSlow(on){ slow=on; ui.slow.setAttribute('aria-pressed',String(on)); if(mv) mv.timeScale=on?0.25:1; }
+function setVoice(on){ voice=on; ui.voice.setAttribute('aria-pressed',String(on)); if(on){ if(!slow) setSlow(true); if(mv.paused){ mv.play(); setPlayBtn(); } speakStep(); } else if(canSpeak) speechSynthesis.cancel(); }
+function speak(t){ if(!canSpeak) return; try{ speechSynthesis.cancel(); var u=new SpeechSynthesisUtterance(t); u.rate=0.95; var v=speechSynthesis.getVoices().filter(function(x){ return /^en(-|_)/i.test(x.lang); }); var pick=v.find(function(x){ return /GB|JM|029/i.test(x.lang); })||v[0]; if(pick) u.voice=pick; speechSynthesis.speak(u); }catch(e){} }
+function speakStep(){ var m=MODELS[cur]; if(!voice||!m||!m.steps||stepIdx<0) return; var s=m.steps[stepIdx]; speak(s.name.replace(/^\d+\.\s*/,'')+'. '+s.line); }
+// model-viewer only moves labels pinned to moving parts while it is playing, so jump by playing a few frames almost frozen.
+// (currentTime is scaled by timeScale, so set it at normal speed first.)
+function seek(t){ mv.timeScale=1; mv.currentTime=t; mv.timeScale=0.00001; mv.play(); var n=0; (function f(){ if(++n<4){ requestAnimationFrame(f); return; } mv.pause(); mv.timeScale=slow?0.25:1; setPlayBtn(); })(); }
+function nextStep(){ var m=MODELS[cur]; if(!m.steps||!mv.duration) return; var n=m.steps.length, i=(Math.max(stepIdx,0)+1)%n; seek((i+0.5)*mv.duration/n); showStep(i); }
+function showStep(i){ var m=MODELS[cur]; if(i===stepIdx) return; stepIdx=i; var s=m.steps[i];
+  ui.step.querySelector('i').style.background=s.color||'#f5a524'; ui.step.querySelector('em').textContent=s.name; ui.step.querySelector('span').textContent=s.line;
+  var seg=ui.step.querySelector('.seg'); seg.innerHTML=''; m.steps.forEach(function(x,j){ var u=el('u',j===i?'on':''); u.style.setProperty('--c',x.color||'#f5a524'); seg.appendChild(u); });
+  speakStep(); }
+function loop(){ cancelAnimationFrame(raf); var m=MODELS[cur]; if(!box||box.hidden||!mv||!m||!m.steps) return;
+  var tick=function(){ if(box.hidden||MODELS[cur]!==m) return; var d=mv.duration; if(d>0){ var i=Math.floor(((mv.currentTime%d)+d)%d/d*m.steps.length)%m.steps.length; showStep(i); } raf=requestAnimationFrame(tick); };
+  raf=requestAnimationFrame(tick); }
+function groupsFor(m){ return m.groups?m.groups.concat([['all','All'],['off','Off']]):[['all','Labels on'],['off','Labels off']]; }
+function drawGroups(m){ ui.grp.innerHTML=''; if(!labelsData.length){ ui.grp.hidden=true; return; } ui.grp.hidden=false;
+  groupsFor(m).forEach(function(g){ if(g[0]!=='all'&&g[0]!=='off'&&!labelsData.some(function(L){ return (L.g||[]).indexOf(g[0])>=0; })) return;
+    var b=pill('',g[1],null,function(){ grp=g[0]; drawGroups(m); filter(); }); b.setAttribute('aria-pressed',String(grp===g[0])); ui.grp.appendChild(b); }); }
+function filter(){ Array.prototype.forEach.call(mv.querySelectorAll('.hs'),function(h){ var L=labelsData[+h.dataset.i]; var on=grp==='all'||(grp!=='off'&&(L.g||[]).indexOf(grp)>=0); h.hidden=!on; if(!on&&h===openHs) closePart(); }); }
+function closePart(){ if(openHs) openHs.classList.remove('open'); openHs=null; ui.part.hidden=true; if(mv&&mv.getAttribute('ar-status')!=='session-started') mv.cameraTarget='auto auto auto'; }
+function openPart(h){ var L=labelsData[+h.dataset.i]; if(openHs===h){ closePart(); return; } if(openHs) openHs.classList.remove('open'); openHs=h; h.classList.add('open');
+  ui.part.querySelector('b').textContent=L.t; ui.part.querySelector('span').textContent=L.d||''; ui.part.hidden=false;
+  if(mv.getAttribute('ar-status')!=='session-started'){ var q=mv.queryHotspot&&mv.queryHotspot(h.slot); if(q&&q.position) mv.cameraTarget=q.position.toString(); }
+  if(voice) speak(L.t+'. '+(L.d||'')); }
+function labels(m){
+  Array.prototype.forEach.call(mv.querySelectorAll('.hs'),function(h){ h.remove(); }); labelsData=[]; closePart(); ui.grp.hidden=true;
+  if(!m||!m.labels) return;
+  fetch(m.labels).then(function(r){ return r.json(); }).then(function(list){ if(MODELS[cur]!==m) return; labelsData=list;
+    grp=m.groups?'key':'all';
+    list.forEach(function(L,i){ var h=el('button','hs','<span class="dot"></span><span class="nm"></span>'); h.type='button'; h.slot='hotspot-'+i; h.dataset.i=i;
+      if(L.s) h.setAttribute('data-surface',L.s); else h.setAttribute('data-position',L.p[0]+'m '+L.p[1]+'m '+L.p[2]+'m');
+      h.setAttribute('data-visibility-attribute','visible'); h.setAttribute('aria-label',L.t); h.querySelector('.nm').textContent=L.t;
+      h.onclick=function(e){ e.stopPropagation(); openPart(h); }; mv.appendChild(h); });
+    drawGroups(m); filter(); updateNote(); }).catch(function(){}); }
+function updateNote(){
+  var m=MODELS[cur]; var moving=mv&&mv.availableAnimations&&mv.availableAnimations.length>0;
+  var t=(moving?(m.moveText||'It runs through the full cycle.')+' ':'')+(labelsData.length?'Tap an orange dot to see what a part does. ':'')+'Drag to spin it, pinch to zoom. ';
+  if(mv&&mv.canActivateAR) t+='Tap “View in your space” and point your camera at a table or the floor to place the '+(m.what||'model')+(moving?', running':'')+'.'+(isIOS&&labelsData.length?' The iPhone AR view has no labels, so look at them here first.':'');
+  else t+='AR works in Safari on an iPhone or iPad, or in Chrome on an Android phone with Google Play Services for AR. Here you get the 360° view.';
+  note.textContent=t; }
+function show(k){
+  cur=k; var m=MODELS[k]; title.textContent=m.title+' · 3D / AR';
+  Array.prototype.forEach.call(chips.children,function(b){ b.setAttribute('aria-pressed',String(b.dataset.k===k)); });
+  load.hidden=false; load.textContent='Loading 3D model…'; ui.bar.style.width='0';
+  lib().then(function(){ if(!mv) makeViewer(); mv.setAttribute('alt',m.title+' 3D model'); if(m.ios) mv.setAttribute('ios-src',m.ios); else mv.removeAttribute('ios-src');
+      if(mv.getAttribute('src')!==m.src){ ui.ctl.hidden=ui.step.hidden=true; closePart(); mv.cameraOrbit=m.orbit||'25deg 72deg auto'; mv.cameraTarget='auto auto auto'; mv.setAttribute('src',m.src); }
+      else { load.hidden=true; if(wasPlaying&&mv.availableAnimations&&mv.availableAnimations.length){ mv.play(); setPlayBtn(); } loop(); updateNote(); } })
+    .catch(function(){ load.textContent='Could not load the 3D viewer. Check your connection and try again.'; });
+}
+function open(k){ if(!box) build(); box.hidden=false; document.documentElement.classList.add('arOn'); show(k&&MODELS[k]?k:keys[0]); }
+function close(){ if(!box) return; box.hidden=true; document.documentElement.classList.remove('arOn'); cancelAnimationFrame(raf);
+  if(mv){ wasPlaying=!mv.paused; mv.pause(); } if(canSpeak) speechSynthesis.cancel(); }
+window.MWAR={open:open,close:close};
+if(view){
+  var btn=el('button',null,ICON+'<span>3D / AR</span>'); btn.id='arBtn'; btn.type='button'; btn.title='See it in 3D and AR'; btn.setAttribute('aria-label','See it in 3D and AR'); view.appendChild(btn);
+  btn.onclick=function(){ open(CFG.current?CFG.current():keys[0]); };
+  var sync=function(){ var k=CFG.current?CFG.current():keys[0]; btn.hidden=!k||document.body.classList.contains('hubOn'); };
+  window.addEventListener('hashchange',function(){ setTimeout(sync,0); }); document.addEventListener('click',function(){ setTimeout(sync,0); },true); sync();
+}
+})();
+</script>
+
+</body>
+</html>
