@@ -177,6 +177,13 @@ button.opt.wrong{border-color:var(--bad);background:rgba(179,38,30,.11)}
 .real{border-top:1px solid var(--line);padding-top:10px;display:flex;flex-direction:column;gap:6px}
 #panel h3{margin:4px 0 0}
 
+.xrbar{position:absolute;left:8px;right:60px;bottom:8px;z-index:5;display:flex;align-items:center;gap:8px;background:rgba(6,18,28,.86);color:#cfeeff;border:1px solid rgba(127,214,255,.35);border-radius:12px;padding:6px 6px 6px 12px;font:600 13px var(--body);pointer-events:auto}
+.xrbar span{flex:1;min-width:0;line-height:1.3}
+.xrbar button{flex:none;background:#7fd6ff;color:#06121c;border:0;font-weight:700;padding:8px 12px;border-radius:9px}
+.xrbar button.on{background:#ffd400}
+.xinfo{border:1px solid rgba(127,214,255,.45);background:linear-gradient(180deg,rgba(127,214,255,.10),transparent);border-radius:14px;padding:12px 14px;display:flex;flex-direction:column;gap:8px}
+#xrBtn[aria-pressed="true"]{background:#7fd6ff;border-color:#7fd6ff;color:#06121c}
+
 </style>
 </head>
 <body>
@@ -196,7 +203,8 @@ button.opt.wrong{border-color:var(--bad);background:rgba(179,38,30,.11)}
   <section class="stage">
     <div id="view"><div id="hint">Drag to turn · pinch to zoom · tap a part</div></div>
     <div class="tools">
-      <button id="cutBtn" aria-pressed="false">See inside</button>
+      <button id="xrBtn" aria-pressed="false">X-ray</button>
+      <button id="cutBtn" aria-pressed="false">Cut-away</button>
       <button id="labBtn" aria-pressed="true">Labels</button>
       <button id="resetView">Reset view</button>
     </div>
@@ -219,7 +227,7 @@ function buildGenset(THREE){
   const col=c=>new THREE.Color(c).convertSRGBToLinear();
   const YEL='#e9ac0c', BLK='#1d2023', STEEL='#9aa3a9', ALU='#c4c9cc', BRONZE='#a8743a', COPPER='#c36a2d', RUBBER='#15171a';
   let cur=null;
-  function part(id,name,sys,key){ cur=parts[id]=parts[id]||{id,name,sys:sys.split(' '),meshes:[],mats:[],anchor:null,key:!!key}; return cur; }
+  function part(id,name,sys,key,inner){ cur=parts[id]=parts[id]||{id,name,sys:sys.split(' '),meshes:[],mats:[],anchor:null,key:!!key,inner:!!inner}; return cur; }
   function mat(c,r=0.5,m=0.3,x={}){ const M=new THREE.MeshStandardMaterial(Object.assign({color:col(c),roughness:r,metalness:m},x)); if(cur) cur.mats.push(M); return M; }
   function add(geo,M,x=0,y=0,z=0,parent=G){ const o=new THREE.Mesh(geo,M); o.position.set(x,y,z); o.castShadow=o.receiveShadow=true; parent.add(o); if(cur){ cur.meshes.push(o); o.userData.part=cur.id; } return o; }
   function at(v){ cur.anchor=v; }
@@ -512,6 +520,94 @@ function buildGenset(THREE){
   add(cylZ(0.035,0.02,24),mat('#ffd400',0.5,0.2),0.14,0.92,0.064,pg); add(cylZ(0.028,0.03,24),mat('#d8261b',0.4,0.2),0.14,0.92,0.08,pg);
   at(V(1.37,0.92,0.69));
 
+
+  /* ===== Inside the engine (shown in the X-ray view) =====
+     C4.4: 105 mm bore, 127 mm stroke, 4 cylinders at 140 mm pitch, firing order 1-3-4-2.
+     Crank pins 1 and 4 are in line, 2 and 3 opposite. Cam at half speed; 2 valves per cylinder, pushrods and rockers. */
+  const CYL=[-0.57,-0.43,-0.29,-0.15], PHI=[0,Math.PI,Math.PI,0], OFF=[0,540,180,360], CR=0.0635, ROD=0.21, CY=0.45;
+  const deg=r=>r*180/Math.PI;
+  part('liners','Cylinders (bores)','engine',false,true);
+  const lin=mat('#c3cbd0',0.3,0.7,{transparent:true,opacity:0.3,side:THREE.DoubleSide,depthWrite:false});
+  CYL.forEach(x=>addE(new THREE.CylinderGeometry(0.056,0.056,0.21,32,1,true),lin,x,0.68,0));
+  at(V(-0.57,0.62,0.06));
+  part('jacket','Water jacket (coolant passages)','cool',false,true);
+  const jk=mat('#19c37d',0.3,0.1,{transparent:true,opacity:0.26,depthWrite:false,side:THREE.DoubleSide});
+  CYL.forEach(x=>addE(new THREE.CylinderGeometry(0.07,0.07,0.17,28,1,true),jk,x,0.69,0));
+  addE(rbox(0.54,0.025,0.22,0.01),jk,-0.36,0.815,0);
+  at(V(-0.15,0.70,0.075));
+  part('crank','Crankshaft','engine',false,true);
+  const crank=new THREE.Group(); crank.name='spin_crank'; crank.position.set(0,CY,0); eng.add(crank);
+  const cst=mat('#b4bcc2',0.28,0.85), cweb=mat('#848c93',0.4,0.8);
+  add(cylX(0.034,0.66,24),cst,-0.37,0,0,crank);
+  CYL.forEach((x,i)=>{ const ph=PHI[i];
+    add(cylX(0.03,0.046,20),cst,x,CR*Math.cos(ph),CR*Math.sin(ph),crank);
+    for(const dx of [-0.033,0.033]){ const w=add(rbox(0.018,0.12,0.075,0.008),cweb,x+dx,CR*0.5*Math.cos(ph),CR*0.5*Math.sin(ph),crank); w.rotation.x=ph;
+      const c=add(rbox(0.018,0.06,0.13,0.01),cweb,x+dx,-0.045*Math.cos(ph),-0.045*Math.sin(ph),crank); c.rotation.x=ph; } });
+  at(V(-0.36,0.40,0.10));
+  part('timinggears','Timing gears','engine',false,true);
+  function gear(r,parent,x,y,z,M){ const gg=new THREE.Group(); gg.position.set(x,y,z); parent.add(gg); add(cylX(r,0.022,40),M,0,0,0,gg);
+    const n=Math.round(r*420); for(let k=0;k<n;k++){ const a=k/n*Math.PI*2; const t=add(box(0.022,0.009,0.008),M,0,Math.cos(a)*(r+0.004),Math.sin(a)*(r+0.004),gg); t.rotation.x=a; } return gg; }
+  const gm=mat('#9aa2a8',0.35,0.85);
+  gear(0.042,crank,-0.70,0,0,gm);
+  const idler=gear(0.042,eng,-0.70,0.5288,-0.029,gm), camGear=gear(0.084,eng,-0.70,0.60,0.075,mat('#a9b1b6',0.35,0.85));
+  at(V(-0.72,0.56,-0.02));
+  part('flywheel','Flywheel and ring gear','engine',false,true);
+  add(cylX(0.212,0.045,56),mat('#6f777d',0.35,0.8),-0.03,0,0,crank);
+  add(new THREE.TorusGeometry(0.212,0.008,8,72).rotateY(Math.PI/2),mat('#3d4247',0.45,0.8),-0.03,0,0,crank);
+  at(V(-0.03,0.66,-0.08));
+  part('pistons','Pistons and rings','engine',true,true);
+  const pal=mat('#d3d8db',0.3,0.65), ring=mat('#3a3f44',0.4,0.8), pins=[];
+  const pistons=CYL.map(x=>{ const pg=new THREE.Group(); pg.position.set(x,0.70,0); eng.add(pg);
+    add(cylY(0.052,0.078,32),pal,0,0.022,0,pg); for(const y of [0.05,0.038,0.026]) add(cylY(0.0525,0.004,32),ring,0,y,0,pg);
+    add(cylZ(0.014,0.09,16),cst,0,0,0,pg); return pg; });
+  at(V(-0.43,0.75,0.06));
+  part('rods','Connecting rods','engine',false,true);
+  const rm=mat('#8d959b',0.35,0.8);
+  const rods=CYL.map(x=>{ const rg=new THREE.Group(); rg.position.set(x,0.70,0); eng.add(rg);
+    add(rbox(0.022,ROD-0.03,0.016,0.006),rm,0,-ROD/2,0,rg); add(cylX(0.036,0.026,20),rm,0,-ROD,0,rg); add(cylX(0.02,0.026,16),rm,0,0,0,rg); return rg; });
+  at(V(-0.29,0.55,0.05));
+  part('camshaft','Camshaft','engine',true,true);
+  const cam=new THREE.Group(); cam.position.set(0,0.60,0.075); eng.add(cam);
+  add(cylX(0.016,0.60,16),cst,-0.39,0,0,cam);
+  const VALVES=[]; CYL.forEach((x,i)=>{ [['int',x-0.024,450],['exh',x+0.024,270]].forEach(([k,vx,peak])=>{ const lam=-(OFF[i]+peak)*Math.PI/180/2;
+      const l=add(rbox(0.014,0.034,0.026,0.008),cweb,vx,0.012*Math.cos(lam),0.012*Math.sin(lam),cam); l.rotation.x=lam; VALVES.push({i,k,x:vx}); }); });
+  at(V(-0.20,0.60,0.11));
+  part('pushrods','Tappets, pushrods and rocker arms','engine',false,true);
+  const prm=mat('#c0c7cc',0.3,0.85);
+  VALVES.forEach(v=>{ v.tap=add(cylY(0.009,0.025,12),prm,v.x,0.632,0.075); v.rod=add(cylY(0.004,0.27,8),prm,v.x,0.78,0.075);
+    const rk=new THREE.Group(); rk.position.set(v.x,0.935,0.04); eng.add(rk); add(rbox(0.012,0.012,0.09,0.004),rm,0,0,-0.0025,rk); v.rk=rk; });
+  addE(cylX(0.008,0.56,10),prm,-0.36,0.945,0.04);
+  at(V(-0.43,0.95,0.06));
+  part('valves','Inlet and exhaust valves','engine air',true,true);
+  const vin=mat('#9fb6c9',0.3,0.85), vex=mat('#b98d7a',0.35,0.8), spr=mat('#46c0f0',0.4,0.6);
+  VALVES.forEach(v=>{ const vg=new THREE.Group(); vg.position.set(v.x,0,0); eng.add(vg); const M2=v.k==='int'?vin:vex;
+    add(cylY(0.018,0.005,24),M2,0,0.79,0,vg); add(cylY(0.0045,0.13,8),M2,0,0.855,0,vg); v.g=vg;
+    add(new THREE.CylinderGeometry(0.011,0.011,0.04,10,1,true),spr,v.x,0.875,0); });
+  at(V(-0.15,0.80,0.04));
+  part('oilpump','Oil pump and pick-up','lube',false,true);
+  addE(rbox(0.07,0.05,0.07,0.01),mat('#8d959b',0.35,0.8),-0.60,0.33,0); pipe([[-0.60,0.31,0],[-0.55,0.26,0],[-0.45,0.24,0]],0.009,mat('#8d959b',0.35,0.8)); pipe([[-0.60,0.355,0],[-0.62,0.40,0.04],[-0.40,0.42,0.06]],0.008,mat('#e0b34a',0.35,0.5));
+  at(V(-0.60,0.34,0.06));
+  part('oilbath','Engine oil in the sump','lube',false,true);
+  addE(rbox(0.49,0.07,0.27,0.015),mat('#c9871a',0.2,0.1,{transparent:true,opacity:0.55,depthWrite:false}),-0.37,0.255,0);
+  at(V(-0.30,0.27,0.13));
+  part('impeller','Sea water pump impeller','cool',true,true);
+  const imp=new THREE.Group(); imp.position.set(-0.735,0.33,0.15); eng.add(imp); add(cylX(0.02,0.05,16),mat(BRONZE,0.3,0.85),0,0,0,imp);
+  for(let k=0;k<6;k++){ const a=k/6*Math.PI*2; const vn=add(rbox(0.05,0.04,0.008,0.003),mat('#16181b',0.8,0.05),0,Math.cos(a)*0.038,Math.sin(a)*0.038,imp); vn.rotation.x=a+0.35; }
+  spin.push({obj:imp,axis:'x',ratio:1.2});
+  at(V(-0.80,0.36,0.15));
+  part('tubes','Heat exchanger tube bundle','cool',true,true);
+  const tm=mat('#d88b5a',0.3,0.85);
+  for(let a=-2;a<=2;a++) for(let b=-2;b<=2;b++){ const dy=a*0.021, dz=b*0.021+(a%2?0.0105:0); if(Math.hypot(dy,dz)>0.056) continue; add(new THREE.CylinderGeometry(0.0055,0.0055,0.44,10).rotateZ(Math.PI/2).rotateY(Math.PI/2),tm,-0.71+dz*0,0.985+dy,0,eng).position.x=-0.71+dz; }
+  at(V(-0.71,1.00,0.16));
+  part('turbowheels','Turbo compressor and turbine wheels','air',true,true);
+  const tw=(z,M2)=>{ const g2=new THREE.Group(); g2.position.set(-0.16,0.89,z); eng.add(g2); add(cylZ(0.014,0.03,12),M2,0,0,0,g2);
+    for(let k=0;k<9;k++){ const a=k/9*Math.PI*2; const bl=add(box(0.05,0.006,0.03),M2,Math.cos(a)*0.03,Math.sin(a)*0.03,0,g2); bl.rotation.z=a; bl.rotation.y=0.4; } spin.push({obj:g2,axis:'z',ratio:40}); };
+  tw(-0.25,mat('#d7dbdd',0.3,0.8)); tw(-0.31,mat('#8a7f76',0.45,0.7));
+  addE(cylZ(0.006,0.09,8),cst,-0.16,0.89,-0.28);
+  at(V(-0.10,0.93,-0.28));
+  // combustion flashes (no label)
+  cur=null; const flash=CYL.map(x=>{ const m=new THREE.Mesh(new THREE.SphereGeometry(0.042,16,12),new THREE.MeshBasicMaterial({color:0xff8a2a,transparent:true,opacity:0,depthWrite:false,blending:THREE.AdditiveBlending})); m.position.set(x,0.765,0); m.visible=false; eng.add(m); return m; });
+
   /* ===== Flows (shown when a system is picked or the set is running) ===== */
   flow('sea',[[-1.30,0.06,0.30],[-1.12,0.10,0.30],[-0.95,0.12,0.26],[-0.80,0.23,0.20],[-0.735,0.30,0.18],[-0.735,0.39,0.19],[-0.66,0.60,0.24],[-0.58,0.74,0.22],[-0.18,0.74,0.22],[-0.16,0.86,0.24],[-0.40,1.00,0.30],[-0.71,0.985,0.30],[-0.71,0.985,-0.30],[-0.40,0.95,-0.40],[-0.06,0.84,-0.42],[0.06,0.74,-0.43],[0.26,0.62,-0.52],[0.36,0.22,-0.72]],'#2f9bff',46,0.10);
   flow('fresh',[[-0.725,0.68,0.06],[-0.62,0.55,0.12],[-0.40,0.48,0.19],[-0.22,0.50,0.15],[-0.12,0.66,0.0],[-0.36,0.80,0.0],[-0.58,0.82,-0.20],[-0.20,0.82,-0.21],[-0.40,0.86,-0.14],[-0.64,0.91,-0.06],[-0.71,0.985,-0.15],[-0.71,0.985,0.10],[-0.73,0.80,0.08],[-0.725,0.68,0.06]],'#19c37d',34,0.08);
@@ -528,40 +624,59 @@ function buildGenset(THREE){
   const SYSFLOW={cool:['sea','fresh'],fuel:['fuel'],air:['air','exh'],elec:['dc','power'],gen:['power'],lube:[],engine:[],frame:[]};
 
   /* ===== State ===== */
-  let rpm=0, ang=0, shown=new Set(), cranking=false, glowing=0;
+  let rpm=0, ang=0, cranking=false, glowing=0, xray=false, cutaway=false, sysSet=null, hi=null;
   const tmp=new THREE.Object3D();
+  const GENIN=new Set(['stator','rotor','exciter','diodes','fan','avr','heater']);
+  Object.values(parts).forEach(p=>{ if(GENIN.has(p.id)) p.inner=true; p.meshes.forEach(m=>{ m.userData.m0=m.material; }); });
+  // the X-ray look: casings become glowing glass outlines (brighter at the edges, like an X-ray)
+  const ghost=(k)=>new THREE.ShaderMaterial({uniforms:{c:{value:new THREE.Color('#7fd6ff')},k:{value:k}},transparent:true,depthWrite:false,side:THREE.DoubleSide,blending:THREE.AdditiveBlending,
+    vertexShader:'varying vec3 vN; varying vec3 vV; void main(){ vec4 mv=modelViewMatrix*vec4(position,1.0); vN=normalize(normalMatrix*normal); vV=normalize(-mv.xyz); gl_Position=projectionMatrix*mv; }',
+    fragmentShader:'uniform vec3 c; uniform float k; varying vec3 vN; varying vec3 vV; void main(){ float f=1.0-abs(dot(normalize(vN),normalize(vV))); float a=(0.035+pow(f,2.2)*0.8)*k; gl_FragColor=vec4(c*a,a); }'});
+  const GH=ghost(1), GHF=ghost(0.22);
+  const inSys=p=>!sysSet||p.sys.some(x=>sysSet.has(x));
+  function refresh(){ Object.values(parts).forEach(p=>{ const show=p.inner?((xray||(cutaway&&GENIN.has(p.id)))&&inSys(p)):true;
+      p.meshes.forEach(m=>{ m.visible=show; m.material=(xray&&!p.inner&&p.id!==hi)?(inSys(p)?GH:GHF):m.userData.m0; }); });
+    flash.forEach(f=>f.visible=xray&&(!sysSet||sysSet.has('engine'))); }
+  function strokeOf(i){ const c=((deg(ang)-OFF[i])%720+720)%720; return c<180?'Power':c<360?'Exhaust':c<540?'Intake':'Compression'; }
   function update(dt,s){
     rpm=s.rpm||0; cranking=!!s.cranking; glowing=s.glow?1:0;
-    const w=rpm/60*2*Math.PI; ang+=w*dt;
-    spin.forEach(p=>{ p.obj.rotation.x=ang*p.ratio; });
+    // what the eye sees: real speed, or slowed right down in the X-ray view
+    const vis=s.slow?(rpm>1?rpm*0.02:(s.hand?12:0)):(rpm>1?rpm:(s.hand?12:0));
+    ang+=vis/60*2*Math.PI*dt;
+    spin.forEach(p=>{ p.obj.rotation[p.axis||'x']=ang*p.ratio; });
+    crank.rotation.x=ang; cam.rotation.x=ang/2; camGear.rotation.x=ang/2; idler.rotation.x=-ang;
+    CYL.forEach((x,i)=>{ const a=ang+PHI[i], sn=CR*Math.sin(a), cs=CR*Math.cos(a), yp=CY+cs+Math.sqrt(ROD*ROD-sn*sn);
+      pistons[i].position.y=yp; rods[i].position.y=yp; rods[i].rotation.x=Math.asin(-sn/ROD);
+      const c=((deg(ang)-OFF[i])%720+720)%720; flash[i].material.opacity=(rpm>1&&c<40)?(1-c/40)*0.85:0; });
+    VALVES.forEach(v=>{ const c=((deg(ang)-OFF[v.i])%720+720)%720, lo=v.k==='exh'?180:360; const lift=(c>=lo&&c<=lo+180)?Math.sin((c-lo)/180*Math.PI)*0.010:0;
+      v.tap.position.y=0.632+lift; v.rod.position.y=0.78+lift; v.rk.rotation.x=-lift/0.035; v.g.position.y=-lift*1.14; });
     // vibration on the mounts while running (the base frame stays still)
-    const amp=rpm>200?0.0007:rpm>0?0.0015:0; eng.position.set(0,Math.sin(ang*2)*amp,Math.cos(ang*3)*amp*0.6);
-    // flows
+    const amp=rpm>200&&!s.slow?0.0007:rpm>0&&!s.slow?0.0015:0; eng.position.set(0,Math.sin(ang*2)*amp,Math.cos(ang*3)*amp*0.6);
     const show=new Set(s.flows||[]);
     Object.values(flows).forEach(f=>{ const on=show.has(f.id); f.mesh.visible=on; if(!on) return;
-      const sp=(f.id==='dc'? (cranking?1:0.15) : f.id==='power'?(s.loadOn?1:0.25):Math.max(0.15,rpm/1500))*f.speed;
-      f.t=(f.t+dt*sp)%1; const n=f.count, L=f.curve.getLength();
+      const sp=(f.id==='dc'? (cranking?1:0.15) : f.id==='power'?(s.loadOn?1:0.25):Math.max(0.15,(s.slow?vis*8:rpm)/1500))*f.speed;
+      f.t=(f.t+dt*sp)%1; const n=f.count;
       for(let i=0;i<n;i++){ const u=(i/n+f.t)%1; const p=f.curve.getPointAt(u); tmp.position.copy(p); const r=f.id==='power'||f.id==='dc'?0.011:0.013; tmp.scale.setScalar(r); tmp.updateMatrix(); f.mesh.setMatrixAt(i,tmp.matrix); }
       f.mesh.instanceMatrix.needsUpdate=true; });
-    // glow plugs and starter
     const gp=parts.glow; gp.mats.forEach(M=>{ M.emissive=M.emissive||new THREE.Color(); M.emissive.setRGB(glowing*0.9,glowing*0.25,0); });
   }
   // fade everything not in a system; highlight one part
-  let hi=null;
-  function focusSystems(list){ const set=list&&list.length?new Set(list):null;
-    Object.values(parts).forEach(p=>{ const keep=!set||p.sys.some(x=>set.has(x)); p.mats.forEach(M=>{ if(M.userData.o0===undefined){ M.userData.o0=M.opacity; M.userData.t0=M.transparent; }
-      if(keep){ M.opacity=M.userData.o0; M.transparent=M.userData.t0; M.depthWrite=true; } else { M.transparent=true; M.opacity=0.13; M.depthWrite=false; } M.needsUpdate=true; }); });
-    if(cutaway) setCutaway(true); }
+  function focusSystems(list){ sysSet=list&&list.length?new Set(list):null;
+    Object.values(parts).forEach(p=>{ const keep=inSys(p); p.mats.forEach(M=>{ if(M.userData.o0===undefined){ M.userData.o0=M.opacity; M.userData.t0=M.transparent; M.userData.d0=M.depthWrite; }
+      if(keep){ M.opacity=M.userData.o0; M.transparent=M.userData.t0; M.depthWrite=M.userData.d0; } else { M.transparent=true; M.opacity=Math.min(M.userData.o0,0.13); M.depthWrite=false; } M.needsUpdate=true; }); });
+    if(cutaway) setCutaway(true); else refresh(); }
   function highlight(id){ if(hi&&parts[hi]) parts[hi].mats.forEach(M=>{ if(M.userData.e0){ M.emissive.copy(M.userData.e0); M.emissiveIntensity=M.userData.ei0; } });
-    hi=id; if(!id||!parts[id]) return; parts[id].mats.forEach(M=>{ if(!M.emissive) return; M.userData.e0=M.userData.e0||M.emissive.clone(); M.userData.ei0=M.userData.ei0??M.emissiveIntensity; M.emissive.set('#1fa8ff'); M.emissiveIntensity=0.7; }); }
+    hi=id; if(id&&parts[id]) parts[id].mats.forEach(M=>{ if(!M.emissive) return; M.userData.e0=M.userData.e0||M.emissive.clone(); M.userData.ei0=M.userData.ei0??M.emissiveIntensity; M.emissive.set('#1fa8ff'); M.emissiveIntensity=0.7; });
+    refresh(); }
   // cut-away: see inside the generator and terminal box
-  let cutaway=false;
-  function setCutaway(on){ cutaway=on; ['genframe','ndecover','termbox'].forEach(id=>parts[id].mats.forEach(M=>{ if(M.userData.o0===undefined){ M.userData.o0=M.opacity; M.userData.t0=M.transparent; }
-      if(on){ M.transparent=true; M.opacity=Math.min(M.opacity,0.16); M.depthWrite=false; } else if(M.opacity<=0.16&&M.userData.o0>0.5){ M.opacity=M.userData.o0; M.transparent=M.userData.t0; M.depthWrite=true; } M.needsUpdate=true; })); }
+  function setCutaway(on){ cutaway=on; ['genframe','ndecover','termbox'].forEach(id=>parts[id].mats.forEach(M=>{ if(M.userData.o0===undefined){ M.userData.o0=M.opacity; M.userData.t0=M.transparent; M.userData.d0=M.depthWrite; }
+      if(on){ M.transparent=true; M.opacity=Math.min(M.opacity,0.16); M.depthWrite=false; } else if(M.opacity<=0.16&&M.userData.o0>0.5){ M.opacity=M.userData.o0; M.transparent=M.userData.t0; M.depthWrite=true; } M.needsUpdate=true; })); refresh(); }
+  function setXray(on){ xray=!!on; refresh(); }
   // where a part is, for the camera and the labels
   function centre(id){ const p=parts[id]; if(!p) return null; const b=new THREE.Box3(); p.meshes.forEach(m=>b.expandByObject(m)); return b.isEmpty()?p.anchor.clone():b.getCenter(new THREE.Vector3()); }
   function size(id){ const p=parts[id]; const b=new THREE.Box3(); p.meshes.forEach(m=>b.expandByObject(m)); return b.isEmpty()?0.2:b.getSize(new THREE.Vector3()).length(); }
-  return {group:G,engine:eng,parts,flows,SYSFLOW,update,focusSystems,highlight,setCutaway,centre,size,get cutaway(){ return cutaway; }};
+  refresh();
+  return {group:G,engine:eng,parts,flows,SYSFLOW,update,focusSystems,highlight,setCutaway,setXray,strokeOf,centre,size,get cutaway(){ return cutaway; },get xray(){ return xray; }};
 }
 
 
@@ -1007,7 +1122,22 @@ const INFO={
  battery:['Two 12 V batteries in series give 24 V for starting and controls. The red isolator switch disconnects them.','Series wiring adds the voltages: see the Battery lab.'],
  strainer:['Sea cock (the valve in the hull) and the strainer that stops weed and debris reaching the pump.','Open the sea cock before starting. Clean the strainer regularly.'],
  panel:['The control panel, mounted on a bulkhead in the engine room: start, stop, gauges, alarms and shutdowns.',''],
- estop:['Emergency stop: cuts power to the fuel solenoid at once. Turn it to release before restarting.','']};
+ estop:['Emergency stop: cuts power to the fuel solenoid at once. Turn it to release before restarting.',''],
+ liners:['The four cylinders, 105 mm across. The piston rings seal against their smooth, hard walls.',''],
+ jacket:['Coolant passages round the cylinders and through the head. The jacket water pump pushes coolant through them to carry the heat away.',''],
+ crank:['Turns the up-and-down push of the pistons into rotation. Pins 1 and 4 line up and 2 and 3 are opposite, so the cylinders fire in the order 1-3-4-2.',''],
+ pistons:['Four aluminium pistons with three rings each. Each one travels 127 mm (the stroke) up and down 25 times a second at 1500 rpm.',''],
+ rods:['Join each piston to the crankshaft. The big end turns round the crank pin; the small end rocks on the piston pin.',''],
+ flywheel:['Heavy wheel on the end of the crankshaft. It smooths the power pulses and carries the ring gear for the starter. The generator is coupled to it.',''],
+ camshaft:['Turns at half crankshaft speed. Each lobe lifts a tappet and pushrod to open one valve at the right moment.',''],
+ pushrods:['Tappets ride on the cam lobes; pushrods carry the lift up to the rocker arms, which press the valves open.','Valve clearance (the small gap at the rocker) is checked and set at the service intervals.'],
+ valves:['Two per cylinder: the inlet valve (blue) lets air in, the exhaust valve (red-brown) lets burnt gas out. Springs close them.',''],
+ timinggears:['Gears at the front keep the crankshaft, camshaft and fuel injection pump in step. The camshaft gear is twice the size of the crank gear, so it turns at half speed.',''],
+ oilpump:['Driven from the crankshaft. It draws oil from the sump through the pick-up and pushes it through the cooler and filter to the bearings.',''],
+ oilbath:['The engine oil, sitting in the sump below the crankshaft.','Check the level on the dipstick every day.'],
+ impeller:['Flexible rubber vanes that push the sea water. They bend as they turn, which is how the pump primes itself.','Never let it run dry. Replace it at the service interval and carry spares.'],
+ tubes:['Sea water flows through these cupro-nickel tubes while coolant flows round the outside. The heat passes through the tube walls.','Scale or debris in the tubes means high coolant temperature: rod them clean.'],
+ turbowheels:['Exhaust gas spins the turbine wheel; the compressor wheel on the same shaft packs air into the engine. They spin many times faster than the engine.','']};
 const SYS=[['all','Whole set'],['engine','Engine'],['cool','Cooling'],['fuel','Fuel'],['air','Air & exhaust'],['lube','Oil'],['elec','Electrical'],['gen','Generator'],['frame','Frame']];
 const SYSTXT={
  all:'A diesel engine turning a generator on one steel frame. Pick a system to see how it works, or tap a dot to learn a part.',
@@ -1017,14 +1147,14 @@ const SYSTXT={
  air:'Air: air cleaner → turbo compressor → aftercooler → intake manifold → cylinders. Exhaust: water-cooled manifold → turbo → wet elbow (sea water added) → hose → silencer → overboard.',
  lube:'Oil from the sump is pumped through the oil cooler and filter to the bearings, then drains back. Check the dipstick daily.',
  elec:'24 V DC: batteries → isolator → starter and control panel. Running, the charging alternator recharges the batteries. Sensors report to the panel, which can stop the engine through the fuel solenoid.',
- gen:'The engine turns the generator at 1500 rpm. AVR → exciter → rotating diodes → main rotor → main stator → 400 V 50 Hz → cables → switchboard breaker. Turn on “See inside” to look into it.',
+ gen:'The engine turns the generator at 1500 rpm. AVR → exciter → rotating diodes → main rotor → main stator → 400 V 50 Hz → cables → switchboard breaker. Use “Cut-away” or “X-ray” to look inside it.',
  frame:'Base frame with a drip pan, sitting on anti-vibration mounts. Watch it while running: the set shakes, the frame does not.'};
 const FLOWKEY=[['sea','#2f9bff','Sea water'],['fresh','#19c37d','Fresh water'],['fuel','#f5a524','Fuel'],['air','#9fd8ff','Air'],['exh','#8f7a66','Exhaust'],['power','#ffd400','400 V AC'],['dc','#ff5a4a','24 V DC']];
 const SPEC=[['Fitted to','Damen Stan Patrol 4207: 2 generator sets of 86 ekW each'],['Generator set','Caterpillar C4.4 marine generator set, heat exchanger cooled (the match for 86 ekW, 50 Hz)'],['Output','86 ekW · 107 kVA · 400 V · 3-phase · 50 Hz · power factor 0.8'],['Speed','1500 rpm, electronic governor'],['Engine','In-line 4, 4-stroke diesel, turbocharged and aftercooled, 4.4 L (105 × 127 mm)'],['Generator','Brushless, AREP excitation, solid-state AVR (±0.5%), Class H, IP23, 12 leads'],['Full-load current','about 155 A per phase'],['Fuel at full load','24.6 L per hour'],['Capacities','Coolant 16.5 L · lube oil 8.5 L · oil change every 500 h'],['Size (open set)','1589 × 724 × 1132 mm, about 1030 kg'],['Ship’s supply','400/230 V 50 Hz AC and 24 V DC (Damen standard)']];
 const SOURCES=[['Damen: Stan Patrol 4207 product sheet','https://res.cloudinary.com/damen-shipyards2/image/upload/v1632482645/catalogue/defence-and-security/stan-patrol/stan-patrol-4207/product-sheet-stan-patrol-4207.pdf'],['Caterpillar: C4.4 marine generator set (photos and 360° view)','https://www.cat.com/en_US/products/new/power-systems/marine-power-systems/marine-generator-sets/18414775.html'],['Caterpillar: C4.4 86 ekW 50 Hz spec sheet','https://s7d2.scene7.com/is/content/Caterpillar/LEHM5095-03'],['Damen: Stan Patrol 4207','https://www.damen.com/vessels/defence-and-security/stan-patrol-vessels/stan-patrol-4207'],['JDF County class (Wikipedia)','https://en.wikipedia.org/wiki/County-class_patrol_vessel']];
 
 /* ===================== 3D ===================== */
-const view=$('view'); let R,S,C,M,needs=true;
+const view=$('view'); let R,S,C,M,needs=true,floor=null;
 const cam={az:-0.85,el:0.36,r:3.6,t:new THREE.Vector3(-0.05,0.55,0.05)}, goal={az:null,el:null,r:null,t:null};
 const HOME={az:-0.85,el:0.36,r:3.6,t:new THREE.Vector3(-0.05,0.55,0.05)};
 let sysSel='all', sel=null, flowsOn=true, labelsOn=true, mode='learn';
@@ -1040,14 +1170,14 @@ function init3D(){
   const c=document.createElement('canvas'); c.width=c.height=256; const x=c.getContext('2d'); x.fillStyle='#8f989d'; x.fillRect(0,0,256,256); x.strokeStyle='rgba(0,0,0,.18)'; x.lineWidth=2;
   for(let i=0;i<8;i++) for(let j=0;j<8;j++){ x.save(); x.translate(i*32+16,j*32+16); x.rotate((i+j)%2?0.8:-0.8); x.beginPath(); x.moveTo(-8,0); x.lineTo(8,0); x.stroke(); x.restore(); }
   const tex=new THREE.CanvasTexture(c); tex.wrapS=tex.wrapT=THREE.RepeatWrapping; tex.repeat.set(10,10); tex.encoding=THREE.sRGBEncoding; tex.anisotropy=4;
-  const fl=new THREE.Mesh(new THREE.PlaneGeometry(7,7),new THREE.MeshStandardMaterial({map:tex,roughness:0.75,metalness:0.35})); fl.rotation.x=-Math.PI/2; fl.receiveShadow=true; S.add(fl);
+  const fl=new THREE.Mesh(new THREE.PlaneGeometry(7,7),new THREE.MeshStandardMaterial({map:tex,roughness:0.75,metalness:0.35})); fl.rotation.x=-Math.PI/2; fl.receiveShadow=true; S.add(fl); floor=fl;
   M=buildGenset(THREE); S.add(M.group); window.__gen=M;
   C=new THREE.PerspectiveCamera(36,1,0.05,40);
   resize(); new ResizeObserver(resize).observe(view);
   controls(); buildLabels(); applyView();
   requestAnimationFrame(loop);
 }
-function themeBg(){ const dark=getComputedStyle(document.documentElement).colorScheme==='dark'||document.documentElement.dataset.theme==='dark'||(!document.documentElement.dataset.theme&&matchMedia('(prefers-color-scheme: dark)').matches); S.background=new THREE.Color(dark?'#1d272c':'#dfe6e9'); S.fog=new THREE.Fog(S.background,5,11); needs=true; }
+function themeBg(){ if(xr){ S.background=new THREE.Color('#06121c'); S.fog=new THREE.Fog(S.background,6,12); if(floor) floor.visible=false; needs=true; return; } if(floor) floor.visible=true; const dark=getComputedStyle(document.documentElement).colorScheme==='dark'||document.documentElement.dataset.theme==='dark'||(!document.documentElement.dataset.theme&&matchMedia('(prefers-color-scheme: dark)').matches); S.background=new THREE.Color(dark?'#1d272c':'#dfe6e9'); S.fog=new THREE.Fog(S.background,5,11); needs=true; }
 function resize(){ const w=view.clientWidth,h=view.clientHeight; if(!w||!h) return; R.setSize(w,h); C.aspect=w/h; C.updateProjectionMatrix(); themeBg(); needs=true; }
 function placeCam(){ const t=cam.t, r=cam.r*(C.aspect<0.8?1.35:1); C.position.set(t.x+r*Math.cos(cam.el)*Math.sin(cam.az),t.y+r*Math.sin(cam.el),t.z+r*Math.cos(cam.el)*Math.cos(cam.az)); C.lookAt(t); }
 function flyTo(id){ const c=M.centre(id); if(!c) return; const sz=Math.max(0.45,Math.min(1.6,M.size(id)*2.6)); goal.t=c; goal.r=sz+0.6; }
@@ -1069,16 +1199,18 @@ function controls(){
 }
 const ray=new THREE.Raycaster();
 function pick(e){ const b=R.domElement.getBoundingClientRect(); ray.setFromCamera({x:(e.clientX-b.left)/b.width*2-1,y:-(e.clientY-b.top)/b.height*2+1},C);
-  const hits=ray.intersectObject(M.group,true).filter(h=>h.object.userData.part&&h.object.visible&&!(h.object.material.transparent&&h.object.material.opacity<0.2));
-  if(hits.length) select(hits[0].object.userData.part,false); }
+  const hits=ray.intersectObject(M.group,true).filter(h=>h.object.userData.part&&h.object.visible&&(h.object.material.isShaderMaterial||!(h.object.material.transparent&&h.object.material.opacity<0.2)));
+  const inner=xr&&hits.find(h=>M.parts[h.object.userData.part].inner); const h=inner||hits[0]; if(h) select(h.object.userData.part,false); }
 /* labels: a dot per part; the name shows for the picked part (and key parts on wide screens) */
-let labs=[];
+let labs=[]; let xr=false, xrHand=false, xrSlow=false;
+const KEYX=new Set(['pistons','crank','camshaft','valves','flywheel','timinggears','impeller','tubes','turbowheels','rotor','stator','oilbath']);
+const GENIN=new Set(['stator','rotor','exciter','diodes','fan','avr','heater']);
 const KEYALL=new Set(['block','hex','header','swpump','oilfilter','fprim','aircleaner','turbo','wetelbow','starter','genframe','termbox','battery','panel']);
 function buildLabels(){ const box=el('div',null,'labs'); view.append(box);
   labs=Object.values(M.parts).map(p=>{ const b=el('button','<i></i><span></span>','lab'); b.type='button'; b.querySelector('span').textContent=p.name; b.setAttribute('aria-label',p.name); b.onclick=ev=>{ ev.stopPropagation(); select(p.id,true); }; box.append(b); return {p,b}; }); }
 const v3=new THREE.Vector3();
 function placeLabels(){ const w=view.clientWidth,h=view.clientHeight, wide=w>700;
-  labs.forEach(L=>{ const p=L.p; const inSys=sysSel==='all'?(KEYALL.has(p.id)||p.id===sel):p.sys.includes(sysSel)||p.id===sel; const show=labelsOn&&inSys&&(mode!=='run'||p.id===sel);
+  labs.forEach(L=>{ const p=L.p; const seen=!p.inner||xr||(M.cutaway&&GENIN.has(p.id)); const inSys=seen&&(sysSel==='all'?((xr?KEYX:KEYALL).has(p.id)||p.id===sel):p.sys.includes(sysSel)||p.id===sel); const show=labelsOn&&inSys&&(mode!=='run'||p.id===sel);
     if(!show){ L.b.hidden=true; return; } v3.copy(p.anchor).applyMatrix4(M.group.matrixWorld).project(C);
     if(v3.z>1||Math.abs(v3.x)>1.05||Math.abs(v3.y)>1.05){ L.b.hidden=true; return; }
     const x=(v3.x+1)/2*w, y=(1-v3.y)/2*h; L.b.hidden=false; L.b.style.transform=`translate(${x}px,${y}px)`; L.b.classList.toggle('on',p.id===sel);
@@ -1100,13 +1232,15 @@ function loop(t){ const raw=Math.max(0,(t-lastT)/1000), dt=Math.min(0.05,raw); l
   const st=SIM.s, running=st.rpm>1;
   const fl=mode==='run'?(running?['sea','fresh','fuel','air','exh'].concat(st.breaker?['power']:[]).concat(st.phase==='crank'?['dc']:[]):(st.phase==='crank'?['dc']:[]))
           :(flowsOn&&sysSel!=='all'?(M.SYSFLOW[sysSel]||[]):[]);
-  M.update(dt,{rpm:st.rpm,flows:fl,cranking:st.phase==='crank',glow:st.phase==='preheat',loadOn:st.breaker});
+  const turning=xr&&(xrHand||xrSlow)&&(st.rpm>1||xrHand);
+  M.update(dt,{rpm:st.rpm,flows:fl,cranking:st.phase==='crank',glow:st.phase==='preheat',loadOn:st.breaker,hand:xr&&xrHand&&st.rpm<1,slow:xr&&xrSlow&&st.rpm>1});
+  if(xr) xrCaption(st);
   screenGlow(st);
-  if(running||fl.length||needs){ placeCam(); R.render(S,C); placeLabels(); needs=false; }
+  if(running||fl.length||needs||(xr&&xrHand)){ placeCam(); R.render(S,C); placeLabels(); needs=false; }
   requestAnimationFrame(loop); }
-function screenGlow(st){ const p=M.parts.panel; if(!p) return; p.meshes.forEach(m=>{ if(m.userData.screen){ const c=st.phase==='shutdown'?'#5a0e0a':st.rpm>1?'#0d4a2a':'#0b2a3a'; m.material.emissive.set(c); } }); }
+function screenGlow(st){ const p=M.parts.panel; if(!p) return; p.meshes.forEach(m=>{ if(m.userData.screen){ const c=st.phase==='shutdown'?'#5a0e0a':st.rpm>1?'#0d4a2a':'#0b2a3a'; (m.userData.m0||m.material).emissive.set(c); } }); }
 function applyView(){ M.focusSystems(sysSel==='all'?null:[sysSel]); M.update(0,{rpm:SIM.s.rpm,flows:[]}); needs=true; }
-function select(id,fly){ sel=id; M.highlight(id); if(fly||mode!=='learn') flyTo(id); needs=true; if(onSelect) onSelect(id); }
+function select(id,fly){ const p=M.parts[id]; if(p&&p.inner&&!xr&&!(M.cutaway&&GENIN.has(id))) setXray(true); sel=id; M.highlight(id); if(fly||mode!=='learn') flyTo(id); needs=true; if(onSelect) onSelect(id); }
 let onSelect=null;
 
 /* ===================== Simulation ===================== */
@@ -1158,7 +1292,16 @@ function setMode(m){ mode=m; MODES.forEach(k=>{ const b=$('m'+k[0].toUpperCase()
   ({learn:learnView,run:runView,schem:schemView,parts:partsView,quiz:quizView})[m](); needs=true; }
 MODES.forEach(k=>{ const b=$('m'+k[0].toUpperCase()+k.slice(1)); if(b) b.onclick=()=>setMode(k); });
 $('resetView').onclick=()=>home();
-$('cutBtn').onclick=()=>{ M.setCutaway(!M.cutaway); $('cutBtn').setAttribute('aria-pressed',String(M.cutaway)); if(M.cutaway){ goal.t=new THREE.Vector3(0.4,0.48,0); goal.r=1.3; goal.az=0.55; goal.el=0.28; } needs=true; };
+$('cutBtn').onclick=()=>{ M.setCutaway(!M.cutaway); $('cutBtn').setAttribute('aria-pressed',String(M.cutaway)); if(mode==='learn') setTimeout(learnView,0); if(M.cutaway){ goal.t=new THREE.Vector3(0.4,0.48,0); goal.r=1.3; goal.az=0.55; goal.el=0.28; } needs=true; };
+const xrbar=el('div','<span></span><button type="button"></button>','xrbar'); xrbar.hidden=true; view.append(xrbar);
+const xrBtnIn=xrbar.querySelector('button'), xrTxt=xrbar.querySelector('span');
+xrBtnIn.onclick=e=>{ e.stopPropagation(); if(SIM.s.rpm>1){ xrSlow=!xrSlow; } else { xrHand=!xrHand; } xrLabel(); needs=true; };
+function xrLabel(){ const run=SIM.s.rpm>1; xrBtnIn.textContent=run?(xrSlow?'Real speed':'Slow motion'):(xrHand?'Stop turning':'Turn it slowly'); xrBtnIn.classList.toggle('on',run?xrSlow:xrHand); }
+let lastCap='';
+function xrCaption(st){ const run=st.rpm>1; const moving=run||xrHand; const t=moving?'Cylinder 1: '+M.strokeOf(0).toLowerCase()+' stroke · firing order 1-3-4-2'+(run&&!xrSlow?' · real speed':''):'X-ray: the casings are see-through. Turn it to watch the parts move.';
+  if(t!==lastCap){ xrTxt.textContent=t; lastCap=t; xrLabel(); } }
+function setXray(on){ xr=on; M.setXray(on); $('xrBtn').setAttribute('aria-pressed',String(on)); xrbar.hidden=!on; if(on){ xrHand=SIM.s.rpm<1; xrSlow=SIM.s.rpm>1; lastCap=''; } else { xrHand=xrSlow=false; } xrLabel(); themeBg(); needs=true; if(mode==='learn') learnView(); }
+$('xrBtn').onclick=()=>setXray(!xr);
 $('labBtn').onclick=()=>{ labelsOn=!labelsOn; $('labBtn').setAttribute('aria-pressed',String(labelsOn)); needs=true; };
 
 function partCard(id,opts){ const p=M.parts[id]; const w=el('div',null,'pcard'); if(!p) return w; const i=INFO[id]||['',''];
@@ -1178,11 +1321,13 @@ function learnView(){ P.innerHTML=''; SIM.onLog=null;
   const ex=el('p',null,'sys'); ex.textContent=SYSTXT[sysSel]; P.append(ex);
   if(sysSel!=='all'&&(M.SYSFLOW[sysSel]||[]).length){ const k=el('div',null,'key'); FLOWKEY.filter(f=>M.SYSFLOW[sysSel].includes(f[0])).forEach(f=>k.append(el('span',`<i style="background:${f[1]}"></i>${f[2]}`))); P.append(k);
     const fb=btn(flowsOn?'Hide the flow':'Show the flow',()=>{ flowsOn=!flowsOn; learnView(); },'ghost'); P.append(fb); }
+  if(xr){ const xb=el('div',null,'xinfo'); xb.append(el('h3','X-ray: what’s inside')); xb.append(el('p','The casings are drawn as glass. Turn the engine slowly to watch each piston go through intake, compression, power and exhaust, and the cam open each valve in turn.','mute'));
+    const xl=el('div',null,'plist'); Object.values(M.parts).filter(p=>p.inner&&(sysSel==='all'||p.sys.includes(sysSel))).forEach(p=>{ const b=btn(p.name,()=>select(p.id,true)); xl.append(b); }); xb.append(xl); P.append(xb); }
   const card=el('div',null,'selwrap'); P.append(card);
   const draw=id=>{ card.innerHTML=''; if(id) card.append(partCard(id)); else card.append(el('p','Tap an orange dot, or a part in the list, to see what it does.','mute')); };
   draw(sel); onSelect=id=>{ draw(id); markList(); };
   const list=el('div',null,'plist'); const ids=Object.values(M.parts).filter(p=>sysSel==='all'?KEYALL.has(p.id):p.sys.includes(sysSel)).map(p=>p.id);
-  ids.forEach(id=>{ const b=btn(M.parts[id].name,()=>select(id,true)); b.dataset.id=id; list.append(b); }); P.append(el('h3',sysSel==='all'?'Key parts':'Parts in this system'),list);
+  ids.filter(id=>!M.parts[id].inner||xr||(M.cutaway&&GENIN.has(id))).forEach(id=>{ const b=btn(M.parts[id].name,()=>select(id,true)); b.dataset.id=id; list.append(b); }); P.append(el('h3',sysSel==='all'?'Key parts':'Parts in this system'),list);
   function markList(){ [...list.children].forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.id===sel))); } markList();
   const spec=el('details',null,'more'); spec.append(el('summary','Specification and sources'));
   const tb=el('table',null,'spec'); SPEC.forEach(([a,b])=>{ const tr=el('tr'); tr.append(el('th',a),el('td',b)); tb.append(tr); }); spec.append(tb);
@@ -1330,7 +1475,7 @@ const start=(location.hash||'').slice(1); setMode(MODES.includes(start)?start:'l
 window.addEventListener('hashchange',()=>{ const h=location.hash.slice(1); if(MODES.includes(h)&&h!==mode) setMode(h); });
 new MutationObserver(()=>themeBg()).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change',themeBg);
-window.GEN={select,setMode,SIM,openDiagram,home,INFO,KEYALL,get mode(){ return mode; }};
+window.GEN={select,setMode,SIM,openDiagram,home,INFO,KEYALL,setXray,get xray(){ return xr; },get mode(){ return mode; }};
 })();
 
 </script>
