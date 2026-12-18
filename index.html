@@ -58,6 +58,11 @@ a.dark .go{background:rgba(255,255,255,.16);color:#fff}
 .more{margin-top:18px}.links3{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 a.mini{display:flex;flex-direction:column;gap:4px;padding:18px 20px;border-radius:20px;background:var(--card);border:1px solid var(--line);color:inherit;text-decoration:none}
 a.mini b{font-size:17px}a.mini span{color:var(--mute);font-size:14.5px}a.mini:hover{box-shadow:0 8px 24px rgba(0,0,0,.1)}
+.offl{margin-top:12px;display:flex;flex-wrap:wrap;align-items:center;gap:12px 16px;padding:18px 20px;border-radius:20px;background:var(--card);border:1px solid var(--line)}.offl[hidden]{display:none}
+.offl .oft{flex:1 1 300px;display:flex;flex-direction:column;gap:4px;min-width:0}.offl .oft b{font-size:17px}.offl .oft span{color:var(--mute);font-size:14.5px}
+.offl .ofb{display:flex;gap:8px;flex-wrap:wrap}.offl button{font:700 15px Inter,system-ui,sans-serif;border-radius:999px;padding:10px 18px;border:1px solid var(--gold);background:var(--gold);color:#10202e;cursor:pointer}
+.offl button.ghost{background:transparent;color:var(--fg);border-color:var(--line)}.offl button:disabled{opacity:.55;cursor:default}
+.ofbar{flex:1 1 100%;height:8px;border-radius:99px;background:var(--line);overflow:hidden;order:2}.ofbar[hidden]{display:none}.ofbar i{display:block;height:100%;width:0;background:var(--gold);transition:width .3s}
 .progbar{margin:0 0 12px;padding:0;border-radius:16px;background:var(--card);border:1px solid var(--line);font-size:15px}.strk{display:flex;align-items:center;gap:12px;padding:12px 16px;color:inherit;text-decoration:none;flex-wrap:wrap}.strk .fl{font-size:30px;line-height:1}.strk .fl.off{filter:grayscale(1);opacity:.5}.strk .sp{flex:1}.strk .mute{color:var(--mute)}
 .tilebadge{position:relative;z-index:1;align-self:flex-start;font:700 13px Inter,system-ui,sans-serif;padding:6px 11px;border-radius:999px;background:rgba(255,255,255,.14);color:#d6f5e1;margin-top:8px}
 @media(max-width:760px){.links3{grid-template-columns:1fr}}
@@ -158,7 +163,37 @@ a.dark.b3{background:radial-gradient(ellipse at 76% 38%,#3d3210 0%,var(--dk) 66%
 <a class="mini" href="badges.html"><b>Badges and daily streak</b><span>3 quick questions a day. Earn badges as you go.</span></a>
 <a class="mini" href="glossary.html"><b>Parts glossary</b><span>Every part explained. Search or print it.</span></a>
 </div>
+<div class="offl" id="offl" hidden>
+<div class="oft"><b>Use it with no signal</b><span id="offMsg">Save the whole lab on this device so it works on board or anywhere without signal.</span></div>
+<div class="ofbar" id="offBar" hidden><i></i></div>
+<div class="ofb"><button type="button" id="offGo">Save for offline</button><button type="button" id="offRm" class="ghost" hidden>Remove</button></div>
+</div>
 </section>
+<script>
+/* Save for offline: the service worker downloads every page and 3D model listed in offline.json */
+(function(){
+  if(!('serviceWorker' in navigator)||!('caches' in window)) return;
+  var box=document.getElementById('offl'), msg=document.getElementById('offMsg'), bar=document.getElementById('offBar'), fill=bar.firstElementChild, go=document.getElementById('offGo'), rm=document.getElementById('offRm');
+  var ios=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+  var mb=function(b){ return (b/1048576).toFixed(b<10485760?1:0)+' MB'; }, est=null, saved=false, armed=false, reg=null, syncing=false;
+  fetch('offline.json').then(function(r){ return r.json(); }).then(function(m){ est=m.files.filter(function(f){ return ios||f.k!=='ios'; }).reduce(function(a,f){ return a+f.s; },0); if(!saved) idle(); }).catch(function(){});
+  function idle(){ msg.textContent='Save the whole lab on this device'+(est?' (about '+mb(est)+')':'')+' so it works on board or anywhere without signal.'+' (AR may still need signal.)'; go.textContent='Save for offline'; rm.hidden=true; }
+  function done(size,at){ saved=true; msg.textContent='✓ Saved on this device'+(size?' ('+mb(size)+')':'')+'. It works with no signal (AR may still need it) and updates itself when you are online.'; go.textContent='Check for updates'; rm.hidden=false; }
+  function send(m){ if(reg&&reg.active) reg.active.postMessage(m); }
+  navigator.serviceWorker.addEventListener('message',function(e){ var d=e.data||{}; if(d.type!=='offline') return;
+    if(d.state==='status'){ if(d.saved){ done(d.size); if(navigator.onLine){ syncing=true; send({type:'offline-save',ios:ios,quiet:true}); } } else idle(); }
+    else if(d.state==='start'){ if(d.files){ bar.hidden=false; fill.style.width='0'; go.disabled=true; msg.textContent=(saved?'Updating the offline copy… ':'Saving… ')+'0 of '+mb(d.total); } }
+    else if(d.state==='progress'){ fill.style.width=Math.round(d.done/d.files*100)+'%'; msg.textContent=(saved?'Updating the offline copy… ':'Saving… ')+mb(d.bytes)+' of '+mb(d.total)+' ('+d.done+' of '+d.files+' files). Keep this page open.'; }
+    else if(d.state==='done'){ bar.hidden=true; go.disabled=false; syncing=false; if(d.failed) { saved=true; msg.textContent='Saved, but '+d.failed+' file'+(d.failed>1?'s':'')+' did not download. Tap “Check for updates” with a better signal to finish.'; go.textContent='Check for updates'; rm.hidden=false; } else done(d.size); }
+    else if(d.state==='removed'){ saved=false; idle(); }
+    else if(d.state==='error'){ bar.hidden=true; go.disabled=false; syncing=false; msg.textContent='Could not save just now. Check the signal and try again.'; } });
+  go.onclick=function(){ if(!navigator.onLine){ msg.textContent='You are offline. Connect first, then save.'; return; }
+    if(navigator.storage&&navigator.storage.persist) navigator.storage.persist().catch(function(){});
+    go.disabled=true; send({type:'offline-save',ios:ios,quiet:false}); };
+  rm.onclick=function(){ if(!armed){ armed=true; rm.textContent='Tap again to remove'; setTimeout(function(){ armed=false; rm.textContent='Remove'; },4000); return; } armed=false; rm.textContent='Remove'; send({type:'offline-remove'}); };
+  navigator.serviceWorker.ready.then(function(r){ reg=r; box.hidden=false; send({type:'offline-status'}); });
+})();
+</script>
 </main>
 <footer>Training models for teaching. Follow the maker's manual on real engines.</footer>
 

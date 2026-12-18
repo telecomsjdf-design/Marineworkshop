@@ -78,3 +78,68 @@ begin
 end $$;
 revoke all on function public.mw_ping(text, text, boolean, boolean) from public;
 grant execute on function public.mw_ping(text, text, boolean, boolean) to anon, authenticated;
+
+
+-- ===================== Test results sent straight to the instructor =====================
+-- Added for "Send to instructor". Safe to run again.
+-- Students' phones can only ADD a result (mw_result_send). Reading or clearing results needs the
+-- instructor password: the instructor page sends a token made from it, and only its fingerprint is stored here.
+-- If you change the instructor password, the fingerprint below must change too (ask for an update).
+
+create table if not exists public.mw_results (
+  id bigint generated always as identity primary key,
+  created_at timestamptz not null default now(),
+  device text not null check (char_length(device) between 6 and 64),
+  class text not null default '' check (char_length(class) <= 30),
+  name text not null check (char_length(name) between 1 and 30),
+  test text not null check (char_length(test) between 1 and 40),
+  score int not null check (score >= 0),
+  max int not null check (max between 1 and 1000),
+  day text not null check (day ~ '^\d{4}-\d{2}-\d{2}$'),
+  code text not null check (char_length(code) between 1 and 12),
+  lines text not null default '' check (char_length(lines) <= 600),
+  check (score <= max)
+);
+create unique index if not exists mw_results_once on public.mw_results (device, test, code);
+alter table public.mw_results enable row level security;
+revoke all on table public.mw_results from anon, authenticated;
+
+create or replace function public.mw_result_send(p_device text, p_class text, p_name text, p_test text,
+  p_score int, p_max int, p_day text, p_code text, p_lines text default '')
+returns boolean language plpgsql security definer set search_path = public as $$
+begin
+  if (select count(*) from mw_results where device = p_device and created_at > now() - interval '1 minute') >= 12 then
+    raise exception 'too many results at once';
+  end if;
+  insert into mw_results(device, class, name, test, score, max, day, code, lines)
+  values (p_device, left(coalesce(btrim(p_class), ''), 30), left(btrim(p_name), 30), p_test, p_score, p_max, p_day, p_code, left(coalesce(p_lines, ''), 600))
+  on conflict (device, test, code) do nothing;   -- the same result sent twice is kept once
+  return true;
+end $$;
+
+create or replace function public.mw_result_ok(p_token text) returns boolean language sql immutable as $$
+  select encode(sha256(convert_to(coalesce(p_token, ''), 'UTF8')), 'hex') = '89cb6c6715d34b7f6921810d09b67260d58c8181f80145304d8fbd9c7e972c3a'
+$$;
+
+create or replace function public.mw_result_list(p_token text, p_after bigint default 0)
+returns setof public.mw_results language plpgsql security definer set search_path = public as $$
+begin
+  if not mw_result_ok(p_token) then raise exception 'not allowed'; end if;
+  return query select * from mw_results where id > coalesce(p_after, 0) order by id limit 5000;
+end $$;
+
+create or replace function public.mw_result_clear(p_token text)
+returns int language plpgsql security definer set search_path = public as $$
+declare n int;
+begin
+  if not mw_result_ok(p_token) then raise exception 'not allowed'; end if;
+  delete from mw_results where true; get diagnostics n = row_count; return n;
+end $$;
+
+revoke all on function public.mw_result_send(text, text, text, text, int, int, text, text, text) from public;
+revoke all on function public.mw_result_list(text, bigint) from public;
+revoke all on function public.mw_result_clear(text) from public;
+revoke all on function public.mw_result_ok(text) from public;
+grant execute on function public.mw_result_send(text, text, text, text, int, int, text, text, text) to anon, authenticated;
+grant execute on function public.mw_result_list(text, bigint) to anon, authenticated;
+grant execute on function public.mw_result_clear(text) to anon, authenticated;

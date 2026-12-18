@@ -21,6 +21,32 @@
     return (h.toString(36)+h2.toString(36)).toUpperCase().slice(0,8); }
   function getName(){ try{ return localStorage.getItem(NAME)||''; }catch(e){ return ''; } }
   function setName(n){ n=String(n||'').replace(/[<>]/g,'').replace(/\s+/g,' ').trim().slice(0,30); try{ localStorage.setItem(NAME,n); }catch(e){} return n; }
+  // ---- results straight to the instructor, through the Supabase project in board-config.js ----
+  var OUT='mw-outbox', CLS='mw-class', SENT='mw-sent';
+  function lsGet(k,d){ try{ var v=JSON.parse(localStorage.getItem(k)); return v==null?d:v; }catch(e){ return d; } }
+  function lsSet(k,v){ try{ localStorage.setItem(k,JSON.stringify(v)); }catch(e){} }
+  function sbCfg(){ var C=window.BOARD_CFG||{}, url=(C.supabaseUrl||'').trim().replace(/\/+$/,'').replace(/\/rest\/v1$/,''), key=(C.supabaseKey||'').trim();
+    if(!url||!key||/^sb_secret_/.test(key)) return null;
+    try{ if(/^eyJ/.test(key)&&JSON.parse(atob(key.split('.')[1].replace(/-/g,'+').replace(/_/g,'/'))).role==='service_role') return null; }catch(e){}
+    var h={apikey:key,'Content-Type':'application/json'}; if(/^eyJ/.test(key)) h.Authorization='Bearer '+key; return {url:url,h:h}; }
+  function device(){ var d=lsGet('mw-device',null); if(!d){ d=Math.random().toString(36).slice(2,10)+Date.now().toString(36); lsSet('mw-device',d); } return String(d).slice(0,64); }
+  function getClass(){ try{ return localStorage.getItem(CLS)||''; }catch(e){ return ''; } }
+  function setClass(c){ c=String(c||'').replace(/[<>]/g,'').replace(/\s+/g,' ').trim().slice(0,30); try{ localStorage.setItem(CLS,c); }catch(e){} return c; }
+  function post(r){ var c=sbCfg(); if(!c||!window.fetch) return Promise.reject('off');
+    return fetch(c.url+'/rest/v1/rpc/mw_result_send',{method:'POST',headers:c.h,body:JSON.stringify(r)}).then(function(x){ if(!x.ok) throw x.status; return true; }); }
+  var flushing=null;
+  function flush(){ if(flushing) return flushing; var l=lsGet(OUT,[]); if(!l.length||!sbCfg()) return Promise.resolve(0); var left=[], n=0;
+    flushing=l.reduce(function(p,r){ return p.then(function(){ return post(r).then(function(){ n++; markSent(r.p_code); },function(st){ if(!(st===400||st===409||st===422)) left.push(r); }); }); },Promise.resolve())
+      .then(function(){ var now=lsGet(OUT,[]).filter(function(x){ return l.indexOf(x)<0&&!l.some(function(y){ return y.p_code===x.p_code; }); }); lsSet(OUT,left.concat(now)); flushing=null; return n; });
+    return flushing; }
+  function markSent(code){ var s=lsGet(SENT,[]); if(s.indexOf(code)<0){ s.push(code); lsSet(SENT,s.slice(-200)); } }
+  function sendResult(test,name,cls,score,max,lines){ var t=TESTS[test], date=today(), code=codeOf(t.name,name,score,max,date);
+    var r={p_device:device(),p_class:cls||'',p_name:name,p_test:t.name,p_score:score,p_max:max,p_day:date,p_code:code,p_lines:(lines||[]).join('\n').slice(0,600)};
+    if(lsGet(SENT,[]).indexOf(code)>=0) return Promise.resolve('already');
+    return post(r).then(function(){ markSent(code); return 'sent'; },function(st){
+      if(st===400||st===409||st===422) return 'refused';
+      var l=lsGet(OUT,[]); if(!l.some(function(x){ return x.p_code===code; })) l.push(r); lsSet(OUT,l.slice(-50)); return 'queued'; }); }
+  function codeOf(a,b,c,d,e){ return code([a,b,c,d,e]); }
   var MW={
     TESTS:TESTS,
     page:(location.pathname.split('/').pop()||'index.html').replace('.html','')||'index',
@@ -36,15 +62,27 @@
         .concat(['Score: '+score+'/'+max+' ('+pct+'%) '+(pct>=t.pass?'PASS':'NOT YET PASSED'),'Check: '+code([t.name,name,score,max,date])]).join('\n'); },
     // name box + copy/send buttons, added under a result
     slipBox:function(test,score,max,lines){
-      var wrap=document.createElement('div'); wrap.className='mwslip';
-      wrap.innerHTML='<h3>Send your result to your instructor</h3><input type="text" maxlength="30" placeholder="Your full name" aria-label="Your full name"><div class="row"><button type="button" class="mw-copy">Copy result</button><button type="button" class="mw-send">Send…</button></div><pre hidden></pre><p class="mute mw-msg"></p>';
-      var inp=wrap.querySelector('input'), pre=wrap.querySelector('pre'), msg=wrap.querySelector('.mw-msg');
-      inp.value=getName();
+      var online=!!sbCfg(), wrap=document.createElement('div'); wrap.className='mwslip';
+      wrap.innerHTML='<h3>Send your result to your instructor</h3><div class="mwin"><input type="text" class="mw-n" maxlength="30" placeholder="Your full name" aria-label="Your full name" autocomplete="name"><input type="text" class="mw-c" maxlength="30" placeholder="Class (if your instructor gave you one)" aria-label="Class"></div>'
+        +'<div class="row">'+(online?'<button type="button" class="mw-go">Send to instructor</button>':'')+'<button type="button" class="mw-copy">Copy result</button><button type="button" class="mw-send">Share…</button></div><pre hidden></pre><p class="mute mw-msg" aria-live="polite"></p>';
+      var inp=wrap.querySelector('.mw-n'), cin=wrap.querySelector('.mw-c'), pre=wrap.querySelector('pre'), msg=wrap.querySelector('.mw-msg'), go=wrap.querySelector('.mw-go');
+      inp.value=getName(); cin.value=getClass(); if(!online) cin.hidden=true;
       function text(){ var n=setName(inp.value); if(!n){ msg.textContent='Type your full name first.'; inp.focus(); return null; } var t=MW.slip(test,n,score,max,lines); pre.textContent=t; pre.hidden=false; return t; }
+      function send(auto){ var n=setName(inp.value), c=setClass(cin.value); if(!n){ if(!auto){ msg.textContent='Type your full name first.'; inp.focus(); } return; }
+        go.disabled=true; go.textContent='Sending…';
+        sendResult(test,n,c,score,max,lines).then(function(st){ go.disabled=false;
+          if(st==='sent'||st==='already'){ go.textContent='Sent ✓'; go.classList.add('done'); msg.textContent=(st==='sent'?'Sent to your instructor as ':'Already sent to your instructor as ')+n+(c?' ('+c+')':'')+'.'; }
+          else if(st==='queued'){ go.textContent='Send to instructor'; msg.textContent='No signal. It is saved and will send by itself when you are back online.'; }
+          else { go.textContent='Send to instructor'; msg.textContent='That could not be sent. Use Copy result instead.'; } }); }
+      if(go){ go.onclick=function(){ send(false); };
+        [inp,cin].forEach(function(x){ x.addEventListener('input',function(){ go.textContent='Send to instructor'; go.classList.remove('done'); }); });
+        if(getName()) setTimeout(function(){ send(true); },0);   // the name is known: send it straight away
+        else msg.textContent='Type your name and tap Send to instructor.'; }
       wrap.querySelector('.mw-copy').onclick=function(){ var t=text(); if(!t) return; var fail=function(){ var r=document.createRange(); r.selectNodeContents(pre); var s=getSelection(); s.removeAllRanges(); s.addRange(r); msg.textContent='Selected. Copy it and paste it to your instructor.'; };
         if(navigator.clipboard) navigator.clipboard.writeText(t).then(function(){ msg.textContent='Copied. Paste it into a message to your instructor.'; },fail); else fail(); };
       wrap.querySelector('.mw-send').onclick=function(){ var t=text(); if(!t) return; if(navigator.share) navigator.share({title:'Marine Workshop result',text:t}).catch(function(){}); else wrap.querySelector('.mw-copy').click(); };
       return wrap; },
+    sendResult:sendResult, flush:flush, className:getClass, setClass:setClass,
     // ---- daily streak: answer the day's 3 short questions to keep it going ----
     dayNum:function(ds){ var p=(ds||today()).split('-'); return Math.round(Date.UTC(+p[0],+p[1]-1,+p[2])/86400000); },
     streak:function(){ var d=load(), s=d.s||{count:0,best:0,last:null,total:0}, t=MW.dayNum(), last=s.last?MW.dayNum(s.last):null;
@@ -88,8 +126,10 @@
   };
   window.MW=MW;
   var css=document.createElement('style');
-  css.textContent='.mwslip{margin-top:14px;padding:12px;border:1px solid var(--line,#cdd6da);border-radius:12px}.mwslip h3{margin:0 0 8px}.mwslip input{width:100%;box-sizing:border-box;font:inherit;padding:10px 12px;border-radius:10px;border:1px solid var(--line,#cdd6da);background:var(--panel,#fff);color:inherit;margin-bottom:8px}.mwslip .row{display:flex;gap:8px;flex-wrap:wrap}.mwslip pre{white-space:pre-wrap;font-size:13px}'
+  css.textContent='.mwslip{margin-top:14px;padding:12px;border:1px solid var(--line,#cdd6da);border-radius:12px}.mwslip h3{margin:0 0 8px}.mwslip input{width:100%;box-sizing:border-box;font:inherit;padding:10px 12px;border-radius:10px;border:1px solid var(--line,#cdd6da);background:var(--panel,#fff);color:inherit;margin-bottom:8px}.mwslip .mwin{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));column-gap:8px}.mwslip .mw-go{background:#f5a524;color:#10202e;border-color:#f5a524;font-weight:700}.mwslip .mw-go.done{background:#1c7a46;border-color:#1c7a46;color:#fff}.mwslip .row{display:flex;gap:8px;flex-wrap:wrap}.mwslip pre{white-space:pre-wrap;font-size:13px}'
     +'#hub .card .pg{position:relative;z-index:1;align-self:flex-start;font:700 12.5px/1 var(--body,inherit);padding:6px 10px;border-radius:999px;background:rgba(255,255,255,.75);color:#1d4a2c;margin-top:-10px}#hub .card .pg.no{color:#6b4b00}#hub .tone-dk .pg{background:rgba(255,255,255,.14);color:#d6f5e1}';
   (document.head||document.documentElement).appendChild(css);
   if('serviceWorker' in navigator && (location.protocol==='https:'||location.hostname==='localhost')) window.addEventListener('load',function(){ navigator.serviceWorker.register('sw.js').catch(function(){}); });
+  // results saved while there was no signal go out as soon as there is
+  window.addEventListener('load',function(){ setTimeout(flush,1500); }); window.addEventListener('online',function(){ flush(); });
 })();
