@@ -1,5 +1,5 @@
 /* Shared on every lab page:
-   - the floating glass nav pill on phones (Home · Technician · Engineer · Generator · Badges)
+   - the floating Liquid Glass nav pill on phones (Home · Technician · Engineer · Generator · Badges)
    - "Loading 3D model…" in a 3D view until its picture appears
    - bigger tap targets for the small chips on touch screens */
 (function(){
@@ -8,34 +8,54 @@
   css.textContent=
    '#tabbar{display:none}'+
    '@media (max-width:760px){'+
-    /* a floating glass pill, like the Yaad Adz tab bar */
+    /* Liquid Glass: a nearly clear lens. Light blur, a bright rim and a soft bevel; on Android
+       Chrome the rim also bends what is behind it (SVG displacement, see refract() below) */
     'html body>#tabbar#tabbar{display:block!important;position:fixed;z-index:90;left:max(12px,env(safe-area-inset-left,0px));right:max(12px,env(safe-area-inset-right,0px));'+
-     'bottom:max(12px,calc(env(safe-area-inset-bottom,0px) - 8px));height:64px;padding:5px;border-radius:32px;'+
-     'background:linear-gradient(180deg,rgba(255,255,255,.84),rgba(250,250,252,.7));-webkit-backdrop-filter:blur(22px) saturate(180%);backdrop-filter:blur(22px) saturate(180%);'+
-     'box-shadow:inset 0 1px 0 rgba(255,255,255,.9),inset 0 0 0 1px rgba(255,255,255,.45),0 0 0 1px rgba(0,0,0,.06),0 12px 32px rgba(0,0,0,.16);'+
+     'bottom:max(12px,calc(env(safe-area-inset-bottom,0px) - 8px));height:64px;padding:5px;border-radius:32px;isolation:isolate;'+
+     'background:linear-gradient(180deg,rgba(255,255,255,.16),rgba(255,255,255,.04));'+
+     '-webkit-backdrop-filter:blur(3px) saturate(170%) brightness(1.06);backdrop-filter:blur(3px) saturate(170%) brightness(1.06);'+
+     'box-shadow:inset 0 1px 0 rgba(255,255,255,.7),inset 0 -1px 0 rgba(255,255,255,.2),inset 0 0 0 .5px rgba(255,255,255,.3),'+
+      'inset 0 12px 16px -14px rgba(255,255,255,.6),inset 0 -10px 16px -14px rgba(0,0,0,.28),inset 0 0 18px rgba(255,255,255,.08),'+
+      '0 0 0 .5px rgba(0,0,0,.1),0 10px 28px rgba(0,0,0,.18),0 1px 3px rgba(0,0,0,.12);'+
      'transition:height .3s cubic-bezier(.3,1.3,.6,1),bottom .3s ease,left .3s cubic-bezier(.3,1.3,.6,1),right .3s cubic-bezier(.3,1.3,.6,1)}'+
+    /* the rim: a thin band round the edge that sees the page brighter and more saturated */
+    '#tabbar::before{content:"";position:absolute;inset:0;border-radius:inherit;z-index:-1;pointer-events:none;'+
+     '-webkit-backdrop-filter:blur(1px) saturate(150%) brightness(1.18);backdrop-filter:blur(1px) saturate(150%) brightness(1.18);'+
+     '-webkit-mask:linear-gradient(180deg,#000 0,#000 2px,transparent 11px,transparent calc(100% - 11px),#000 calc(100% - 2px)),linear-gradient(90deg,#000 0,#000 2px,transparent 16px,transparent calc(100% - 16px),#000 calc(100% - 2px));'+
+     '-webkit-mask-composite:source-over;mask:linear-gradient(180deg,#000 0,#000 2px,transparent 11px,transparent calc(100% - 11px),#000 calc(100% - 2px)),linear-gradient(90deg,#000 0,#000 2px,transparent 16px,transparent calc(100% - 16px),#000 calc(100% - 2px));mask-composite:add}'+
+    'html.mwRefract body>#tabbar#tabbar{-webkit-backdrop-filter:blur(2px) saturate(170%) brightness(1.06) url(#mwPill);backdrop-filter:blur(2px) saturate(170%) brightness(1.06) url(#mwPill)}'+
     '#tabbar .tb{position:relative;display:flex;height:100%;gap:2px}'+
-    '#tabbar .drop{position:absolute;top:0;bottom:0;left:0;width:20%;border-radius:27px;background:rgba(242,183,5,.2);box-shadow:inset 0 1px 0 rgba(255,255,255,.6),inset 0 0 0 1px rgba(242,183,5,.28);'+
+    /* the drop of glass under the open tab */
+    '#tabbar .drop{position:absolute;top:0;bottom:0;left:0;width:20%;border-radius:27px;'+
+     'background:linear-gradient(180deg,rgba(255,255,255,.34),rgba(255,255,255,.12));'+
+     'box-shadow:inset 0 1px 0 rgba(255,255,255,.85),inset 0 -1px 0 rgba(255,255,255,.25),inset 0 0 0 .5px rgba(255,255,255,.4),0 2px 8px rgba(0,0,0,.08);'+
      'transition:transform .42s cubic-bezier(.3,1.35,.6,1),width .42s cubic-bezier(.3,1.35,.6,1),opacity .2s ease;pointer-events:none}'+
-    '#tabbar a{position:relative;z-index:1;flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;border-radius:27px;color:#55606a;text-decoration:none;'+
-     'font:600 10.5px/1.05 Inter,-apple-system,system-ui,sans-serif;letter-spacing:-.01em;-webkit-tap-highlight-color:transparent;transition:color .25s ease,transform .2s ease}'+
+    '#tabbar a{position:relative;z-index:1;flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;border-radius:27px;color:#1d1d1f;text-decoration:none;'+
+     'font:600 10.5px/1.05 Inter,-apple-system,system-ui,sans-serif;letter-spacing:-.01em;-webkit-tap-highlight-color:transparent;transition:color .25s ease,transform .2s ease;'+
+     'text-shadow:0 0 6px rgba(255,255,255,.95),0 0 2px rgba(255,255,255,.9)}'+
+    '#tabbar a svg{filter:drop-shadow(0 0 3px rgba(255,255,255,.9))}'+
     '#tabbar a:active{transform:scale(.94)}'+
     '#tabbar a span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;transition:opacity .2s ease,max-height .3s ease;max-height:14px}'+
     '#tabbar svg{width:23px;height:23px;flex:none}'+
     '#tabbar a.on{color:#8a6400}#tabbar a.on span{font-weight:800}'+
-    '#tabbar .dot{position:absolute;top:7px;left:calc(50% + 7px);width:8px;height:8px;border-radius:50%;background:#e8590c;box-shadow:0 0 0 2px rgba(255,255,255,.9)}'+
-    /* scrolling down: a slimmer pill, icons only; scrolling up brings the names back */
-    'html body>#tabbar#tabbar.mini{height:52px;left:max(34px,env(safe-area-inset-left,0px));right:max(34px,env(safe-area-inset-right,0px))}'+
+    '#tabbar .dot{position:absolute;top:7px;left:calc(50% + 7px);width:8px;height:8px;border-radius:50%;background:#e8590c;box-shadow:0 0 0 1.5px rgba(255,255,255,.9)}'+
+    /* scrolling down: a slimmer, a little frostier pill, icons only */
+    'html body>#tabbar#tabbar.mini{height:52px;left:max(34px,env(safe-area-inset-left,0px));right:max(34px,env(safe-area-inset-right,0px));-webkit-backdrop-filter:blur(7px) saturate(160%) brightness(1.05);backdrop-filter:blur(7px) saturate(160%) brightness(1.05)}'+
     '#tabbar.mini a span{opacity:0;max-height:0}#tabbar.mini a{gap:0}'+
+    'html body>#tabbar#tabbar.onDark{background:linear-gradient(180deg,rgba(255,255,255,.12),rgba(255,255,255,.03)),rgba(0,0,0,.1)}'+
+    '#tabbar.onDark a{color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.6),0 0 10px rgba(0,0,0,.35)}#tabbar.onDark a svg{filter:drop-shadow(0 1px 2px rgba(0,0,0,.55))}#tabbar.onDark a.on{color:#FFD27A}'+
+    '#tabbar.onDark .drop{background:linear-gradient(180deg,rgba(255,255,255,.2),rgba(255,255,255,.06));box-shadow:inset 0 1px 0 rgba(255,255,255,.45),inset 0 0 0 .5px rgba(255,255,255,.22)}'+
     'body.hasTabs{padding-bottom:calc(92px + env(safe-area-inset-bottom,0px))!important}'+
     'html.fsOn body>#tabbar#tabbar,html.arOn body>#tabbar#tabbar,html.kbOn body>#tabbar#tabbar{display:none!important}'+
    '}'+
    '@media (max-width:760px) and (prefers-color-scheme:dark){'+
-    'html body>#tabbar#tabbar{background:linear-gradient(180deg,rgba(62,66,74,.78),rgba(22,24,28,.74));'+
-     'box-shadow:inset 0 1px 0 rgba(255,255,255,.16),inset 0 0 0 1px rgba(255,255,255,.08),0 0 0 1px rgba(0,0,0,.4),0 12px 32px rgba(0,0,0,.5)}'+
-    '#tabbar a{color:#c3c8ce}#tabbar a.on{color:#FFD27A}'+
-    '#tabbar .drop{background:rgba(255,255,255,.13);box-shadow:inset 0 1px 0 rgba(255,255,255,.18)}'+
-    '#tabbar .dot{box-shadow:0 0 0 2px rgba(30,32,36,.9)}'+
+    'html body>#tabbar#tabbar{background:linear-gradient(180deg,rgba(255,255,255,.10),rgba(255,255,255,.03)),rgba(0,0,0,.12);'+
+     'box-shadow:inset 0 1px 0 rgba(255,255,255,.45),inset 0 -1px 0 rgba(255,255,255,.1),inset 0 0 0 .5px rgba(255,255,255,.18),'+
+      'inset 0 12px 16px -14px rgba(255,255,255,.35),inset 0 -10px 16px -14px rgba(0,0,0,.5),0 10px 28px rgba(0,0,0,.45)}'+
+    '#tabbar a{color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.6),0 0 10px rgba(0,0,0,.35)}#tabbar a svg{filter:drop-shadow(0 1px 2px rgba(0,0,0,.55))}'+
+    '#tabbar a.on{color:#FFD27A}'+
+    '#tabbar .drop{background:linear-gradient(180deg,rgba(255,255,255,.18),rgba(255,255,255,.06));box-shadow:inset 0 1px 0 rgba(255,255,255,.4),inset 0 0 0 .5px rgba(255,255,255,.2)}'+
+    '#tabbar .dot{box-shadow:0 0 0 1.5px rgba(0,0,0,.5)}'+
    '}'+
    '@media (prefers-reduced-motion:reduce){#tabbar,#tabbar *{transition:none!important}}'+
    /* 3D views: a message until the picture is drawn */
@@ -60,6 +80,23 @@
   };
   var TABS=[['index','Home','home'],['battery','Technician','battery'],['engines','Engineer','engines'],['generator','Generator','generator'],['badges','Badges','badges']];
   function svg(p){ return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+p+'</svg>'; }
+  function refract(){
+    var ua=navigator.userAgent||'', webkit=/iPhone|iPad|iPod/.test(ua)||(/Safari\//.test(ua)&&!/Chrome\/|Chromium\//.test(ua));
+    if(webkit||!/Chrome\/\d+|Chromium\/\d+/.test(ua)||(navigator.deviceMemory&&navigator.deviceMemory<3)) return;
+    if(window.matchMedia&&matchMedia('(prefers-reduced-transparency: reduce)').matches) return;
+    try{ // a displacement map for a pill: neutral in the middle, pulling inwards near the edge
+      var W=256,H=64,r=H/2,band=13,c=document.createElement('canvas'); c.width=W; c.height=H; var x=c.getContext('2d'), im=x.createImageData(W,H), d=im.data;
+      for(var j=0;j<H;j++) for(var i=0;i<W;i++){ var px=i+.5, py=j+.5, cx=Math.min(Math.max(px,r),W-r), vx=px-cx, vy=py-r, l=Math.sqrt(vx*vx+vy*vy)||1, e=r-l, R=.5, G=.5;
+        if(e>0&&e<band){ var k=Math.pow(1-e/band,2); R=.5-(vx/l)*k*.5*(H/W); G=.5-(vy/l)*k*.5; }
+        var o=(j*W+i)*4; d[o]=Math.round(R*255); d[o+1]=Math.round(G*255); d[o+2]=128; d[o+3]=255; }
+      x.putImageData(im,0,0);
+      var ns='http://www.w3.org/2000/svg', sv=document.createElementNS(ns,'svg'); sv.setAttribute('width','0'); sv.setAttribute('height','0'); sv.setAttribute('aria-hidden','true'); sv.style.cssText='position:absolute;width:0;height:0';
+      sv.innerHTML='<filter id="mwPill" x="0" y="0" width="1" height="1" primitiveUnits="objectBoundingBox" color-interpolation-filters="sRGB">'+
+        '<feImage href="'+c.toDataURL()+'" x="0" y="0" width="1" height="1" preserveAspectRatio="none" result="m"/>'+
+        '<feDisplacementMap in="SourceGraphic" in2="m" scale="0.14" xChannelSelector="R" yChannelSelector="G"/></filter>';
+      document.body.appendChild(sv); document.documentElement.classList.add('mwRefract');
+    }catch(e){}
+  }
   function build(){
     if(document.getElementById('tabbar')) return;
     var nav=document.createElement('nav'); nav.id='tabbar'; nav.setAttribute('aria-label','Labs');
@@ -74,12 +111,20 @@
       row.appendChild(a); });
     // the glass drop sits under the open tab; sizes in % so it follows the pill when it slims down
     function place(){ if(!cur){ drop.style.opacity='0'; return; } var i=[].indexOf.call(row.querySelectorAll('a'),cur); drop.style.opacity='1'; drop.style.width='calc((100% - 8px) / 5)'; drop.style.transform='translateX(calc('+i+' * (100% + 2px)))'; }
-    nav.appendChild(row); document.body.appendChild(nav); document.body.classList.add('hasTabs');
+    nav.appendChild(row); document.body.appendChild(nav); document.body.classList.add('hasTabs'); refract();
     drop.style.transition='none'; place(); requestAnimationFrame(function(){ drop.style.transition=''; });
+    // like iOS, the labels turn white when the pill floats over something dark (light mode only)
+    var dark=window.matchMedia?matchMedia('(prefers-color-scheme: dark)'):null;
+    function lum(c){ var m=/rgba?\(([\d.]+),\s*([\d.]+),\s*([\d.]+)(?:,\s*([\d.]+))?/.exec(c||''); if(!m||(m[4]!=null&&+m[4]<.5)) return null; return (.2126*m[1]+.7152*m[2]+.0722*m[3])/255; }
+    function under(x,y){ var l=document.elementsFromPoint?document.elementsFromPoint(x,y):[]; for(var i=0;i<l.length;i++){ var e=l[i]; if(nav.contains(e)) continue;
+      for(var n=e;n&&n.nodeType===1;n=n.parentElement){ if(n.classList.contains('dark')) return 0.1; if(n.tagName==='CANVAS') return 0.9; var cs=getComputedStyle(n), v=lum(cs.backgroundColor); if(v!=null) return v; } } return 1; }
+    function tone(){ if(dark&&dark.matches){ nav.classList.remove('onDark'); return; } var r=nav.getBoundingClientRect(), n=0;
+      [.2,.5,.8].forEach(function(f){ [.22,.5,.78].forEach(function(g){ if(under(r.left+r.width*f,r.top+r.height*g)<.42) n++; }); }); nav.classList.toggle('onDark',n>=4); }
     // slimmer while scrolling down, full size again when scrolling up or near the top
     var last=window.scrollY||0, tick=false;
     window.addEventListener('scroll',function(){ if(tick) return; tick=true; requestAnimationFrame(function(){ tick=false; var y=window.scrollY||0;
-      if(y>last+6&&y>120) nav.classList.add('mini'); else if(y<last-6||y<60) nav.classList.remove('mini'); last=y; }); },{passive:true});
+      if(y>last+6&&y>120) nav.classList.add('mini'); else if(y<last-6||y<60) nav.classList.remove('mini'); last=y; tone(); }); },{passive:true});
+    setTimeout(tone,300); setTimeout(tone,1500); window.addEventListener('resize',tone);
     // the on-screen keyboard would push the bar over the form
     document.addEventListener('focusin',function(e){ if(/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)&&!/^(button|checkbox|radio|range|submit)$/.test(e.target.type||'')) document.documentElement.classList.add('kbOn'); });
     document.addEventListener('focusout',function(){ setTimeout(function(){ var a=document.activeElement; if(!a||!/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) document.documentElement.classList.remove('kbOn'); },50); });
