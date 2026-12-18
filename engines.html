@@ -2021,7 +2021,7 @@ return {models:{
 #arBox .arChips button[aria-pressed="true"]{background:#0e2a47;color:#fff;border-color:#0e2a47}
 #arBox .arStage{position:relative;flex:1 1 auto;min-height:0}
 #arBox model-viewer{position:absolute;inset:0;width:100%;height:100%;border-radius:16px;background:var(--mvbg);--poster-color:transparent;font-family:Inter,system-ui,sans-serif}
-#arBox .arGo{position:absolute;left:50%;bottom:14px;transform:translateX(-50%);height:46px;padding:0 18px;border-radius:999px;border:0;background:#f5a524;color:#10202e;font:800 15px system-ui,sans-serif;display:flex;align-items:center;gap:8px;box-shadow:0 4px 14px rgba(0,0,0,.25);cursor:pointer;white-space:nowrap}
+#arBox .arGo{position:absolute;left:50%;bottom:12px;transform:translateX(-50%);height:42px;padding:0 16px;border-radius:999px;border:0;background:#f5a524;color:#10202e;font:800 14px system-ui,sans-serif;display:flex;align-items:center;gap:8px;box-shadow:0 4px 14px rgba(0,0,0,.25);cursor:pointer;white-space:nowrap}
 #arBox .arGo svg{width:22px;height:22px}
 #arBox .arNote{font-size:13px;line-height:1.45;color:var(--mute,#5b6b74);padding-top:8px;margin:0}
 /* overlay controls live inside model-viewer so they stay on screen in Android AR */
@@ -2041,11 +2041,13 @@ return {models:{
 #arBox .arStep .seg{display:flex;gap:3px;margin-top:5px}
 #arBox .arStep .seg u{flex:1;height:3px;border-radius:2px;background:rgba(255,255,255,.22);text-decoration:none}
 #arBox .arStep .seg u.on{background:var(--c,#f5a524)}
-#arBox .arCtl{left:8px;right:8px;bottom:70px;display:flex;justify-content:center;gap:5px;flex-wrap:nowrap}
+#arBox .arCtl{left:8px;right:8px;bottom:64px;display:flex;justify-content:center;gap:5px;flex-wrap:nowrap}
 #arBox .arCtl .nx{font-style:normal}
 #arBox model-viewer[ar-status="session-started"] .arCtl{bottom:max(18px,env(safe-area-inset-bottom,0px))}
-#arBox .arPart{left:10px;right:10px;bottom:114px;margin:0 auto;max-width:420px;background:rgba(14,26,36,.92);border-radius:14px;padding:10px 40px 11px 13px;line-height:1.4;box-shadow:0 4px 16px rgba(0,0,0,.3)}
-#arBox model-viewer[ar-status="session-started"] .arPart{bottom:62px}
+#arBox .arPart{left:10px;right:10px;top:50px;margin:0 auto;max-width:420px;z-index:6;background:rgba(14,26,36,.92);border-radius:14px;padding:10px 40px 11px 13px;line-height:1.4;box-shadow:0 4px 16px rgba(0,0,0,.3)}
+#arBox .arStep.off{display:none}
+#arBox .arStep.run span{display:none}#arBox .arStep.run{padding-bottom:6px}
+#arBox model-viewer.focus .hs:not(.open){visibility:hidden}
 #arBox .arPart b{display:block;font-size:14.5px;color:#ffd27a}
 #arBox .arPart span{display:block;font-weight:500;font-size:13px;margin-top:2px}
 #arBox .arPart button{position:absolute;right:6px;top:6px;width:32px;height:32px;border-radius:50%;border:0;background:rgba(255,255,255,.12);color:#fff;font:700 16px system-ui;cursor:pointer}
@@ -2053,10 +2055,10 @@ return {models:{
 #arBox .arBar{position:absolute;left:16px;right:16px;top:0;height:3px;border-radius:2px;overflow:hidden;z-index:5;pointer-events:none}
 #arBox .arBar i{display:block;height:100%;width:0;background:#f5a524;transition:width .2s}
 #arBox [hidden]{display:none!important}
-#arBox .hs{background:none;border:0;padding:0;margin:0;display:flex;align-items:center;gap:4px;cursor:pointer;transform:translate(-9px,-9px);--min-hotspot-opacity:.25}
-#arBox .hs .dot{width:18px;height:18px;border-radius:50%;background:#f5a524;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.45);flex:none}
+#arBox .hs{background:none;border:0;padding:0;margin:0;display:flex;align-items:center;gap:4px;cursor:pointer;transform:translate(-7.5px,-7.5px);--min-hotspot-opacity:.25}
+#arBox .hs .dot{width:15px;height:15px;border-radius:50%;background:#f5a524;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.45);flex:none}
 #arBox .hs .nm{display:none;background:rgba(14,42,71,.94);color:#fff;font:600 12.5px system-ui,sans-serif;padding:4px 8px;border-radius:8px;white-space:nowrap}
-#arBox .hs.open .nm{display:block}#arBox .hs.open{z-index:3}#arBox .hs.open .dot{background:#fff;border-color:#f5a524}
+#arBox .hs.open .nm{display:none}#arBox .hs.open{z-index:3}#arBox .hs.open .dot{background:#fff;border-color:#f5a524}
 #arBox .hs:not([data-visible]){opacity:.3}
 #arBox .arLoad{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font:600 14px system-ui,sans-serif;color:var(--mute,#33434c);pointer-events:none;text-align:center;padding:0 24px}
 html.arOn,html.arOn body{overflow:hidden}
@@ -2140,15 +2142,15 @@ function showStep(i){ var m=CM(); if(i===stepIdx) return; stepIdx=i; var s=m.ste
   var seg=ui.step.querySelector('.seg'); seg.innerHTML=''; m.steps.forEach(function(x,j){ var u=el('u',j===i?'on':''); u.style.setProperty('--c',x.color||'#f5a524'); seg.appendChild(u); });
   speakStep(); }
 function loop(){ cancelAnimationFrame(raf); var m=CM(); if(!box||box.hidden||!mv||!m||!m.steps) return;
-  var tick=function(){ if(box.hidden||CM()!==m) return; var d=mv.duration; if(d>0){ var i=Math.floor(((mv.currentTime%d)+d)%d/d*m.steps.length)%m.steps.length; showStep(i); } raf=requestAnimationFrame(tick); };
+  var tick=function(){ if(box.hidden||CM()!==m) return; ui.step.classList.toggle('run',!mv.paused); var d=mv.duration; if(d>0){ var i=Math.floor(((mv.currentTime%d)+d)%d/d*m.steps.length)%m.steps.length; showStep(i); } raf=requestAnimationFrame(tick); };
   raf=requestAnimationFrame(tick); }
 function groupsFor(m){ return m.groups?m.groups.concat([['all','All'],['off','Off']]):[['all','Labels on'],['off','Labels off']]; }
 function drawGroups(m){ ui.grp.innerHTML=''; if(!labelsData.length){ ui.grp.hidden=true; return; } ui.grp.hidden=false;
   groupsFor(m).forEach(function(g){ if(g[0]!=='all'&&g[0]!=='off'&&!labelsData.some(function(L){ return (L.g||[]).indexOf(g[0])>=0; })) return;
     var b=pill('',g[1],null,function(){ grp=g[0]; drawGroups(m); filter(); }); b.setAttribute('aria-pressed',String(grp===g[0])); ui.grp.appendChild(b); }); }
 function filter(){ Array.prototype.forEach.call(mv.querySelectorAll('.hs'),function(h){ var L=labelsData[+h.dataset.i]; var on=grp==='all'||(grp!=='off'&&(L.g||[]).indexOf(grp)>=0); h.hidden=!on; if(!on&&h===openHs) closePart(); }); }
-function closePart(){ if(openHs) openHs.classList.remove('open'); openHs=null; ui.part.hidden=true; if(mv&&mv.getAttribute('ar-status')!=='session-started') mv.cameraTarget='auto auto auto'; }
-function openPart(h){ var L=labelsData[+h.dataset.i]; if(openHs===h){ closePart(); return; } if(openHs) openHs.classList.remove('open'); openHs=h; h.classList.add('open');
+function closePart(){ if(openHs) openHs.classList.remove('open'); openHs=null; ui.part.hidden=true; if(mv) mv.classList.remove('focus'); if(ui.step) ui.step.classList.remove('off'); if(mv&&mv.getAttribute('ar-status')!=='session-started') mv.cameraTarget='auto auto auto'; }
+function openPart(h){ var L=labelsData[+h.dataset.i]; if(openHs===h){ closePart(); return; } if(openHs) openHs.classList.remove('open'); openHs=h; h.classList.add('open'); mv.classList.add('focus'); ui.step.classList.add('off');
   ui.part.querySelector('b').textContent=L.t; ui.part.querySelector('span').textContent=L.d||''; ui.part.hidden=false;
   if(mv.getAttribute('ar-status')!=='session-started'){ var q=mv.queryHotspot&&mv.queryHotspot(h.slot); if(q&&q.position) mv.cameraTarget=q.position.toString(); }
   if(voice) speak(L.t+'. '+(L.d||'')); }
