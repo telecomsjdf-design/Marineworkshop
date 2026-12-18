@@ -27,6 +27,10 @@ The leaderboard is open: anyone can post a score, so treat it as friendly compet
 
 Opening `battery.html` or `engines.html` with no `#` in the address shows a menu page (Learn, Practise, Test) first. Pick an activity to start it. Inside an activity the top bar has just one **Back** button (to the menu) and the activity name; the menu's own **Home** button goes to the home screen. Direct links such as `engines.html#diesel`, `engines.html#service` or `battery.html#faults` skip the menu and open that activity.
 
+## Moving around (phones)
+
+`nav.js` (on every lab page) adds a bottom bar on phones: Home · Technician · Engineer · Generator · Badges, with the current lab highlighted and a dot on Badges when today's questions are waiting. It hides in full screen, in the AR viewer and while typing. Inside a lab, the top-left button names the lab menu it goes back to ("← Technician", "← Engineer", "← Generator"). 3D views show "Loading 3D model…" until the picture appears, and say so if it fails to load. Chips are at least 40 px tall on touch screens.
+
 ## Results straight to the instructor
 
 At the end of every test the result box has **Send to instructor**. Students type their full name (and a class, if you give them one) once; after that every finished test is sent by itself. With no signal the result is kept on the phone and goes out on its own when the phone is back online. **Copy result** and **Share…** still work as before.

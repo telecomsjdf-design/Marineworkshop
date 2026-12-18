@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Ship’s Generator</title>
+<title>Generator · Ship’s generator</title>
 <meta name="theme-color" content="#0e2a47"><link rel="apple-touch-icon" href="icon-180.png">
 <meta name="description" content="The 86 ekW generator set of the Damen Stan Patrol 4207 in 3D: run it, find faults and read its schematics.">
 <meta property="og:type" content="website"><meta property="og:site_name" content="Marine Workshop virtual lab"><meta property="og:title" content="Ship’s generator - Marine Workshop"><meta property="og:description" content="The Stan Patrol 4207 generator set in 3D, with schematics to read."><meta property="og:image" content="https://telecomsjdf-design.github.io/Marineworkshop/og-generator.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
@@ -238,12 +238,12 @@ ol.proc li.done{color:var(--good)}ol.proc li.done::after{content:' ✓';font-wei
 .pcheck ol.proc{font-size:13.5px;gap:3px}
 
 </style>
-<script src="board-config.js"></script><script src="visits.js" defer></script>
+<script src="board-config.js"></script><script src="visits.js" defer></script><script src="nav.js"></script>
 </head>
 <body>
 <script>window.__hubStart=!location.hash||location.hash==='#menu';if(window.__hubStart)document.body.classList.add('hubOn');</script>
 <header>
-  <h1>Ship’s Generator</h1>
+  <h1>Ship’s generator</h1>
   <div class="links"><a class="navlink" href="index.html">← Home</a></div>
 </header>
 <nav class="seg" aria-label="Mode">
@@ -1926,7 +1926,7 @@ body.hubOn>*:not(header):not(#hub):not(script):not(style):not(link){display:none
 </style>
 <script>
 (function(){
-  var CFG={"title": "Ship’s Generator", "sub": "The 86 ekW generator set of the Damen Stan Patrol 4207. Explore it in 3D, run it, find faults and read its schematics.", "click": true, "groups": [{"label": "x", "items": [{"name": "Explore", "sub": "3D · Every part and system", "btn": "mLearn", "hash": "learn", "tone": "t3", "art": "g_learn"}, {"name": "Start it up", "sub": "Run it · Find the fault", "btn": "mRun", "hash": "run", "tone": "t4", "art": "g_run"}, {"name": "Ship’s power", "sub": "400 V switchboard · Two gensets and shore", "btn": "mPower", "hash": "power", "tone": "t1", "art": "g_power"}, {"name": "Schematics", "sub": "Read the wiring and pipe diagrams", "btn": "mSchem", "hash": "schem", "tone": "t2", "art": "g_schem"}, {"name": "Parts and photos", "sub": "See every part", "btn": "mParts", "hash": "parts", "tone": "t6", "art": "g_parts"}, {"name": "Quiz", "sub": "Test · Scored for your instructor", "btn": "mQuiz", "hash": "quiz", "tone": "t5", "art": "g_quiz"}]}]};
+  var CFG={"title": "Ship’s generator", "sub": "The 86 ekW generator set of the Damen Stan Patrol 4207. Explore it in 3D, run it, find faults and read its schematics.", "click": true, "groups": [{"label": "x", "items": [{"name": "Explore", "sub": "3D · Every part and system", "btn": "mLearn", "hash": "learn", "tone": "t3", "art": "g_learn"}, {"name": "Start it up", "sub": "Run it · Find the fault", "btn": "mRun", "hash": "run", "tone": "t4", "art": "g_run"}, {"name": "Ship’s power", "sub": "400 V switchboard · Two gensets and shore", "btn": "mPower", "hash": "power", "tone": "t1", "art": "g_power"}, {"name": "Schematics", "sub": "Read the wiring and pipe diagrams", "btn": "mSchem", "hash": "schem", "tone": "t2", "art": "g_schem"}, {"name": "Parts and photos", "sub": "See every part", "btn": "mParts", "hash": "parts", "tone": "t6", "art": "g_parts"}, {"name": "Quiz", "sub": "Test · Scored for your instructor", "btn": "mQuiz", "hash": "quiz", "tone": "t5", "art": "g_quiz"}]}]};
   var ICON={
    book:'<path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 0 6.5 23H20"/><path d="M9 8h7M9 12h5"/>',
    cable:'<path d="M5 19V9a3 3 0 0 1 3-3h8a3 3 0 0 1 3 3v10"/><circle cx="5" cy="20" r="1.6"/><circle cx="19" cy="20" r="1.6"/><path d="M12 6V3"/>',
@@ -1944,7 +1944,8 @@ body.hubOn>*:not(header):not(#hub):not(script):not(style):not(link){display:none
   function svg(n,cls){ return '<svg class="'+(cls||'')+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+n+'</svg>'; }
   var body=document.body, head=document.querySelector('header');
   var hub=document.createElement('section'); hub.id='hub'; hub.hidden=true;
-  hub.innerHTML='<div class="eyebrow">Marine Workshop virtual lab</div><h2></h2><p class="sub"></p>';
+  var ROLE={battery:'Technician',engines:'Engineer',generator:'Generator'}[(location.pathname.split('/').pop()||'').replace('.html','')]||'';
+  hub.innerHTML='<div class="eyebrow"></div><h2></h2><p class="sub"></p>'; hub.querySelector('.eyebrow').textContent=ROLE||'Marine Workshop virtual lab';
   hub.querySelector('h2').textContent=CFG.title; hub.querySelector('.sub').textContent=CFG.sub;
   var ART={"g_learn": "<svg class=\"art\" width=\"140\" height=\"100\" viewBox=\"0 0 140 100\" aria-hidden=\"true\"><rect x=\"6\" y=\"78\" width=\"128\" height=\"10\" rx=\"2\" fill=\"#1d2023\"/><rect x=\"10\" y=\"30\" width=\"62\" height=\"48\" rx=\"8\" fill=\"#e9ac0c\"/><rect x=\"16\" y=\"18\" width=\"50\" height=\"14\" rx=\"5\" fill=\"#e9ac0c\"/><circle cx=\"20\" cy=\"56\" r=\"10\" fill=\"#33383c\"/><rect x=\"72\" y=\"36\" width=\"58\" height=\"40\" rx=\"18\" fill=\"#24282b\"/><rect x=\"88\" y=\"24\" width=\"26\" height=\"14\" rx=\"3\" fill=\"#24282b\"/></svg>", "g_run": "<svg class=\"art\" width=\"110\" height=\"100\" viewBox=\"0 0 110 100\" aria-hidden=\"true\"><rect x=\"10\" y=\"10\" width=\"90\" height=\"80\" rx=\"10\" fill=\"#2b3136\"/><rect x=\"20\" y=\"20\" width=\"70\" height=\"30\" rx=\"4\" fill=\"#0d4a2a\"/><text x=\"55\" y=\"41\" fill=\"#7dfcb4\" font-family=\"Arial\" font-weight=\"700\" font-size=\"15\" text-anchor=\"middle\">400 V</text><circle cx=\"32\" cy=\"70\" r=\"9\" fill=\"#2fbf71\"/><circle cx=\"56\" cy=\"70\" r=\"9\" fill=\"#c4291c\"/><circle cx=\"82\" cy=\"70\" r=\"11\" fill=\"#ffd400\"/><circle cx=\"82\" cy=\"70\" r=\"8\" fill=\"#d8261b\"/></svg>", "g_power": "<svg class=\"art\" width=\"130\" height=\"100\" viewBox=\"0 0 130 100\" aria-hidden=\"true\"><rect x=\"8\" y=\"8\" width=\"114\" height=\"84\" rx=\"6\" fill=\"#c9ced2\"/><path d=\"M28 18v22M65 18v22M102 18v22\" stroke=\"#2b3136\" stroke-width=\"5\" stroke-linecap=\"round\"/><path d=\"M16 50H114\" stroke=\"#e9ac0c\" stroke-width=\"7\" stroke-linecap=\"round\"/><path d=\"M40 50v26M90 50v26\" stroke=\"#2b3136\" stroke-width=\"5\" stroke-linecap=\"round\"/><circle cx=\"28\" cy=\"18\" r=\"7\" fill=\"#e9ac0c\"/><circle cx=\"65\" cy=\"18\" r=\"7\" fill=\"#e9ac0c\"/></svg>", "g_schem": "<svg class=\"art\" width=\"130\" height=\"100\" viewBox=\"0 0 130 100\" fill=\"none\" stroke=\"#8e2a1f\" stroke-width=\"3\" stroke-linecap=\"round\" aria-hidden=\"true\"><path d=\"M12 10v80M118 10v80M12 30h30M58 30h60M12 60h40M74 60h44\"/><path d=\"M42 30l14-10M52 60h22\"/><rect x=\"52\" y=\"52\" width=\"22\" height=\"16\" rx=\"2\"/><circle cx=\"96\" cy=\"30\" r=\"9\"/></svg>", "g_parts": "<svg class=\"art\" width=\"120\" height=\"100\" viewBox=\"0 0 120 100\" aria-hidden=\"true\"><rect x=\"8\" y=\"10\" width=\"48\" height=\"36\" rx=\"6\" fill=\"#b4c4d0\"/><rect x=\"64\" y=\"10\" width=\"48\" height=\"36\" rx=\"6\" fill=\"#b4c4d0\"/><rect x=\"8\" y=\"54\" width=\"48\" height=\"36\" rx=\"6\" fill=\"#b4c4d0\"/><rect x=\"64\" y=\"54\" width=\"48\" height=\"36\" rx=\"6\" fill=\"#e9ac0c\"/></svg>", "g_quiz": "<svg class=\"art\" width=\"100\" height=\"100\" viewBox=\"0 0 100 100\" fill=\"none\" stroke=\"#4d2d8f\" stroke-width=\"6\" stroke-linecap=\"round\" aria-hidden=\"true\"><path d=\"M30 18h40v24a20 20 0 0 1-40 0z\"/><path d=\"M50 62v14M34 86h32\"/></svg>"}, w=document.createElement('div'); w.className='cards';
   CFG.groups.forEach(function(g){ g.items.forEach(function(it){
@@ -1958,7 +1959,8 @@ body.hubOn>*:not(header):not(#hub):not(script):not(style):not(link){display:none
   var home=document.createElement('a'); home.id='homeBtn'; home.href='index.html';
   var title=document.createElement('h1'); title.id='topTitle';
   var arrow=svg('<path d="M19 12H5M11 6l-6 6 6 6"/>');
-  back.innerHTML=arrow+'<span>Back</span>'; home.innerHTML=arrow+'<span>Home</span>';
+  back.innerHTML=arrow+'<span></span>'; back.querySelector('span').textContent=ROLE||'Back'; if(ROLE) back.setAttribute('aria-label','Back to the '+ROLE+' menu');
+  home.innerHTML=arrow+'<span>Home</span>';
   bar.append(back,home,title); head.append(bar);
   function items(){ var a=[]; CFG.groups.forEach(function(g){ g.items.forEach(function(x){ a.push(x); }); }); return a; }
   function current(h){ var l=items(), k=null; l.forEach(function(x){ if(x.hash===h) k=x; }); if(!k) l.forEach(function(x){ var b=document.getElementById(x.btn); if(!k&&b&&b.getAttribute('aria-pressed')==='true') k=x; }); return k||l[0]; }

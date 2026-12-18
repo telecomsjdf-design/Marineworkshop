@@ -55,7 +55,7 @@ a.t1 .sub{color:var(--t1f)}a.t2 .sub{color:var(--t2f)}a.t3 .sub{color:var(--t3f)
 .go{flex:0 0 auto;width:44px;height:44px;border-radius:22px;background:var(--go);display:flex;align-items:center;justify-content:center;color:var(--fg)}
 a.dark .go{background:rgba(255,255,255,.16);color:#fff}
 
-.more{margin-top:18px}.links3{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.more{margin-top:18px}.links3{display:grid;grid-template-columns:1fr;gap:12px}
 a.mini{display:flex;flex-direction:column;gap:4px;padding:18px 20px;border-radius:20px;background:var(--card);border:1px solid var(--line);color:inherit;text-decoration:none}
 a.mini b{font-size:17px}a.mini span{color:var(--mute);font-size:14.5px}a.mini:hover{box-shadow:0 8px 24px rgba(0,0,0,.1)}
 .offl{margin-top:12px;display:flex;flex-wrap:wrap;align-items:center;gap:12px 16px;padding:18px 20px;border-radius:20px;background:var(--card);border:1px solid var(--line)}.offl[hidden]{display:none}
@@ -63,7 +63,7 @@ a.mini b{font-size:17px}a.mini span{color:var(--mute);font-size:14.5px}a.mini:ho
 .offl .ofb{display:flex;gap:8px;flex-wrap:wrap}.offl button{font:700 15px Inter,system-ui,sans-serif;border-radius:999px;padding:10px 18px;border:1px solid var(--gold);background:var(--gold);color:#10202e;cursor:pointer}
 .offl button.ghost{background:transparent;color:var(--fg);border-color:var(--line)}.offl button:disabled{opacity:.55;cursor:default}
 .ofbar{flex:1 1 100%;height:8px;border-radius:99px;background:var(--line);overflow:hidden;order:2}.ofbar[hidden]{display:none}.ofbar i{display:block;height:100%;width:0;background:var(--gold);transition:width .3s}
-.progbar{margin:0 0 12px;padding:0;border-radius:16px;background:var(--card);border:1px solid var(--line);font-size:15px}.strk{display:flex;align-items:center;gap:12px;padding:12px 16px;color:inherit;text-decoration:none;flex-wrap:wrap}.strk .fl{font-size:30px;line-height:1}.strk .fl.off{filter:grayscale(1);opacity:.5}.strk .sp{flex:1}.strk .mute{color:var(--mute)}
+.progbar{margin:0 0 12px;padding:0;border-radius:16px;background:var(--card);border:1px solid var(--line);font-size:15px}.strk{display:flex;align-items:center;gap:12px;padding:12px 16px;color:inherit;text-decoration:none;flex-wrap:wrap}.strk .fl{font-size:30px;line-height:1}.strk .fl.off{filter:grayscale(1);opacity:.5}.strk .sx{flex:1 1 180px;display:flex;flex-direction:column;gap:2px;min-width:0}.strk .sx b{font-size:17px}.strk .mute{color:var(--mute)}.strk .sm{font-size:13.5px}.strk .cta{flex:none;font:700 14px Inter,system-ui,sans-serif;padding:9px 14px;border-radius:999px;background:var(--gold);color:#10202e;white-space:nowrap}.strk .cta.done{background:transparent;border:1px solid var(--line);color:var(--fg)}
 .tilebadge{position:relative;z-index:1;align-self:flex-start;font:700 13px Inter,system-ui,sans-serif;padding:6px 11px;border-radius:999px;background:rgba(255,255,255,.14);color:#d6f5e1;margin-top:8px}
 @media(max-width:760px){.links3{grid-template-columns:1fr}}
 header .help{margin-left:auto;font:600 14px Inter,system-ui,sans-serif;color:var(--fg);background:var(--card);border:1px solid var(--line);border-radius:999px;padding:8px 14px;cursor:pointer}
@@ -95,7 +95,7 @@ a.dark.b3{background:radial-gradient(ellipse at 76% 38%,#3d3210 0%,var(--dk) 66%
 @media (min-width:901px){.grid>a.tile.b3{grid-column:span 12;min-height:260px}a.b3 .art{width:min(46%,440px)!important}}
 @media (max-width:560px){a.b3 .art{top:54px!important;width:min(52%,220px)!important}a.b3 .sub{max-width:62%}}
 </style>
-<link rel="manifest" href="manifest.webmanifest"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Marine Lab"><script src="progress.js"></script><script src="board-config.js"></script><script src="visits.js" defer></script>
+<link rel="manifest" href="manifest.webmanifest"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Marine Lab"><script src="progress.js"></script><script src="board-config.js"></script><script src="visits.js" defer></script><script src="nav.js"></script>
 </head>
 <body>
 <div class="wrap">
@@ -153,14 +153,13 @@ a.dark.b3{background:radial-gradient(ellipse at 76% 38%,#3d3210 0%,var(--dk) 66%
 <path d="M300 40 l-12 22 h12 l-8 20 22-28 h-12 l8-14z" fill="#ffd400"/>
 </svg>
 <div class="txt"><div class="name d">Generator</div></div>
-<div class="row"><span class="sub">The ship’s 86 ekW genset. Run it, parallel it on the 400 V switchboard, read the schematics.</span><span class="go" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 9h10M10 5l4 4-4 4"/></svg></span></div>
+<div class="row"><span class="sub">Run the 86 ekW genset, use the switchboard, read schematics.</span><span class="go" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 9h10M10 5l4 4-4 4"/></svg></span></div>
 </a>
 
 </div>
 <section class="more" aria-label="More">
 <div id="prog" class="progbar" hidden></div>
 <div class="links3">
-<a class="mini" href="badges.html"><b>Badges and daily streak</b><span>3 quick questions a day. Earn badges as you go.</span></a>
 <a class="mini" href="glossary.html"><b>Parts glossary</b><span>Every part explained. Search or print it.</span></a>
 </div>
 <div class="offl" id="offl" hidden>
@@ -246,8 +245,10 @@ if(location.hash==='#tour')open(null);
   var V=S.visits, cnt=function(page,list){ return list.filter(function(h){ return V[page+':'+h]; }).length; };
   var bat=cnt('battery',['learn','practice','faults','test']), eng=cnt('engines',['four','two','diesel','outboard','service','fault','quiz']), gen=cnt('generator',['learn','run','schem','parts','quiz']);
   [['battery.html',bat,4],['engines.html',eng,7],['generator.html',gen,5]].forEach(function(x){ if(!x[1]) return; var a=document.querySelector('a.tile[href="'+x[0]+'"] .txt'); if(!a) return; var b=document.createElement('div'); b.className='tilebadge'; b.textContent=x[1]+' of '+x[2]+' sections opened'; a.appendChild(b); });
-  var st=MW.streak(), got=MW.badges().filter(function(b){ return b.earned; }).length, p=document.getElementById('prog'); p.hidden=false;
-  p.innerHTML='<a class="strk" href="badges.html"><span class="fl'+(st.count?'':' off')+'">🔥</span><span><b>'+st.count+'-day streak</b><br><span class="mute">'+(st.doneToday?'✓ Today\'s questions done':'Today\'s 3 questions are ready')+'</span></span><span class="sp"></span><span class="mute">'+got+' badge'+(got===1?'':'s')+(taken?' · '+passed+'/'+keys.length+' tests passed':'')+'</span></a>';
+  var st=MW.streak(), all=MW.badges(), got=all.filter(function(b){ return b.earned; }).length, p=document.getElementById('prog'); p.hidden=false;
+  var head=st.count?st.count+'-day streak':'Daily questions', line=st.doneToday?'✓ Today’s questions are done. Come back tomorrow.':(st.count?'Answer today’s 3 questions to keep it going.':'3 quick questions a day build a streak and earn badges.');
+  var extra=[]; if(got) extra.push(got+' of '+all.length+' badges'); if(taken) extra.push(passed+' of '+keys.length+' tests passed');
+  p.innerHTML='<a class="strk" href="badges.html"><span class="fl'+(st.count?'':' off')+'" aria-hidden="true">🔥</span><span class="sx"><b>'+head+'</b><span class="mute">'+line+'</span>'+(extra.length?'<span class="mute sm">'+extra.join(' · ')+'</span>':'')+'</span><span class="cta'+(st.doneToday?' done':'')+'">'+(st.doneToday?'Badges':(st.count?'Today’s questions':'Start'))+' <span aria-hidden="true">→</span></span></a>';
 })();
 </script>
 </body>
