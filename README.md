@@ -27,6 +27,10 @@ The leaderboard is open: anyone can post a score, so treat it as friendly compet
 
 Opening `battery.html` or `engines.html` with no `#` in the address shows a menu page (Learn, Practise, Test) first. Pick an activity to start it. Inside an activity the top bar has just one **Back** button (to the menu) and the activity name; the menu's own **Home** button goes to the home screen. Direct links such as `engines.html#diesel`, `engines.html#service` or `battery.html#faults` skip the menu and open that activity.
 
+## Visits and who is online
+
+The home page shows **online now** and **visitors today**; the instructor page has a **Site visits** card with those, pages opened today, the last 7 days as bars, and which pages people are on right now. `visits.js` (on every page) checks in through the same Supabase project as the leaderboard: once when a page opens and every minute while it is on screen. Each phone or computer is a random id made by the page (no names, no IP addresses); a visitor counts once a day, by Jamaica time, and is "online" if they checked in within the last 2½ minutes. It needs the **Visits** part at the end of `supabase.sql` (run the whole file again in the SQL Editor; it is safe to re-run). Until then the counters stay hidden. The page can only call the `mw_ping` function; it cannot read or change the visit tables directly. Anyone determined could still inflate the numbers, so treat them as a guide.
+
 ## 3D / AR view
 
 Every engine view (4-stroke, 2-stroke, diesel, outboard) and the battery bench has a **3D / AR** button in the top-right corner of the 3D view. It opens a viewer where students can spin the model 360° and pinch to zoom. On an iPhone or iPad (Safari) it opens Apple AR Quick Look. On an Android phone with Google Play Services for AR it opens the AR camera. Either way the model is placed on a table or the floor at real size.

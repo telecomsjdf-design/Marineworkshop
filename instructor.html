@@ -34,7 +34,20 @@ th{font-size:12.5px;text-transform:uppercase;letter-spacing:.06em;color:var(--mu
 .scroll{overflow-x:auto;-webkit-overflow-scrolling:touch}
 .pill{display:inline-block;font:700 12.5px Inter,system-ui,sans-serif;border-radius:999px;padding:4px 10px;background:var(--soft)}
 .pill.ok{background:rgba(28,122,70,.14)}.pill.no{background:rgba(179,38,30,.12)}
+.vstats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.vstats div{display:flex;flex-direction:column;gap:2px;padding:6px 4px}
+.vstats b{font:800 clamp(26px,6vw,36px)/1 'Inter Tight',Inter,system-ui,sans-serif;font-variant-numeric:tabular-nums}
+.vstats span{font-size:13.5px;color:var(--mute)}
+.vstats div:first-child b{color:var(--ok)}
+.vweek[hidden]{display:none}.vweek{display:flex;align-items:flex-end;gap:8px;height:130px;margin:14px 0 6px;padding-top:18px}
+.vweek .d{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:4px;min-width:0}
+.vweek .d i{display:block;width:100%;max-width:44px;border-radius:6px 6px 2px 2px;background:var(--accent);opacity:.8;min-height:2px}
+.vweek .d.today i{opacity:1;background:var(--gold)}
+.vweek .d em{font:700 12.5px Inter,system-ui,sans-serif;font-style:normal;font-variant-numeric:tabular-nums}
+.vweek .d small{font-size:12px;color:var(--mute)}
+.vline{margin:6px 0 0;font-size:13.5px}
 </style>
+<script src="board-config.js"></script><script src="visits.js" defer></script>
 </head>
 <body>
 <div class="wrap">
@@ -46,6 +59,11 @@ th{font-size:12.5px;text-transform:uppercase;letter-spacing:.06em;color:var(--mu
 <p class="lead">Students tap <b>Copy result</b> or <b>Send</b> at the end of a test and message it to you. Paste one or many results here. Each result's check code is tested, so an edited score shows up.</p>
 <div class="card"><textarea id="paste" rows="6" placeholder="Paste results here. You can paste a whole chat at once."></textarea>
 <div class="row" style="margin-top:10px"><button class="pri" id="add" type="button">Add results</button><button id="clip" type="button">Paste from clipboard</button><span class="mute" id="msg"></span></div></div>
+<h2>Site visits</h2>
+<div class="card" id="visits"><div class="vstats"><div><b data-live="online">–</b><span>online now</span></div><div><b data-live="today">–</b><span>visitors today</span></div><div><b data-live="views">–</b><span>pages opened today</span></div></div>
+<div class="vweek" id="vweek" role="img" aria-label="Visitors on each of the last 7 days"></div>
+<p class="mute vline" id="vpages"></p>
+<p class="mute vline" id="vnote">Each phone or computer counts once a day (Jamaica time). Online means on the site in the last 2½ minutes. No names are recorded. Updates every minute.</p></div>
 <h2>Class results</h2>
 <div class="row" style="margin-bottom:10px"><select id="ft" aria-label="Filter by test" style="width:auto"></select><input id="fs" type="search" placeholder="Filter by student" aria-label="Filter by student" style="flex:1 1 200px;width:auto"></div>
 <div class="card scroll"><table><thead><tr><th>Student</th><th>Test</th><th>Score</th><th>Result</th><th>Date</th><th>Check</th></tr></thead><tbody id="rows"></tbody></table><p class="mute" id="empty">No results yet.</p></div>
@@ -59,7 +77,22 @@ th{font-size:12.5px;text-transform:uppercase;letter-spacing:.06em;color:var(--mu
 const PH='3f657d29facf5d618ccd8055f16ad388d466c6f02af3e4a381e4d32aa79d0703';
 async function sha(t){ const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(t)); return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join(''); }
 function unlocked(){ try{ return sessionStorage.getItem('mw-ins')===PH||localStorage.getItem('mw-ins')===PH; }catch(e){ return false; } }
-function openApp(){ document.getElementById('gate').hidden=true; document.getElementById('app').hidden=false; start(); }
+function openApp(){ document.getElementById('gate').hidden=true; document.getElementById('app').hidden=false; start(); visitsView(); }
+function visitsView(){ const L=window.MWLive; const wk=document.getElementById('vweek'), pg=document.getElementById('vpages'), nt=document.getElementById('vnote');
+  if(!L){ if(document.readyState==='loading') document.addEventListener('DOMContentLoaded',visitsView,{once:true}); return; }
+  const NAMES={index:'Home',engines:'Engineer',battery:'Technician',generator:'Generator',badges:'Badges',glossary:'Glossary',instructor:'Instructor'};
+  const fmt=new Intl.DateTimeFormat('en-CA',{timeZone:'America/Jamaica'}), wd=new Intl.DateTimeFormat('en-GB',{weekday:'short',timeZone:'UTC'});
+  L.on((d,ok)=>{
+    if(!ok||!d){ wk.hidden=true; pg.textContent=''; nt.innerHTML='Visit counts are not switched on yet. In Supabase, open <b>SQL Editor</b>, paste the whole of <b>supabase.sql</b> from the site’s files and press <b>Run</b>, then reload this page.'; return; }
+    const today=fmt.format(new Date()), by={}; (d.week||[]).forEach(x=>{ by[String(x.day).slice(0,10)]=x.n; });
+    const days=[]; for(let i=6;i>=0;i--){ const t=new Date(today+'T12:00:00Z'); t.setUTCDate(t.getUTCDate()-i); const k=t.toISOString().slice(0,10); days.push({k,n:by[k]||0,lab:i===0?'Today':wd.format(t)}); }
+    const max=Math.max(1,...days.map(x=>x.n)); wk.hidden=false; wk.innerHTML='';
+    days.forEach(x=>{ const c=document.createElement('div'); c.className='d'+(x.lab==='Today'?' today':''); const h=Math.round(x.n/max*88);
+      c.innerHTML='<em>'+x.n+'</em><i style="height:'+h+'px"></i><small>'+x.lab+'</small>'; wk.appendChild(c); });
+    wk.setAttribute('aria-label','Visitors on each of the last 7 days: '+days.map(x=>x.lab+' '+x.n).join(', '));
+    const on=Object.entries(d.pages||{}).sort((a,b)=>b[1]-a[1]).map(([p,n])=>(NAMES[p]||p)+' '+n);
+    pg.textContent=on.length?'Online now on: '+on.join(' · '):'';
+  }); }
 document.getElementById('gf').addEventListener('submit',async e=>{ e.preventDefault(); const pw=document.getElementById('pw'), err=document.getElementById('gerr');
   let h=''; try{ h=await sha('mw-instructor|'+pw.value); }catch(x){ err.textContent='This browser cannot check the password here. Open the page over https.'; return; }
   if(h!==PH){ err.textContent='Wrong password.'; pw.value=''; pw.focus(); return; }

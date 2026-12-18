@@ -1,8 +1,8 @@
 /* Marine Workshop virtual lab: offline support.
    Pages and scripts: network first (so updates show at once), cached copy when offline.
    3D models, vendor libraries, images and fonts: cache first, fetched once then kept. */
-const VERSION='mw-2026-12-18j';
-const CORE=['./','index.html','engines.html','battery.html','generator.html','glossary.html','badges.html','instructor.html','daily.js',
+const VERSION='mw-2026-12-18k';
+const CORE=['./','index.html','engines.html','battery.html','generator.html','glossary.html','badges.html','instructor.html','daily.js','visits.js',
   'progress.js','board-config.js','manifest.webmanifest','icon-180.png','icon-192.png','icon-512.png',
   'vendor/model-viewer.min.js','vendor/draco/draco_wasm_wrapper.js','vendor/draco/draco_decoder.wasm',
   'https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js'];
