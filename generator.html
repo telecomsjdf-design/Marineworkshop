@@ -2061,6 +2061,13 @@ var SVG={pause:'<svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" w
  xray:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="3" stroke-dasharray="3 2.2"/><circle cx="12" cy="12" r="3.2" fill="currentColor" stroke="none"/><path d="M12 6.5v2M12 15.5v2M6.5 12h2M15.5 12h2"/></svg>',
  voice:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16.5 8.5a5 5 0 010 7M19 6a8.5 8.5 0 010 12"/></svg>'};
 var isIOS=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+var isAndroid=/Android/i.test(navigator.userAgent)&&!/OculusBrowser|Quest/i.test(navigator.userAgent);
+/* Android: open Google's own AR viewer (Scene Viewer). It anchors the model to the floor, so it stays put far better than
+   AR inside the browser. It gets the same lighter model as the iPhone (models/<name>.android.glb). */
+function sceneViewer(){ var m=CM(); if(!m) return;
+  var file=new URL(m.android||m.src.replace(/\.glb$/,'.android.glb'),location.href).href, back=location.href;
+  var q='mode=ar_preferred&resizable=true&title='+encodeURIComponent(m.title+(m.isX?' (X-ray)':''))+'&file='+encodeURIComponent(file);
+  location.href='intent://arvr.google.com/scene-viewer/1.2?'+q+'#Intent;scheme=https;package=com.google.ar.core;action=android.intent.action.VIEW;S.browser_fallback_url='+encodeURIComponent(back)+';end;'; }
 var canSpeak='speechSynthesis' in window&&typeof SpeechSynthesisUtterance!=='undefined';
 var loading=null;
 function lib(){ if(loading) return loading;
@@ -2088,6 +2095,7 @@ function makeViewer(){
   var at={'camera-controls':'','touch-action':'pan-y','shadow-intensity':'1','shadow-softness':'0.8','environment-image':'neutral','exposure':'1.05','ar':'','ar-modes':'webxr scene-viewer quick-look','ar-scale':'auto','ar-placement':'floor','autoplay':'','interaction-prompt':'none','min-camera-orbit':'auto auto 5%','max-camera-orbit':'auto auto 300%','interpolation-decay':'120'};
   for(var k in at) mv.setAttribute(k,at[k]);
   var go=el('button','arGo',ICON+'<span>View in your space (AR)</span>'); go.slot='ar-button'; go.type='button'; mv.appendChild(go);
+  go.addEventListener('click',function(e){ if(!isAndroid) return; e.preventDefault(); e.stopPropagation(); sceneViewer(); });
   ui.grp=el('div','ov arGrp'); mv.appendChild(ui.grp);
   ui.step=el('div','ov arStep','<b><i></i><em style="font-style:normal"></em></b><span></span><div class="seg"></div>'); ui.step.setAttribute('aria-live','polite'); ui.step.hidden=true; mv.appendChild(ui.step);
   ui.part=el('div','ov arPart','<b></b><span></span><button type="button" aria-label="Close part note">×</button>'); ui.part.hidden=true; mv.appendChild(ui.part);
@@ -2153,7 +2161,7 @@ function labels(m){
 function updateNote(){
   var m=CM(); var moving=mv&&mv.availableAnimations&&mv.availableAnimations.length>0;
   var t=(moving?(m.moveText||'It runs through the full cycle.')+' ':'')+(labelsData.length?'Tap an orange dot to see what a part does. ':'')+'Drag to spin it, pinch to zoom. '+(MODELS[cur].xray&&!m.isX?'Tap X-ray to see through the casings, here or in AR. ':'');
-  if(mv&&mv.canActivateAR) t+='Tap “View in your space” and point your camera at a table or the floor to place the '+(m.what||'model')+(moving?', running':'')+'.'+(isIOS&&labelsData.length?' The iPhone AR view has no labels, so look at them here first.':'');
+  if(mv&&mv.canActivateAR) t+='Tap “View in your space” and point your camera at a table or the floor to place the '+(m.what||'model')+(moving?', running':'')+'.'+((isIOS||isAndroid)&&labelsData.length?' The AR view on the phone has no labels, so look at them here first.':'')+((isIOS||isAndroid)&&MODELS[cur].xray?' For X-ray in AR, tap X-ray first.':'');
   else t+='AR works in Safari on an iPhone or iPad, or in Chrome on an Android phone with Google Play Services for AR. Here you get the 360° view.';
   note.textContent=t; }
 function show(k,keepView){
