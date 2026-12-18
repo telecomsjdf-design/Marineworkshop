@@ -4,6 +4,6 @@
    Never the secret key (sb_secret_… / service_role): the page ignores it.
    Left blank, each phone keeps its own scores and the leaderboard says so. */
 window.BOARD_CFG={
-  supabaseUrl:'',
-  supabaseKey:''
+  supabaseUrl:'https://axfeadpupcyztxmhoqkr.supabase.co',
+  supabaseKey:'sb_publishable_ft4XwmMNiGZBR57HkqqU8A_mXhyOzHF'
 };
