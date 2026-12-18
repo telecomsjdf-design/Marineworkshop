@@ -28,8 +28,9 @@ Opening `battery.html` or `engines.html` with no `#` in the address shows a menu
 
 Every engine view (4-stroke, 2-stroke, diesel, outboard) and the battery bench has a **3D / AR** button in the top-right corner of the 3D view. It opens a viewer where students can spin the model 360° and pinch to zoom. On an iPhone or iPad (Safari) it opens Apple AR Quick Look. On an Android phone with Google Play Services for AR it opens the AR camera. Either way the model is placed on a table or the floor at real size.
 
-- The models move: each engine runs through its full cycle (pistons, rods, crank, valves, cams, timing chain, gas colour by stroke). The outboard is shown see-through so its powerhead, driveshaft and gears are visible running, and the battery bank shows current flowing round the correctly wired bank. They don't spin by themselves; drag to turn them, and use Pause/Play to stop the motion.
-- `models/*.glb` (Draco-compressed, 0.4–1.2 MB) are used for the 360° view and Android AR. `models/*.usdz` (2–10 MB) are animated versions for iPhone/iPad AR Quick Look, because the viewer's automatic iPhone conversion would drop the motion.
+- The models move: each engine runs through its full cycle (pistons, rods, crank, valves, cams, timing chain, gas colour by stroke). The outboard is shown see-through so its powerhead, driveshaft and gears are visible running. The battery bench has three models, **Series**, **Parallel** and **Series-parallel**, each correctly wired with current flowing, the lamp lit and the meters reading (36 V 5 A, 12 V 15 A, 24 V 10 A). They don't spin by themselves; drag to turn them.
+- Controls inside the viewer (they stay on screen in Android AR too): **Pause/Play**, **Slow** (quarter speed), **Next stroke** (steps through the strokes and stops on each), and **Voice** (reads each stroke aloud, in slow motion). On the 4-stroke, 2-stroke and diesel a caption names the stroke as it happens, with a coloured bar showing where it is in the cycle.
+- `models/*.glb` (Draco-compressed, 0.4–1.2 MB) are used for the 360° view and Android AR. `models/*.usdz` (0.6–2.1 MB) are animated versions for iPhone/iPad AR Quick Look, because the viewer's automatic iPhone conversion would drop the motion. The iPhone copies are simplified part by part, with the sharp edges kept, so they download quickly on mobile data.
 - Both are exported from the same 3D code the labs use, so after a model change they need re-exporting.
 - The viewer is Google's `<model-viewer>`, stored with the Draco decoder in `vendor/`, so it doesn't depend on another CDN.
 
@@ -57,5 +58,7 @@ The engine quiz, the battery test and the battery fault-finding test each have a
 
 ## Labels and slow explain mode
 
-- In the 3D / AR viewer, orange dots mark the parts. Tap one to see its name. **Hide labels** turns them off. Label positions are saved as `models/*.labels.json` when the models are exported.
+- In the 3D / AR viewer, orange dots mark the parts. Tap one to see its name and a one-line explanation of what it does (taken from the parts glossary); the view centres on that part until you close the note. The chips along the top pick which labels show: **Key parts** (the default), **Engine**, **Air & exhaust**, **Fuel**, **All** or **Off**; on the outboard: Powerhead, Fuel & spark, Cooling and Drive.
+- Labels on moving parts (piston, rings, wrist pin, connecting rod, crank pin, counterweight, valves, tappets, diesel combustion bowl) are pinned to the part, so they ride up and down with it.
+- Label positions, groups and explanations are saved as `models/*.labels.json` when the models are exported. iPhone AR Quick Look can't show labels, so students should look at them in the 3D view first.
 - On the 4-stroke, 2-stroke and diesel, **Explain slowly** runs the engine at low speed. It pauses at each stroke with a caption explaining what is happening. **🔊 Voice** reads each caption aloud using the phone's built-in voice, and the engine waits until it has finished. The choice is remembered on the device.
