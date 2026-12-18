@@ -183,6 +183,59 @@ button.opt.wrong{border-color:var(--bad);background:rgba(179,38,30,.11)}
 .xrbar button.on{background:#ffd400}
 .xinfo{border:1px solid rgba(127,214,255,.45);background:linear-gradient(180deg,rgba(127,214,255,.10),transparent);border-radius:14px;padding:12px 14px;display:flex;flex-direction:column;gap:8px}
 #xrBtn[aria-pressed="true"]{background:#7fd6ff;border-color:#7fd6ff;color:#06121c}
+/* ---- Ship's power ---- */
+.mimic{color:var(--ink)}
+.mimic svg .s{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.mimic svg .ln{fill:none;stroke:currentColor;stroke-width:3;opacity:.35;stroke-linecap:round}
+.mimic svg .ln.live{stroke:#e9ac0c;opacity:1}.mimic svg .bus.live{stroke:#e9ac0c}
+.mimic svg .bus{stroke:#9aa3a9;stroke-width:15;stroke-linecap:round;fill:none}
+.mimic svg .busl{font:800 9.5px var(--body);fill:#1d2023;letter-spacing:.03em;font-variant-numeric:tabular-nums}
+.mimic svg .blade{fill:none;stroke:currentColor;stroke-width:3.4;stroke-linecap:round;opacity:.75}
+.mimic svg .blade.on{stroke:#d8261b;opacity:1}
+.mimic svg .brk,.mimic svg .src{cursor:pointer}
+.mimic svg .hitb{fill:transparent}.mimic svg .brk:hover .hitb{fill:rgba(245,165,36,.14)}
+.mimic svg .lamp{fill:rgba(127,127,127,.25);stroke:currentColor;stroke-width:1}.mimic svg .lamp.on{fill:#2fbf71}
+.mimic svg #ls1.on,.mimic svg #ls2.on{fill:#ffd400}
+.mimic svg .ptr{stroke:#d8261b;stroke-width:3;stroke-linecap:round}
+.mimic svg #sync.off{opacity:.4}
+.mimic svg text{fill:currentColor;font-family:var(--body)}
+.mimic svg .tag{font:700 12.5px var(--body)}.mimic svg .lbl{font:500 11px var(--body);fill:var(--mute)}
+.mimic svg .mtr{font:600 11.5px var(--body);font-variant-numeric:tabular-nums;paint-order:stroke;stroke:var(--panel);stroke-width:4px;stroke-linejoin:round}.mimic svg .mtr.warn{fill:var(--bad)}
+.mimic svg .tag{paint-order:stroke;stroke:var(--panel);stroke-width:4px;stroke-linejoin:round}
+.mimic svg .note2{font:italic 500 10px var(--body);fill:var(--mute)}.mimic svg .sym{font:700 15px var(--body)}
+.mimic svg .box{fill:rgba(127,127,127,.07)}.mimic svg .box.livebox{fill:rgba(233,172,12,.16);stroke:#e9ac0c}
+.mimic svg .boxt{font:700 12px var(--body)}
+.mimic svg .black{font:800 14px var(--head);fill:var(--bad)}
+.gctl{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:8px}
+.gc{border:1px solid var(--line);border-radius:14px;padding:9px 10px;display:flex;flex-direction:column;gap:7px;min-width:0}
+.gc h4{margin:0;font:700 14px var(--head)}
+.gc .row{display:flex;gap:6px;flex-wrap:wrap}.gc .row button{flex:1}
+.trim{display:flex;flex-direction:column;gap:5px}
+.trim span{display:flex;align-items:center;gap:6px}
+.trim em{flex:1;font-style:normal;font-size:13px;color:var(--mute);font-variant-numeric:tabular-nums}
+.trim button{width:40px;padding:6px 0;font-weight:700}
+.lgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:6px}
+.ld{text-align:left;display:flex;flex-direction:column;gap:2px;padding:8px 10px;border-radius:12px;opacity:.8}
+.ld b{font-size:13.5px}.ld span{font-size:12px;color:var(--mute)}
+.ld.on{opacity:1;border-color:var(--accent)}
+.ld.pow{background:rgba(233,172,12,.14)}
+.ld.shed{border-style:dashed;border-color:var(--bad)}.ld.shed span::after{content:' · shed';color:var(--bad);font-weight:600}
+.chain{display:flex;flex-direction:column;gap:6px}
+.chainstep{text-align:left;display:flex;flex-direction:column;gap:3px;padding:10px 12px;border-radius:12px;border-left:4px solid var(--line)}
+.chainstep b{font-size:14.5px}.chainstep span{font-size:13.5px;line-height:1.45;color:var(--mute)}
+.chainstep.on{border-left-color:var(--accent)}
+.volts p{line-height:1.5;margin:0 0 10px}
+.vbar{position:relative;height:74px;margin:30px 4px 10px}
+.vbar .band{position:absolute;left:10%;width:64%;top:10px;height:14px;border-radius:7px;background:linear-gradient(90deg,rgba(25,195,125,.25),rgba(25,195,125,.55) 60%,rgba(25,195,125,.25))}
+.vbar::before{content:'';position:absolute;left:0;right:0;top:16px;height:2px;background:var(--line)}
+.vbar i{position:absolute;top:4px;width:2px;height:26px;background:var(--ink);margin-left:-1px}
+.vbar span{position:absolute;top:34px;transform:translateX(-50%);font-size:11.5px;text-align:center;line-height:1.25;color:var(--mute);white-space:nowrap}
+.vbar span.r{color:var(--bad);top:-24px;font-weight:600}
+ol.proc{margin:0;padding-left:22px;line-height:1.5;font-size:14.5px;display:flex;flex-direction:column;gap:6px}
+ol.proc li.done{color:var(--good)}ol.proc li.done::after{content:' ✓';font-weight:700}
+.pcheck{border:1px solid var(--accent);border-radius:14px;padding:9px 12px;display:flex;flex-direction:column;gap:6px}
+.pcheck .row{display:flex;align-items:center;justify-content:space-between;gap:8px}.pcheck .row button{padding:5px 12px}
+.pcheck ol.proc{font-size:13.5px;gap:3px}
 
 </style>
 </head>
@@ -195,6 +248,7 @@ button.opt.wrong{border-color:var(--bad);background:rgba(179,38,30,.11)}
 <nav class="seg" aria-label="Mode">
   <button id="mLearn" aria-pressed="true">Explore</button>
   <button id="mRun" aria-pressed="false">Start it up</button>
+  <button id="mPower" aria-pressed="false">Ship’s power</button>
   <button id="mSchem" aria-pressed="false">Schematics</button>
   <button id="mParts" aria-pressed="false">Parts</button>
   <button id="mQuiz" aria-pressed="false">Quiz</button>
@@ -490,8 +544,37 @@ function buildGenset(THREE){
   at(V(0.36,0.27,0.14));
   part('gencable','Main power cables to the switchboard','gen elec',true);
   const cb=mat('#111316',0.6,0.1);
-  for(let i=0;i<3;i++) pipe([[0.55,0.82,-0.06+i*0.06],[0.64,0.86,-0.06+i*0.06],[0.80,0.80,-0.08+i*0.06],[0.90,0.45,-0.10+i*0.07],[0.95,0.10,-0.12+i*0.08],[1.20,0.03,-0.12+i*0.08]],0.016,cb);
+  for(let i=0;i<3;i++) pipe([[0.55,0.82,-0.06+i*0.06],[0.64,0.86,-0.06+i*0.06],[0.80,0.80,-0.08+i*0.06],[0.90,0.45,-0.10+i*0.07],[0.95,0.10,-0.12+i*0.08],[1.20,0.03,-0.06+i*0.07],[1.48,0.03,0.08+i*0.05],[1.64,0.05,0.18+i*0.05],[1.73,0.15,0.18+i*0.05]],0.016,cb);
   at(V(0.90,0.50,0.0));
+
+
+  /* ===== Main switchboard (MSB): where both generators and shore power meet the 400 V busbar ===== */
+  part('msb','Main switchboard (400 V)','elec gen',true);
+  const cab=mat('#c9ced2',0.5,0.35), cab2=mat('#b7bdc2',0.5,0.35), dial=mat('#f4f6f7',0.4,0.1), ink=mat('#22272b',0.5,0.3);
+  add(box(0.45,1.75,1.10),cab,1.93,0.875,-0.15);
+  for(const z of [0.11,-0.19,-0.69]) add(box(0.012,1.7,0.008),cab2,1.703,0.875,z);
+  add(box(0.46,0.06,1.12),mat('#2b3136',0.5,0.4),1.93,0.03,-0.15);
+  const meters=(z0,lbl)=>{ for(let k=0;k<3;k++){ add(cylX(0.036,0.012,24),dial,1.70,1.47,z0+k*0.085); add(box(0.004,0.03,0.003),ink,1.692,1.48,z0+k*0.085); }
+    add(box(0.004,0.05,0.16),mat(lbl,0.5,0.2),1.70,1.62,z0+0.085); };
+  meters(0.17,'#2f7bd6'); meters(-0.13,'#2f7bd6');
+  const busStrip=add(box(0.006,0.03,1.04),mat('#6b6420',0.4,0.2,{emissive:col('#000000'),emissiveIntensity:1}),1.698,1.30,-0.15);
+  at(V(1.70,1.72,-0.15));
+  part('acb','Generator circuit breaker (Q1)','elec gen',true);
+  const brk=(z)=>{ add(rbox(0.06,0.24,0.20,0.012),mat('#2b3136',0.45,0.4),1.69,0.98,z); add(box(0.02,0.04,0.09),mat('#d8261b',0.4,0.2),1.655,0.95,z);
+    return add(cylX(0.016,0.012,16),mat('#2b3136',0.3,0.2,{emissive:col('#000000'),emissiveIntensity:1.4}),1.66,1.15,z); };
+  const q1Lamp=brk(0.255);
+  at(V(1.66,1.0,0.255));
+  part('msb','Main switchboard (400 V)','elec gen',true);
+  const q2Lamp=brk(-0.045);
+  // synchroscope and shore panel
+  add(cylX(0.075,0.012,36),dial,1.70,1.45,-0.45); const syncPtr=new THREE.Group(); syncPtr.position.set(1.69,1.45,-0.45); G.add(syncPtr); add(box(0.004,0.065,0.008),ink,0,0.03,0,syncPtr);
+  const q3Lamp=brk(-0.45);
+  for(let r=0;r<3;r++) for(let k=0;k<4;k++) add(rbox(0.04,0.07,0.07,0.008),mat('#3a4248',0.45,0.4),1.70,0.32+r*0.11,-0.62+k*0.11);
+  // shore connection box on the bulkhead
+  part('shorebox','Shore connection box','elec');
+  add(rbox(0.14,0.22,0.20,0.015),mat('#d4a20e',0.45,0.3),2.15,0.70,0.62); add(cylX(0.045,0.03,24),mat('#2b3136',0.5,0.3),2.07,0.70,0.62);
+  pipe([[2.15,0.58,0.62],[2.12,0.20,0.55],[2.02,0.06,0.40],[2.02,0.15,0.30]],0.013,mat('#111316',0.6,0.1));
+  at(V(2.07,0.82,0.62));
 
   /* ===== Off the frame: batteries, sea water inlet, control panel ===== */
   part('battery','24 V start batteries (2 x 12 V in series)','elec',true);
@@ -614,7 +697,7 @@ function buildGenset(THREE){
   flow('fuel',[[-0.30,0.19,0.33],[-0.60,0.16,0.34],[-0.72,0.31,0.31],[-0.66,0.48,0.30],[-0.64,0.57,0.30],[-0.62,0.68,0.29],[-0.58,0.62,0.24],[-0.53,0.56,0.22],[-0.50,0.76,0.20],[-0.36,0.88,0.12],[-0.15,0.90,0.08]],'#f5a524',26,0.06);
   flow('air',[[-0.16,1.20,-0.25],[-0.16,1.04,-0.25],[-0.16,0.90,-0.22],[-0.13,0.98,-0.10],[-0.12,1.00,0.06],[-0.18,0.78,0.215],[-0.38,0.74,0.215],[-0.56,0.80,0.18],[-0.36,0.83,0.12]],'#bfe6ff',26,0.10);
   flow('exh',[[-0.57,0.82,-0.17],[-0.38,0.82,-0.21],[-0.18,0.84,-0.25],[-0.16,0.88,-0.31],[-0.12,0.80,-0.40],[0.06,0.74,-0.43],[0.26,0.62,-0.52],[0.36,0.22,-0.72]],'#8f7a66',24,0.10);
-  flow('power',[[0.40,0.75,0],[0.55,0.82,0],[0.80,0.80,-0.02],[0.90,0.45,-0.03],[0.95,0.10,-0.04],[1.30,0.03,-0.04]],'#ffd400',18,0.12);
+  flow('power',[[0.40,0.75,0],[0.55,0.82,0],[0.80,0.80,-0.02],[0.90,0.45,-0.03],[0.95,0.10,-0.04],[1.20,0.03,0.01],[1.48,0.03,0.13],[1.64,0.05,0.23],[1.73,0.15,0.23]],'#ffd400',22,0.12);
   flow('dc',[[-0.99,0.26,-0.51],[-0.85,0.25,-0.45],[-0.62,0.12,-0.38],[-0.36,0.20,-0.26],[-0.14,0.33,-0.20]],'#ff5a4a',12,0.10);
 
   const flowMeshes={};
@@ -672,11 +755,12 @@ function buildGenset(THREE){
   function setCutaway(on){ cutaway=on; ['genframe','ndecover','termbox'].forEach(id=>parts[id].mats.forEach(M=>{ if(M.userData.o0===undefined){ M.userData.o0=M.opacity; M.userData.t0=M.transparent; M.userData.d0=M.depthWrite; }
       if(on){ M.transparent=true; M.opacity=Math.min(M.opacity,0.16); M.depthWrite=false; } else if(M.opacity<=0.16&&M.userData.o0>0.5){ M.opacity=M.userData.o0; M.transparent=M.userData.t0; M.depthWrite=true; } M.needsUpdate=true; })); refresh(); }
   function setXray(on){ xray=!!on; refresh(); }
+  function setBoard(b){ const L=(m,on,c)=>{ m.userData.m0.emissive.set(on?c:'#000000'); }; L(q1Lamp,b.q1,'#ff3b30'); L(q2Lamp,b.q2,'#ff3b30'); L(q3Lamp,b.q3,'#ff3b30'); L(busStrip,b.live,'#ffd400'); syncPtr.rotation.x=-(b.sync||0)*Math.PI/180; }
   // where a part is, for the camera and the labels
   function centre(id){ const p=parts[id]; if(!p) return null; const b=new THREE.Box3(); p.meshes.forEach(m=>b.expandByObject(m)); return b.isEmpty()?p.anchor.clone():b.getCenter(new THREE.Vector3()); }
   function size(id){ const p=parts[id]; const b=new THREE.Box3(); p.meshes.forEach(m=>b.expandByObject(m)); return b.isEmpty()?0.2:b.getSize(new THREE.Vector3()).length(); }
   refresh();
-  return {group:G,engine:eng,parts,flows,SYSFLOW,update,focusSystems,highlight,setCutaway,setXray,strokeOf,centre,size,get cutaway(){ return cutaway; },get xray(){ return xray; }};
+  return {group:G,engine:eng,parts,flows,SYSFLOW,update,focusSystems,highlight,setCutaway,setXray,setBoard,strokeOf,centre,size,get cutaway(){ return cutaway; },get xray(){ return xray; }};
 }
 
 
@@ -889,12 +973,12 @@ const SCHEM=(function(){
     cmp:{
       G1:['Diesel generator 1 (DG1)','This genset: 86 ekW, 400 V, 50 Hz. The Stan Patrol 4207 has two.','genframe'],
       G2:['Diesel generator 2 (DG2)','The second, identical genset. One can carry the ship while the other is stopped for maintenance.','genframe'],
-      Q1:['Generator breaker Q1','Connects DG1 to the busbar. Close it only when DG1 is running at 400 V, 50 Hz.','gencable'],
-      Q2:['Generator breaker Q2','Connects DG2. If DG1 is already on the bar, DG2 must be synchronised first.',null],
-      SY:['Synchroscope / sync check','Before two generators are connected (paralleled), their voltage, frequency and phase must match. Closing out of sync can damage both sets.',null],
-      SC:['Shore supply connection','Power from the dock when the generators are stopped.',null],
+      Q1:['Generator breaker Q1','Connects DG1 to the busbar. Close it only when DG1 is running at 400 V, 50 Hz.','acb'],
+      Q2:['Generator breaker Q2','Connects DG2. If DG1 is already on the bar, DG2 must be synchronised first.','msb'],
+      SY:['Synchroscope / sync check','Before two generators are connected (paralleled), their voltage, frequency and phase must match. Closing out of sync can damage both sets.','msb'],
+      SC:['Shore supply connection','Power from the dock when the generators are stopped.','shorebox'],
       Q3:['Shore breaker Q3','Interlocked with Q1 and Q2 so shore power and a generator can never be connected together.',null],
-      BUS:['Main busbar','The copper bars in the main switchboard that all supplies feed and all consumers take from.',null],
+      BUS:['Main busbar','The copper bars in the main switchboard that all supplies feed and all consumers take from.','msb'],
       Q4:['Feeder breaker Q4','Protects the cable to the 400 V motors.',null],
       M:['400 V consumers','Pumps, fans, compressors and other three-phase motors.',null],
       Q5:['Feeder breaker Q5','Feeds the transformer.',null],
@@ -921,6 +1005,54 @@ const SCHEM=(function(){
       ['Why is the shore breaker interlocked with Q1 and Q2?',['So shore and generator supplies can never be connected together','To stop the batteries draining','So the lights stay on'],0,'Two unsynchronised supplies on one busbar would be a serious fault.'],
       ['Where does the 230 V for lighting come from?',['Transformer T1 fed from the 400 V busbar','A separate 230 V generator','The batteries'],0,'Q5 feeds T1, which steps 400 V down to 230 V.'],
       ['A one-line diagram draws a three-phase cable as…',['One line','Three lines always','A dashed line'],0,'That is why it is called a one-line or single-line diagram.']]};
+
+
+  /* ================= 3b. Generator terminal box: 12 leads in series star for 400 V ================= */
+  D.term={title:'Terminal box: 12 leads linked for 400 V (series star)', short:'Terminal box', vb:[0,0,560,450], kind:'Generator connection diagram',
+    intro:'The generator has six coils with 12 leads, T1 to T12. Links in the terminal box decide the voltage. For 400 V they are joined as a series star (Y). Check the diagram inside the terminal box lid of your own set.',
+    svg:()=>{ let s=''; const X=[120,280,440], T=[['T1','T4','T7','T10'],['T2','T5','T8','T11'],['T3','T6','T9','T12']], PH=['L1 (U)','L2 (V)','L3 (W)'], C=['A','B','C'];
+      const term=(x,y,n)=>`<circle class="s" cx="${x}" cy="${y}" r="5"/>`+txt(x+10,y+4,n,'pin','start');
+      s+=txt(280,16,'Main cables to generator breaker Q1 (main switchboard)','lbl');
+      let out=''; ['L1','L2','L3'].forEach((n,i)=>{ const x=X[i]; out+=`<rect class="s box" x="${x-17}" y="45" width="34" height="22" rx="3"/><text class="sym sm" x="${x}" y="60" text-anchor="middle">${n}</text><path class="s" d="M${x} 45V28"/>`+arrow(x,30,'u'); });
+      out+=`<rect class="s box" x="503" y="45" width="34" height="22" rx="3"/><text class="sym sm" x="520" y="60" text-anchor="middle">N</text><path class="s" d="M520 45V28"/>`+arrow(520,30,'u');
+      s+=g('OUT',hit(96,22,448,48)+out,'',0,0);
+      X.forEach((x,i)=>{ s+=W('o'+(i+1),`M${x} 67V91`,'heavy');
+        s+=g(C[i],hit(x-62,92,60,158)+term(x,96,T[i][0])+`<path class="s" d="M${x} 101V104"/>`+wind(x,104,4,true)+`<path class="s" d="M${x} 144V147"/>`+term(x,152,T[i][1])
+          +term(x,188,T[i][2])+`<path class="s" d="M${x} 193V196"/>`+wind(x,196,4,true)+`<path class="s" d="M${x} 236V239"/>`+term(x,244,T[i][3]),PH[i],x-14,172,'end');
+        s+=W('k'+(i+1),`M${x} 157V183`,'heavy')+g('K'+(i+1),hit(x-2,158,56,24)+txt(x+28,174,'link','note2'),'',0,0);
+        s+=W('s'+(i+1),`M${x} 249V290`); });
+      s+=g('SP',hit(100,282,360,40)+`<path class="bus" d="M120 290H440"/>`+dot(120,290)+dot(280,290)+dot(440,290),'Star point (T10 + T11 + T12) = neutral',280,314);
+      s+=W('n','M440 290H520V67','heavy');
+      s+=txt(40,350,'Measure at L1, L2, L3, N with the set running:','tag','start');
+      s+=txt(40,372,'L1–L2, L2–L3, L3–L1 (line voltage): 400 V','lbl','start');
+      s+=txt(40,392,'L1–N, L2–N, L3–N (phase voltage): 230 V  (400 ÷ 1.73)','lbl','start');
+      s+=txt(40,412,'Across one coil, e.g. T1–T4: about 115 V','lbl','start');
+      s+=txt(40,436,'Parallel star (T1+T7, T2+T8, T3+T9) gives only about 200–240 V: never on this ship.','note2','start');
+      return s; },
+    cmp:{
+      OUT:['Output terminals L1, L2, L3, N','The main cables to the switchboard bolt on here. L1 = T1, L2 = T2, L3 = T3, and N comes from the star point.','termbox'],
+      A:['L1 (U) phase coils','Two coils, T1–T4 and T7–T10, on the stator. In series star the link T4–T7 puts them end to end, so the phase gets both: about 115 V each, 230 V to neutral.','stator'],
+      B:['L2 (V) phase coils','Coils T2–T5 and T8–T11, linked T5–T8. 120° behind L1.','stator'],
+      C:['L3 (W) phase coils','Coils T3–T6 and T9–T12, linked T6–T9. 240° behind L1.','stator'],
+      K1:['Link T4–T7','Joins the two L1 coils in series. A loose link here makes heat and unbalanced voltage.','termbox'],
+      K2:['Link T5–T8','Joins the two L2 coils in series.','termbox'],
+      K3:['Link T6–T9','Joins the two L3 coils in series.','termbox'],
+      SP:['Star point (neutral)','T10, T11 and T12 are joined. This common point is the neutral N. How it is earthed (or not) depends on the ship: check your drawings.','termbox']},
+    traces:[
+      {name:'Link it for 400 V',steps:[
+        ['Each phase has two coils.',['A','B','C']],
+        ['Links join each pair in series: T4–T7, T5–T8, T6–T9.',['K1','K2','K3','w:k1','w:k2','w:k3']],
+        ['The coil ends T10, T11 and T12 are joined: the star point, brought out as neutral N.',['SP','w:s1','w:s2','w:s3','w:n']],
+        ['T1, T2 and T3 go out as L1, L2, L3 to the main cables and breaker Q1.',['OUT','w:o1','w:o2','w:o3']]]},
+      {name:'Where the 400 V comes from',steps:[
+        ['One coil makes about 115 V.',['A']],
+        ['Two coils in series: about 230 V from L1 to N (the phase voltage).',['A','K1','w:k1','w:o1','SP','w:n']],
+        ['Between two lines the phases are 120° apart, so L1–L2 is 230 × 1.73 = 400 V.',['A','B','w:o1','w:o2','SP']]]}],
+    qs:[
+      ['Which two leads are linked to put the L1 coils in series?',['T4 and T7','T1 and T7','T10 and T1'],0,'T1–T4 is the first coil, T7–T10 the second. Link T4 to T7.'],
+      ['T10, T11 and T12 are joined together. What does that make?',['The star point (neutral N)','Line L1','The exciter supply'],0,'The three coil ends meet at the star point.'],
+      ['A meter between L1 and N on this 400 V set should read about…',['230 V','400 V','115 V'],0,'400 ÷ √3 ≈ 230 V.'],
+      ['Why must the links never be changed to parallel star on this ship?',['It would give only about 200–240 V instead of 400 V','It would double the frequency','It would stop the engine'],0,'Parallel star is the low-voltage connection.']]};
 
   /* ================= 4. Cooling water (piping diagram) ================= */
   D.cool={title:'Cooling water: sea water and fresh water', short:'Cooling', vb:[0,0,560,470], kind:'Piping diagram (P&ID)',
@@ -1115,10 +1247,13 @@ const INFO={
  exciter:['A small generator on the same shaft. Its fixed field is fed by the AVR; its rotor makes AC for the main rotor.',''],
  diodes:['Six diodes that turn with the shaft. They change the exciter’s AC into DC for the main rotor, so no brushes are needed.',''],
  fan:['Draws cooling air through the generator.',''],
- termbox:['Holds the main output terminals (L1, L2, L3, N), the AVR and the space heater connection.','Isolate and lock off before opening.'],
+ termbox:['Holds the 12 winding leads, linked as a series star for 400 V, and the main output terminals L1, L2, L3, N. The AVR and space heater are wired in here.','Isolate and lock off before opening. Check the links are tight: a loose one runs hot.'],
  avr:['Automatic voltage regulator. It measures the output and adjusts the exciter field to hold 400 V (±0.5%) as the load changes. AREP: it is powered by auxiliary windings in the stator.',''],
  heater:['Keeps the windings warm and dry while the set is stopped, so damp does not harm the insulation.',''],
- gencable:['Three-phase cables from the generator to its breaker on the main switchboard.',''],
+ gencable:['Three-phase cables (L1, L2, L3, N) from the terminal box to breaker Q1 on the main switchboard, sized for about 155 A full load. A loop of slack lets the set move on its mounts.','Look for chafing where the cables pass the base frame.'],
+ msb:['The 400 V main switchboard. DG1, DG2 and the shore supply feed its busbar through breakers Q1, Q2 and Q3. It has the meters, the synchroscope and the feeder breakers for every consumer. See “Ship’s power”.','Only qualified, authorised people open a live switchboard. Use the mimic and meters on the front.'],
+ acb:['Breaker Q1 connects this generator to the busbar. It trips on overload, short circuit, undervoltage and reverse power. The lamp above shows it closed.','Close it only at about 400 V and 50 Hz, and synchronise first if the busbar is already live.'],
+ shorebox:['Where the shore cable plugs in alongside. It feeds breaker Q3, which is interlocked with Q1 and Q2, and shows the phase sequence.','Check the phase sequence before closing Q3: the wrong order runs every motor backwards.'],
  battery:['Two 12 V batteries in series give 24 V for starting and controls. The red isolator switch disconnects them.','Series wiring adds the voltages: see the Battery lab.'],
  strainer:['Sea cock (the valve in the hull) and the strainer that stops weed and debris reaching the pump.','Open the sea cock before starting. Clean the strainer regularly.'],
  panel:['The control panel, mounted on a bulkhead in the engine room: start, stop, gauges, alarms and shutdowns.',''],
@@ -1146,7 +1281,7 @@ const SYSTXT={
  fuel:'Tank → primary filter / water separator → priming pump → secondary filter → injection pump → injectors. Spare fuel returns to the tank.',
  air:'Air: air cleaner → turbo compressor → aftercooler → intake manifold → cylinders. Exhaust: water-cooled manifold → turbo → wet elbow (sea water added) → hose → silencer → overboard.',
  lube:'Oil from the sump is pumped through the oil cooler and filter to the bearings, then drains back. Check the dipstick daily.',
- elec:'24 V DC: batteries → isolator → starter and control panel. Running, the charging alternator recharges the batteries. Sensors report to the panel, which can stop the engine through the fuel solenoid.',
+ elec:'24 V DC: batteries → isolator → starter and control panel. Running, the charging alternator recharges the batteries. Sensors report to the panel, which can stop the engine through the fuel solenoid. The 400 V output goes through the main cables to breaker Q1 on the main switchboard (see “Ship’s power”).',
  gen:'The engine turns the generator at 1500 rpm. AVR → exciter → rotating diodes → main rotor → main stator → 400 V 50 Hz → cables → switchboard breaker. Use “Cut-away” or “X-ray” to look inside it.',
  frame:'Base frame with a drip pan, sitting on anti-vibration mounts. Watch it while running: the set shakes, the frame does not.'};
 const FLOWKEY=[['sea','#2f9bff','Sea water'],['fresh','#19c37d','Fresh water'],['fuel','#f5a524','Fuel'],['air','#9fd8ff','Air'],['exh','#8f7a66','Exhaust'],['power','#ffd400','400 V AC'],['dc','#ff5a4a','24 V DC']];
@@ -1180,7 +1315,8 @@ function init3D(){
 function themeBg(){ if(xr){ S.background=new THREE.Color('#06121c'); S.fog=new THREE.Fog(S.background,6,12); if(floor) floor.visible=false; needs=true; return; } if(floor) floor.visible=true; const dark=getComputedStyle(document.documentElement).colorScheme==='dark'||document.documentElement.dataset.theme==='dark'||(!document.documentElement.dataset.theme&&matchMedia('(prefers-color-scheme: dark)').matches); S.background=new THREE.Color(dark?'#1d272c':'#dfe6e9'); S.fog=new THREE.Fog(S.background,5,11); needs=true; }
 function resize(){ const w=view.clientWidth,h=view.clientHeight; if(!w||!h) return; R.setSize(w,h); C.aspect=w/h; C.updateProjectionMatrix(); themeBg(); needs=true; }
 function placeCam(){ const t=cam.t, r=cam.r*(C.aspect<0.8?1.35:1); C.position.set(t.x+r*Math.cos(cam.el)*Math.sin(cam.az),t.y+r*Math.sin(cam.el),t.z+r*Math.cos(cam.el)*Math.cos(cam.az)); C.lookAt(t); }
-function flyTo(id){ const c=M.centre(id); if(!c) return; const sz=Math.max(0.45,Math.min(1.6,M.size(id)*2.6)); goal.t=c; goal.r=sz+0.6; }
+const VIEWAZ={msb:[-1.72,0.2,3.6],acb:[-1.75,0.14],shorebox:[-1.2,0.22]};
+function flyTo(id){ const c=M.centre(id); if(!c) return; const sz=Math.max(0.45,Math.min(1.6,M.size(id)*2.6)); goal.t=c; goal.r=sz+0.6; const v=VIEWAZ[id]; if(v){ goal.az=v[0]; goal.el=v[1]; if(v[2]) goal.r=v[2]; } }
 function home(){ goal.t=HOME.t.clone(); goal.r=HOME.r; goal.az=HOME.az; goal.el=HOME.el; }
 function controls(){
   const cv=R.domElement, P=new Map(); let last=null, moved=0;
@@ -1204,13 +1340,14 @@ function pick(e){ const b=R.domElement.getBoundingClientRect(); ray.setFromCamer
 /* labels: a dot per part; the name shows for the picked part (and key parts on wide screens) */
 let labs=[]; let xr=false, xrHand=false, xrSlow=false;
 const KEYX=new Set(['pistons','crank','camshaft','valves','flywheel','timinggears','impeller','tubes','turbowheels','rotor','stator','oilbath']);
+const KEYP=new Set(['termbox','gencable','msb','acb','shorebox','panel']);
 const GENIN=new Set(['stator','rotor','exciter','diodes','fan','avr','heater']);
 const KEYALL=new Set(['block','hex','header','swpump','oilfilter','fprim','aircleaner','turbo','wetelbow','starter','genframe','termbox','battery','panel']);
 function buildLabels(){ const box=el('div',null,'labs'); view.append(box);
   labs=Object.values(M.parts).map(p=>{ const b=el('button','<i></i><span></span>','lab'); b.type='button'; b.querySelector('span').textContent=p.name; b.setAttribute('aria-label',p.name); b.onclick=ev=>{ ev.stopPropagation(); select(p.id,true); }; box.append(b); return {p,b}; }); }
 const v3=new THREE.Vector3();
 function placeLabels(){ const w=view.clientWidth,h=view.clientHeight, wide=w>700;
-  labs.forEach(L=>{ const p=L.p; const seen=!p.inner||xr||(M.cutaway&&GENIN.has(p.id)); const inSys=seen&&(sysSel==='all'?((xr?KEYX:KEYALL).has(p.id)||p.id===sel):p.sys.includes(sysSel)||p.id===sel); const show=labelsOn&&inSys&&(mode!=='run'||p.id===sel);
+  labs.forEach(L=>{ const p=L.p; const seen=!p.inner||xr||(M.cutaway&&GENIN.has(p.id)); const inSys=seen&&(mode==='power'?(KEYP.has(p.id)||p.id===sel):sysSel==='all'?((xr?KEYX:KEYALL).has(p.id)||p.id===sel):p.sys.includes(sysSel)||p.id===sel); const show=labelsOn&&inSys&&(mode!=='run'||p.id===sel);
     if(!show){ L.b.hidden=true; return; } v3.copy(p.anchor).applyMatrix4(M.group.matrixWorld).project(C);
     if(v3.z>1||Math.abs(v3.x)>1.05||Math.abs(v3.y)>1.05){ L.b.hidden=true; return; }
     const x=(v3.x+1)/2*w, y=(1-v3.y)/2*h; L.b.hidden=false; L.b.style.transform=`translate(${x}px,${y}px)`; L.b.classList.toggle('on',p.id===sel);
@@ -1228,9 +1365,9 @@ function loop(t){ const raw=Math.max(0,(t-lastT)/1000), dt=Math.min(0.05,raw); l
   if(goal.t){ cam.t.lerp(goal.t,k); if(cam.t.distanceTo(goal.t)<0.002) goal.t=null; needs=true; }
   if(goal.r!=null){ cam.r+=(goal.r-cam.r)*k; if(Math.abs(goal.r-cam.r)<0.003) goal.r=null; needs=true; }
   if(goal.az!=null){ cam.az+=(goal.az-cam.az)*k; cam.el+=(goal.el-cam.el)*k; if(Math.abs(goal.az-cam.az)<0.002){ goal.az=goal.el=null; } needs=true; }
-  SIM.step(Math.min(0.25,raw));
+  SIM.step(Math.min(0.25,raw)); pwStep(Math.min(0.25,raw));
   const st=SIM.s, running=st.rpm>1;
-  const fl=mode==='run'?(running?['sea','fresh','fuel','air','exh'].concat(st.breaker?['power']:[]).concat(st.phase==='crank'?['dc']:[]):(st.phase==='crank'?['dc']:[]))
+  const fl=(mode==='run'||mode==='power')?(running?['sea','fresh','fuel','air','exh'].concat(st.breaker?['power']:[]).concat(st.phase==='crank'?['dc']:[]):(st.phase==='crank'?['dc']:[]))
           :(flowsOn&&sysSel!=='all'?(M.SYSFLOW[sysSel]||[]):[]);
   const turning=xr&&(xrHand||xrSlow)&&(st.rpm>1||xrHand);
   M.update(dt,{rpm:st.rpm,flows:fl,cranking:st.phase==='crank',glow:st.phase==='preheat',loadOn:st.breaker,hand:xr&&xrHand&&st.rpm<1,slow:xr&&xrSlow&&st.rpm>1});
@@ -1244,13 +1381,15 @@ function select(id,fly){ const p=M.parts[id]; if(p&&p.inner&&!xr&&!(M.cutaway&&G
 let onSelect=null;
 
 /* ===================== Simulation ===================== */
-const SIM={s:{phase:'off',rpm:0,V:0,Hz:0,A:0,kW:0,oilP:0,coolT:30,exhT:false,batV:25.4,breaker:false,load:0.4,hours:1287.4,alarms:[],fault:null,t:0,why:''},
+const SIM={s:{phase:'off',rpm:0,V:0,Hz:0,A:0,kW:0,oilP:0,coolT:30,exhT:false,batV:25.4,breaker:false,load:0.4,trim:0,avr:400,hours:1287.4,alarms:[],fault:null,t:0,why:''},
   start(){ const s=this.s; if(s.phase==='shutdown'){ this.log('Reset the shutdown first.'); return; } if(s.estop){ this.log('Release the emergency stop first.'); return; } if(s.phase!=='off') return; s.phase='preheat'; s.t=0; this.log('Start pressed: pre-heating (glow plugs on).'); },
   stop(){ const s=this.s; if(s.phase==='off') return; if(s.breaker){ s.breaker=false; this.log('Breaker opened.'); } s.phase='stopping'; s.t=0; this.log('Stop pressed: fuel solenoid off.'); },
   estop(){ const s=this.s; s.estop=!s.estop; if(s.estop){ if(s.phase!=='off'){ s.breaker=false; this.shut('Emergency stop pressed'); } else this.log('Emergency stop pressed.'); } else this.log('Emergency stop released.'); },
   reset(){ const s=this.s; if(s.phase==='shutdown'&&s.rpm<1){ s.phase='off'; s.alarms=[]; s.why=''; this.log('Shutdown reset.'); } },
   close(){ const s=this.s; if(s.phase!=='run') return this.log('The generator must be running first.');
-    if(s.V<380||s.V>420||s.Hz<49||s.Hz>51) return this.log('Wait: voltage and frequency are not up to 400 V, 50 Hz yet.'); s.breaker=true; if(window.MW) MW.visit('generator:onload'); this.log('Breaker closed: the generator is supplying the ship.'); },
+    if(PW.shore.br) return this.log('Interlock: the ship is on shore power (Q3 closed). Open Q3 first.');
+    if(PW.d2.br) return this.log('The busbar is already live from DG2. Use Ship’s power to synchronise before closing.');
+    if(s.V<360||s.V>424||s.Hz<49||s.Hz>51) return this.log('Wait: voltage and frequency are not up to 400 V, 50 Hz yet.'); s.breaker=true; if(window.MW) MW.visit('generator:onload'); this.log('Breaker closed: the generator is supplying the ship.'); },
   open(){ if(this.s.breaker){ this.s.breaker=false; this.log('Breaker opened: no load.'); } },
   shut(why){ const s=this.s; s.phase='shutdown'; s.why=why; s.breaker=false; s.t=0; this.log('SHUTDOWN: '+why); },
   log(m){ this.s.alarms.unshift(m); this.s.alarms=this.s.alarms.slice(0,7); if(SIM.onLog) SIM.onLog(); },
@@ -1260,7 +1399,7 @@ const SIM={s:{phase:'off',rpm:0,V:0,Hz:0,A:0,kW:0,oilP:0,coolT:30,exhT:false,bat
     else if(s.phase==='crank'){ const flat=f==='flat'; s.batV=approach(s.batV,flat?14.5:19.8,6); s.rpm=approach(s.rpm,flat?35:190,5);
       if(!flat&&f!=='nofuel'&&s.t>1.8){ s.phase='run'; s.t=0; this.log('Engine fired. Crank cut-out at '+Math.round(s.rpm+400)+' rpm.'); }
       if(s.t>(flat?6:12)){ s.phase='off'; s.t=0; this.log(flat?'Starter only clicks / turns slowly. Fail to start.':'Fail to start: cranked for 12 s.'); } }
-    else if(s.phase==='run'){ const target=f==='overspeed'?1820:1500; s.rpm=approach(s.rpm,target+(s.breaker?-6*s.load:0),1.6);
+    else if(s.phase==='run'){ const target=f==='overspeed'?1820:30*(50+s.trim); s.rpm=approach(s.rpm,target-(s.breaker?15*s.load:0),1.6);
       if(s.rpm>1725){ this.shut('Overspeed (over 1725 rpm, 115%)'); }
       s.batV=approach(s.batV,f==='belt'?24.3:27.8,0.8); s.oilP=approach(s.oilP,f==='lowoil'?0.6:3.8,f==='lowoil'?0.35:1.5);
       const hot=f==='sea'?112:82+6*(s.breaker?s.load:0); s.coolT=approach(s.coolT,hot,f==='sea'?0.07:0.06); s.exhT=f==='sea'&&s.t>4;
@@ -1274,8 +1413,8 @@ const SIM={s:{phase:'off',rpm:0,V:0,Hz:0,A:0,kW:0,oilP:0,coolT:30,exhT:false,bat
     else if(s.phase==='stopping'||s.phase==='shutdown'){ s.rpm=approach(s.rpm,0,1.4); if(s.rpm<3){ s.rpm=0; if(s.phase==='stopping'){ s.phase='off'; this.log('Engine stopped.'); } } s.oilP=approach(s.oilP,0,2); s.batV=approach(s.batV,25.2,0.5); }
     else { s.rpm=approach(s.rpm,0,3); s.oilP=0; s.batV=approach(s.batV,f==='flat'?21.2:25.4,0.5); s.cf=s.ea=s.oa=s.ta=0; s.exhT=false; }
     if(s.phase!=='run'){ s.coolT=approach(s.coolT,s.phase==='off'?30:s.coolT,0.01); }
-    const exc=s.rpm>900; s.Hz=s.rpm/30; s.V=exc?400*Math.min(1,(s.rpm-900)/500):s.rpm>200?12:0;
-    s.kW=s.breaker?86*s.load:0; s.A=s.breaker?Math.round(s.kW/0.8*1000/(1.732*400)):0; }};
+    const exc=s.rpm>900; s.Hz=s.rpm/30; s.V=exc?s.avr*Math.min(1,(s.rpm-900)/500):s.rpm>200?12:0;
+    s.kW=s.breaker?86*s.load:0; s.A=s.breaker?Math.round(s.kW/0.8*1000/(1.732*Math.max(s.V,300))):0; }};
 const FAULTS={
   sea:{name:'Sea water flow blocked (strainer, sea cock or pump impeller)',part:'swpump',schem:'cool',why:'Coolant temperature climbed and the high exhaust temperature alarm came on: no sea water was reaching the heat exchanger or the exhaust elbow.'},
   lowoil:{name:'Low engine oil (oil level or oil pump)',part:'dipstick',schem:'dc',why:'Oil pressure stayed low after starting, the alarm came on, then the low oil pressure shutdown (B2) stopped the engine.'},
@@ -1286,10 +1425,10 @@ const FAULTS={
 
 /* ===================== Panel and modes ===================== */
 const P=$('panel');
-const MODES=['learn','run','schem','parts','quiz'];
+const MODES=['learn','run','power','schem','parts','quiz'];
 function setMode(m){ mode=m; MODES.forEach(k=>{ const b=$('m'+k[0].toUpperCase()+k.slice(1)); if(b) b.setAttribute('aria-pressed',String(k===m)); });
   onSelect=null; if(m!=='run'&&SIM.s.phase!=='off'&&SIM.s.phase!=='shutdown'){ /* keep running quietly */ }
-  ({learn:learnView,run:runView,schem:schemView,parts:partsView,quiz:quizView})[m](); needs=true; }
+  ({learn:learnView,run:runView,power:powerView,schem:schemView,parts:partsView,quiz:quizView})[m](); needs=true; }
 MODES.forEach(k=>{ const b=$('m'+k[0].toUpperCase()+k.slice(1)); if(b) b.onclick=()=>setMode(k); });
 $('resetView').onclick=()=>home();
 $('cutBtn').onclick=()=>{ M.setCutaway(!M.cutaway); $('cutBtn').setAttribute('aria-pressed',String(M.cutaway)); if(mode==='learn') setTimeout(learnView,0); if(M.cutaway){ goal.t=new THREE.Vector3(0.4,0.48,0); goal.r=1.3; goal.az=0.55; goal.el=0.28; } needs=true; };
@@ -1310,6 +1449,7 @@ function partCard(id,opts){ const p=M.parts[id]; const w=el('div',null,'pcard');
   const sch=Object.keys(SCHEM.D).filter(k=>Object.values(SCHEM.D[k].cmp).some(c=>c[2]===id));
   const row=el('div',null,'row');
   if(!(opts&&opts.noSchem)) sch.forEach(k=>row.append(btn('See it in the '+SCHEM.D[k].short.toLowerCase()+' schematic',()=>{ setMode('schem'); openDiagram(k,id); },'ghost')));
+  if(mode!=='power'&&['msb','acb','shorebox','gencable'].includes(id)) row.append(btn('Work the switchboard',()=>{ pwTab='board'; setMode('power'); },'ghost'));
   if(row.children.length) w.append(row);
   return w; }
 
@@ -1469,13 +1609,242 @@ function quizView(){ P.innerHTML=''; SIM.onLog=null; if(!qz) qz={qs:QUIZ.slice()
   q[1].map((o,j)=>({o,j})).sort(()=>Math.random()-0.5).forEach(({o,j})=>{ const b=btn('',()=>{ if(qz.ans!=null) return; qz.ans=j; if(j===q[2]) qz.score++; quizView(); },'opt'); b.textContent=o; if(qz.ans!=null){ b.disabled=true; if(j===q[2]) b.classList.add('right'); else if(j===qz.ans) b.classList.add('wrong'); } P.append(b); });
   if(qz.ans!=null){ P.append(el('p',(qz.ans===q[2]?'<b class="ok">Right.</b> ':'<b class="no">Not quite.</b> ')+q[3]),btn(qz.i<qz.qs.length-1?'Next question':'See score',()=>{ qz.i++; qz.ans=null; quizView(); },'pri')); } }
 
+/* ===================== Ship's power: how the generator connects to the 400 V system =====================
+   Damen Stan Patrol 4207 standard: two 86 ekW generator sets, 230/400 V 50 Hz AC and 24 V DC.
+   DG1 is the 3D genset (SIM). DG2 is the identical second set. Shore power comes in through an interlocked breaker. */
+const LOADS=[
+ {id:'fans',name:'Engine room fans (2)',kW:11,ess:1,on:1,sec:'400'},
+ {id:'ac',name:'Air conditioning',kW:32,ess:0,on:1,sec:'400'},
+ {id:'fire',name:'Fire and bilge pump',kW:7.5,ess:1,on:0,sec:'400'},
+ {id:'hyd',name:'Hydraulics: stabiliser fins, crane',kW:15,ess:0,on:0,sec:'400'},
+ {id:'fwm',name:'Fresh water maker',kW:5.5,ess:0,on:0,sec:'400'},
+ {id:'sew',name:'Sewage treatment plant',kW:3,ess:1,on:1,sec:'400'},
+ {id:'sep',name:'Fuel separator',kW:3,ess:1,on:1,sec:'400'},
+ {id:'light',name:'Lighting and sockets',kW:6,ess:1,on:1,sec:'230'},
+ {id:'galley',name:'Galley',kW:10,ess:0,on:0,sec:'230'},
+ {id:'chg',name:'24 V chargers: nav, radios, GMDSS',kW:4,ess:1,on:1,sec:'24'}];
+const DROOP=0.5; // governor droop: the frequency falls 0.5 Hz from no load to full load (86 kW)
+const SHORE_KW=70; // e.g. a 125 A, 400 V shore supply
+const PW={d2:{st:'off',rpm:0,trim:0,avr:400,br:false,t:0,V:0,Hz:0,kW:0},shore:{plug:true,swap:Math.random()<0.5,br:false},
+  live:false,V:0,Hz:0,kW:0,k1:0,ks:0,A1:0,A2:0,phase:0,olT:0,rp1:0,rp2:0,pt:false,blackout:false,was:false,log:[],sig:''};
+function pwLog(m){ PW.log.unshift(m); PW.log=PW.log.slice(0,8); }
+function on1(){ return SIM.s.breaker&&SIM.s.rpm>900; }
+function on2(){ return PW.d2.br&&PW.d2.rpm>900; }
+function busSources(){ const a=[]; if(on1()) a.push('dg1'); if(on2()) a.push('dg2'); if(PW.shore.br) a.push('shore'); return a; }
+function incoming(){ if(SIM.s.phase==='run'&&!SIM.s.breaker) return 'dg1'; if(PW.d2.st==='run'&&!PW.d2.br) return 'dg2'; return null; }
+function genVals(k){ return k==='dg1'?{V:SIM.s.V,Hz:SIM.s.Hz}:{V:PW.d2.V,Hz:PW.d2.Hz}; }
+function loadKW(){ return LOADS.filter(l=>l.on&&!l.shed).reduce((t,l)=>t+l.kW,0); }
+function closeGen(k){ const g=genVals(k), other=busSources().filter(x=>x!==k), nm=k==='dg1'?'DG1':'DG2', q=k==='dg1'?'Q1':'Q2';
+  if(PW.shore.br){ pwLog('Interlock: '+q+' cannot close while the shore breaker Q3 is closed.'); return false; }
+  if((k==='dg1'&&SIM.s.phase!=='run')||(k==='dg2'&&PW.d2.st!=='run')){ pwLog(nm+' is not running.'); return false; }
+  if(g.V<360||g.V>424||g.Hz<49||g.Hz>51){ pwLog('Not ready: '+nm+' is at '+Math.round(g.V)+' V, '+g.Hz.toFixed(1)+' Hz.'); return false; }
+  if(other.length){ const dv=Math.abs(g.V-PW.V), df=Math.abs(g.Hz-PW.Hz), ph=Math.abs(((PW.phase+180)%360+360)%360-180);
+    if(dv>20||df>0.3||ph>20){ pwLog('OUT OF SYNC: '+q+' closed with '+(ph>20?Math.round(ph)+'° between them':df>0.3?'the frequencies '+df.toFixed(2)+' Hz apart':Math.round(dv)+' V between them')+'. The current surge tripped it at once (on a real ship this can damage both sets). Close near 12 o’clock with the pointer turning slowly.'); return false; } }
+  if(k==='dg1'){ SIM.s.breaker=true; if(window.MW) MW.visit('generator:onload'); } else PW.d2.br=true;
+  pwLog(q+' closed: '+nm+(other.length?' is now in parallel. Share the load with the speed controls.':' is supplying the busbar.')); return true; }
+function closeShore(){ if(!PW.shore.plug) return pwLog('Plug in the shore cable first.');
+  if(SIM.s.breaker||PW.d2.br) return pwLog('Interlock: Q3 cannot close while a generator breaker is closed. Open Q1 and Q2 first.');
+  if(PW.shore.swap) return pwLog('Phase sequence wrong (L1-L3-L2): every motor would run backwards. Turn the phase-sequence switch first.');
+  PW.shore.br=true; pwLog('Q3 closed: the ship is on shore power.'); }
+function pwToggle(k){ if(k==='q1'){ if(SIM.s.breaker){ SIM.s.breaker=false; pwLog('Q1 opened.'); } else closeGen('dg1'); }
+  else if(k==='q2'){ if(PW.d2.br){ PW.d2.br=false; pwLog('Q2 opened.'); } else closeGen('dg2'); }
+  else if(k==='q3'){ if(PW.shore.br){ PW.shore.br=false; pwLog('Q3 opened.'); } else closeShore(); } }
+function d2start(){ const d=PW.d2; if(d.st!=='off') return; d.st='start'; d.t=0; pwLog('DG2 starting.'); }
+function d2stop(){ const d=PW.d2; if(d.st==='off') return; if(d.br&&!on1()&&!PW.shore.br) pwLog('DG2 was carrying the whole ship.'); d.st='stop'; pwLog('DG2 stop: fuel off.'); }
+function pwStep(dt){ const d=PW.d2, s=SIM.s, ap=(v,to,r)=>v+(to-v)*(1-Math.exp(-r*dt));
+  // DG2 engine and generator
+  if(d.st==='start'){ d.t+=dt; d.rpm=ap(d.rpm,d.t<1.5?190:30*(50+d.trim),d.t<1.5?6:1.6); if(d.t>3&&d.rpm>1400){ d.st='run'; pwLog('DG2 running.'); } }
+  else if(d.st==='run') d.rpm=ap(d.rpm,30*(50+d.trim-DROOP*Math.max(0,d.kW)/86),1.6);
+  else { d.rpm=ap(d.rpm,0,1.4); if(d.rpm<3){ d.rpm=0; if(d.st==='stop'){ d.st='off'; pwLog('DG2 stopped.'); } } }
+  d.Hz=d.rpm/30; d.V=d.rpm>900?d.avr*Math.min(1,(d.rpm-900)/500):0;
+  if(d.br&&d.rpm<1200){ d.br=false; pwLog('Q2 tripped on undervoltage: DG2 slowed down.'); }
+  const src=busSources(), live=src.length>0, g1=src.includes('dg1'), g2=src.includes('dg2'), sh=src.includes('shore');
+  const manage=mode==='power'||g2||sh;
+  const L=live?(manage?loadKW():86*s.load):0;
+  let P1=0,P2=0,PS=0,f=0,V=0;
+  if(sh){ PS=L; f=50; V=400; }
+  else if(g1&&g2){ const f01=50+s.trim, f02=d.st==='run'?50+d.trim:-1;
+    if(f02<0){ f=s.Hz; P2=-8; P1=L+8; } // DG2 has no fuel: it is being driven as a motor
+    else { f=(f01+f02)/2-L*DROOP/172; P1=(f01-f)*86/DROOP; P2=(f02-f)*86/DROOP; }
+    s.rpm=d.rpm=f*30; s.Hz=d.Hz=f; V=(s.V+d.V)/2; }
+  else if(g1){ P1=L; f=s.Hz; V=s.V; }
+  else if(g2){ P2=L; f=d.Hz; V=d.V; }
+  if(manage&&s.breaker) s.load=Math.max(0,P1)/86;
+  PW.V=V; PW.Hz=f; PW.kW=L; PW.k1=P1; d.kW=P2; PW.ks=PS; PW.live=live;
+  // current: real power plus reactive (pf 0.8); unequal AVR settings push reactive current round between the sets
+  const Qc=g1&&g2?(s.V-d.V)*2.5:0, Ql=0.75*L, amps=(P,Q,v)=>v>100?Math.sqrt(P*P+Q*Q)*1000/(1.732*v):0;
+  PW.A1=g1?amps(P1,(g2?Ql/2:Ql)+Qc,V):0; PW.A2=g2?amps(P2,(g1?Ql/2:Ql)-Qc,V):0; PW.Qc=Qc;
+  if(PW.was&&!live){ PW.blackout=true; if(manage||mode==='power') pwLog('BLACKOUT: nothing is supplying the busbar.'); } if(live) PW.blackout=false; PW.was=live;
+  // synchroscope: the phase angle between the incoming set and the busbar
+  const inc=incoming(); if(live&&inc) PW.phase=(PW.phase+360*(genVals(inc).Hz-f)*dt)%360; else PW.phase=0;
+  // reverse power: a set driven as a motor by the other trips after 3 s
+  if(g1&&g2&&P1<-4.3){ PW.rp1+=dt; if(PW.rp1>3){ PW.rp1=0; s.breaker=false; pwLog('Q1 tripped on REVERSE POWER: DG1 was being driven as a motor by DG2.'); } } else PW.rp1=0;
+  if(g1&&g2&&P2<-4.3){ PW.rp2+=dt; if(PW.rp2>3){ PW.rp2=0; d.br=false; pwLog('Q2 tripped on REVERSE POWER: DG2 was being driven as a motor by DG1.'); } } else PW.rp2=0;
+  // overload: first shed non-essential consumers (preferential trip), then trip
+  const over=sh?PS/SHORE_KW:Math.max(P1,P2)/86;
+  if(manage&&live&&over>1.0){ PW.olT+=dt;
+    if(PW.olT>4&&!PW.pt){ PW.pt=true; LOADS.forEach(l=>{ if(l.on&&!l.ess) l.shed=1; }); pwLog('PREFERENTIAL TRIP: overload, so the non-essential consumers were switched off.'); }
+    if(over>1.15&&PW.olT>9){ PW.olT=0; if(sh){ PW.shore.br=false; pwLog('Q3 tripped: the shore supply was overloaded.'); } else { if(P1>P2) s.breaker=false; else d.br=false; pwLog((P1>P2?'Q1':'Q2')+' tripped on OVERLOAD.'); } } }
+  else PW.olT=0;
+  const b={q1:s.breaker,q2:d.br,q3:PW.shore.br,live,sync:inc&&live?PW.phase:0}, sig=[b.q1,b.q2,b.q3,b.live,Math.round(b.sync)].join();
+  if(sig!==PW.sig){ PW.sig=sig; M.setBoard(b); needs=true; } procCheck(); }
+function pwReset(){ LOADS.forEach(l=>{ l.shed=0; }); PW.pt=false; pwLog('Preferential trip reset: you can switch the consumers back on.'); }
+
+let pwTab='board', pwTimer=null;
+function powerView(){ P.innerHTML=''; SIM.onLog=null; sysSel='all'; applyView(); if(M.cutaway) $('cutBtn').click();
+  if(xr) setXray(false); goal.t=new THREE.Vector3(0.68,0.55,-0.1); goal.r=view.clientWidth<700?6.3:5.2; goal.az=-0.36; goal.el=0.27;
+  P.append(el('h2','Ship’s power (400 V)'));
+  P.append(el('p','On the <b>Stan Patrol 4207</b> two of these 86 ekW sets feed one <b>main switchboard</b>. Damen’s standard is 400/230 V 50 Hz AC with a 24 V DC system. This genset is <b>DG1</b>.','mute'));
+  const tabs=el('div',null,'chips'); [['board','Switchboard'],['chain','How it connects'],['volts','400 V or 420 V?'],['steps','Procedures'],['qs','Check yourself']].forEach(([k,t])=>{ const b=btn(t,()=>{ pwTab=k; powerView(); }); b.setAttribute('aria-pressed',String(k===pwTab)); tabs.append(b); });
+  P.append(tabs);
+  clearInterval(pwTimer); pwTimer=null;
+  ({board:pwBoard,chain:pwChain,volts:pwVolts,steps:pwSteps,qs:pwQs})[pwTab](); }
+
+/* ---- the switchboard mimic ---- */
+function pwBoard(){
+  const W=el('div',null,'sv mimic'); const gsym=(x)=>`<circle class="s" cx="${x}" cy="48" r="22"/><text class="sym" x="${x}" y="47" text-anchor="middle">G</text><path class="s" d="M${x-7} 56q3.5-5 7 0t7 0"/>`;
+  const brk=(k,x,q)=>`<g class="brk" data-k="${k}"><rect class="hitb" x="${x-22}" y="128" width="44" height="68" rx="6"/><rect class="s" x="${x-14}" y="134" width="28" height="56" rx="3"/><path class="blade" id="b${q}" d=""/><text class="tag" x="${x+20}" y="166">Q${q}</text></g>`;
+  W.innerHTML=`<svg viewBox="0 0 360 410" role="img" aria-label="Main switchboard mimic">
+   <path class="ln" id="w1a" d="M55 70V134"/><path class="ln" id="w2a" d="M165 70V134"/><path class="ln" id="w3a" d="M305 70V134"/>
+   <g class="src" data-k="dg1"><text class="tag" x="55" y="14" text-anchor="middle">DG1 · this set</text>${gsym(55)}<circle class="lamp" id="l1" cx="80" cy="27" r="5"/></g>
+   <g class="src" data-k="dg2"><text class="tag" x="165" y="14" text-anchor="middle">DG2</text>${gsym(165)}<circle class="lamp" id="l2" cx="190" cy="27" r="5"/></g>
+   <g class="src" data-k="shore"><text class="tag" x="305" y="14" text-anchor="middle">Shore</text><rect class="s box" x="268" y="28" width="74" height="42" rx="6"/><text class="lbl" x="305" y="44" text-anchor="middle">400 V 50 Hz</text><text class="lbl" id="seq" x="305" y="60" text-anchor="middle"></text></g>
+   <g id="sync"><text class="lbl" x="235" y="14" text-anchor="middle">Synchroscope</text><circle class="s" cx="235" cy="48" r="22"/><path class="s" d="M235 26v5M257 48h-5M213 48h5M235 70v-5"/><circle class="lamp" id="ls1" cx="216" cy="30" r="4"/><circle class="lamp" id="ls2" cx="254" cy="30" r="4"/>
+     <path class="ptr" id="ptr" d="M235 48V30"/><circle class="jn" cx="235" cy="48" r="3"/><text class="lbl" x="214" y="82" text-anchor="middle">SLOW</text><text class="lbl" x="256" y="82" text-anchor="middle">FAST</text>
+     <text class="mtr" id="sy1" x="235" y="100" text-anchor="middle"></text><text class="mtr" id="sy2" x="235" y="113" text-anchor="middle"></text></g>
+   <text class="mtr" id="m1" x="55" y="90" text-anchor="middle"></text><text class="mtr" id="m1b" x="55" y="103" text-anchor="middle"></text>
+   <text class="mtr" id="m2" x="165" y="90" text-anchor="middle"></text><text class="mtr" id="m2b" x="165" y="103" text-anchor="middle"></text>
+   ${brk('q1',55,1)}${brk('q2',165,2)}${brk('q3',305,3)}<text class="note2" x="305" y="206" text-anchor="middle">interlocked</text>
+   <path class="ln" id="w1b" d="M55 190V229"/><path class="ln" id="w2b" d="M165 190V229"/><path class="ln" id="w3b" d="M305 190V196M305 214V229"/>
+   <path class="bus" id="bus" d="M14 236H346"/><text class="busl" x="22" y="239.5">400 V MAIN BUSBAR</text><text class="busl" id="mb" x="338" y="239.5" text-anchor="end"></text>
+   <path class="ln" id="f1" d="M60 244V290"/><rect class="s box" id="fb1" x="15" y="290" width="90" height="40" rx="6"/><text class="boxt" x="60" y="306" text-anchor="middle">400 V</text><text class="lbl" x="60" y="321" text-anchor="middle">pumps · fans</text>
+   <path class="ln" id="f2" d="M175 244V265"/><circle class="s" cx="175" cy="276" r="11"/><circle class="s" cx="175" cy="292" r="11"/><text class="tag" x="192" y="281">T1</text><text class="lbl" x="192" y="294">400/230 V</text>
+   <path class="ln" id="f2b" d="M175 303V330"/><rect class="s box" id="fb2" x="125" y="330" width="100" height="40" rx="6"/><text class="boxt" x="175" y="346" text-anchor="middle">230 V</text><text class="lbl" x="175" y="361" text-anchor="middle">lights · sockets</text>
+   <path class="ln" id="f3" d="M300 244V270"/><rect class="s box" id="fb3" x="262" y="270" width="76" height="28" rx="6"/><text class="boxt" x="300" y="289" text-anchor="middle">Chargers</text><path class="ln" id="f3b" d="M300 298V322"/>
+   <rect class="s box" id="fb4" x="250" y="322" width="100" height="44" rx="6"/><text class="boxt" x="300" y="339" text-anchor="middle">24 V DC</text><text class="lbl" x="300" y="355" text-anchor="middle">batteries · radios</text>
+   <text class="black" id="blk" x="180" y="398" text-anchor="middle"></text></svg>`;
+  P.append(W);
+  W.querySelectorAll('.brk').forEach(g=>g.onclick=()=>{ pwToggle(g.dataset.k); refresh(); });
+  W.querySelectorAll('.src').forEach(g=>g.onclick=()=>{ const k=g.dataset.k; if(k==='dg1') select('genframe',true); else if(k==='shore') select('shorebox',true); else select('msb',true); });
+  // controls
+  const G=el('div',null,'gctl');
+  const g1=el('div',null,'gc'); g1.innerHTML='<h4>DG1 · this set</h4>'; const g1b=el('div',null,'row'); const s1=btn('Start',()=>{ if(SIM.s.phase==='off') SIM.start(); else SIM.stop(); refresh(); },'go'); const q1=btn('Q1',()=>{ pwToggle('q1'); refresh(); },'pri'); g1b.append(s1,q1); g1.append(g1b,trims('dg1'));
+  const g2=el('div',null,'gc'); g2.innerHTML='<h4>DG2</h4>'; const g2b=el('div',null,'row'); const s2=btn('Start',()=>{ if(PW.d2.st==='off') d2start(); else d2stop(); refresh(); },'go'); const q2=btn('Q2',()=>{ pwToggle('q2'); refresh(); },'pri'); g2b.append(s2,q2); g2.append(g2b,trims('dg2'));
+  const g3=el('div',null,'gc'); g3.innerHTML='<h4>Shore supply</h4>'; const g3b=el('div',null,'row'); const pl=btn('Unplug',()=>{ PW.shore.plug=!PW.shore.plug; if(!PW.shore.plug&&PW.shore.br){ PW.shore.br=false; pwLog('Shore cable unplugged: Q3 opened.'); } refresh(); }); const ps=btn('Phase sequence switch',()=>{ PW.shore.swap=!PW.shore.swap; pwLog('Phase-sequence switch turned: now '+(PW.shore.swap?'L1-L3-L2 (wrong)':'L1-L2-L3 (correct)')+'.'); refresh(); }); const q3=btn('Q3',()=>{ pwToggle('q3'); refresh(); },'pri'); g3b.append(pl,q3); g3.append(g3b,ps);
+  G.append(g1,g2,g3);
+  function trims(k){ const r=el('div',null,'trim'); const get=()=>k==='dg1'?SIM.s:PW.d2;
+    const mk=(lab,f)=>{ const w=el('span',`<em>${lab}</em>`); w.append(btn('−',()=>{ f(-1); refresh(); }),btn('+',()=>{ f(1); refresh(); })); return w; };
+    r.append(mk('Speed',d=>{ const g=get(); g.trim=Math.max(-1,Math.min(1,Math.round((g.trim+d*0.05)*100)/100)); }),mk('Volts',d=>{ const g=get(); g.avr=Math.max(380,Math.min(440,g.avr+d*5)); }));
+    return r; }
+  const st=el('div',null,'status'); P.append(st);
+  const pt=btn('Reset the preferential trip',()=>{ pwReset(); refresh(); },'ghost'); P.append(pt);
+  let PL=null; if(procOn){ const box=el('div',null,'pcheck'); const hd=el('div',null,'row'); const h=el('b'); h.textContent=PROCS[procI].name; hd.append(h,btn('Hide',()=>{ procOn=false; box.remove(); },'ghost')); PL=procList(); box.append(hd,PL.ol); P.append(box); }
+  P.append(G);
+  P.append(el('h3','Consumers'),el('p','Example loads for a patrol vessel this size, not the ship’s official load list. Essential ones stay on when the board sheds load.','mute'));
+  const LG=el('div',null,'lgrid'); LOADS.forEach(l=>{ const b=el('button',null,'ld'); b.type='button'; b.innerHTML=`<b></b><span>${l.kW} kW · ${l.sec==='24'?'24 V DC':l.sec+' V'}${l.ess?' · essential':''}</span>`; b.querySelector('b').textContent=l.name; b.onclick=()=>{ l.on=l.on?0:1; if(l.on) l.shed=0; refresh(); }; l.btn=b; LG.append(b); }); P.append(LG);
+  const log=el('ul',null,'log'); P.append(el('h3','Switchboard events'),log);
+  const $$=id=>W.querySelector('#'+id);
+  function refresh(){ const s=SIM.s, d=PW.d2, live=PW.live;
+    const gtxt=(V,Hz,kW,A,run,onb)=>run?[Math.round(V)+' V · '+Hz.toFixed(2)+' Hz',onb?Math.round(kW)+' kW · '+Math.round(A)+' A':'off the board']:['stopped',''];
+    const a=gtxt(s.V,s.Hz,PW.k1,PW.A1,s.rpm>100,on1()), b=gtxt(d.V,d.Hz,d.kW,PW.A2,d.rpm>100,on2()); $$('m1').textContent=a[0]; $$('m1b').textContent=a[1]; $$('m2').textContent=b[0]; $$('m2b').textContent=b[1];
+    $$('m1b').classList.toggle('warn',on1()&&(PW.k1<0||PW.k1>86)); $$('m2b').classList.toggle('warn',on2()&&(d.kW<0||d.kW>86));
+    $$('l1').classList.toggle('on',s.phase==='run'); $$('l2').classList.toggle('on',d.st==='run');
+    [['b1',55,s.breaker],['b2',165,d.br],['b3',305,PW.shore.br]].forEach(([id,x,c])=>{ $$(id).setAttribute('d',c?`M${x} 142V182`:`M${x} 142L${x-12} 176`); $$(id).classList.toggle('on',c); });
+    $$('w1a').classList.toggle('live',s.V>300); $$('w2a').classList.toggle('live',d.V>300); $$('w3a').classList.toggle('live',PW.shore.plug);
+    $$('w1b').classList.toggle('live',live&&s.breaker); $$('w2b').classList.toggle('live',live&&d.br); $$('w3b').classList.toggle('live',live&&PW.shore.br);
+    ['bus','f1','f2','f2b','f3','f3b'].forEach(i=>$$(i).classList.toggle('live',live)); ['fb1','fb2','fb3','fb4'].forEach(i=>$$(i).classList.toggle('livebox',live||i==='fb4'));
+    $$('mb').textContent=live?Math.round(PW.V)+' V · '+PW.Hz.toFixed(1)+' Hz · '+Math.round(PW.kW)+' kW':'dead';
+    $$('seq').textContent=PW.shore.plug?(PW.shore.swap?'L1-L3-L2 ✗':'L1-L2-L3 ✓'):'unplugged';
+    const inc=incoming(), syncing=live&&inc; $$('ptr').setAttribute('transform',`rotate(${syncing?PW.phase:0} 235 48)`); $$('sync').classList.toggle('off',!syncing);
+    const ph=Math.abs(((PW.phase+180)%360+360)%360-180); $$('ls1').classList.toggle('on',syncing&&ph>150); $$('ls2').classList.toggle('on',syncing&&ph>150);
+    const df=syncing?genVals(inc).Hz-PW.Hz:0; $$('sy1').textContent=syncing?(inc==='dg1'?'DG1':'DG2')+(Math.abs(df)>0.3?' too fast':df>0.005?' fast':df<-0.005?' slow':' locked'):''; $$('sy2').textContent=syncing?(Math.abs(df)>0.3?'Δ '+Math.abs(df).toFixed(2)+' Hz':Math.round(ph)+'° apart'):'';
+    $$('sy1').classList.toggle('warn',syncing&&(Math.abs(df)>0.3||df<0));
+    $$('blk').textContent=PW.blackout?'BLACKOUT':PW.pt?'Preferential trip: non-essential loads off':'';
+    s1.textContent=s.phase==='off'?'Start DG1':'Stop DG1'; s1.className=s.phase==='off'?'go':''; s2.textContent=d.st==='off'?'Start DG2':'Stop DG2'; s2.className=d.st==='off'?'go':'';
+    q1.textContent=s.breaker?'Open Q1':'Close Q1'; q2.textContent=d.br?'Open Q2':'Close Q2'; q3.textContent=PW.shore.br?'Open Q3':'Close Q3'; pl.textContent=PW.shore.plug?'Unplug shore':'Plug in shore';
+    [g1,g2].forEach((g,i)=>{ const o=i?d:s; g.querySelectorAll('.trim em')[0].textContent='Speed '+(50+o.trim).toFixed(2)+' Hz'; g.querySelectorAll('.trim em')[1].textContent='Volts '+o.avr+' V'; });
+    const synHint=syncing?(Math.abs(df)>0.3?' To parallel, bring '+(inc==='dg1'?'DG1':'DG2')+'’s speed within 0.3 Hz of the busbar (it is '+Math.abs(df).toFixed(2)+' Hz '+(df>0?'above':'below')+').':df<0?' The incoming set is slow: raise its speed a little so it turns towards FAST.':' Close its breaker when the pointer reaches 12 o’clock.'):'';
+    st.textContent=(PW.blackout?'Blackout. Start a generator, wait for 400 V and 50 Hz, then close its breaker.':!live?'The busbar is dead. Start DG1 and close Q1, or use shore power.':PW.shore.br?'On shore power ('+Math.round(PW.ks)+' kW of about 70 kW available).':(s.breaker&&d.br)?'Two generators in parallel: DG1 '+Math.round(PW.k1)+' kW, DG2 '+Math.round(d.kW)+' kW.'+(Math.abs(PW.Qc)>20?' Their voltages differ by '+Math.round(Math.abs(s.V-d.V))+' V, so extra current circulates between them.':''):'One generator supplying the ship: '+Math.round(PW.kW)+' kW of 86 kW.')+synHint;
+    st.className='status '+(PW.blackout?'bad':live?'good':'');
+    pt.hidden=!PW.pt; if(PL) PL.upd();
+    LOADS.forEach(l=>{ l.btn.classList.toggle('on',!!l.on&&!l.shed); l.btn.classList.toggle('pow',!!l.on&&!l.shed&&(live||l.sec==='24')); l.btn.classList.toggle('shed',!!l.shed); });
+    log.innerHTML=''; PW.log.forEach(m=>{ const li=el('li'); li.textContent=m; if(/OUT OF|TRIP|tripped|BLACKOUT|Interlock|wrong/i.test(m)) li.className='al'; log.append(li); }); }
+  refresh(); pwTimer=setInterval(()=>{ if(mode!=='power'||pwTab!=='board'){ clearInterval(pwTimer); return; } refresh(); },150);
+}
+
+/* ---- how it connects: from the windings to the busbar ---- */
+function pwChain(){
+  P.append(el('p','Follow the power from the generator windings to the switchboard. Tap a step to see it on the 3D view.','mute'));
+  const steps=[
+   ['stator','1. Generator windings','The stator makes three-phase AC: L1, L2 and L3, 120° apart, plus a neutral from the star point. This generator has 12 leads, linked in the terminal box for 400 V (see the terminal box schematic).'],
+   ['termbox','2. Terminal box','The 12 winding leads are joined here as a series star for 380–480 V. The main cables bolt onto the output terminals L1, L2, L3 and N. The AVR and the space heater are wired in here too.'],
+   ['gencable','3. Main cables','Flexible marine cables run from the terminal box to the switchboard. They are sized for the full-load current of about 155 A with a margin, and have a loop of slack so the set can move on its mounts.'],
+   ['acb','4. Generator breaker Q1','In the DG1 section of the main switchboard. It connects the generator to the busbar and trips it on overload, short circuit, undervoltage and reverse power. Current transformers feed the meters and the protection.'],
+   ['msb','5. Main busbar (400 V)','Copper bars that DG1, DG2 and the shore supply all feed. Feeder breakers take power from here to the 400 V consumers, to transformer T1 (400/230 V) for lighting, sockets and galley, and to the 24 V battery chargers.'],
+   ['shorebox','6. Shore connection','Shore power comes in here, through Q3. It is interlocked with Q1 and Q2 so it can never be connected to a running generator, and has a phase-sequence indicator and switch.']];
+  const L=el('div',null,'chain'); steps.forEach(([id,t,d])=>{ const b=el('button',`<b></b><span></span>`,'chainstep'); b.type='button'; b.querySelector('b').textContent=t; b.querySelector('span').textContent=d; b.onclick=()=>{ L.querySelectorAll('.chainstep').forEach(x=>x.classList.toggle('on',x===b)); select(id,true); }; L.append(b); });
+  P.append(L);
+  const r=el('div',null,'row'); r.append(btn('Open the terminal box schematic',()=>{ setMode('schem'); openDiagram('term'); },'ghost'),btn('Open the one-line diagram',()=>{ setMode('schem'); openDiagram('oneline'); },'ghost')); P.append(r);
+  P.append(el('h3','What protects the generator'));
+  const ul=el('ul',null,'rules'); ['Overcurrent and short circuit: the breaker trips before the cables or windings overheat.','Undervoltage release: the breaker cannot close onto a generator that is not making voltage, and opens if it collapses.','Reverse power: if one of two paralleled sets loses fuel, it would be driven as a motor by the other. Its breaker trips after a few seconds.','Preferential trip: on overload the board first switches off non-essential consumers (air conditioning, galley, water maker) to keep the essential ones running.','Interlocks: shore power and the generators can never be connected together.'].forEach(t=>{ const li=el('li'); li.textContent=t; ul.append(li); }); P.append(ul); }
+
+/* ---- 400 V or 420 V? ---- */
+function pwVolts(){
+  const box=el('div',null,'volts');
+  box.innerHTML=`<p><b>400 V is the nominal voltage</b> of the Stan Patrol 4207’s main system (Damen standard: 400/230 V, 50 Hz). The voltmeter on the switchboard can still read a little more or less.</p>
+  <div class="vbar"><div class="band"></div><i style="left:${(360-350)/100*100}%"></i><i style="left:${(400-350)/100*100}%"></i><i style="left:${(420-350)/100*100}%"></i><i style="left:${(424-350)/100*100}%"></i>
+  <span style="left:${(360-350)}%">360<br>−10%</span><span style="left:50%">400<br>nominal</span><span style="left:70%">420<br>+5%</span><span style="left:74%" class="r">424 V limit (+6%)</span></div>
+  <ul class="rules"><li>Class rules allow a ship’s 400 V system to sit between <b>360 V and 424 V</b> in normal running (−10% to +6%), and to dip briefly by up to 20% when a big motor starts.</li>
+  <li><b>420 V is 5% above 400 V</b>: inside the limit. It usually means the AVR voltage setting has been turned up a little, or you are reading the voltage with no load on.</li>
+  <li>The AVR holds whatever it is set to within ±0.5%, so 420 V stays at 420 V as the load changes.</li>
+  <li><b>When two generators run in parallel their voltages must match</b> before the breaker closes (within about 5%). If DG1 is set to 420 V and DG2 to 400 V, they share reactive current badly. Use “Volts” on the Switchboard tab to try it.</li>
+  <li>Damen also offers this class with a <b>440 V, 60 Hz</b> system. A board built that way reads about 440 V and 60 Hz, and the generator runs at 1800 rpm. Check the plate on your switchboard and generators.</li></ul>`;
+  P.append(box);
+  P.append(el('p','Try it: on the Switchboard tab, set DG1 to 420 V and look at the bus voltage. Then start DG2 at 400 V and try to parallel them.','tip')); }
+
+/* ---- procedures with live ticks ---- */
+const PROCS=[
+ {name:'Put DG1 on a dead board',steps:[['Start DG1',()=>SIM.s.phase==='run'],['Wait for about 400 V and 50 Hz',()=>SIM.s.V>=380&&Math.abs(SIM.s.Hz-50)<0.5],['Close Q1: the busbar goes live',()=>SIM.s.breaker&&PW.live],['Switch on the consumers you need and watch the load',()=>PW.kW>20]]},
+ {name:'Parallel DG2 with DG1',steps:[['DG1 on the board',()=>SIM.s.breaker],['Start DG2',()=>PW.d2.st==='run'],['Match the voltage (Volts −/+)',()=>Math.abs(PW.d2.V-PW.V)<10],['Set DG2 a little fast: the synchroscope turns slowly towards FAST',()=>{ const df=PW.d2.Hz-PW.Hz; return PW.d2.st==='run'&&df>0.01&&df<0.25; }],['Close Q2 when the pointer is at 12 o’clock',()=>PW.d2.br&&SIM.s.breaker],['Share the load equally (Speed −/+ on each set)',()=>PW.d2.br&&SIM.s.breaker&&Math.abs(PW.d2.kW-PW.k1)<6],['Bring the busbar back to 50 Hz: raise both speeds together',()=>PW.d2.br&&SIM.s.breaker&&Math.abs(PW.d2.kW-PW.k1)<6&&Math.abs(PW.Hz-50)<0.06]]},
+ {name:'Take DG2 off the board',steps:[['Two sets in parallel',()=>PW.d2.br&&SIM.s.breaker],['Lower DG2’s speed until it carries only a few kW',()=>PW.d2.br&&PW.d2.kW<8],['Open Q2',()=>!PW.d2.br],['Let it cool down, then stop DG2',()=>PW.d2.st==='off']]},
+ {name:'Change over to shore power',steps:[['Plug in the shore cable',()=>PW.shore.plug],['Check the phase sequence: L1-L2-L3',()=>PW.shore.plug&&!PW.shore.swap],['Open the generator breakers (a short blackout)',()=>!SIM.s.breaker&&!PW.d2.br],['Close Q3',()=>PW.shore.br],['Stop the generators',()=>SIM.s.phase==='off'&&PW.d2.st==='off']]}];
+let procI=0, procOn=false;
+function procStart(i){ procI=i; procOn=true; PROCS[i].steps.forEach(st=>st.done=false); PROCS[i].fin=false; }
+function procCheck(){ if(!procOn) return; const pr=PROCS[procI]; let prev=true;
+  pr.steps.forEach(st=>{ if(!st.done&&prev&&st[1]()) st.done=true; prev=prev&&!!st.done; });
+  if(prev&&!pr.fin){ pr.fin=true; pwLog('Procedure done: '+pr.name+'.'); } }
+function procList(){ const pr=PROCS[procI]; const ol=el('ol',null,'proc'); pr.steps.forEach(st=>{ const li=el('li'); li.textContent=st[0]; ol.append(li); }); 
+  const upd=()=>{ [...ol.children].forEach((li,i)=>li.classList.toggle('done',!!pr.steps[i].done)); }; upd(); return {ol,upd}; }
+function pwSteps(){ if(!procOn) procStart(procI);
+  const tabs=el('div',null,'chips'); PROCS.forEach((p,i)=>{ const b=btn(p.name,()=>{ procStart(i); powerView(); }); b.setAttribute('aria-pressed',String(i===procI)); tabs.append(b); }); P.append(tabs);
+  const L=procList(); P.append(L.ol);
+  P.append(el('p','Do it on the Switchboard tab. This checklist goes with you and ticks itself as you work.','mute'),btn('Go to the switchboard',()=>{ pwTab='board'; powerView(); },'pri'),btn('Start this one again',()=>{ procStart(procI); powerView(); },'ghost'));
+  const tick=()=>{ if(mode!=='power'||pwTab!=='steps') return; L.upd(); setTimeout(tick,250); }; tick(); }
+
+/* ---- questions ---- */
+const PWQ=[
+ ['What is the nominal voltage of the Stan Patrol 4207’s main AC system (Damen standard)?',['400 V, 50 Hz (with 230 V and 24 V DC)','230 V only','24 V'],0,'Damen’s standard network is 230/400 V 50 Hz AC with 24 V DC.'],
+ ['The switchboard voltmeter reads 420 V. Is that within the limits for a 400 V ship system?',['Yes: the limit is +6% (424 V)','No: anything over 400 V is a fault','Only if the frequency is 60 Hz'],0,'Class rules allow −10% to +6% in normal running.'],
+ ['DG2 is running and DG1 is on the board. When do you close Q2?',['When voltage matches and the synchroscope turns slowly with the pointer at 12 o’clock','As soon as DG2 starts','When the pointer is at 6 o’clock'],0,'At 12 o’clock the two are in phase. At 6 o’clock they are completely out of phase.'],
+ ['Why can Q3 (shore) not close while Q1 is closed?',['An interlock stops shore power and a generator ever being connected together','The shore cable is too small','It is only a habit'],0,'Two unsynchronised supplies on one busbar would cause a massive fault.'],
+ ['Two sets are in parallel. How do you move load from DG1 to DG2?',['Raise DG2’s speed setting (and lower DG1’s)','Raise DG2’s voltage','Open Q1'],0,'The governors share the kW. The voltage settings share the reactive current.'],
+ ['What does a preferential trip do?',['Switches off non-essential consumers when the supply is overloaded','Trips every breaker','Starts the second generator'],0,'It keeps the essential consumers running.'],
+ ['DG2 loses fuel while it is in parallel with DG1. What protects it?',['Reverse power protection trips Q2','The AVR','The preferential trip'],0,'DG1 would otherwise drive DG2 as a motor.'],
+ ['Where does the 230 V for lighting and sockets come from?',['Transformer T1, fed from the 400 V busbar','A separate generator','The 24 V batteries'],0,'T1 steps 400 V down to 230 V.']];
+let pwq=null;
+function pwQs(){ if(!pwq) pwq={qs:PWQ.slice().sort(()=>Math.random()-0.5),i:0,score:0,ans:null};
+  const Q=pwq; if(Q.i>=Q.qs.length){ P.append(el('p',`<span class="score">${Q.score}/${Q.qs.length}</span>`),btn('Try again',()=>{ pwq=null; powerView(); },'pri')); return; }
+  const q=Q.qs[Q.i]; P.append(el('p','Question '+(Q.i+1)+' of '+Q.qs.length,'mute')); const h=el('p',null,'qh'); h.textContent=q[0]; P.append(h);
+  q[1].map((o,j)=>({o,j})).sort(()=>Math.random()-0.5).forEach(({o,j})=>{ const b=btn('',()=>{ if(Q.ans!=null) return; Q.ans=j; if(j===q[2]) Q.score++; powerView(); },'opt'); b.textContent=o; if(Q.ans!=null){ b.disabled=true; if(j===q[2]) b.classList.add('right'); else if(j===Q.ans) b.classList.add('wrong'); } P.append(b); });
+  if(Q.ans!=null) P.append(el('p',(Q.ans===q[2]?'<b class="ok">Right.</b> ':'<b class="no">Not quite.</b> ')+q[3]),btn(Q.i<Q.qs.length-1?'Next question':'See score',()=>{ Q.i++; Q.ans=null; powerView(); },'pri')); }
+
 /* ===================== Start ===================== */
 init3D();
 const start=(location.hash||'').slice(1); setMode(MODES.includes(start)?start:'learn');
 window.addEventListener('hashchange',()=>{ const h=location.hash.slice(1); if(MODES.includes(h)&&h!==mode) setMode(h); });
 new MutationObserver(()=>themeBg()).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change',themeBg);
-window.GEN={select,setMode,SIM,openDiagram,home,INFO,KEYALL,setXray,get xray(){ return xr; },get mode(){ return mode; }};
+window.GEN={select,setMode,SIM,PW,LOADS,pwToggle,d2start,d2stop,PROCS,openDiagram,home,INFO,KEYALL,setXray,get xray(){ return xr; },get mode(){ return mode; }};
 })();
 
 </script>
@@ -1555,7 +1924,7 @@ body.hubOn>*:not(header):not(#hub):not(script):not(style):not(link){display:none
 </style>
 <script>
 (function(){
-  var CFG={"title": "Ship’s Generator", "sub": "The 86 ekW generator set of the Damen Stan Patrol 4207. Explore it in 3D, run it, find faults and read its schematics.", "click": true, "groups": [{"label": "x", "items": [{"name": "Explore", "sub": "3D · Every part and system", "btn": "mLearn", "hash": "learn", "tone": "t3", "art": "g_learn"}, {"name": "Start it up", "sub": "Run it · Find the fault", "btn": "mRun", "hash": "run", "tone": "t4", "art": "g_run"}, {"name": "Schematics", "sub": "Read the wiring and pipe diagrams", "btn": "mSchem", "hash": "schem", "tone": "t2", "art": "g_schem"}, {"name": "Parts and photos", "sub": "See every part", "btn": "mParts", "hash": "parts", "tone": "t6", "art": "g_parts"}, {"name": "Quiz", "sub": "Test · Scored for your instructor", "btn": "mQuiz", "hash": "quiz", "tone": "t5", "art": "g_quiz"}]}]};
+  var CFG={"title": "Ship’s Generator", "sub": "The 86 ekW generator set of the Damen Stan Patrol 4207. Explore it in 3D, run it, find faults and read its schematics.", "click": true, "groups": [{"label": "x", "items": [{"name": "Explore", "sub": "3D · Every part and system", "btn": "mLearn", "hash": "learn", "tone": "t3", "art": "g_learn"}, {"name": "Start it up", "sub": "Run it · Find the fault", "btn": "mRun", "hash": "run", "tone": "t4", "art": "g_run"}, {"name": "Ship’s power", "sub": "400 V switchboard · Two gensets and shore", "btn": "mPower", "hash": "power", "tone": "t1", "art": "g_power"}, {"name": "Schematics", "sub": "Read the wiring and pipe diagrams", "btn": "mSchem", "hash": "schem", "tone": "t2", "art": "g_schem"}, {"name": "Parts and photos", "sub": "See every part", "btn": "mParts", "hash": "parts", "tone": "t6", "art": "g_parts"}, {"name": "Quiz", "sub": "Test · Scored for your instructor", "btn": "mQuiz", "hash": "quiz", "tone": "t5", "art": "g_quiz"}]}]};
   var ICON={
    book:'<path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 0 6.5 23H20"/><path d="M9 8h7M9 12h5"/>',
    cable:'<path d="M5 19V9a3 3 0 0 1 3-3h8a3 3 0 0 1 3 3v10"/><circle cx="5" cy="20" r="1.6"/><circle cx="19" cy="20" r="1.6"/><path d="M12 6V3"/>',
@@ -1575,7 +1944,7 @@ body.hubOn>*:not(header):not(#hub):not(script):not(style):not(link){display:none
   var hub=document.createElement('section'); hub.id='hub'; hub.hidden=true;
   hub.innerHTML='<div class="eyebrow">Marine Workshop virtual lab</div><h2></h2><p class="sub"></p>';
   hub.querySelector('h2').textContent=CFG.title; hub.querySelector('.sub').textContent=CFG.sub;
-  var ART={"g_learn": "<svg class=\"art\" width=\"140\" height=\"100\" viewBox=\"0 0 140 100\" aria-hidden=\"true\"><rect x=\"6\" y=\"78\" width=\"128\" height=\"10\" rx=\"2\" fill=\"#1d2023\"/><rect x=\"10\" y=\"30\" width=\"62\" height=\"48\" rx=\"8\" fill=\"#e9ac0c\"/><rect x=\"16\" y=\"18\" width=\"50\" height=\"14\" rx=\"5\" fill=\"#e9ac0c\"/><circle cx=\"20\" cy=\"56\" r=\"10\" fill=\"#33383c\"/><rect x=\"72\" y=\"36\" width=\"58\" height=\"40\" rx=\"18\" fill=\"#24282b\"/><rect x=\"88\" y=\"24\" width=\"26\" height=\"14\" rx=\"3\" fill=\"#24282b\"/></svg>", "g_run": "<svg class=\"art\" width=\"110\" height=\"100\" viewBox=\"0 0 110 100\" aria-hidden=\"true\"><rect x=\"10\" y=\"10\" width=\"90\" height=\"80\" rx=\"10\" fill=\"#2b3136\"/><rect x=\"20\" y=\"20\" width=\"70\" height=\"30\" rx=\"4\" fill=\"#0d4a2a\"/><text x=\"55\" y=\"41\" fill=\"#7dfcb4\" font-family=\"Arial\" font-weight=\"700\" font-size=\"15\" text-anchor=\"middle\">400 V</text><circle cx=\"32\" cy=\"70\" r=\"9\" fill=\"#2fbf71\"/><circle cx=\"56\" cy=\"70\" r=\"9\" fill=\"#c4291c\"/><circle cx=\"82\" cy=\"70\" r=\"11\" fill=\"#ffd400\"/><circle cx=\"82\" cy=\"70\" r=\"8\" fill=\"#d8261b\"/></svg>", "g_schem": "<svg class=\"art\" width=\"130\" height=\"100\" viewBox=\"0 0 130 100\" fill=\"none\" stroke=\"#8e2a1f\" stroke-width=\"3\" stroke-linecap=\"round\" aria-hidden=\"true\"><path d=\"M12 10v80M118 10v80M12 30h30M58 30h60M12 60h40M74 60h44\"/><path d=\"M42 30l14-10M52 60h22\"/><rect x=\"52\" y=\"52\" width=\"22\" height=\"16\" rx=\"2\"/><circle cx=\"96\" cy=\"30\" r=\"9\"/></svg>", "g_parts": "<svg class=\"art\" width=\"120\" height=\"100\" viewBox=\"0 0 120 100\" aria-hidden=\"true\"><rect x=\"8\" y=\"10\" width=\"48\" height=\"36\" rx=\"6\" fill=\"#b4c4d0\"/><rect x=\"64\" y=\"10\" width=\"48\" height=\"36\" rx=\"6\" fill=\"#b4c4d0\"/><rect x=\"8\" y=\"54\" width=\"48\" height=\"36\" rx=\"6\" fill=\"#b4c4d0\"/><rect x=\"64\" y=\"54\" width=\"48\" height=\"36\" rx=\"6\" fill=\"#e9ac0c\"/></svg>", "g_quiz": "<svg class=\"art\" width=\"100\" height=\"100\" viewBox=\"0 0 100 100\" fill=\"none\" stroke=\"#4d2d8f\" stroke-width=\"6\" stroke-linecap=\"round\" aria-hidden=\"true\"><path d=\"M30 18h40v24a20 20 0 0 1-40 0z\"/><path d=\"M50 62v14M34 86h32\"/></svg>"}, w=document.createElement('div'); w.className='cards';
+  var ART={"g_learn": "<svg class=\"art\" width=\"140\" height=\"100\" viewBox=\"0 0 140 100\" aria-hidden=\"true\"><rect x=\"6\" y=\"78\" width=\"128\" height=\"10\" rx=\"2\" fill=\"#1d2023\"/><rect x=\"10\" y=\"30\" width=\"62\" height=\"48\" rx=\"8\" fill=\"#e9ac0c\"/><rect x=\"16\" y=\"18\" width=\"50\" height=\"14\" rx=\"5\" fill=\"#e9ac0c\"/><circle cx=\"20\" cy=\"56\" r=\"10\" fill=\"#33383c\"/><rect x=\"72\" y=\"36\" width=\"58\" height=\"40\" rx=\"18\" fill=\"#24282b\"/><rect x=\"88\" y=\"24\" width=\"26\" height=\"14\" rx=\"3\" fill=\"#24282b\"/></svg>", "g_run": "<svg class=\"art\" width=\"110\" height=\"100\" viewBox=\"0 0 110 100\" aria-hidden=\"true\"><rect x=\"10\" y=\"10\" width=\"90\" height=\"80\" rx=\"10\" fill=\"#2b3136\"/><rect x=\"20\" y=\"20\" width=\"70\" height=\"30\" rx=\"4\" fill=\"#0d4a2a\"/><text x=\"55\" y=\"41\" fill=\"#7dfcb4\" font-family=\"Arial\" font-weight=\"700\" font-size=\"15\" text-anchor=\"middle\">400 V</text><circle cx=\"32\" cy=\"70\" r=\"9\" fill=\"#2fbf71\"/><circle cx=\"56\" cy=\"70\" r=\"9\" fill=\"#c4291c\"/><circle cx=\"82\" cy=\"70\" r=\"11\" fill=\"#ffd400\"/><circle cx=\"82\" cy=\"70\" r=\"8\" fill=\"#d8261b\"/></svg>", "g_power": "<svg class=\"art\" width=\"130\" height=\"100\" viewBox=\"0 0 130 100\" aria-hidden=\"true\"><rect x=\"8\" y=\"8\" width=\"114\" height=\"84\" rx=\"6\" fill=\"#c9ced2\"/><path d=\"M28 18v22M65 18v22M102 18v22\" stroke=\"#2b3136\" stroke-width=\"5\" stroke-linecap=\"round\"/><path d=\"M16 50H114\" stroke=\"#e9ac0c\" stroke-width=\"7\" stroke-linecap=\"round\"/><path d=\"M40 50v26M90 50v26\" stroke=\"#2b3136\" stroke-width=\"5\" stroke-linecap=\"round\"/><circle cx=\"28\" cy=\"18\" r=\"7\" fill=\"#e9ac0c\"/><circle cx=\"65\" cy=\"18\" r=\"7\" fill=\"#e9ac0c\"/></svg>", "g_schem": "<svg class=\"art\" width=\"130\" height=\"100\" viewBox=\"0 0 130 100\" fill=\"none\" stroke=\"#8e2a1f\" stroke-width=\"3\" stroke-linecap=\"round\" aria-hidden=\"true\"><path d=\"M12 10v80M118 10v80M12 30h30M58 30h60M12 60h40M74 60h44\"/><path d=\"M42 30l14-10M52 60h22\"/><rect x=\"52\" y=\"52\" width=\"22\" height=\"16\" rx=\"2\"/><circle cx=\"96\" cy=\"30\" r=\"9\"/></svg>", "g_parts": "<svg class=\"art\" width=\"120\" height=\"100\" viewBox=\"0 0 120 100\" aria-hidden=\"true\"><rect x=\"8\" y=\"10\" width=\"48\" height=\"36\" rx=\"6\" fill=\"#b4c4d0\"/><rect x=\"64\" y=\"10\" width=\"48\" height=\"36\" rx=\"6\" fill=\"#b4c4d0\"/><rect x=\"8\" y=\"54\" width=\"48\" height=\"36\" rx=\"6\" fill=\"#b4c4d0\"/><rect x=\"64\" y=\"54\" width=\"48\" height=\"36\" rx=\"6\" fill=\"#e9ac0c\"/></svg>", "g_quiz": "<svg class=\"art\" width=\"100\" height=\"100\" viewBox=\"0 0 100 100\" fill=\"none\" stroke=\"#4d2d8f\" stroke-width=\"6\" stroke-linecap=\"round\" aria-hidden=\"true\"><path d=\"M30 18h40v24a20 20 0 0 1-40 0z\"/><path d=\"M50 62v14M34 86h32\"/></svg>"}, w=document.createElement('div'); w.className='cards';
   CFG.groups.forEach(function(g){ g.items.forEach(function(it){
     var b=document.createElement('button'); b.type='button'; b.className='card tone-'+it.tone; b.dataset.btn=it.btn; b.dataset.hash=it.hash;
     b.innerHTML=(ART[it.art]||'')+'<div class="nm"></div><div class="pg" hidden></div><div class="rw"><span class="sb"></span><span class="gb">'+svg('<path d="M4 12h15M13 6l6 6-6 6"/>')+'</span></div>';
