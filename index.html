@@ -78,6 +78,8 @@ header .help{margin-left:auto;font:600 14px Inter,system-ui,sans-serif;color:var
 footer{margin-top:32px;font-size:13px;color:var(--mute)}
 @media (max-width:900px){.grid>a.tile:not(.big){grid-column:span 6}.grid>a.tile.big{grid-column:span 12}}
 @media (max-width:560px){.grid>a.tile,.grid>a.tile.big{grid-column:span 12!important}a.tile,a.big{min-height:150px;padding:22px;gap:18px}.name,a.big .name{font-size:26px}a.big{min-height:240px}a.b2 .art{top:14px!important;right:22px!important;height:calc(100% - 86px)!important;max-height:210px!important}}
+
+@media (max-width:350px){a.b1 .art{top:52px!important}}
 </style>
 <link rel="manifest" href="manifest.webmanifest"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Marine Lab"><script src="progress.js"></script>
 </head>
@@ -103,7 +105,7 @@ footer{margin-top:32px;font-size:13px;color:var(--mute)}
 <path d="M151 70 C175 20 255 20 269 70" fill="none" stroke="#ffb020" stroke-width="7" stroke-linecap="round"/>
 <g fill="#7db6ff"><circle cx="178" cy="36" r="5"/><circle cx="210" cy="26" r="5"/><circle cx="242" cy="36" r="5"/></g>
 </svg>
-<div class="txt"><div class="name d">Batteries</div></div>
+<div class="txt"><div class="name d">Technician</div></div>
 <div class="row"><span class="sub">Learn, practise, find faults, test.</span><span class="go" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 9h10M10 5l4 4-4 4"/></svg></span></div>
 </a>
 
@@ -116,7 +118,7 @@ footer{margin-top:32px;font-size:13px;color:var(--mute)}
 <rect x="108" y="306" width="44" height="36" fill="url(#gc2)"/><ellipse cx="130" cy="348" rx="60" ry="21" fill="url(#gc2)"/><path d="M112 362 L148 362 L140 414 L116 414 Z" fill="#3b5fa8"/>
 <ellipse cx="196" cy="326" rx="7" ry="22" fill="#dfe5ec" transform="rotate(14 196 326)"/><ellipse cx="196" cy="370" rx="7" ry="22" fill="#c4ccd6" transform="rotate(-14 196 370)"/><circle cx="192" cy="348" r="9" fill="#f5a300"/>
 </svg>
-<div class="txt"><div class="name d">Boat engines</div></div>
+<div class="txt"><div class="name d">Engineer</div></div>
 <div class="row"><span class="sub">4-stroke, 2-stroke, diesel, outboard.</span><span class="go" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 9h10M10 5l4 4-4 4"/></svg></span></div>
 </a>
 </div>
@@ -140,7 +142,7 @@ footer{margin-top:32px;font-size:13px;color:var(--mute)}
 <script>
 (function(){
 var S=[
-{t:'Pick a lab',l:['<b>Batteries</b>: wire up real battery banks and watch the current flow.','<b>Boat engines</b>: look inside 4-stroke, 2-stroke, diesel and outboard engines.','Everything runs on your phone. Nothing to install.'],
+{t:'Pick a lab',l:['<b>Technician</b>: wire up real battery banks and watch the current flow.','<b>Engineer</b>: look inside 4-stroke, 2-stroke, diesel and outboard engines.','Everything runs on your phone. Nothing to install.'],
  a:'<svg viewBox="0 0 260 120"><rect x="14" y="18" width="104" height="84" rx="14" fill="#0e151d"/><rect x="142" y="18" width="104" height="84" rx="14" fill="#0e151d"/><rect x="30" y="44" width="34" height="30" rx="5" fill="none" stroke="#ffb020" stroke-width="4"/><rect x="70" y="44" width="34" height="30" rx="5" fill="none" stroke="#ffb020" stroke-width="4"/><path d="M64 59h6" stroke="#2f8fe0" stroke-width="4"/><path d="M168 50a22 22 0 0 1 44 0v20h-44z" fill="#2f6fb5"/><rect x="184" y="70" width="12" height="20" fill="#2f6fb5"/></svg>'},
 {t:'Move the 3D model',l:['<b>Drag</b> with one finger to turn it.','<b>Two fingers</b> slide to move it, and <b>pinch</b> to zoom.','<b>Double-tap</b> or press <b>Reset view</b> to start again.','On a computer: drag to turn, <b>Shift-drag</b> or right-drag to move, scroll to zoom.'],
  a:'<svg viewBox="0 0 260 120"><circle cx="70" cy="60" r="26" fill="#ffb020" opacity=".25"/><circle cx="70" cy="60" r="9" fill="#ffb020"/><path d="M36 60h-12M104 60h12M70 26v-12M70 94v12" stroke="#ffb020" stroke-width="4" stroke-linecap="round"/><circle cx="150" cy="48" r="9" fill="#2f8fe0"/><circle cx="178" cy="72" r="9" fill="#2f8fe0"/><path d="M158 56l12 10M146 40l-12-10M186 80l10 8" stroke="#2f8fe0" stroke-width="4" stroke-linecap="round"/><circle cx="224" cy="60" r="16" fill="none" stroke="#6e6e73" stroke-width="4"/><path d="M224 52v16M216 60h16" stroke="#6e6e73" stroke-width="4" stroke-linecap="round"/></svg>'},
