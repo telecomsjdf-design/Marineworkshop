@@ -760,7 +760,8 @@ function buildGenset(THREE){
   function centre(id){ const p=parts[id]; if(!p) return null; const b=new THREE.Box3(); p.meshes.forEach(m=>b.expandByObject(m)); return b.isEmpty()?p.anchor.clone():b.getCenter(new THREE.Vector3()); }
   function size(id){ const p=parts[id]; const b=new THREE.Box3(); p.meshes.forEach(m=>b.expandByObject(m)); return b.isEmpty()?0.2:b.getSize(new THREE.Vector3()).length(); }
   refresh();
-  return {group:G,engine:eng,parts,flows,SYSFLOW,update,focusSystems,highlight,setCutaway,setXray,setBoard,strokeOf,centre,size,get cutaway(){ return cutaway; },get xray(){ return xray; }};
+  return {group:G,engine:eng,parts,flows,SYSFLOW,update,focusSystems,highlight,setCutaway,setXray,setBoard,strokeOf,
+    _anim:{spin,crank,cam,camGear,idler,pistons,rods,VALVES,flash,setAng:v=>{ ang=v; }},centre,size,get cutaway(){ return cutaway; },get xray(){ return xray; }};
 }
 
 
@@ -1844,7 +1845,7 @@ const start=(location.hash||'').slice(1); setMode(MODES.includes(start)?start:'l
 window.addEventListener('hashchange',()=>{ const h=location.hash.slice(1); if(MODES.includes(h)&&h!==mode) setMode(h); });
 new MutationObserver(()=>themeBg()).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
 matchMedia('(prefers-color-scheme: dark)').addEventListener('change',themeBg);
-window.GEN={select,setMode,SIM,PW,LOADS,pwToggle,d2start,d2stop,PROCS,openDiagram,home,INFO,KEYALL,setXray,get xray(){ return xr; },get mode(){ return mode; }};
+window.GEN={select,setMode,SIM,PW,LOADS,pwToggle,d2start,d2stop,PROCS,openDiagram,home,INFO,KEYALL,KEYX,setXray,get xray(){ return xr; },get mode(){ return mode; }};
 })();
 
 </script>
@@ -1980,7 +1981,14 @@ body.hubOn>*:not(header):not(#hub):not(script):not(style):not(link){display:none
 </script>
 <script>window.MW_AR={models:{gen:{title:'Generator set (86 ekW)',src:'models/genset.glb',ios:'models/genset.usdz',labels:'models/genset.labels.json',what:'generator set',orbit:'-40deg 68deg 72%',
  groups:[['key','Key parts'],['engine','Engine'],['cool','Cooling'],['fuel','Fuel'],['air','Air & exhaust'],['elec','Electrical'],['gen','Generator']],
- moveText:'The engine and generator turn, and the sea water, fuel and exhaust flow, slowed right down so you can follow them.'}},current:function(){return 'gen';}};</script>
+ moveText:'The engine and generator turn, and the sea water, fuel and exhaust flow, slowed right down so you can follow them.',
+ xray:{src:'models/genset-xray.glb',ios:'models/genset-xray.usdz',labels:'models/genset-xray.labels.json',
+  groups:[['key','Inside'],['engine','Engine'],['cool','Cooling'],['fuel','Fuel'],['air','Air & exhaust'],['elec','Electrical'],['gen','Generator']],
+  moveText:'X-ray: the casings are glass. Watch the crankshaft, pistons, valves and generator rotor turn, slowed right down. The caption follows cylinder 1, at the pulley end.',
+  steps:[{name:'Cylinder 1: power',line:'Fuel burns and pushes piston 1 down. Firing order 1-3-4-2: a cylinder fires every half turn.',color:'#ff7a1a'},
+         {name:'Cylinder 1: exhaust',line:'The exhaust valve opens. Piston 1 comes up and pushes the burnt gas out to the turbo.',color:'#8b9296'},
+         {name:'Cylinder 1: intake',line:'The intake valve opens. Piston 1 goes down and draws in air from the turbo and aftercooler.',color:'#4aa8ff'},
+         {name:'Cylinder 1: compression',line:'Both valves shut. Piston 1 squeezes the air until it is hot enough to light the fuel.',color:'#8f7bff'}]}}},current:function(){return 'gen';}};</script>
 <style>
 #arBtn{position:absolute;z-index:6;right:60px;top:8px;height:44px;padding:0 12px;border-radius:12px;border:1px solid var(--line,#ccd);background:var(--panel,#fff);color:var(--ink,var(--fg,#111));display:flex;align-items:center;gap:6px;cursor:pointer;font:700 13px system-ui,sans-serif;box-shadow:0 2px 8px rgba(0,0,0,.18)}
 #arBtn svg{width:20px;height:20px}
@@ -2006,6 +2014,8 @@ body.hubOn>*:not(header):not(#hub):not(script):not(style):not(link){display:none
 #arBox .pill{background:rgba(14,26,36,.84);border:1px solid rgba(255,255,255,.14);border-radius:999px;color:#fff;font:600 12.5px system-ui,sans-serif;height:34px;padding:0 10px;display:inline-flex;align-items:center;gap:5px;cursor:pointer;white-space:nowrap;box-shadow:0 2px 8px rgba(0,0,0,.2)}
 #arBox .pill svg{width:16px;height:16px;flex:none}
 #arBox .pill[aria-pressed="true"]{background:#f5a524;color:#10202e;border-color:#f5a524}
+#arBox .pill.xr[aria-pressed="true"]{background:#7fd6ff;color:#06121c;border-color:#7fd6ff}
+@media (max-width:430px){#arBox .arCtl .pill{padding:0 8px}#arBox .arCtl .pill.vo span,#arBox .arCtl .nx{display:none}}
 #arBox .arGrp{top:10px;left:10px;right:10px;display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding-bottom:2px}
 #arBox .arGrp::-webkit-scrollbar{display:none}
 #arBox .arGrp .pill{flex:none;height:32px;padding:0 11px;font-size:12.5px}
@@ -2017,6 +2027,7 @@ body.hubOn>*:not(header):not(#hub):not(script):not(style):not(link){display:none
 #arBox .arStep .seg u{flex:1;height:3px;border-radius:2px;background:rgba(255,255,255,.22);text-decoration:none}
 #arBox .arStep .seg u.on{background:var(--c,#f5a524)}
 #arBox .arCtl{left:8px;right:8px;bottom:70px;display:flex;justify-content:center;gap:5px;flex-wrap:nowrap}
+#arBox .arCtl .nx{font-style:normal}
 #arBox model-viewer[ar-status="session-started"] .arCtl{bottom:max(18px,env(safe-area-inset-bottom,0px))}
 #arBox .arPart{left:10px;right:10px;bottom:114px;margin:0 auto;max-width:420px;background:rgba(14,26,36,.92);border-radius:14px;padding:10px 40px 11px 13px;line-height:1.4;box-shadow:0 4px 16px rgba(0,0,0,.3)}
 #arBox model-viewer[ar-status="session-started"] .arPart{bottom:62px}
@@ -2044,6 +2055,7 @@ var SVG={pause:'<svg viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="5" w
  play:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M7 5l12 7-12 7z"/></svg>',
  slow:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="13" r="8"/><path d="M12 9v4l2.5 2M9 2h6"/></svg>',
  next:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M5 5l9 7-9 7zM16 5h3v14h-3z"/></svg>',
+ xray:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="3" width="16" height="18" rx="3" stroke-dasharray="3 2.2"/><circle cx="12" cy="12" r="3.2" fill="currentColor" stroke="none"/><path d="M12 6.5v2M12 15.5v2M6.5 12h2M15.5 12h2"/></svg>',
  voice:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16.5 8.5a5 5 0 010 7M19 6a8.5 8.5 0 010 12"/></svg>'};
 var isIOS=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 var canSpeak='speechSynthesis' in window&&typeof SpeechSynthesisUtterance!=='undefined';
@@ -2054,6 +2066,8 @@ function lib(){ if(loading) return loading;
     .then(function(){ return customElements.whenDefined('model-viewer'); });
   return loading; }
 function el(tag,cls,html){ var e=document.createElement(tag); if(cls) e.className=cls; if(html!=null) e.innerHTML=html; return e; }
+var xr=false,curM=null; function CM(){ return curM; }
+function variant(k){ var m=MODELS[k]; if(!(xr&&m.xray)) return m; var v={}; for(var a in m) v[a]=m[a]; for(var b in m.xray) v[b]=m.xray[b]; v.isX=true; return v; }
 var box=null,mv=null,title,chips,note,load,cur=null,labelsData=[],grp='key',stepIdx=-1,raf=0,wasPlaying=true,slow=false,voice=false,openHs=null,ui={};
 function build(){
   box=el('div'); box.id='arBox'; box.hidden=true; box.setAttribute('role','dialog'); box.setAttribute('aria-label','3D and AR view');
@@ -2078,13 +2092,15 @@ function makeViewer(){
   ui.ctl=el('div','ov arCtl'); mv.appendChild(ui.ctl);
   ui.play=pill('',SVG.pause+'<span>Pause</span>','Pause',togglePlay);
   ui.slow=pill('',SVG.slow+'<span>Slow</span>','Slow motion',function(){ setSlow(!slow); });
-  ui.next=pill('',SVG.next+'<span>Next stroke</span>','Next stroke',nextStep);
-  ui.voice=pill('',SVG.voice+'<span>Voice</span>','Talk me through it',function(){ setVoice(!voice); });
-  ui.ctl.append(ui.play,ui.slow,ui.next); if(canSpeak) ui.ctl.append(ui.voice);
+  ui.next=pill('',SVG.next+'<span>Next<i class="nx"> stroke</i></span>','Next stroke',nextStep);
+  ui.xray=pill('xr',SVG.xray+'<span>X-ray</span>','X-ray: see through the casings',function(){ setXray(!xr); });
+  ui.voice=pill('vo',SVG.voice+'<span>Voice</span>','Talk me through it',function(){ setVoice(!voice); });
+  ui.ctl.append(ui.xray,ui.play,ui.slow,ui.next); if(canSpeak) ui.ctl.append(ui.voice);
   ui.hint=el('div','ov arHint','Move your phone slowly to find the floor or a table.'); ui.hint.hidden=true; mv.appendChild(ui.hint);
   mv.addEventListener('progress',function(e){ var p=e.detail&&e.detail.totalProgress||0; ui.bar.style.width=(p*100)+'%'; ui.bar.parentNode.style.opacity=p>=1?0:1; });
-  mv.addEventListener('load',function(){ load.hidden=true; var m=MODELS[cur]; labels(m); var anim=mv.availableAnimations&&mv.availableAnimations.length>0;
-    ui.ctl.hidden=!anim; ui.next.hidden=ui.voice.hidden=!(m.steps&&m.steps.length); ui.step.hidden=!(anim&&m.steps);
+  mv.addEventListener('load',function(){ load.hidden=true; var m=CM(); labels(m); var anim=mv.availableAnimations&&mv.availableAnimations.length>0;
+    ui.ctl.hidden=!anim&&!MODELS[cur].xray; ui.play.hidden=ui.slow.hidden=!anim; ui.next.hidden=ui.voice.hidden=!(anim&&m.steps&&m.steps.length); ui.step.hidden=!(anim&&m.steps);
+    ui.xray.hidden=!MODELS[cur].xray; ui.xray.setAttribute('aria-pressed',String(!!m.isX)); mv.classList.toggle('isX',!!m.isX);
     mv.timeScale=slow?0.25:1; if(anim){ mv.play(); setPlayBtn(); } stepIdx=-1; loop(); updateNote(); });
   mv.addEventListener('error',function(){ load.hidden=false; load.textContent='Could not load the 3D model. Check your connection and try again.'; });
   mv.addEventListener('ar-status',function(e){ var s=e.detail&&e.detail.status; if(s==='failed') note.textContent='AR could not start on this phone. You can still spin the model 360° here.'; if(s!=='session-started') ui.hint.hidden=true; });
@@ -2093,22 +2109,23 @@ function makeViewer(){
   mv.addEventListener('click',function(e){ if(openHs&&down&&Math.hypot(e.clientX-down[0],e.clientY-down[1])<8&&!e.target.closest('.ov')) closePart(); });
   load.parentNode.appendChild(mv);
 }
+function setXray(on){ xr=on; if(cur) show(cur,true); }
 function setPlayBtn(){ var p=mv.paused; ui.play.innerHTML=(p?SVG.play:SVG.pause)+'<span>'+(p?'Play':'Pause')+'</span>'; ui.play.setAttribute('aria-label',p?'Play':'Pause'); }
 function togglePlay(){ if(!mv) return; if(mv.paused) mv.play(); else mv.pause(); setPlayBtn(); }
 function setSlow(on){ slow=on; ui.slow.setAttribute('aria-pressed',String(on)); if(mv) mv.timeScale=on?0.25:1; }
 function setVoice(on){ voice=on; ui.voice.setAttribute('aria-pressed',String(on)); if(on){ if(!slow) setSlow(true); if(mv.paused){ mv.play(); setPlayBtn(); } speakStep(); } else if(canSpeak) speechSynthesis.cancel(); }
 function speak(t){ if(!canSpeak) return; try{ speechSynthesis.cancel(); var u=new SpeechSynthesisUtterance(t); u.rate=0.95; var v=speechSynthesis.getVoices().filter(function(x){ return /^en(-|_)/i.test(x.lang); }); var pick=v.find(function(x){ return /GB|JM|029/i.test(x.lang); })||v[0]; if(pick) u.voice=pick; speechSynthesis.speak(u); }catch(e){} }
-function speakStep(){ var m=MODELS[cur]; if(!voice||!m||!m.steps||stepIdx<0) return; var s=m.steps[stepIdx]; speak(s.name.replace(/^\d+\.\s*/,'')+'. '+s.line); }
+function speakStep(){ var m=CM(); if(!voice||!m||!m.steps||stepIdx<0) return; var s=m.steps[stepIdx]; speak(s.name.replace(/^\d+\.\s*/,'')+'. '+s.line); }
 // model-viewer only moves labels pinned to moving parts while it is playing, so jump by playing a few frames almost frozen.
 // (currentTime is scaled by timeScale, so set it at normal speed first.)
 function seek(t){ mv.timeScale=1; mv.currentTime=t; mv.timeScale=0.00001; mv.play(); var n=0; (function f(){ if(++n<4){ requestAnimationFrame(f); return; } mv.pause(); mv.timeScale=slow?0.25:1; setPlayBtn(); })(); }
-function nextStep(){ var m=MODELS[cur]; if(!m.steps||!mv.duration) return; var n=m.steps.length, i=(Math.max(stepIdx,0)+1)%n; seek((i+0.5)*mv.duration/n); showStep(i); }
-function showStep(i){ var m=MODELS[cur]; if(i===stepIdx) return; stepIdx=i; var s=m.steps[i];
+function nextStep(){ var m=CM(); if(!m.steps||!mv.duration) return; var n=m.steps.length, i=(Math.max(stepIdx,0)+1)%n; seek((i+0.5)*mv.duration/n); showStep(i); }
+function showStep(i){ var m=CM(); if(i===stepIdx) return; stepIdx=i; var s=m.steps[i];
   ui.step.querySelector('i').style.background=s.color||'#f5a524'; ui.step.querySelector('em').textContent=s.name; ui.step.querySelector('span').textContent=s.line;
   var seg=ui.step.querySelector('.seg'); seg.innerHTML=''; m.steps.forEach(function(x,j){ var u=el('u',j===i?'on':''); u.style.setProperty('--c',x.color||'#f5a524'); seg.appendChild(u); });
   speakStep(); }
-function loop(){ cancelAnimationFrame(raf); var m=MODELS[cur]; if(!box||box.hidden||!mv||!m||!m.steps) return;
-  var tick=function(){ if(box.hidden||MODELS[cur]!==m) return; var d=mv.duration; if(d>0){ var i=Math.floor(((mv.currentTime%d)+d)%d/d*m.steps.length)%m.steps.length; showStep(i); } raf=requestAnimationFrame(tick); };
+function loop(){ cancelAnimationFrame(raf); var m=CM(); if(!box||box.hidden||!mv||!m||!m.steps) return;
+  var tick=function(){ if(box.hidden||CM()!==m) return; var d=mv.duration; if(d>0){ var i=Math.floor(((mv.currentTime%d)+d)%d/d*m.steps.length)%m.steps.length; showStep(i); } raf=requestAnimationFrame(tick); };
   raf=requestAnimationFrame(tick); }
 function groupsFor(m){ return m.groups?m.groups.concat([['all','All'],['off','Off']]):[['all','Labels on'],['off','Labels off']]; }
 function drawGroups(m){ ui.grp.innerHTML=''; if(!labelsData.length){ ui.grp.hidden=true; return; } ui.grp.hidden=false;
@@ -2123,7 +2140,7 @@ function openPart(h){ var L=labelsData[+h.dataset.i]; if(openHs===h){ closePart(
 function labels(m){
   Array.prototype.forEach.call(mv.querySelectorAll('.hs'),function(h){ h.remove(); }); labelsData=[]; closePart(); ui.grp.hidden=true;
   if(!m||!m.labels) return;
-  fetch(m.labels).then(function(r){ return r.json(); }).then(function(list){ if(MODELS[cur]!==m) return; labelsData=list;
+  fetch(m.labels).then(function(r){ return r.json(); }).then(function(list){ if(CM()!==m) return; labelsData=list;
     grp=m.groups?'key':'all';
     list.forEach(function(L,i){ var h=el('button','hs','<span class="dot"></span><span class="nm"></span>'); h.type='button'; h.slot='hotspot-'+i; h.dataset.i=i;
       if(L.s) h.setAttribute('data-surface',L.s); else h.setAttribute('data-position',L.p[0]+'m '+L.p[1]+'m '+L.p[2]+'m');
@@ -2131,17 +2148,17 @@ function labels(m){
       h.onclick=function(e){ e.stopPropagation(); openPart(h); }; mv.appendChild(h); });
     drawGroups(m); filter(); updateNote(); }).catch(function(){}); }
 function updateNote(){
-  var m=MODELS[cur]; var moving=mv&&mv.availableAnimations&&mv.availableAnimations.length>0;
-  var t=(moving?(m.moveText||'It runs through the full cycle.')+' ':'')+(labelsData.length?'Tap an orange dot to see what a part does. ':'')+'Drag to spin it, pinch to zoom. ';
+  var m=CM(); var moving=mv&&mv.availableAnimations&&mv.availableAnimations.length>0;
+  var t=(moving?(m.moveText||'It runs through the full cycle.')+' ':'')+(labelsData.length?'Tap an orange dot to see what a part does. ':'')+'Drag to spin it, pinch to zoom. '+(MODELS[cur].xray&&!m.isX?'Tap X-ray to see through the casings, here or in AR. ':'');
   if(mv&&mv.canActivateAR) t+='Tap “View in your space” and point your camera at a table or the floor to place the '+(m.what||'model')+(moving?', running':'')+'.'+(isIOS&&labelsData.length?' The iPhone AR view has no labels, so look at them here first.':'');
   else t+='AR works in Safari on an iPhone or iPad, or in Chrome on an Android phone with Google Play Services for AR. Here you get the 360° view.';
   note.textContent=t; }
-function show(k){
-  cur=k; var m=MODELS[k]; title.textContent=m.title+' · 3D / AR';
+function show(k,keepView){
+  cur=k; var m=curM=variant(k); title.textContent=m.title+(m.isX?' · X-ray':' · 3D / AR');
   Array.prototype.forEach.call(chips.children,function(b){ b.setAttribute('aria-pressed',String(b.dataset.k===k)); });
-  load.hidden=false; load.textContent='Loading 3D model…'; ui.bar.style.width='0';
+  load.hidden=false; load.textContent=m.isX?'Loading the X-ray model…':'Loading 3D model…'; ui.bar.style.width='0';
   lib().then(function(){ if(!mv) makeViewer(); mv.setAttribute('alt',m.title+' 3D model'); if(m.ios) mv.setAttribute('ios-src',m.ios); else mv.removeAttribute('ios-src');
-      if(mv.getAttribute('src')!==m.src){ ui.ctl.hidden=ui.step.hidden=true; closePart(); mv.cameraOrbit=m.orbit||'25deg 72deg auto'; mv.cameraTarget='auto auto auto'; mv.setAttribute('src',m.src); }
+      if(mv.getAttribute('src')!==m.src){ if(!keepView){ ui.ctl.hidden=true; mv.cameraOrbit=m.orbit||'25deg 72deg auto'; mv.cameraTarget='auto auto auto'; } ui.step.hidden=true; stepIdx=-1; closePart(); mv.setAttribute('src',m.src); }
       else { load.hidden=true; if(wasPlaying&&mv.availableAnimations&&mv.availableAnimations.length){ mv.play(); setPlayBtn(); } loop(); updateNote(); } })
     .catch(function(){ load.textContent='Could not load the 3D viewer. Check your connection and try again.'; });
 }
