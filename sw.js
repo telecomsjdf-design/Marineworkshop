@@ -3,8 +3,8 @@
    3D models, vendor libraries, images and fonts: cache first, fetched once then kept.
    "Save for offline" (home page) keeps a full copy in the mw-offline cache, listed in offline.json with a
    fingerprint per file, so later updates download only the files that changed. That cache survives updates. */
-const VERSION='mw-2026-12-19a', OFF='mw-offline';
-const CORE=['./','index.html','engines.html','battery.html','generator.html','glossary.html','badges.html','instructor.html','daily.js','visits.js','nav.js','news.js',
+const VERSION='mw-2026-12-19b', OFF='mw-offline';
+const CORE=['./','index.html','engines.html','battery.html','generator.html','glossary.html','badges.html','instructor.html','daily.js','visits.js','nav.js','news.js','labbar.js',
   'progress.js','board-config.js','manifest.webmanifest','icon-180.png','icon-192.png','icon-512.png',
   'vendor/model-viewer.min.js','vendor/draco/draco_wasm_wrapper.js','vendor/draco/draco_decoder.wasm',
   'https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js'];

@@ -3,6 +3,7 @@
 (function(){
   // newest first; u = where "Open" goes (leave out for changes that are everywhere)
   var NEWS=[
+    {id:'tidy',d:'2026-12-19',tag:'Look',t:'Tidier labs: one toolbar everywhere',x:'Every 3D lab now has the same toolbar under the model (View, Labels, Explain, Play, Speed, Reset) and one row of systems you can swipe. On phones the model stays at the top while you scroll, so you can see it move when you shift gear or trim. Parts lists start folded, and this bell now sits in the top bar.',u:'engines.html#outboard'},
     {id:'look',d:'2026-12-19',tag:'Look',t:'3D models now look like AR',x:'Every 3D lab now uses the same studio lighting as the 3D / AR viewer, so metal shines, colours are richer and parts stand out, with the cutaway, X-ray, tap-a-part and controls still there.',u:'engines.html#outboard'},
     {id:'fullscreen',d:'2026-12-19',tag:'Fix',t:'Full screen fills the screen',x:'Full screen on the engine, battery and generator labs now hides the controls and gives the whole screen to the 3D model.',u:'engines.html#outboard'},
     {id:'f300',d:'2026-12-18',tag:'Outboard',t:'Outboard: the real Yamaha F300',x:'The outboard is now the 300 hp Yamaha F300 V6 from our boats, built to its real size. Shift forward, neutral and reverse, trim, tilt and steer it, show all three engines on the transom, and watch the V6 work in X-ray or AR.',u:'engines.html#outboard'},
@@ -76,6 +77,12 @@
    '#mwNews .tg i{font-style:normal;background:#e8590c;color:#fff;border-radius:6px;padding:3px 6px}'+
    '#mwNews .it strong{display:block;font-size:16px;line-height:1.3}#mwNews .it p{margin:4px 0 0;font-size:14px;line-height:1.45;color:var(--ink,#152127);opacity:.86}'+
    '#mwNews .mwgo{display:inline-flex!important;width:auto;white-space:nowrap;align-items:center;gap:4px;margin-top:9px;padding:7px 13px;border-radius:9px;background:var(--accent,#f2b705);color:var(--on,#1b1500);font:700 14px/1 system-ui,sans-serif;text-decoration:none}'+
+   /* docked in the page's top bar instead of floating over the lab */
+   'html body #mwBell.mwdock{position:relative;display:inline-flex!important;flex:none;align-items:center;justify-content:center;width:42px;height:42px;min-width:0;padding:0!important;margin:0 0 0 auto!important;border-radius:50%!important;'+
+    'border:1px solid var(--line,#cdd6da)!important;background:var(--panel,#fff)!important;color:var(--ink,#152127)!important;box-shadow:none!important;cursor:pointer;font:inherit}'+
+   'html body #mwBell.mwdock svg{width:21px;height:21px}html body #mwBell.mwdock b{top:-5px;right:-6px}'+
+   'html body #mwBell.mwabs{position:absolute;top:max(14px,env(safe-area-inset-top,0px));right:max(16px,env(safe-area-inset-right,0px));margin:0!important;z-index:5}'+
+   'html.fsOn #mwBell.mwdock,html.arOn #mwBell.mwdock{visibility:hidden}'+
    '@media (prefers-color-scheme:dark){html body>#mwBell#mwBell{background:rgba(28,34,40,.82);color:#eef3f5;border-color:rgba(255,255,255,.12);box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 8px 22px rgba(0,0,0,.45)}#mwBell b{box-shadow:0 0 0 2px #1c2228}}';
   document.head.appendChild(css);
 
@@ -90,6 +97,16 @@
     if(document.getElementById('mwBell')) return;
     var bell=document.createElement('button'); bell.id='mwBell'; bell.type='button'; bell.setAttribute('aria-haspopup','dialog'); bell.setAttribute('aria-controls','mwNews'); bell.setAttribute('aria-expanded','false');
     bell.innerHTML=BELL+'<b hidden></b>'; document.body.appendChild(bell);
+    // put the bell in the page's top bar (labs), beside How to use (home page), or at the top right of the header; float only if there is none
+    var dock=function(){ if(bell.classList.contains('mwdock')) return true;
+      var tb=document.getElementById('topbar'), tour=document.getElementById('tourBtn'), hd=document.querySelector('header');
+      if(tb){ tb.appendChild(bell); }
+      else if(tour){ tour.before(bell); tour.style.marginLeft='8px'; }
+      else if(hd&&hd.querySelector('a[href="index.html"]')){ var hl=hd.querySelector('a[href="index.html"]'); hl.before(bell); hl.style.marginLeft='8px'; }
+      else if(hd&&hd.offsetHeight){ if(getComputedStyle(hd).position==='static') hd.style.position='relative'; hd.appendChild(bell); bell.classList.add('mwabs'); }
+      else return false;
+      bell.classList.add('mwdock'); return true; };
+    if(!dock()){ var mo=new MutationObserver(function(){ if(dock()) mo.disconnect(); }); mo.observe(document.body,{childList:true,subtree:true}); setTimeout(function(){ mo.disconnect(); },6000); }
     var back=document.createElement('div'); back.id='mwNewsBack'; back.hidden=true; document.body.appendChild(back);
     var box=document.createElement('div'); box.id='mwNews'; box.hidden=true; box.setAttribute('role','dialog'); box.setAttribute('aria-modal','true'); box.setAttribute('aria-labelledby','mwNewsT');
     box.innerHTML='<div class="nh"><div style="flex:1"><h2 id="mwNewsT">What\'s new</h2><p>Every update to the Marine Workshop lab</p></div><button type="button" class="nx" aria-label="Close">×</button></div><div class="nb"></div>';

@@ -238,7 +238,7 @@ ol.proc li.done{color:var(--good)}ol.proc li.done::after{content:' ✓';font-wei
 .pcheck ol.proc{font-size:13.5px;gap:3px}
 
 </style>
-<script src="board-config.js"></script><script src="visits.js" defer></script><script src="nav.js"></script><script src="news.js" defer></script>
+<script src="board-config.js"></script><script src="visits.js" defer></script><script src="nav.js"></script><script src="news.js" defer></script><script src="labbar.js" defer></script>
 </head>
 <body>
 <script>window.__hubStart=!location.hash||location.hash==='#menu';if(window.__hubStart)document.body.classList.add('hubOn');</script>
@@ -263,6 +263,7 @@ ol.proc li.done{color:var(--good)}ol.proc li.done::after{content:' ✓';font-wei
       <button id="labBtn" aria-pressed="true">Labels</button>
       <button id="resetView">Reset view</button>
     </div>
+    <div id="sysRow" class="mwsys"></div>
   </section>
   <section class="panel" id="panel"></section>
 </main>
@@ -1667,7 +1668,8 @@ const FAULTS={
 /* ===================== Panel and modes ===================== */
 const P=$('panel');
 const MODES=['learn','run','power','schem','parts','quiz'];
-function setMode(m){ mode=m; MODES.forEach(k=>{ const b=$('m'+k[0].toUpperCase()+k.slice(1)); if(b) b.setAttribute('aria-pressed',String(k===m)); });
+let partsOpen=false;
+function setMode(m){ mode=m; { const slot=$('sysRow'); if(slot) slot.innerHTML=''; } MODES.forEach(k=>{ const b=$('m'+k[0].toUpperCase()+k.slice(1)); if(b) b.setAttribute('aria-pressed',String(k===m)); });
   onSelect=null; if(m!=='run'&&SIM.s.phase!=='off'&&SIM.s.phase!=='shutdown'){ /* keep running quietly */ }
   ({learn:learnView,run:runView,power:powerView,schem:schemView,parts:partsView,quiz:quizView})[m](); needs=true; }
 MODES.forEach(k=>{ const b=$('m'+k[0].toUpperCase()+k.slice(1)); if(b) b.onclick=()=>setMode(k); });
@@ -1698,7 +1700,7 @@ function partCard(id,opts){ const p=M.parts[id]; const w=el('div',null,'pcard');
 function learnView(){ P.innerHTML=''; SIM.onLog=null;
   P.append(el('h2','Ship’s generator set'));
   const intro=el('p','Two of these supply the 400 V power on a <b>Damen Stan Patrol 4207</b>. Each is 86 ekW, modelled on the <b>Caterpillar C4.4</b> marine generator set.','mute'); P.append(intro);
-  const chips=el('div',null,'chips'); SYS.forEach(([k,t])=>{ const b=btn(t,()=>{ sysSel=k; sel=null; M.highlight(null); applyView(); learnView(); if(k==='all') home(); }); b.setAttribute('aria-pressed',String(sysSel===k)); chips.append(b); }); P.append(chips);
+  const chips=el('div',null,'chips'); SYS.forEach(([k,t])=>{ const b=btn(t,()=>{ sysSel=k; sel=null; M.highlight(null); applyView(); learnView(); if(k==='all') home(); }); b.setAttribute('aria-pressed',String(sysSel===k)); chips.append(b); }); const slot=$('sysRow'); if(slot){ slot.innerHTML=''; slot.append(chips); } else P.append(chips);
   const ex=el('p',null,'sys'); ex.textContent=SYSTXT[sysSel]; P.append(ex);
   if(sysSel!=='all'&&(M.SYSFLOW[sysSel]||[]).length){ const k=el('div',null,'key'); FLOWKEY.filter(f=>M.SYSFLOW[sysSel].includes(f[0])).forEach(f=>k.append(el('span',`<i style="background:${f[1]}"></i>${f[2]}`))); P.append(k);
     const fb=btn(flowsOn?'Hide the flow':'Show the flow',()=>{ flowsOn=!flowsOn; learnView(); },'ghost'); P.append(fb); }
@@ -1708,7 +1710,7 @@ function learnView(){ P.innerHTML=''; SIM.onLog=null;
   const draw=id=>{ card.innerHTML=''; if(id) card.append(partCard(id)); else card.append(el('p','Tap an orange dot, or a part in the list, to see what it does.','mute')); };
   draw(sel); onSelect=id=>{ draw(id); markList(); };
   const list=el('div',null,'plist'); const ids=Object.values(M.parts).filter(p=>sysSel==='all'?KEYALL.has(p.id):p.sys.includes(sysSel)).map(p=>p.id);
-  ids.filter(id=>!M.parts[id].inner||xr||(M.cutaway&&GENIN.has(id))).forEach(id=>{ const b=btn(M.parts[id].name,()=>select(id,true)); b.dataset.id=id; list.append(b); }); P.append(el('h3',sysSel==='all'?'Key parts':'Parts in this system'),list);
+  ids.filter(id=>!M.parts[id].inner||xr||(M.cutaway&&GENIN.has(id))).forEach(id=>{ const b=btn(M.parts[id].name,()=>select(id,true)); b.dataset.id=id; list.append(b); }); const pd=el('details',null,'more plist-wrap'); pd.open=partsOpen; pd.ontoggle=()=>{ partsOpen=pd.open; }; pd.append(el('summary',(sysSel==='all'?'Key parts':'Parts in this system')+' ('+list.children.length+')'),list); P.append(pd);
   function markList(){ [...list.children].forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.id===sel))); } markList();
   const spec=el('details',null,'more'); spec.append(el('summary','Specification and sources'));
   const tb=el('table',null,'spec'); SPEC.forEach(([a,b])=>{ const tr=el('tr'); tr.append(el('th',a),el('td',b)); tb.append(tr); }); spec.append(tb);
