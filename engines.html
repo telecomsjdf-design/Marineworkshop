@@ -161,7 +161,7 @@ h2{letter-spacing:-.02em}
   <section class="stage">
     <div id="view"><svg id="leads" aria-hidden="true"></svg><div id="labels"></div><div id="badge">Loading…</div><div id="tip" role="status"></div></div>
     <div class="row chips" id="look" hidden><button data-v="cut">Cutaway</button><button data-v="full">Complete engine</button><button data-v="xray">X-ray</button></div>
-    <div class="row chips" id="sys" hidden><button data-v="all">All parts</button><button data-v="P">Powerhead</button><button data-v="F">Fuel &amp; spark</button><button data-v="C">Cooling</button><button data-v="D">Drive</button></div>
+    <div class="row chips" id="sys" hidden><button data-v="all">All parts</button><button data-v="P">Powerhead</button><button data-v="F">Fuel &amp; electrics</button><button data-v="C">Cooling</button><button data-v="D">Drive &amp; bracket</button></div>
     <p class="mute hintline">Drag to turn &middot; two fingers to move &middot; pinch to zoom</p>
     <div class="row"><button id="play">Pause</button><button id="step">Next stroke</button><button id="cam">Reset view</button><button id="lab">Hide labels</button></div>
     <label>Speed<input id="speed" type="range" min="10" max="360" value="90"></label>
@@ -573,387 +573,591 @@ function woodTex(){
   const t=new THREE.CanvasTexture(c); t.encoding=THREE.sRGBEncoding; return t;
 }
 function outboard(){
+  /* ======================================================================
+     Yamaha F300 (4.2 L V6, 2010-2020 generation, 25 in / X shaft), built 1:1 in metres.
+     Figures from Yamaha's published specifications (F300CA): 60 deg V6, DOHC, 24 valves, 4169 cm3,
+     96 x 96 mm, overall length 958 mm, width 634 mm, height 1890 mm, transom height 643 mm,
+     gear ratio 1.75 (21/12), trim -3 to +16 deg, tilt 67 deg, steering 32 + 32 deg, firing order 1-2-3-4-5-6.
+     Local frame: x aft from the transom face, y up from the top of the transom, z to port.
+     ====================================================================== */
   const g=new THREE.Group(); scene.add(g);
-  const parts={}, anchors=[], shells=[], inside=[], edges=new THREE.Group(), decals=new THREE.Group(); g.add(edges,decals);
+  const K=2.5, ORG=V(-0.81,1.975,0);                       // metres -> scene units used by the page's cameras
+  const M=new THREE.Group(); M.scale.setScalar(K); M.position.copy(ORG); g.add(M);
+  const parts={}, anchors=[], shells=[], inside=[], edges=new THREE.Group(), decals=new THREE.Group();
   SECTION=new THREE.Plane(V(0,0,-1),0.001);
-  // every named part has its own materials so it can be lit up alone
-  function part(name,internal){
-    const p=new THREE.Group(); g.add(p); const rec=parts[name]||(parts[name]={groups:[],mats:{}}); rec.groups.push(p); if(internal) inside.push(p);
+  const PB=new THREE.Plane(V(0.5,0,-0.866),0);              // port-bank cutting plane (kept in step with the engine)
+  const SECL=new THREE.Plane(V(0,0,-1),0.0004), PBL=new THREE.Plane(V(0.5,0,-0.866).normalize(),-0.5*0.31);
+  // frames: transom (fixed) > swivel (trim/tilt about the tilt tube) > steer (about the steering shaft) > engine
+  const T={x:0.040,y:0.016}, S={x:0.115};
+  const FIX=new THREE.Group(); M.add(FIX);
+  const swP=new THREE.Group(), swI=new THREE.Group(), stP=new THREE.Group(), stI=new THREE.Group();
+  M.add(swP); swP.position.set(T.x,T.y,0); swP.add(swI); swI.position.set(-T.x,-T.y,0);
+  swI.add(stP); stP.position.set(S.x,0,0); stP.add(stI); stI.position.set(-S.x,0,0);
+  stI.add(edges,decals);
+  function part(name,internal,parent){
+    const p=new THREE.Group(); (parent||stI).add(p); const rec=parts[name]||(parts[name]={groups:[],mats:{}}); rec.groups.push(p);
+    if(internal){ inside.push(p); p.userData.internal=true; }
     const keep=(k,make)=>rec.mats[k]||(rec.mats[k]=make());
     p.m=k=>keep(k,()=>{ const [c,r,m,s]=PAL[k]; return std(c,r,m,s?SMOOTH:{}); });
-    p.liner=()=>keep('liner',()=>std('#6b767e',0.22,0.9,Object.assign({side:THREE.DoubleSide},SMOOTH)));
-    p.paint=c=>keep('paint'+c,()=>new THREE.MeshPhysicalMaterial({color:col(c),metalness:0.35,roughness:0.34,clearcoat:1,clearcoatRoughness:0.07}));
-    p.lining=()=>keep('lining',()=>std('#67737c',0.62,0.55,{side:THREE.BackSide,clippingPlanes:[SECTION],clipShadows:true}));
-    p.keep=keep;
-    return p;
+    p.c=(c,r=0.45,m=0.3,x)=>keep('c'+c+'|'+r+'|'+m+(x?JSON.stringify(Object.keys(x)):''),()=>std(c,r,m,Object.assign({},SMOOTH,x||{})));
+    p.paint=(c,m=0.35,r=0.32)=>keep('paint'+c+m+r,()=>new THREE.MeshPhysicalMaterial({color:col(c),metalness:m,roughness:r,clearcoat:1,clearcoatRoughness:0.08}));
+    p.lining=pl=>keep('lining'+(pl===PB?'pb':''),()=>std('#58636b',0.62,0.5,Object.assign({side:THREE.BackSide,clippingPlanes:[pl||SECTION],clipShadows:true},SMOOTH)));
+    p.keep=keep; return p;
   }
-  const A=(key,text,x,y,z,sys,ext)=>anchors.push({key,text,pos:V(x,y,z),sys,ext});
+  const A=(key,text,obj,x,y,z,sys,ext)=>anchors.push({key,text,obj,loc:V(x,y,z),sys,ext});
+  const sgnp=(v,e)=>Math.sign(v)*Math.pow(Math.abs(v),e);
+  const lerp=(a,b,t)=>a+(b-a)*t, clamp01=t=>Math.max(0,Math.min(1,t)), bx=(w,h,d)=>new THREE.BoxGeometry(w,h,d);
   const cylX=(p,r,len,m,x,y,z=0,s)=>{ const o=add(p,cyl(r,len,s),m,x,y,z); o.rotation.z=Math.PI/2; return o; };
   const cylZ=(p,r,len,m,x,y,z=0,s)=>{ const o=add(p,cyl(r,len,s),m,x,y,z); o.rotation.x=Math.PI/2; return o; };
-  const bolt=(p,x,y,z,axis='z',k=1)=>{
-    const h=add(p,cyl(0.017*k,0.024*k,6),p.m('steel'),x,y,z), w=add(p,cyl(0.025*k,0.006,18),p.m('steel'),x,y,z);
-    if(axis==='z'){ h.rotation.x=w.rotation.x=Math.PI/2; w.position.z-=0.011*k; } else if(axis==='x'){ h.rotation.z=w.rotation.z=Math.PI/2; w.position.x-=0.011*k; } else w.position.y-=0.011*k;
-    h.castShadow=w.castShadow=false;
-  };
-  const curve3=pts=>new THREE.CatmullRomCurve3(pts.map(a=>V(...a)));
-  const hose=(p,pts,r,m)=>{ const c=curve3(pts); add(p,new THREE.TubeGeometry(c,72,r,12),m); return c; };
-  const clamp=(p,x,y,z,r)=>{ add(p,new THREE.TorusGeometry(r,0.008,8,24),p.m('steel'),x,y,z).rotation.y=Math.PI/2; add(p,rbox(0.018,0.018,0.018,0.003),p.m('steel'),x,y+r,z); };
-  const profile=(pts,depth,bev)=>{
-    const s=new THREE.Shape(); s.moveTo(pts[0][0],pts[0][1]); s.splineThru(pts.slice(1).concat([pts[0]]).map(a=>new THREE.Vector2(a[0],a[1])));
-    const geo=new THREE.ExtrudeGeometry(s,{depth,bevelEnabled:true,bevelThickness:bev,bevelSize:bev,bevelOffset:-bev,bevelSegments:5,curveSegments:26});
-    geo.translate(0,0,-depth/2); return {geo,s};
-  };
-  // red line round every cut face, as on a workshop cutaway
+  const curve3=pts=>new THREE.CatmullRomCurve3(pts.map(a=>V(...a)),false,'catmullrom',0.3);
+  const hose=(p,pts,r,m,seg)=>{ const c=curve3(pts); add(p,new THREE.TubeGeometry(c,seg||Math.max(24,pts.length*16),r,r<0.008?8:12),m); return c; };
+  const hexBolt=(p,x,y,z,dir,s=0.006,m)=>{ const d=(dir||V(0,0,1)).clone().normalize(), q=new THREE.Quaternion().setFromUnitVectors(V(0,1,0),d);
+    const h=add(p,new THREE.CylinderGeometry(s,s,s*0.7,6),m||p.m('steel'),x+d.x*s*0.45,y+d.y*s*0.45,z+d.z*s*0.45); h.quaternion.copy(q); h.castShadow=false;
+    const w=add(p,new THREE.CylinderGeometry(s*1.35,s*1.35,s*0.18,12),m||p.m('steel'),x+d.x*s*0.06,y+d.y*s*0.06,z+d.z*s*0.06); w.quaternion.copy(q); w.castShadow=false; return h; };
+  // a closed loft through rings of points (each ring: same count, counter-clockwise seen from the loft's end), optional apex caps
+  function loftGeo(rings,capA,capB){
+    const n=rings[0].length, R=rings.length, pos=[], idx=[], uv=[];
+    rings.forEach((r,j)=>r.forEach((p,i)=>{ pos.push(p[0],p[1],p[2]); uv.push(i/n,j/(R-1)); }));
+    for(let j=0;j<R-1;j++) for(let i=0;i<n;i++){ const a=j*n+i, b=j*n+(i+1)%n, c=(j+1)*n+i, d=(j+1)*n+(i+1)%n; idx.push(a,c,b,b,c,d); }
+    if(capA){ const k=pos.length/3; pos.push(...capA); uv.push(0.5,0); for(let i=0;i<n;i++) idx.push(k,i,(i+1)%n); }
+    if(capB){ const k=pos.length/3, o=(R-1)*n; pos.push(...capB); uv.push(0.5,1); for(let i=0;i<n;i++) idx.push(k,o+(i+1)%n,o+i); }
+    const geo=new THREE.BufferGeometry(); geo.setAttribute('position',new THREE.Float32BufferAttribute(pos,3)); geo.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2));
+    geo.setIndex(idx); geo.computeVertexNormals(); return geo;
+  }
+  // horizontal section at height y: front xf, rear xr, half width w; xm = fraction of the length to the widest point; pf/pr = squareness front/rear
+  function hring(y,xf,xr,w,o={}){
+    const {xm=0.5,pf=2.4,pr=2.4,n=48}=o, xc=xf+(xr-xf)*xm, out=[];
+    for(let i=0;i<n;i++){ const t=i/n*Math.PI*2, c=Math.cos(t), s=Math.sin(t), p=c>=0?pr:pf, R=c>=0?xr-xc:xc-xf;
+      out.push([xc+R*sgnp(c,2/p),y,w*sgnp(s,2/p)]); }
+    return out; }
+  const stn=(list,y)=>{ for(let i=0;i<list.length-1;i++){ const a=list[i], b=list[i+1]; if(y>=a[0]&&y<=b[0]){ const t=(y-a[0])/(b[0]-a[0]); return a.map((v,k)=>lerp(v,b[k],t)); } } return y<list[0][0]?list[0]:list[list.length-1]; };
+  // surface half width of a station list at (x,y)
+  function surfZ(list,o,x,y){ const [,xf,xr,w]=stn(list,y), {xm=0.5,pf=2.4,pr=2.4}=o, xc=xf+(xr-xf)*xm; const p=x>=xc?pr:pf, R=x>=xc?xr-xc:xc-xf; const u=Math.min(1,Math.abs(x-xc)/R); return w*Math.pow(Math.max(0,1-Math.pow(u,p)),1/p); }
+  // densify a station list so the loft stays smooth
+  function lofted(list,o,capTop,capBot,steps=4){
+    const rings=[]; for(let i=0;i<list.length-1;i++) for(let k=0;k<steps;k++){ const y=lerp(list[i][0],list[i+1][0],k/steps); const s=stn(list,y); rings.push(hring(y,s[1],s[2],s[3],o)); }
+    const L=list[list.length-1]; rings.push(hring(L[0],L[1],L[2],L[3],o)); return loftGeo(rings,capBot,capTop); }
+  // side outline at z=0 for the red cut line
+  const sideLine=(list,o,y0,y1,n=40)=>{ const f=[], r=[]; for(let i=0;i<=n;i++){ const y=lerp(y0,y1,i/n), [,xf,xr]=stn(list,y); f.push(V(xf,y,0.002)); r.push(V(xr,y,0.002)); } return f.concat(r.reverse()); };
+  const sideLines=(list,o,y0,y1,n=40)=>{ const f=[], r=[]; for(let i=0;i<=n;i++){ const y=lerp(y0,y1,i/n), [,xf,xr]=stn(list,y); f.push(V(xf,y,0.002)); r.push(V(xr,y,0.002)); } edge(f,false); edge(r,false); };
   const edgeMat=std('#e0421f',0.4,0.2);
-  const edge=(pts,closed)=>add(edges,new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts,closed,'centripetal'),160,0.012,8,closed),edgeMat);
-  const outline=s=>{ const pts=s.getSpacedPoints(180).map(v=>V(v.x,v.y,0.002)); pts.pop(); edge(pts,true); };
-  const shell=(p,geo,color='#17426b')=>{ const o=add(p,geo,p.paint(color)), i=add(p,geo,p.lining()); i.castShadow=false; shells.push({o,i}); return o; };
+  const edgeList=[]; let edgeTo=null;   // red cut lines ride with their part when it comes off
+  const edge=(pts,closed,r=0.0045)=>{ const e=add(edgeTo||edges,new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts,closed,'centripetal'),Math.max(40,pts.length*3),r,6,closed),edgeMat); e.castShadow=false; edgeList.push(e); return e; };
+  const shell=(p,geo,mat,pl)=>{ const w=new THREE.Group(); p.add(w); const o=add(w,geo,mat), i=add(w,geo,p.lining(pl)); i.castShadow=false; shells.push({o,i,pl}); return w; };
+  const latheX=(pts,seg=40)=>{ const gg=new THREE.LatheGeometry(pts.map(([x,r])=>new THREE.Vector2(Math.max(r,1e-4),x)),seg); gg.rotateZ(-Math.PI/2); return gg; };
+  // flat shape in the x-y plane, thickness along z
+  const slabXY=(pts,depth,bev=0.004,spline=true)=>{ const s=new THREE.Shape(); s.moveTo(pts[0][0],pts[0][1]); if(spline) s.splineThru(pts.slice(1).concat([pts[0]]).map(a=>new THREE.Vector2(a[0],a[1]))); else pts.slice(1).forEach(a=>s.lineTo(a[0],a[1]));
+    const gg=new THREE.ExtrudeGeometry(s,{depth:Math.max(0.001,depth-2*bev),bevelEnabled:bev>0,bevelThickness:bev,bevelSize:bev,bevelOffset:-bev,bevelSegments:3,curveSegments:16}); gg.translate(0,0,-(depth-2*bev)/2); return gg; };
+  // flat shape seen from above (x,z), thickness along y
+  const slabXZ=(pts,th,bev=0.004)=>{ const s=new THREE.Shape(); s.moveTo(pts[0][0],pts[0][1]); s.splineThru(pts.slice(1).concat([pts[0]]).map(a=>new THREE.Vector2(a[0],a[1])));
+    const gg=new THREE.ExtrudeGeometry(s,{depth:Math.max(0.001,th-2*bev),bevelEnabled:true,bevelThickness:bev,bevelSize:bev,bevelOffset:-bev,bevelSegments:3,curveSegments:24}); gg.rotateX(Math.PI/2); gg.translate(0,(th-2*bev)/2,0); return gg; };
+  const plate=(w,h,draw,bw)=>{ const c=document.createElement('canvas'); c.width=1024; c.height=Math.round(1024*h/w); draw(c.getContext('2d'),c.width,c.height); const t=new THREE.CanvasTexture(c); t.encoding=THREE.sRGBEncoding; t.anisotropy=8;
+    return new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshStandardMaterial({map:t,transparent:true,roughness:0.5,metalness:0.1,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-2})); };
+  // a decal that sits on a curved panel: plane bent round the y axis to follow the cowl side
+  const placeOn=(mesh,x,y,z,ry)=>{ mesh.position.set(x,y,z); mesh.rotation.y=ry||0; decals.add(mesh); return mesh; };
 
-  /* cowling */
-  const cow=part('Cowling');
-  const up=profile([[-1.05,2.55],[-1.12,3.1],[-0.95,3.76],[-0.35,4.03],[0.45,3.91],[0.95,3.45],[0.99,2.85],[0.76,2.49],[0,2.45]],0.7,0.28);
-  shell(cow,up.geo); outline(up.s);
-  const pan=profile([[-1.01,2.34],[-1.05,2.48],[0,2.52],[0.87,2.5],[0.85,2.34],[0,2.3]],0.9,0.08);
-  shell(cow,pan.geo,'#141a20'); outline(pan.s);
-  const plate=(w,h,draw)=>{ const c=document.createElement('canvas'); c.width=1024; c.height=Math.round(1024*h/w); draw(c.getContext('2d'),c.width,c.height); const t=new THREE.CanvasTexture(c); t.encoding=THREE.sRGBEncoding; t.anisotropy=8; return new THREE.Mesh(new THREE.PlaneGeometry(w,h),new THREE.MeshBasicMaterial({map:t,transparent:true})); };
-  const badge=plate(1.35,0.42,(c,W,H)=>{ c.fillStyle='#eef3f6'; c.textAlign='center'; c.font='italic 700 128px Arial'; c.fillText('BENCHMARINE',W/2,H*0.48); c.fillStyle='#f2b705'; c.font='700 78px Arial'; c.fillText('40  FOUR STROKE',W/2,H*0.86); });
-  badge.position.set(-0.08,3.18,0.637); decals.add(badge);
-  const stripe=add(decals,rbox(1.62,0.045,0.006,0.002),std('#f2b705',0.3,0.4),-0.06,2.84,0.632);
-  add(decals,rbox(1.62,0.018,0.006,0.002),std('#e8edf0',0.3,0.5),-0.06,2.78,0.632);
-  for(let k=0;k<4;k++) add(decals,rbox(0.26,0.022,0.008,0.003),std('#07090b',0.8,0),0.46,3.66-k*0.055,0.628);
-  add(decals,rbox(0.07,0.16,0.04,0.015),std('#0d0f11',0.6,0.2),-0.97,2.56,0.5);
-  A('Cowling','Cowling',-0.93,3.77,0.01,'P',1);
+  /* ---------- colours (Yamaha grey cowl, silver midsection, black bracket parts) ---------- */
+  const COWL='#3f454c', COWL2='#2c3137', SILVER='#a6acb2', LOWER='#9aa1a8';
 
-  /* cylinder block, crankcase and head */
-  const blk=part('Cylinder block',true);
-  YC.forEach(y=>{ add(blk,new THREE.CylinderGeometry(BR+0.004,BR+0.004,0.29,48,1,true,Math.PI/2,Math.PI),blk.liner(),0.045,y,0).rotation.z=Math.PI/2; });
-  [[2.54,2.601],[2.839,2.921],[3.159,3.241],[3.479,3.54]].forEach(([a,b])=>{
-    const m=(a+b)/2; add(blk,rbox(0.29,b-a,0.07,0.006),blk.m('mach'),0.045,m,-0.035);
-    add(blk,rbox(0.19,0.02,0.01,0.004),blk.m('blue'),0.03,m,0.002);
-    bolt(blk,-0.075,m,0.008); bolt(blk,0.165,m,0.008);
-  });
-  add(blk,rbox(0.29,1.0,0.15,0.035),blk.m('cast'),0.045,3.04,-0.2);
-  add(blk,new THREE.CylinderGeometry(0.2,0.2,1.0,48,1,true,Math.PI/2,Math.PI),blk.liner(),CX,3.04,0);
-  [2.53,3.55].forEach(y=>add(blk,rbox(0.42,0.04,0.22,0.01),blk.m('cast'),CX,y,-0.1));
-  add(blk,rbox(0.035,1.02,0.05,0.008),blk.m('mach'),CX-0.2,3.04,-0.025);
-  [2.58,2.88,3.2,3.5].forEach(y=>bolt(blk,CX-0.2,y,0.008));
-  // main bearing caps holding the crankshaft journals
-  [2.56,2.88,3.2,3.52].forEach(y=>{ add(blk,rbox(0.05,0.056,0.13,0.01),blk.m('cast'),CX-0.07,y,-0.01); [-0.045,0.045].forEach(z=>bolt(blk,CX-0.1,y,z,'x',0.8)); });
-  const hd=part('Cylinder head',true);
-  add(hd,rbox(0.19,1.0,0.22,0.028),hd.m('cast'),0.288,3.04,-0.12);
-  add(hd,rbox(0.185,0.995,0.02,0.005),hd.m('mach'),0.288,3.04,-0.012);
-  add(hd,rbox(0.014,1.01,0.225,0.003),hd.m('copper'),0.194,3.04,-0.11);
-  [2.57,2.88,3.2,3.51].forEach(y=>add(hd,rbox(0.1,0.02,0.01,0.004),hd.m('blue'),0.29,y,0.001));
-  add(hd,rbox(0.12,1.02,0.2,0.045),hd.m('black'),0.448,3.04,-0.11);
-  [2.58,2.88,3.2,3.5].forEach(y=>bolt(hd,0.512,y,-0.06,'x'));
-  A('Cylinder block','Cylinder block',0.02,2.57,0.01,'PC'); A('Cylinder head','Cylinder head',0.3,3.5,0.01,'P');
+  /* ---------- top cowling ---------- */
+  const TOPC=[[0.200,0.035,0.772,0.317],[0.300,0.038,0.772,0.317],[0.400,0.046,0.770,0.313],[0.480,0.060,0.768,0.305],[0.545,0.085,0.764,0.295],[0.595,0.125,0.757,0.282],[0.635,0.190,0.746,0.262],[0.665,0.285,0.728,0.236],[0.685,0.390,0.702,0.198],[0.697,0.480,0.668,0.140]];
+  const TOPO={xm:0.56,pf:2.6,pr:3.8,n:60};
+  const cow=part('Cowling'); edgeTo=cow;
+  const cowTop=shell(cow,lofted(TOPC,TOPO,[0.576,0.7015,0],null,4),cow.paint(COWL));
+  { const sl=sideLine(TOPC,TOPO,0.2,0.697); sl.splice(sl.length/2,0,V(0.576,0.7015,0.002)); edge(sl,false); }
+  // cowl seal at the parting line
+  { const r=hring(0.2,0.035,0.772,0.318,TOPO).map(p=>V(p[0],p[1],p[2])); add(cow,new THREE.TubeGeometry(new THREE.CatmullRomCurve3(r,true),120,0.004,6,true),cow.keep('seal',()=>std('#121417',0.8,0.05,Object.assign({clippingPlanes:[SECTION]},SMOOTH)))).userData.clipS=1; }
+  // rear air intake: a dark recess under the top lip, across the back of the cowl
+  { const rows=7, cols=22, pos=[], idx=[];
+    for(let j=0;j<=rows;j++){ const y=lerp(0.575,0.655,j/rows); for(let i=0;i<=cols;i++){ const z=lerp(-0.205,0.205,i/cols); const x=TOPO.xm, s=stn(TOPC,y), xc=s[1]+(s[2]-s[1])*TOPO.xm, Rr=s[2]-xc;
+      const u=Math.min(0.999,Math.abs(z)/s[3]); const xr=xc+Rr*Math.pow(1-Math.pow(u,TOPO.pr),1/TOPO.pr); pos.push(xr+0.0025,y,z); } }
+    for(let j=0;j<rows;j++) for(let i=0;i<cols;i++){ const a=j*(cols+1)+i, b=a+1, c=a+cols+1, d=c+1; idx.push(a,b,c,b,d,c); }
+    const gg=new THREE.BufferGeometry(); gg.setAttribute('position',new THREE.Float32BufferAttribute(pos,3)); gg.setIndex(idx); gg.computeVertexNormals();
+    add(decals,gg,std('#0b0d0f',0.85,0.1,Object.assign({side:THREE.DoubleSide,polygonOffset:true,polygonOffsetFactor:-1},SMOOTH)));
+    for(let k=0;k<5;k++){ const y=0.585+k*0.016; const s=stn(TOPC,y), xc=s[1]+(s[2]-s[1])*TOPO.xm, xr=xc+(s[2]-xc)*0.985; add(decals,bx(0.006,0.004,0.37),std('#22262a',0.6,0.3,SMOOTH),xr+0.004,y,0); }
+  }
+  // decals that follow the cowl surface: side stripe and model name, "300" on the back (plain lettering, no maker's logo)
+  const canvasTex=(w,h,draw)=>{ const c=document.createElement('canvas'); c.width=w; c.height=h; draw(c.getContext('2d'),w,h); const t=new THREE.CanvasTexture(c); t.encoding=THREE.sRGBEncoding; t.anisotropy=8; return t; };
+  const decalMat=t=>new THREE.MeshStandardMaterial({map:t,transparent:true,roughness:0.45,metalness:0.1,depthWrite:false,polygonOffset:true,polygonOffsetFactor:-3});
+  const gridGeo=(nx,ny,fn,flip)=>{ const pos=[],uv=[],idx=[]; for(let j=0;j<=ny;j++) for(let i=0;i<=nx;i++){ const [x,y,z,u,v]=fn(i/nx,j/ny); pos.push(x,y,z); uv.push(u,v); }
+    for(let j=0;j<ny;j++) for(let i=0;i<nx;i++){ const a=j*(nx+1)+i, b=a+1, c=a+nx+1, d=c+1; if(flip) idx.push(a,c,b,b,c,d); else idx.push(a,b,c,b,d,c); }
+    const gg=new THREE.BufferGeometry(); gg.setAttribute('position',new THREE.Float32BufferAttribute(pos,3)); gg.setAttribute('uv',new THREE.Float32BufferAttribute(uv,2)); gg.setIndex(idx); gg.computeVertexNormals(); return gg; };
+  const stripeTex=canvasTex(2048,640,(x,W,H)=>{ x.clearRect(0,0,W,H); x.lineCap='round';
+    const sw=(y0,y1,c,w)=>{ x.strokeStyle=c; x.lineWidth=w; x.beginPath(); x.moveTo(W*0.02,H*y0); x.bezierCurveTo(W*0.45,H*y0,W*0.7,H*(y0+y1)/2,W*0.98,H*y1); x.stroke(); };
+    sw(0.93,0.28,'#e8ecef',22); sw(0.97,0.36,'#c8102e',30);
+    x.fillStyle='#e8ecef'; x.font='italic 800 150px Arial, Helvetica, sans-serif'; x.textBaseline='alphabetic'; x.fillText('F300',W*0.05,H*0.70); x.font='700 70px Arial, Helvetica, sans-serif'; x.fillText('4.2 L  V6  FOUR STROKE',W*0.055,H*0.84); });
+  [1,-1].forEach(s=>add(decals,gridGeo(32,10,(u,v)=>{ const x=lerp(0.10,0.74,u), y=lerp(0.215,0.43,v); return [x,y,s*(surfZ(TOPC,TOPO,x,y)+0.0022),s>0?u:1-u,v]; },s<0),decalMat(stripeTex)));
+  const rearTex=canvasTex(1024,320,(x,W,H)=>{ x.clearRect(0,0,W,H); x.font='italic 900 230px Arial, Helvetica, sans-serif'; x.textAlign='center'; x.textBaseline='alphabetic'; x.lineWidth=18; x.strokeStyle='#111417'; x.strokeText('300',W/2,H*0.74); x.fillStyle='#f4f6f7'; x.fillText('300',W/2,H*0.74); x.font='italic 700 54px Arial, Helvetica, sans-serif'; x.fillStyle='#d4202f'; x.fillText('FOUR STROKE',W/2,H*0.95); });
+  add(decals,gridGeo(20,6,(u,v)=>{ const z=lerp(0.14,-0.14,u), y=lerp(0.47,0.555,v), st=stn(TOPC,y), xc=st[1]+(st[2]-st[1])*TOPO.xm, Rr=st[2]-xc, q=Math.min(0.999,Math.abs(z)/st[3]); return [xc+Rr*Math.pow(1-Math.pow(q,TOPO.pr),1/TOPO.pr)+0.0022,y,z,u,v]; },false),decalMat(rearTex));
+  A('Cowling','Cowling',cow,0.42,0.705,0.0,'P',1);
 
-  /* valve train */
-  const vt=part('Valves and camshaft',true), valves=[];
-  const CAMX=0.385, SEATX=0.262, RETX=0.326;
-  const camG=new THREE.Group(); camG.position.set(CAMX,0,0); vt.add(camG);
-  add(camG,cyl(0.017,1.02),vt.m('steel'),0,3.06,0);
-  [2.56,2.88,3.2,3.52].forEach(y=>add(camG,cyl(0.026,0.034,32),vt.m('mach'),0,y,0));
-  // cam lobe: base circle with a nose that points at the valve (-x) when the valve is fully open
-  const lobeGeo=(()=>{ const base=0.026, top=0.054, sh=new THREE.Shape(), N=40;
-    for(let i=0;i<=N;i++){ const t=i/N*Math.PI*2, c=Math.max(0,-Math.cos(t)), r=base+(top-base)*Math.pow(c,3.2); const x=Math.cos(t)*r, z=Math.sin(t)*r; i?sh.lineTo(x,z):sh.moveTo(x,z); }
-    const g2=new THREE.ExtrudeGeometry(sh,{depth:0.03,bevelEnabled:true,bevelSize:0.003,bevelThickness:0.003,bevelSegments:2}); g2.translate(0,0,-0.015); g2.rotateX(Math.PI/2); return g2; })();
-  const helixX=(r,len,turns)=>{ const pts=[]; for(let i=0;i<=turns*20;i++){ const t=i/20*Math.PI*2; pts.push(V(i/(turns*20)*len,Math.cos(t)*r,Math.sin(t)*r)); } return new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),turns*20,0.0045,6); };
-  YC.forEach((y,i)=>[[-1,90],[1,630]].forEach(([s2,peak])=>{
-    const yy=y+s2*0.055, v=new THREE.Group(); vt.add(v);
-    add(v,new THREE.CylinderGeometry(0.011,0.036,0.024,32),vt.m('mach'),0.206,yy,0.014).rotation.z=-Math.PI/2;
-    cylX(v,0.008,0.14,vt.m('steel'),0.285,yy,0.014);
-    cylX(v,0.027,0.008,vt.m('steel'),RETX+0.004,yy,0.014);
-    cylX(v,0.03,0.03,vt.keep('bucket',()=>std('#cfd5d9',0.22,0.92,SMOOTH)),RETX+0.018,yy,0.014);
-    // static: valve guide, spring seat and the coil spring (squashes as the valve opens)
-    cylX(vt,0.013,0.05,vt.m('brass'),0.236,yy,0.014);
-    cylX(vt,0.025,0.004,vt.m('steel'),SEATX-0.002,yy,0.014);
-    const spr=new THREE.Group(); spr.position.set(SEATX,yy,0.014); vt.add(spr);
-    add(spr,helixX(0.021,RETX-SEATX,5),vt.m('gold'));
-    const lobe=new THREE.Group(); lobe.position.y=yy; camG.add(lobe);
-    add(lobe,lobeGeo,vt.keep('lobe',()=>std('#9aa4aa',0.3,0.9,SMOOTH)),0,0,0.014);
-    valves.push({v,lobe,i,peak,intake:s2<0,spr,len:RETX-SEATX});
-  }));
-  A('Valves and camshaft','Valves and camshaft',0.3,3.095,0.03,'P');
+  /* ---------- bottom cowling ---------- */
+  const BOTC=[[-0.075,0.345,0.665,0.180],[-0.040,0.290,0.700,0.225],[0.000,0.225,0.728,0.262],[0.050,0.170,0.752,0.292],[0.100,0.100,0.764,0.308],[0.150,0.055,0.769,0.315],[0.200,0.035,0.772,0.3185]];
+  const BOTO={xm:0.56,pf:2.3,pr:3.0,n:56};
+  const bcow=part('Bottom cowling'); edgeTo=bcow;
+  shell(bcow,lofted(BOTC,BOTO,null,null,3),bcow.paint(COWL2,0.3,0.36));
+  sideLines(BOTC,BOTO,-0.075,0.2);
+  // cowl lock levers, front and rear (the rear one shows in the photo)
+  [[0.770,0.12,1],[0.040,0.185,-1]].forEach(([x,y,s])=>{ add(bcow,rbox(0.012,0.06,0.11,0.006),bcow.c('#1a1d20',0.55,0.2),x+s*0.004,y,0); add(bcow,rbox(0.016,0.022,0.07,0.006),bcow.c('#0e1012',0.6,0.1),x+s*0.009,y+0.008,0); });
 
-  /* pistons, rods, crankshaft, combustion */
-  const ps=part('Pistons',true), cr=part('Connecting rods',true), ck=part('Crankshaft',true), cyls=[];
-  add(ck,cyl(0.034,1.12),ck.m('steel'),CX,3.05,0);
-  [2.56,2.88,3.2,3.52].forEach(y=>{ add(ck,cyl(0.044,0.05,40),ck.m('mach'),CX,y,0); add(ck,new THREE.TorusGeometry(0.046,0.005,8,32),ck.m('brass'),CX,y+0.026,0).rotation.x=Math.PI/2; });
-  add(ck,gearGeo(0.05,0.042,16,0.025).rotateX(-Math.PI/2),ck.m('steel'),CX,3.59,0);
-  YC.forEach(y=>{
-    const piston=new THREE.Group(); piston.position.y=y; ps.add(piston);
-    cylX(piston,BR-0.003,0.14,ps.m('mach'),0.01,0,0,48);
-    [0.068,0.05,0.032].forEach(x=>add(piston,new THREE.TorusGeometry(BR-0.002,0.0042,8,56),ps.m('black'),x,0,0).rotation.y=Math.PI/2);
-    add(piston,cyl(0.024,BR*2),ps.m('steel'),0,0,0);
-    const rod=new THREE.Group(); cr.add(rod);
-    add(rod,rbox(ROD-0.05,0.036,0.03,0.01),cr.m('steel'));
-    [0.016,-0.016].forEach(z=>add(rod,rbox(ROD-0.15,0.014,0.004,0.002),cr.keep('web',()=>std('#8d969c',0.4,0.85)),0.01,0,z));
-    add(rod,rbox(0.03,0.1,0.046,0.008),cr.m('steel'),-ROD/2-0.05,0,0);
-    [-0.036,0.036].forEach(dy=>{ cylX(rod,0.0065,0.07,cr.m('black'),-ROD/2-0.03,dy,0); cylX(rod,0.011,0.012,cr.m('steel'),-ROD/2-0.068,dy,0,6); });
-    [[-ROD/2,0.045],[ROD/2,0.03]].forEach(([x,r])=>{ add(rod,cyl(r,0.046),cr.m('steel'),x,0,0); add(rod,cyl(r*0.55,0.05),cr.m('brass'),x,0,0); });
-    const thr=new THREE.Group(); thr.position.set(CX,y,0); ck.add(thr);
-    [-0.04,0.04].forEach(dy=>{
-      add(thr,rbox(CR+0.07,0.022,0.075,0.008),ck.m('cast'),CR/2,dy,0);
-      add(thr,new THREE.CylinderGeometry(0.115,0.115,0.022,40,1,false,Math.PI,Math.PI),ck.m('cast'),0,dy,0);
-    });
-    add(thr,cyl(0.027,0.1),ck.m('mach'),CR,0,0);
-    const gasMat=new THREE.MeshBasicMaterial({color:0x4aa8ff,transparent:true,opacity:0.4,depthWrite:false});
-    const gas=add(ps,cyl(BR-0.006,1,40),gasMat,0,y,0); gas.rotation.z=Math.PI/2;
-    const spark=add(ps,new THREE.IcosahedronGeometry(0.045,0),new THREE.MeshBasicMaterial({color:0xfff3a0}),0.178,y,0.07);
-    cyls.push({y,piston,rod,thr,gas,gasMat,spark});
-  });
-  A('Pistons','Pistons',0.04,3.41,0.08,'P'); A('Connecting rods','Connecting rods',-0.14,3.04,0.06,'P'); A('Crankshaft','Crankshaft',CX-0.04,2.86,0.08,'P');
+  /* ---------- upper case (midsection) with aprons ---------- */
+  const UPC=[[-0.585,0.180,0.585,0.072],[-0.520,0.185,0.588,0.076],[-0.420,0.190,0.592,0.085],[-0.300,0.188,0.605,0.102],[-0.200,0.180,0.622,0.125],[-0.130,0.172,0.640,0.148],[-0.075,0.163,0.655,0.168],[-0.035,0.158,0.664,0.180],[0.0,0.155,0.668,0.186]];
+  const UPO={xm:0.36,pf:2.1,pr:2.3,n:48};
+  const mid=part('Midsection'); edgeTo=mid;
+  shell(mid,lofted(UPC,UPO,[0.41,0.002,0],null,3),mid.paint(SILVER,0.55,0.3));
+  edge(sideLine(UPC,UPO,-0.585,0.0),false);
+  // apron seam lines and bolts down each side
+  [1,-1].forEach(s=>{ const pts=[]; for(let i=0;i<=16;i++){ const y=lerp(-0.09,-0.44,i/16), x=lerp(0.36,0.33,i/16); pts.push(V(x,y,s*(surfZ(UPC,UPO,x,y)+0.0012))); } add(decals,new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts),40,0.0014,5),std('#5d6369',0.5,0.4,SMOOTH));
+    [[0.24,-0.12],[0.27,-0.30],[0.45,-0.12],[0.48,-0.30],[0.50,-0.47]].forEach(([x,y])=>hexBolt(mid,x,y,s*surfZ(UPC,UPO,x,y),V(0,0,s),0.0055,mid.c('#c9cfd4',0.3,0.85))); });
+  // idle exhaust relief at the back of the upper case
+  add(decals,rbox(0.018,0.05,0.05,0.008),std('#0a0b0c',0.9,0,SMOOTH),0.652,-0.155,0);
+  A('Midsection','Midsection (upper case)',mid,0.50,-0.30,0.105,'D',1);
 
-  /* flywheel and timing belt */
-  const fw=part('Flywheel',true), wheel=new THREE.Group(); wheel.position.set(CX,3.72,0); fw.add(wheel);
-  add(wheel,cyl(0.435,0.12),fw.m('cast'));
-  add(wheel,gearGeo(0.475,0.452,92,0.042).rotateX(-Math.PI/2),fw.m('steel'),0,-0.036,0);
-  add(wheel,cyl(0.18,0.025),fw.m('mach'),0,0.07,0); add(wheel,cyl(0.075,0.06,6),fw.m('steel'),0,0.105,0);
-  for(let i=0;i<6;i++){ const a=i/6*Math.PI*2; add(wheel,cyl(0.05,0.012),fw.m('black'),Math.cos(a)*0.29,0.061,Math.sin(a)*0.29); }
-  A('Flywheel','Flywheel',-0.62,3.77,0.2,'PF');
-  const tb=part('Timing belt',true);
-  add(tb,cyl(0.066,0.05),tb.m('steel'),CX,3.59,0);
-  const camP=new THREE.Group(); camP.position.set(0.385,3.59,0); tb.add(camP);
-  add(camP,gearGeo(0.135,0.122,32,0.045).rotateX(-Math.PI/2),tb.m('mach'));
-  for(let i=0;i<5;i++){ const a=i/5*Math.PI*2; add(camP,cyl(0.028,0.05),tb.m('black'),Math.cos(a)*0.075,0,Math.sin(a)*0.075); }
-  const belt=[], arc=(cx,r,from)=>{ for(let k=0;k<=10;k++){ const t=from+k/10*Math.PI; belt.push(V(cx+r*Math.cos(t),3.59,r*Math.sin(t))); } };
-  arc(0.385,0.144,-Math.PI/2); [0.33,0.66].forEach(f=>belt.push(V(0.385+(CX-0.385)*f,3.59,0.144+(0.074-0.144)*f)));
-  arc(CX,0.074,Math.PI/2); [0.33,0.66].forEach(f=>belt.push(V(CX+(0.385-CX)*f,3.59,-0.074+(-0.144+0.074)*f)));
-  add(tb,new THREE.TubeGeometry(new THREE.CatmullRomCurve3(belt,true,'centripetal'),160,0.013,8,true),tb.m('rubber'));
-  A('Timing belt','Timing belt',0.18,3.59,0.14,'P');
-
-  /* starter, carburettors, fuel and ignition */
-  const st=part('Starter motor',true);
-  add(st,cyl(0.11,0.36),st.m('black'),-0.66,3.42,0.37);
-  [3.25,3.59].forEach(y=>add(st,cyl(0.115,0.03),st.m('mach'),-0.66,y,0.37));
-  add(st,cyl(0.05,0.2),st.m('cast'),-0.52,3.43,0.44); add(st,cyl(0.015,0.06),st.m('copper'),-0.52,3.55,0.44);
-  add(st,cyl(0.016,0.1),st.m('steel'),-0.66,3.64,0.37);
-  add(st,gearGeo(0.056,0.045,11,0.045).rotateX(-Math.PI/2),st.m('brass'),-0.66,3.682,0.37);
-  A('Starter motor','Starter motor',-0.66,3.4,0.48,'PF');
-  const cb=part('Carburettors',true);
-  YC.forEach(y=>{
-    cylX(cb,0.07,0.22,cb.m('mach'),-0.665,y,0.1); cylX(cb,0.097,0.055,cb.m('black'),-0.855,y,0.1);
-    add(cb,new THREE.TorusGeometry(0.075,0.013,10,32),cb.m('black'),-0.885,y,0.1).rotation.y=Math.PI/2;
-    add(cb,rbox(0.12,0.085,0.125,0.025),cb.m('cast'),-0.66,y-0.09,0.1);
-    add(cb,rbox(0.025,0.16,0.16,0.008),cb.m('cast'),-0.545,y,0.1);
-    [-0.06,0.06].forEach(d=>bolt(cb,-0.53,y+d,0.17,'x'));
-    add(cb,rbox(0.02,0.07,0.012,0.004),cb.m('brass'),-0.74,y+0.045,0.19);
-    hose(cb,[[-0.54,y,0.08],[-0.4,y,-0.2],[0,y,-0.31],[0.27,y,-0.2]],0.045,cb.m('cast'));
-  });
-  add(cb,cyl(0.008,0.78),cb.m('steel'),-0.74,3.09,0.19);
-  A('Carburettors','Carburettors',-0.8,3.04,0.18,'F');
-  const ff=part('Fuel filter',true);
-  add(ff,cyl(0.072,0.15),ff.keep('glass',()=>std('#d9e8ee',0.06,0.2,{transparent:true,opacity:0.38,depthWrite:false})),-0.78,2.55,0.38);
-  add(ff,cyl(0.055,0.1),ff.keep('fuel',()=>std('#d79a2b',0.15,0.1,{transparent:true,opacity:0.85})),-0.78,2.535,0.38);
-  add(ff,cyl(0.082,0.05),ff.m('black'),-0.78,2.65,0.38); add(ff,cyl(0.025,0.03,6),ff.m('brass'),-0.78,2.46,0.38);
-  A('Fuel filter','Fuel filter',-0.8,2.55,0.45,'F');
-  const fp=part('Fuel pump',true);
-  cylZ(fp,0.08,0.06,fp.m('mach'),-0.55,2.6,0.4); cylZ(fp,0.05,0.08,fp.m('black'),-0.55,2.6,0.4);
-  for(let i=0;i<5;i++) bolt(fp,-0.55+Math.cos(i*1.2566)*0.064,2.6+Math.sin(i*1.2566)*0.064,0.44);
-  A('Fuel pump','Fuel pump',-0.55,2.6,0.45,'F');
-  hose(ff,[[-1.12,2.42,0.12],[-0.98,2.52,0.34],[-0.88,2.66,0.38],[-0.8,2.67,0.38]],0.022,ff.m('rubber'));
-  hose(fp,[[-0.76,2.68,0.38],[-0.67,2.72,0.4],[-0.6,2.66,0.4]],0.022,fp.m('rubber'));
-  hose(fp,[[-0.55,2.68,0.4],[-0.62,2.86,0.28],[-0.64,2.95,0.17],[-0.64,3.27,0.17]],0.018,fp.m('rubber'));
-  clamp(ff,-0.94,2.59,0.37,0.03); clamp(fp,-0.65,2.71,0.4,0.03);
-  const ig=part('Ignition unit',true);
-  add(ig,rbox(0.17,0.21,0.075,0.018),ig.m('black'),-0.56,3.19,0.42);
-  add(ig,rbox(0.12,0.07,0.006,0.002),ig.m('white'),-0.56,3.22,0.461);
-  [[3.1,-0.62],[3.1,-0.5],[3.28,-0.62],[3.28,-0.5]].forEach(([y,x])=>bolt(ig,x,y,0.465,'z',0.8));
-  for(let k=0;k<6;k++) add(ig,rbox(0.012,0.12,0.055,0.003),ig.m('mach'),-0.6+k*0.024,2.89,0.43);
-  [['black',0],['yellow',0.022],['red',0.044]].forEach(([c,o])=>hose(ig,[[-0.55+o,3.09,0.45],[-0.46+o,2.8,0.47],[-0.36,2.52+o*0.5,0.45],[0.4,2.5+o*0.5,0.4],[0.74,2.6+o*0.5,0.24],[0.82,2.68,0.12]],0.008,ig.m(c)));
-  A('Ignition unit','Ignition unit',-0.56,3.17,0.47,'F');
-  const sp=part('Spark plugs',true), co=part('Ignition coils',true);
-  YC.forEach(y=>{
-    cylX(sp,0.037,0.04,sp.m('steel'),0.525,y,0,6); cylX(sp,0.027,0.09,sp.m('white'),0.585,y,0);
-    [0.565,0.59,0.615].forEach(x=>add(sp,new THREE.TorusGeometry(0.027,0.004,8,24),sp.m('white'),x,y,0).rotation.y=Math.PI/2);
-    cylX(sp,0.042,0.07,sp.m('rubber'),0.662,y,0);
-    add(co,rbox(0.095,0.12,0.12,0.016),co.m('black'),0.82,y,0.07);
-    for(let k=-2;k<=2;k++) add(co,rbox(0.008,0.1,0.014,0.002),co.m('mach'),0.82+k*0.016,y,0.137);
-    hose(co,[[0.69,y,0],[0.725,y+0.07,0.02],[0.77,y+0.085,0.05],[0.82,y+0.05,0.07]],0.015,co.m('red'));
-  });
-  A('Spark plugs','Spark plugs',0.59,3.37,0.03,'F'); A('Ignition coils','Ignition coils',0.83,3.04,0.14,'F');
-  const th=part('Thermostat',true);
-  cylX(th,0.048,0.09,th.m('mach'),0.555,3.48,-0.07); add(th,cyl(0.028,0.05),th.m('brass'),0.6,3.51,-0.07);
-  bolt(th,0.6,3.45,-0.03,'x'); hose(th,[[0.45,3.5,-0.08],[0.52,3.48,-0.07]],0.025,th.m('blue'));
-  A('Thermostat','Thermostat',0.58,3.49,-0.03,'C');
-  const of=part('Oil filter',true);
-  add(of,cyl(0.08,0.14),of.m('black'),0.66,2.6,-0.2); add(of,cyl(0.082,0.028),of.m('yellow'),0.66,2.61,-0.2); add(of,cyl(0.05,0.025,8),of.m('black'),0.66,2.52,-0.2);
-  A('Oil filter','Oil filter',0.68,2.58,-0.12,'P');
-
-  const os=part('Oil sump',true);
-  add(os,rbox(0.4,0.3,0.07,0.03),os.m('cast'),0.04,2.17,-0.19);
-  const oilMesh=add(os,rbox(0.33,0.13,0.012,0.004),os.keep('oil',()=>std('#c8861a',0.12,0.15)),0.04,2.11,-0.15);
-  [-0.12,0.2].forEach(x=>[2.05,2.29].forEach(y=>bolt(os,x,y,-0.147,'z',0.8)));
-  A('Oil sump','Oil sump',0.15,2.12,-0.14,'P');
-  const odp=part('Oil drain plug',true);
-  add(odp,cyl(0.03,0.035,6),odp.m('steel'),0.04,2.0,-0.19); add(odp,cyl(0.04,0.008,24),odp.m('black'),0.04,2.018,-0.19);
-  A('Oil drain plug','Oil drain plug',0.04,1.99,-0.17,'P');
-  const ofc=part('Oil filler cap');
-  add(ofc,cyl(0.05,0.045,24),ofc.m('yellow'),0.3,3.66,0.0); add(ofc,cyl(0.035,0.02,24),ofc.m('black'),0.3,3.69,0.0);
-  A('Oil filler cap','Oil filler cap',0.3,3.7,0.02,'P');
-  const dip=part('Dipstick',true);
-  hose(dip,[[0.2,2.26,-0.16],[0.36,2.4,0.1],[0.5,2.5,0.34],[0.54,2.62,0.38]],0.012,dip.m('steel'));
-  add(dip,new THREE.TorusGeometry(0.04,0.012,10,28),dip.m('yellow'),0.548,2.665,0.382);
-  A('Dipstick','Dipstick',0.55,2.69,0.39,'P');
-
-  /* tiller, kill switch, gear shift */
-  const ti=part('Tiller handle');
-  hose(ti,[[-0.86,2.42,-0.22],[-1.35,2.55,-0.3],[-1.85,2.62,-0.3]],0.062,ti.m('black'));
-  add(ti,cyl(0.088,0.42),ti.m('rubber'),-2.03,2.65,-0.3).rotation.z=1.43;
-  for(let k=0;k<8;k++) add(ti,new THREE.TorusGeometry(0.09,0.007,8,32),ti.m('black'),-1.87-k*0.043,2.627+k*0.0061,-0.3).rotation.y=Math.PI/2;
-  A('Tiller handle','Tiller handle',-2.02,2.66,-0.21,'D',1);
-  const ks=part('Kill switch');
-  add(ks,cyl(0.04,0.05),ks.m('red'),-1.62,2.65,-0.3); add(ks,cyl(0.052,0.02),ks.m('black'),-1.62,2.63,-0.3);
-  const coil=[]; for(let i=0;i<=90;i++){ const f=i/90, a=i*0.9; coil.push([-1.62+0.34*f+Math.cos(a)*0.026,2.68-0.36*Math.sin(f*Math.PI*0.62)+Math.sin(a)*0.026,-0.24]); }
-  hose(ks,coil,0.007,ks.m('red'));
-  A('Kill switch','Kill switch',-1.62,2.69,-0.27,'D',1);
-  const gs=part('Gear shift');
-  add(gs,rbox(0.04,0.22,0.045,0.012),gs.m('black'),-1.12,2.5,0).rotation.z=0.75;
-  add(gs,new THREE.SphereGeometry(0.058,24,18),gs.m('red'),-1.2,2.585,0); cylZ(gs,0.035,0.07,gs.m('steel'),-1.05,2.42,0);
-  A('Gear shift','Gear shift',-1.2,2.59,0.05,'D',1);
-
-  /* clamp bracket, boat transom and stand */
-  const br=part('Transom clamp');
-  [-0.34,0.34].forEach(z=>{
-    add(br,rbox(0.08,0.82,0.09,0.025),br.m('black'),-1.14,1.72,z);
-    add(br,rbox(0.1,0.82,0.09,0.025),br.m('black'),-0.855,1.72,z);
-    add(br,rbox(0.37,0.15,0.09,0.035),br.m('black'),-0.99,2.17,z);
-    cylX(br,0.024,0.28,br.m('steel'),-1.23,1.5,z);
-    for(let k=0;k<9;k++) add(br,new THREE.TorusGeometry(0.025,0.004,6,16),br.m('steel'),-1.34+k*0.017,1.5,z).rotation.y=Math.PI/2;
-    cylX(br,0.075,0.028,br.m('steel'),-1.086,1.5,z); add(br,cyl(0.017,0.25),br.m('steel'),-1.37,1.5,z);
-    [1.98,1.75].forEach(y=>bolt(br,-0.855,y,z+Math.sign(z)*0.052,'z',1.4));
-  });
-  [1.5,2.18].forEach(y=>{ add(br,rbox(0.17,0.11,0.72,0.025),br.m('black'),-0.77,y,0); add(br,rbox(0.17,0.09,0.3,0.025),br.m('cast'),-0.62,y,0); });
-  add(br,cyl(0.052,0.86),br.m('steel'),-0.69,1.86,0);
-  cylZ(br,0.028,0.86,br.m('steel'),-0.88,2.12,0); [-0.44,0.44].forEach(z=>cylZ(br,0.045,0.03,br.m('steel'),-0.88,2.12,z,6));
-  A('Transom clamp','Transom clamp',-1.37,1.5,0.35,'D',1);
-  const tr=part('Boat transom');
-  add(tr,rbox(0.15,1.1,1.36,0.012),tr.keep('wood',()=>std('#ffffff',0.7,0,{map:woodTex()})),-0.995,1.53,0);
-  [-0.55,0.55].forEach(z=>{ add(tr,rbox(0.09,2.22,0.09,0.012),tr.m('black'),-0.995,-0.13,z); add(tr,rbox(1.0,0.07,0.1,0.015),tr.m('black'),-0.9,-1.21,z); });
-  cylZ(tr,0.028,1.1,tr.m('black'),-0.995,-0.2,0);
-  A('Boat transom','Boat transom',-0.995,1.08,0.66,'D',1);
-
-  /* leg */
-  const mid=part('Midsection');
-  const leg=profile([[-0.66,2.34],[-0.6,1.5],[-0.58,0.62],[0.1,0.62],[0.2,1.5],[0.35,2.34]],0.3,0.1);
-  shell(mid,leg.geo); outline(leg.s);
-  A('Midsection','Midsection',0.18,1.75,0.01,'D',1);
-  const ds=part('Driveshaft',true), shaft=new THREE.Group(); shaft.position.x=CX; ds.add(shaft);
-  add(shaft,cyl(0.045,2.3),ds.m('mach'),0,1.37,0);
-  for(let i=0;i<12;i++){ const a=i/12*Math.PI*2; add(shaft,rbox(0.01,0.16,0.014,0.003),ds.m('steel'),Math.cos(a)*0.046,2.44,Math.sin(a)*0.046).rotation.y=-a; }
-  add(shaft,rbox(0.016,0.3,0.02,0.004),ds.m('brass'),0,1.55,0.046);
-  A('Driveshaft','Driveshaft',CX,1.6,0.05,'D');
-  const wt=part('Water tube',true);
-  const upC=hose(wt,[[-0.18,0.9,0.1],[-0.42,1.3,0.14],[-0.44,2.15,0.14],[-0.3,2.42,0.18],[-0.07,2.55,0.09],[0,2.6,0.02]],0.028,wt.m('blue'));
-  clamp(wt,-0.44,2.0,0.14,0.034);
-  A('Water tube','Water tube',-0.44,1.95,0.17,'C');
-  const tt=part('Tell-tale');
-  hose(tt,[[0.1,2.58,0.03],[0.38,2.45,0.34],[0.88,2.41,0.42]],0.021,tt.m('blue'));
-  cylX(tt,0.034,0.09,tt.m('black'),0.93,2.405,0.43);
-  const stream=curve3([[0.98,2.4,0.43],[1.22,2.32,0.46],[1.44,2.0,0.49],[1.58,1.45,0.5]]);
-  A('Tell-tale','Tell-tale stream',1.44,2.0,0.49,'C',1);
-  const ex=part('Exhaust passage',true);
-  hose(ex,[[0.16,2.56,-0.14],[0.04,2.1,-0.1],[-0.05,1.2,-0.1],[0,0.55,-0.08],[0.24,0.15,-0.08],[0.74,0,-0.08]],0.062,ex.m('exhaust'));
-  A('Exhaust passage','Exhaust passage',-0.04,1.28,-0.04,'C');
-  const sr=part('Shift rod',true);
-  hose(sr,[[-1.03,2.42,0],[-0.7,2.3,-0.08],[-0.55,1.5,-0.06],[-0.53,0.62,-0.03],[-0.52,0.22,0],[-0.46,0.1,0]],0.015,sr.m('steel'));
-  A('Shift rod','Shift rod',-0.54,1.05,-0.03,'D');
-  const wp=part('Water pump',true);
-  add(wp,new THREE.CylinderGeometry(0.2,0.2,0.2,48,1,true),wp.keep('hous',()=>std('#d6dde0',0.15,0.5,{transparent:true,opacity:0.26,depthWrite:false,side:THREE.DoubleSide})),CX,0.82,0);
-  add(wp,cyl(0.225,0.03),wp.m('steel'),CX,0.71,0); add(wp,new THREE.TorusGeometry(0.2,0.012,8,48),wp.m('mach'),CX,0.92,0).rotation.x=Math.PI/2;
-  [0,1,2,3].forEach(i=>{ const a=i*Math.PI/2+0.78; add(wp,cyl(0.018,0.26,6),wp.m('steel'),CX+Math.cos(a)*0.215,0.83,Math.sin(a)*0.215); });
-  const imp=new THREE.Group(); imp.position.set(CX,0.82,0); wp.add(imp);
-  add(imp,cyl(0.075,0.16),wp.m('brass'));
-  for(let i=0;i<8;i++){ const arm=new THREE.Group(); arm.rotation.y=i*Math.PI/4; imp.add(arm); add(arm,rbox(0.11,0.15,0.024,0.008),wp.m('rubber'),0.12,0,0); add(arm,cyl(0.022,0.15),wp.m('rubber'),0.174,0,0); }
-  A('Water pump','Water pump',CX+0.19,0.86,0.08,'C');
-
-  /* gearcase, plates and fins */
-  const gc=part('Gearcase');
-  const prof=[[0.001,-1.0],[0.09,-0.975],[0.185,-0.88],[0.265,-0.68],[0.308,-0.38],[0.31,0.18],[0.275,0.48],[0.225,0.66]];
-  shell(gc,new THREE.LatheGeometry(new THREE.SplineCurve(prof.map(a=>new THREE.Vector2(a[0],a[1]))).getPoints(48),72).rotateZ(-Math.PI/2));
-  [1,-1].forEach(s=>edge(prof.map(([r,x])=>V(x,s*r,0.002)),false));
-  shell(gc,new THREE.RingGeometry(0.075,0.226,48).rotateY(Math.PI/2).translate(0.66,0,0));
-  const strut=profile([[-0.63,0.18],[-0.58,0.62],[0.09,0.62],[0.15,0.2]],0.16,0.06); shell(gc,strut.geo);
-  const gop=part('Gear oil plugs');
-  [[-0.58,-0.3],[-0.3,-0.318]].forEach(([x,y])=>{ add(gop,cyl(0.036,0.03,24),gop.m('steel'),x,y,-0.04); add(gop,rbox(0.05,0.008,0.01,0.002),gop.m('black'),x,y-0.018,-0.04); });
-  A('Gear oil plugs','Gear oil plugs',-0.44,-0.32,-0.04,'D',1);
-  A('Gearcase','Gearcase',-0.86,-0.16,0.02,'D',1);
+  /* ---------- lower case (gearcase): strut, anti-ventilation plate, torpedo, skeg ---------- */
+  const PSY=-0.943;                                            // propeller shaft height
+  const LOWC=[[-0.900,0.165,0.560,0.050],[-0.820,0.160,0.565,0.053],[-0.740,0.160,0.572,0.055],[-0.660,0.165,0.580,0.058],[-0.643,0.168,0.582,0.060],[-0.600,0.175,0.584,0.066],[-0.585,0.180,0.585,0.072]];
+  const LOWO={xm:0.28,pf:2.2,pr:1.35,n:44};
+  const gc=part('Gearcase'); edgeTo=gc;
+  shell(gc,lofted(LOWC,LOWO,null,null,3),gc.paint(LOWER,0.55,0.32));
+  sideLines(LOWC,LOWO,-0.9,-0.585);
+  const TORP=[[0.092,0],[0.097,0.026],[0.106,0.043],[0.12,0.056],[0.14,0.066],[0.17,0.0725],[0.22,0.0755],[0.45,0.0755],[0.52,0.073],[0.575,0.0685],[0.6,0.0665],[0.6005,0.0]];
+  shell(gc,latheX(TORP,48).translate(0,PSY,0),gc.paint(LOWER,0.55,0.32));
+  edge([V(0.092,PSY,0.002)].concat(TORP.slice(1,-1).map(([x,r])=>V(x,PSY+r,0.002))).concat([V(0.6,PSY+0.0665,0.002),V(0.6,PSY-0.0665,0.002)]).concat(TORP.slice(1,-1).reverse().map(([x,r])=>V(x,PSY-r,0.002))),true);
+  const SKEG=[[-1.188,0.565,0.650,0.006],[-1.170,0.532,0.660,0.009],[-1.120,0.502,0.655,0.011],[-1.060,0.470,0.648,0.012],[-1.000,0.435,0.640,0.013]];
+  const SKO={xm:0.38,pf:2.0,pr:1.3,n:28};
+  const sk=part('Skeg'); edgeTo=sk; shell(sk,lofted(SKEG,SKO,null,[0.61,-1.192,0],3),sk.paint(LOWER,0.55,0.32));
+  edge(sideLine(SKEG,SKO,-1.188,-1.0),false);
+  A('Skeg','Skeg',sk,0.60,-1.12,0.012,'D',1); edgeTo=null;
   const av=part('Anti-ventilation plate');
-  const plan=[[-0.76,0],[-0.6,0.15],[-0.2,0.27],[0.5,0.3],[1.02,0.31],[1.12,0],[1.02,-0.31],[0.5,-0.3],[-0.2,-0.27],[-0.6,-0.15]];
-  const pl=new THREE.Shape(); pl.moveTo(...plan[0]); pl.splineThru(plan.slice(1).concat([plan[0]]).map(a=>new THREE.Vector2(...a)));
-  shell(av,new THREE.ExtrudeGeometry(pl,{depth:0.03,bevelEnabled:true,bevelThickness:0.014,bevelSize:0.014,bevelOffset:-0.014,bevelSegments:4,curveSegments:48}).rotateX(Math.PI/2).translate(0,0.6,0));
-  edge([V(-0.76,0.585,0.002),V(0.2,0.585,0.002),V(1.12,0.585,0.002)],false);
-  A('Anti-ventilation plate','Anti-vent plate',0.74,0.6,0.01,'D',1);
+  const AVY=-0.643;
+  add(av,slabXZ([[0.150,0],[0.172,0.072],[0.24,0.106],[0.40,0.123],[0.60,0.123],[0.74,0.116],[0.79,0.096],[0.802,0.0],[0.79,-0.096],[0.74,-0.116],[0.60,-0.123],[0.40,-0.123],[0.24,-0.106],[0.172,-0.072]],0.014,0.005),av.paint(LOWER,0.55,0.32),0,AVY,0);
+  // rubber cap over the trim tab bolt (round disc on top of the plate in the photo)
+  add(av,cyl(0.017,0.006,20),av.c('#22272b',0.8,0.05),0.69,AVY+0.009,0);
+  A('Anti-ventilation plate','Anti-vent plate',av,0.74,AVY+0.01,0.09,'D',1);
   const tt2=part('Trim tab');
-  const tab=profile([[1.1,0.57],[1.14,0.4],[1.34,0.36],[1.33,0.57]],0.025,0.01); add(tt2,tab.geo,tt2.m('mach'));
-  add(tt2,rbox(0.25,0.025,0.09,0.008),tt2.m('mach'),1.18,0.578,0); bolt(tt2,1.12,0.62,0,'y',1.5);
-  A('Trim tab','Trim tab',1.26,0.45,0.03,'D',1);
-  const an=part('Anode');
-  add(an,rbox(0.26,0.055,0.18,0.018),an.m('zinc'),0.36,0.545,0); [0.28,0.44].forEach(x=>add(an,cyl(0.016,0.012,6),an.m('steel'),x,0.512,0));
-  A('Anode','Anode',0.36,0.53,0.09,'D',1);
+  add(tt2,slabXY([[0.615,AVY-0.007],[0.752,AVY-0.007],[0.762,AVY-0.030],[0.700,AVY-0.044],[0.640,AVY-0.034]],0.034,0.004,false),tt2.m('zinc'),0,0,0);
+  A('Trim tab','Trim tab (anode)',tt2,0.70,AVY-0.03,0.018,'D',1);
+  // dual water inlets: slotted grilles on both sides of the strut
   const wi=part('Water intake');
-  const grid=new THREE.Group(); wi.add(grid);
-  for(let k=0;k<5;k++) add(grid,rbox(0.024,0.17,0.016,0.004),wi.m('black'),-0.52+k*0.048,0.35,0.004);
-  [-0.145,0.145].forEach(z=>{ for(let k=0;k<5;k++) add(decals,rbox(0.024,0.19,0.012,0.004),std('#050607',0.8,0.1),-0.5+k*0.062,0.36,z); });
-  hose(wi,[[-0.44,0.35,0],[-0.43,0.55,0.03],[CX-0.05,0.71,0.07]],0.022,wi.m('blue'));
-  inside.push(grid);
-  A('Water intake','Water intake',-0.5,0.36,0.02,'C',1);
-  const sk=part('Skeg');
-  const fin=profile([[-0.56,-0.27],[-0.42,-0.62],[-0.27,-0.95],[0.03,-0.98],[0.1,-0.62],[0.17,-0.28]],0.03,0.014);
-  add(sk,fin.geo,sk.paint('#17426b'));
-  A('Skeg','Skeg',-0.2,-0.76,0.04,'D',1);
+  [1,-1].forEach(s=>{ for(let k=0;k<7;k++){ const x=0.218+k*0.011, y=-0.835; const z=surfZ(LOWC,LOWO,x,y); const o=add(wi,bx(0.0055,0.062,0.006),wi.c('#0b0c0d',0.9,0),x,y,s*(z-0.001)); o.rotation.y=s*0.09; }
+    add(wi,bx(0.092,0.074,0.004),wi.c('#7e858b',0.5,0.5),0.251,-0.835,s*(surfZ(LOWC,LOWO,0.251,-0.835)-0.0015)); });
+  A('Water intake','Water inlets',wi,0.25,-0.835,0.06,'C',1);
+  // gear oil plugs on the port side: drain at the bottom, level (vent) screw just under the plate
+  const gop=part('Gear oil plugs');
+  [[0.40,PSY-0.060],[0.40,AVY-0.04]].forEach(([x,y])=>{ const z=y<PSY?Math.sqrt(Math.max(0,0.0755*0.0755-(y-PSY)*(y-PSY)))+0.002:surfZ(LOWC,LOWO,x,y); const o=cylZ(gop,0.011,0.008,gop.m('steel'),x,y,z+0.003); const h=cylZ(gop,0.007,0.006,gop.m('mach'),x,y,z+0.008); });
+  A('Gear oil plugs','Gear oil plugs',gop,0.40,-0.80,0.06,'D',1);
 
-  /* gears, clutch and propeller */
+  /* ---------- propeller: 3-blade stainless, 15 1/4 in diameter, through-hub exhaust ---------- */
+  const PR_R=0.1935, PR_HUB=0.057, PITCH=0.48;
+  function bladeGeo(lh){
+    const NR=16, NC=14, rings=[];
+    for(let j=0;j<=NR;j++){ const rho=j/NR, r=lerp(PR_HUB-0.004,PR_R,rho);
+      const tip=rho>0.68?Math.sqrt(Math.max(0,1-Math.pow((rho-0.68)/0.32,2))):1, c=Math.max(0.0015,(0.074+0.11*Math.pow(rho,0.6))*tip);
+      const skew=0.42*Math.pow(rho,1.7), rake=(r-PR_HUB)*Math.tan(rad(15)), th=0.0016+0.0095*(1-0.78*rho);
+      const ring=[];
+      for(let k=0;k<2*NC;k++){ const back=k<NC, u=back?k/NC:2-k/NC, ang=skew+(u-0.5)*c/r, cam=back?1:-1;
+        const tk=th*Math.pow(Math.max(0,4*u*(1-u)),0.6)*(back?0.75:0.25);
+        const x=0.705+rake+PITCH/(2*Math.PI)*(ang-skew)+cam*tk; ring.push([x,r*Math.cos(ang),r*Math.sin(ang)]); }
+      rings.push(ring); }
+    const gg=loftGeo(rings,null,null);
+    if(lh){ const p=gg.attributes.position; for(let i=0;i<p.count;i++) p.setZ(i,-p.getZ(i)); const ix=gg.index; for(let i=0;i<ix.count;i+=3){ const t=ix.getX(i+1); ix.setX(i+1,ix.getX(i+2)); ix.setX(i+2,t); } gg.computeVertexNormals(); }
+    return gg; }
+  function propeller(p,lh){
+    const rot=new THREE.Group(); rot.position.y=PSY; p.add(rot);
+    const ss=p.c('#d9dde0',0.16,1.0), dark=p.c('#2a2e31',0.6,0.3);
+    add(rot,latheX([[0.603,0.042],[0.604,0.0575],[0.66,0.0592],[0.76,0.0565],[0.805,0.0535],[0.808,0.0505],[0.80,0.0475],[0.70,0.045],[0.62,0.0405],[0.603,0.042]],48),ss);
+    add(rot,latheX([[0.60,0.0],[0.60,0.026],[0.78,0.024],[0.78,0.0]],24),dark);           // rubber hub / spline insert
+    const nut=add(rot,new THREE.CylinderGeometry(0.019,0.019,0.022,6),p.m('steel'),0.792,0,0); nut.rotation.z=Math.PI/2;
+    add(rot,new THREE.TorusGeometry(0.006,0.0014,6,12),p.m('steel'),0.806,0.0,0.0).rotation.y=Math.PI/2;      // cotter pin
+    const bg=bladeGeo(lh); for(let b=0;b<3;b++){ const m=add(rot,bg,ss); m.rotation.x=b*Math.PI*2/3; }
+    return rot; }
+  const pr=part('Propeller'); const prop=propeller(pr,false);
+  A('Propeller','Propeller',pr,0.71,PSY+0.17,0.06,'D',1);
+
+  /* ======================= POWERHEAD: 60 deg V6, crankshaft upright ======================= */
+  const CK={x:0.31,z:0};                                   // crankshaft axis
+  const RT=0.048, ROD=0.150, CMP=0.032, BORE=0.048, DECK=0.231;   // throw, rod, compression height, bore radius, deck
+  const BANK={1:{d:V(0.866,0,0.5),n:V(-0.5,0,0.866),beta:-30},[-1]:{d:V(0.866,0,-0.5),n:V(-0.5,0,-0.866),beta:30}};   // 1 = port, -1 = starboard
+  const bp=(s,sa,off,y)=>{ const b=BANK[s]; return V(CK.x+b.d.x*sa+b.n.x*off,y,CK.z+b.d.z*sa+b.n.z*off); };
+  const alignY=(o,d)=>{ o.quaternion.setFromUnitVectors(V(0,1,0),d.clone().normalize()); return o; };
+  const yawTo=(o,d)=>{ o.rotation.y=Math.atan2(-d.z,d.x); return o; };
+  // cylinders: number, bank, height, place in the firing order (1-2-3-4-5-6)
+  const CYL=[[1,-1,0.372,0],[2,1,0.350,1],[3,-1,0.257,2],[4,1,0.235,3],[5,-1,0.142,4],[6,1,0.120,5]].map(([n,s,y,o])=>({n,s,y,tdc:o*120,delta:BANK[s].beta+o*120}));
+
+  /* crankcase, banks, heads, plastic cam covers */
+  const blk=part('Cylinder block',true), hd=part('Cylinder head',true);
+  const castM=blk.c('#9aa3a9',0.5,0.72), castH=hd.c('#a3abb1',0.48,0.72), coverM=hd.c('#1d2124',0.55,0.12);
+  const castP=blk.keep('castP',()=>std('#9aa3a9',0.5,0.72,SMOOTH)), castHP=hd.keep('castHP',()=>std('#a3abb1',0.48,0.72,SMOOTH)), coverP=hd.keep('coverP',()=>std('#1d2124',0.55,0.12,SMOOTH));
+  shell(blk,rbox(0.22,0.47,0.23,0.04),castM).position.set(CK.x,0.245,0);
+  add(blk,rbox(0.50,0.03,0.33,0.012),castM,0.415,-0.004,0);                    // exhaust guide / powerhead base
+  [1,-1].forEach(s=>{ const b=BANK[s], pl=s>0?PB:null;
+    const bb=shell(blk,rbox(0.171,0.36,0.14,0.012),s>0?castP:castM,pl); bb.position.copy(bp(s,0.145,0,0.245)); yawTo(bb,b.d);
+    const h=shell(hd,rbox(0.100,0.37,0.194,0.014),s>0?castHP:castH,pl); h.position.copy(bp(s,0.281,0,0.245)); yawTo(h,b.d);
+    const cc=shell(hd,rbox(0.040,0.36,0.176,0.018),s>0?coverP:coverM,pl); cc.position.copy(bp(s,0.351,0,0.245)); yawTo(cc,b.d);
+    for(let k=0;k<6;k++){ const r=add(hd,bx(0.004,0.30,0.012),s>0?coverP:coverM,0,0,0); r.position.copy(bp(s,0.372,-0.06+k*0.024,0.245)); yawTo(r,b.d); }     // ribs
+  });
+  // cylinder bores (only the port ones are opened by the cut), water jacket strips between them
+  const linerM=std('#6b767e',0.22,0.9,Object.assign({side:THREE.DoubleSide,clippingPlanes:[PB],clipShadows:true},SMOOTH));
+  const jackM=std('#2f8fe0',0.3,0.2,Object.assign({side:THREE.DoubleSide,clippingPlanes:[PB],clipShadows:true},SMOOTH));
+  CYL.forEach(c=>{ const lo=add(blk,new THREE.CylinderGeometry(BORE,BORE,0.151,32,1,true),c.s>0?linerM:castM); alignY(lo,BANK[c.s].d); lo.position.copy(bp(c.s,0.1555,0,c.y)); });
+  [1].forEach(s=>{ [0.064,0.178,0.292,0.406].forEach(y=>{ const j=add(blk,bx(0.15,0.008,0.118),jackM); j.position.copy(bp(s,0.155,0,y)); yawTo(j,BANK[s].d); }); });
+  [1].forEach(s=>{ [0.059,0.431].forEach(y=>{ const j=add(hd,bx(0.07,0.008,0.15),jackM); j.position.copy(bp(s,0.29,0,y)); yawTo(j,BANK[s].d); }); });
+  // exhaust collects inside the V ("in-bank exhaust") and drops into the exhaust guide
+  const exm=part('Exhaust passage',true);
+  shell(exm,rbox(0.16,0.40,0.11,0.03),blk.c('#8d969c',0.55,0.7),null).position.set(0.585,0.235,0);
+  A('Cylinder block','Cylinder block',blk,0.40,0.20,0.12,'PC'); A('Cylinder head','Cylinder heads',hd,0.52,0.40,0.22,'P');
+
+  /* crankshaft: 4 main journals, 6 split crankpins 60 deg apart in each pair, counterweights */
+  const ck=part('Crankshaft',true), crank=new THREE.Group(); crank.position.set(CK.x,0,CK.z); ck.add(crank);
+  const forged=ck.c('#c6ced3',0.2,0.95), cw=ck.c('#8e989e',0.4,0.85);
+  [[0.08,0.03],[0.1885,0.03],[0.3035,0.03],[0.41,0.03]].forEach(([y,h])=>add(crank,cyl(0.032,h,24),forged,0,y,0));
+  add(crank,cyl(0.026,0.11,20),forged,0,0.475,0); add(crank,cyl(0.024,0.065,20),forged,0,0.0325,0);   // nose up to the flywheel, tail down to the driveshaft                                   // nose up to the flywheel
+  CYL.forEach(c=>{ const d=rad(c.delta), px=RT*Math.cos(d), pz=-RT*Math.sin(d);
+    add(crank,cyl(0.026,0.021,20),forged,px,c.y,pz);
+    const up=c.s<0?1:-1;                                                             // web on the outer side of each pin
+    const w=add(crank,rbox(0.11,0.012,0.058,0.01),forged,px*0.42,c.y+up*0.0165,pz*0.42); w.rotation.y=d;
+    const cwt=add(crank,new THREE.CylinderGeometry(0.062,0.062,0.012,24,1,false,Math.PI*0.25,Math.PI*0.5),cw,0,c.y+up*0.0165,0); cwt.rotation.y=d+Math.PI; });
+  A('Crankshaft','Crankshaft',ck,CK.x,0.08,0.035,'P');
+
+  /* pistons and connecting rods */
+  const ps=part('Pistons',true), cr=part('Connecting rods',true);
+  const pistonM=ps.c('#d3d8db',0.3,0.85), ringM=ps.c('#3b4247',0.4,0.8), rodM=cr.c('#b9c1c6',0.25,0.9);
+  const rodGeo=(()=>{ const sh=new THREE.Shape(); sh.moveTo(-0.012,0); sh.lineTo(0.012,0); sh.lineTo(0.0075,ROD); sh.lineTo(-0.0075,ROD); sh.closePath(); const gg=new THREE.ExtrudeGeometry(sh,{depth:0.016,bevelEnabled:false}); gg.translate(0,0,-0.008); return gg; })();
+  const cylAlongX=(r,h,s)=>cyl(r,h,s).rotateZ(-Math.PI/2);
+  CYL.forEach(c=>{
+    const P=new THREE.Group(); ps.add(P); c.piston=P; const b=BANK[c.s];
+    const body=add(P,cylAlongX(BORE-0.0004,0.058,32),pistonM,CMP-0.029,0,0);        // local x = bank axis, crown at x = CMP
+    [0.006,0.012,0.018].forEach(o=>add(P,cylAlongX(BORE,0.0025,32),ringM,CMP-o,0,0));
+    add(P,cyl(0.011,0.07,12),cr.m('steel'),0,0,0);                                  // gudgeon pin, upright like the crankshaft
+    yawTo(P,b.d);
+    const rod=new THREE.Group(); cr.add(rod); c.rod=rod; const shank=add(rod,rodGeo,rodM); c.rodLen=ROD;
+    add(rod,cyl(0.03,0.02,20),rodM,0,0,0).rotation.x=Math.PI/2; add(rod,cyl(0.016,0.02,16),rodM,0,ROD,0).rotation.x=Math.PI/2;   // big end, small end (eyes upright)
+    [rod,body].forEach(o=>o.traverse(q=>{ if(q.isMesh) q.castShadow=false; }));
+    // gas in the cylinder, coloured by the stroke
+    c.gasMat=new THREE.MeshBasicMaterial({color:0x4aa8ff,transparent:true,opacity:0.4,depthWrite:false});
+    c.gas=add(ps,new THREE.CylinderGeometry(BORE-0.002,BORE-0.002,1,24),c.gasMat); alignY(c.gas,b.d);
+    c.spark=add(ps,new THREE.SphereGeometry(0.009,10,8),new THREE.MeshBasicMaterial({color:0xfff2a0,transparent:true,opacity:0.95})); c.spark.position.copy(bp(c.s,DECK-0.004,0,c.y));
+  });
+  A('Pistons','Pistons',ps,0.47,0.235,0.10,'P'); A('Connecting rods','Connecting rods',cr,0.39,0.30,0.06,'P');
+
+  /* valves, bucket tappets and four camshafts (VCT on the intake cams) */
+  const vt=part('Valves and camshaft',true), valves=[], cams=[];
+  const vM=vt.c('#cfd5d8',0.25,0.95), camM=vt.c('#b0b8bd',0.22,0.95), lobeM=vt.c('#e1e5e8',0.18,1);
+  const CAMS=0.333, CAMOFF=0.024;
+  [1,-1].forEach(s=>{ const b=BANK[s];
+    ['in','ex'].forEach(kind=>{ const off=(kind==='in'?1:-1)*CAMOFF, pos=bp(s,CAMS,off,0);
+      const cam=new THREE.Group(); cam.position.set(pos.x,0,pos.z); vt.add(cam); cams.push({g:cam,s,kind});
+      add(cam,cyl(0.0125,0.43,16),camM,0,0.285,0);
+      CYL.filter(c=>c.s===s).forEach(c=>{ const peak=kind==='in'?108:612;
+        [c.y-0.019,c.y+0.019].forEach(y=>{ const lobe=add(cam,new THREE.CylinderGeometry(0.0155,0.0155,0.012,12),lobeM,0,y,0); const tip=add(cam,new THREE.CylinderGeometry(0.009,0.009,0.012,10),lobeM,0.011,y,0);
+          const lam=b.beta+180+(c.tdc+peak)/2; tip.position.set(0.011*Math.cos(rad(lam)),y,-0.011*Math.sin(rad(lam))); tip.rotation.y=rad(lam); lobe.castShadow=tip.castShadow=false; });
+        [c.y-0.019,c.y+0.019].forEach(y=>{ const vg=new THREE.Group(); vt.add(vg);
+          const vo=(kind==='in'?1:-1)*0.021, seat=bp(s,DECK,vo,y);
+          const head=add(vg,new THREE.CylinderGeometry(0.009,kind==='in'?0.0172:0.0148,0.004,12),vM,0,0.002,0);
+          add(vg,cyl(0.0028,0.075,8),vM,0,0.0395,0); add(vg,new THREE.CylinderGeometry(0.0135,0.0135,0.012,10),vt.m('steel'),0,0.073,0);
+          const sp=add(vg,new THREE.CylinderGeometry(0.010,0.010,0.034,8,1,true),vt.c('#4a5157',0.4,0.7,{side:THREE.DoubleSide}),0,0.05,0);
+          alignY(vg,b.d); vg.position.copy(seat); vg.traverse(q=>{ if(q.isMesh) q.castShadow=false; });
+          valves.push({g:vg,seat,d:b.d,c,intake:kind==='in'}); });
+      });
+    });
+  });
+  A('Valves and camshaft','Valves, cams and VCT',vt,0.60,0.33,0.19,'P');
+
+  /* timing belt under the flywheel: crank sprocket drives both exhaust cams; intake cams follow through the VCT units */
+  const tb=part('Timing belt',true), BY=0.49;
+  const sprM=tb.c('#9aa3a9',0.35,0.85), beltM=tb.c('#1a1c1e',0.85,0.05);
+  const sprockets=[{x:CK.x,z:0,r:0.032,k:1}], exSpr=[];
+  [1,-1].forEach(s=>{ const p=bp(s,CAMS,-CAMOFF,BY); sprockets.push({x:p.x,z:p.z,r:0.064,k:0.5}); });
+  sprockets.push({x:0.47,z:0.128,r:0.026,k:1.23,idler:1}); sprockets.push({x:0.455,z:-0.122,r:0.026,k:1.23,idler:1});
+  const sprG=sprockets.map(sp=>{ const gr=new THREE.Group(); gr.position.set(sp.x,BY,sp.z); tb.add(gr);
+    add(gr,gearGeo(sp.r,sp.r-0.0035,sp.idler?18:sp.r>0.05?40:20,0.024).rotateX(Math.PI/2),sprM); add(gr,cyl(sp.r*0.45,0.03,16),tb.m('steel'),0,0,0); return gr; });
+  // belt path: hull round the pulleys
+  const beltPts=(()=>{ const pts=[]; sprockets.forEach(sp=>{ for(let i=0;i<48;i++){ const a=i/48*Math.PI*2; pts.push([sp.x+Math.cos(a)*(sp.r+0.002),sp.z+Math.sin(a)*(sp.r+0.002)]); } });
+    pts.sort((a,b)=>a[0]-b[0]||a[1]-b[1]); const cr2=(o,a,b)=>(a[0]-o[0])*(b[1]-o[1])-(a[1]-o[1])*(b[0]-o[0]); const lo=[], hi=[];
+    pts.forEach(p=>{ while(lo.length>=2&&cr2(lo[lo.length-2],lo[lo.length-1],p)<=0) lo.pop(); lo.push(p); });
+    pts.slice().reverse().forEach(p=>{ while(hi.length>=2&&cr2(hi[hi.length-2],hi[hi.length-1],p)<=0) hi.pop(); hi.push(p); });
+    return lo.slice(0,-1).concat(hi.slice(0,-1)).map(([x,z])=>V(x,BY,z)); })();
+  const beltCurve=new THREE.CatmullRomCurve3(beltPts,true,'centripetal');
+  { const N=240, pos=[], idx=[]; for(let i=0;i<=N;i++){ const u=i/N, p=beltCurve.getPointAt(u%1), t=beltCurve.getTangentAt(u%1), n=V(t.z,0,-t.x).normalize();
+      [[-0.011,-0.002],[0.011,-0.002],[0.011,0.002],[-0.011,0.002]].forEach(([dy,dn])=>pos.push(p.x+n.x*dn,p.y+dy,p.z+n.z*dn)); }
+    for(let i=0;i<N;i++) for(let k=0;k<4;k++){ const a=i*4+k, b=i*4+(k+1)%4, c=a+4, d=b+4; idx.push(a,b,c,b,d,c); }
+    const gg=new THREE.BufferGeometry(); gg.setAttribute('position',new THREE.Float32BufferAttribute(pos,3)); gg.setIndex(idx); gg.computeVertexNormals(); add(tb,gg,beltM); }
+  const beltLen=beltCurve.getLength(), teeth=[...Array(26)].map(()=>add(tb,bx(0.006,0.024,0.004),tb.c('#d8d3bd',0.6,0.1)));
+  // VCT units on the intake cams, just below the belt
+  [1,-1].forEach(s=>{ const p=bp(s,CAMS,CAMOFF,0.468); const v=new THREE.Group(); v.position.copy(p); tb.add(v); add(v,cyl(0.040,0.026,32),tb.c('#7c858b',0.4,0.85),0,0,0); add(v,gearGeo(0.043,0.040,30,0.008).rotateX(Math.PI/2),sprM,0,0.004,0); sprG.push(v); sprockets.push({k:0.5}); });
+  A('Timing belt','Timing belt',tb,0.47,BY+0.01,0.15,'P');
+
+  /* flywheel with ring gear (alternator stator underneath) and the plastic top cover */
+  const fw=part('Flywheel',true), wheel=new THREE.Group(); wheel.position.set(CK.x,0.540,0); fw.add(wheel);
+  add(wheel,cyl(0.165,0.034,64),fw.c('#4f575c',0.45,0.8),0,0,0);
+  add(wheel,gearGeo(0.172,0.166,142,0.014).rotateX(Math.PI/2),fw.c('#a7afb4',0.3,0.9),0,-0.010,0);
+  for(let k=0;k<6;k++){ const a=k/6*Math.PI*2; add(wheel,cyl(0.012,0.036,10),fw.m('steel'),Math.cos(a)*0.06,0.001,Math.sin(a)*0.06); }
+  const stator=part('Alternator stator',true); for(let k=0;k<18;k++){ const a=k/18*Math.PI*2; const c=add(stator,bx(0.03,0.022,0.018),stator.m('copper'),CK.x+Math.cos(a)*0.112,0.512,Math.sin(a)*0.112); c.rotation.y=-a; }
+  A('Flywheel','Flywheel',fw,CK.x-0.12,0.56,0.08,'PF'); A('Alternator stator','Alternator (stator)',stator,CK.x+0.11,0.512,0.07,'F');
+  const fwc=part('Flywheel cover',true);
+  const FWC=[[0.462,0.155,0.694,0.217],[0.520,0.155,0.694,0.217],[0.566,0.160,0.690,0.212],[0.592,0.18,0.675,0.192],[0.604,0.23,0.64,0.15]];
+  shell(fwc,lofted(FWC,{xm:0.45,pf:2.6,pr:2.6,n:40},[0.43,0.607,0],null,3),fwc.c('#202427',0.5,0.15));
+
+  /* intake: silencer at the front, electronic throttle valve (ETV), plenum and six long runners */
+  const ins=part('Intake silencer',true);
+  shell(ins,slabXY([[0.068,0.262],[0.150,0.262],[0.152,0.535],[0.135,0.562],[0.105,0.566],[0.082,0.53]],0.38,0.02),ins.c('#1c2023',0.55,0.12)).position.z=0;
+  add(ins,rbox(0.012,0.17,0.26,0.004),ins.c('#121416',0.7,0.1),0.074,0.42,0);
+  const etv=part('Throttle body (ETV)',true); cylX(etv,0.040,0.05,etv.c('#8b949a',0.35,0.85),0.165,0.40,0); add(etv,rbox(0.03,0.05,0.07,0.008),etv.c('#1f2326',0.5,0.2),0.165,0.455,0.03);
+  const im=part('Intake manifold',true);
+  shell(im,rbox(0.045,0.39,0.33,0.02),im.c('#262b2f',0.5,0.25)).position.set(0.193,0.262,0);
+  const runners=[];
+  CYL.forEach(c=>{ const s=c.s, port=bp(s,0.262,0.097,c.y), z=s*0.25;
+    const pts=[[0.19,c.y+0.01,s*0.15],[0.205,c.y+0.01,s*0.23],[0.25,c.y+0.004,z],[0.36,c.y,z+s*0.004],[0.44,c.y,s*0.236],[port.x,port.y,port.z]];
+    const mesh=add(im,new THREE.TubeGeometry(curve3(pts),64,0.021,12),s>0?im.keep('runP',()=>std('#2a3034',0.5,0.25,Object.assign({clippingPlanes:[PB],clipShadows:true},SMOOTH))):im.c('#2a3034',0.5,0.25)); runners.push({mesh,s}); });
+  A('Intake silencer','Intake silencer',ins,0.10,0.50,0.18,'F'); A('Throttle body (ETV)','Throttle valve (ETV)',etv,0.165,0.44,0.04,'F'); A('Intake manifold','Intake manifold',im,0.33,0.36,0.25,'F');
+
+  /* fuel: filter (water sensor), low-pressure pump, vapour separator with the high-pressure pump, rails, six injectors */
+  const ff=part('Fuel filter',true);
+  add(ff,cyl(0.036,0.06,28),ff.c('#2b3034',0.45,0.3),0.105,0.222,0.17); add(ff,cyl(0.033,0.04,28),ff.c('#bfe3ff',0.05,0,{transparent:true,opacity:0.55}),0.105,0.172,0.17);
+  add(ff,cyl(0.009,0.014,10),ff.m('red'),0.105,0.146,0.17); add(ff,rbox(0.05,0.02,0.05,0.006),ff.c('#1b1e21',0.5,0.2),0.105,0.262,0.17);
+  A('Fuel filter','Fuel filter (water sensor)',ff,0.105,0.20,0.21,'F');
+  const fp=part('Fuel pump',true); add(fp,cyl(0.026,0.07,20),fp.c('#3a4147',0.4,0.6),0.135,0.15,0.095); add(fp,rbox(0.04,0.02,0.04,0.006),fp.m('black'),0.135,0.19,0.095);
+  A('Fuel pump','Low-pressure fuel pump',fp,0.135,0.15,0.125,'F');
+  const vst=part('Vapour separator',true); add(vst,cyl(0.05,0.11,32),vst.c('#5b646a',0.4,0.7),0.125,0.19,-0.03); add(vst,rbox(0.06,0.02,0.06,0.008),vst.m('black'),0.125,0.255,-0.03);
+  add(vst,cyl(0.012,0.02,12),vst.m('brass'),0.125,0.262,-0.005);
+  A('Vapour separator','Vapour separator + HP pump',vst,0.125,0.19,0.025,'F');
+  const fj=part('Fuel injectors',true), fuelHose=fj.c('#16191b',0.75,0.05);
+  [1,-1].forEach(s=>{ const ys=CYL.filter(c=>c.s===s).map(c=>c.y);
+    const rail=hose(fj,[[0.43,0.405,s*0.262],[0.43,0.30,s*0.262],[0.43,0.11,s*0.262],[0.43,0.07,s*0.255]],0.006,s>0?fj.keep('railP',()=>std('#9aa3a9',0.35,0.85,Object.assign({clippingPlanes:[PB],clipShadows:true},SMOOTH))):fj.m('steel'));
+    ys.forEach(y=>{ const inj=add(fj,cyl(0.0085,0.045,10),s>0?fj.keep('injP',()=>std('#2b6ed6',0.35,0.3,Object.assign({clippingPlanes:[PB],clipShadows:true},SMOOTH))):fj.c('#2b6ed6',0.35,0.3),0.442,y+0.012,s*0.247); inj.rotation.x=s*0.9; }); });
+  hose(fj,[[0.125,0.265,-0.03],[0.16,0.45,-0.06],[0.30,0.45,-0.25],[0.43,0.41,-0.262]],0.005,fuelHose);
+  hose(fj,[[0.125,0.265,-0.03],[0.16,0.45,0.02],[0.30,0.45,0.25],[0.43,0.41,0.262]],0.005,fuelHose);
+  hose(fj,[[0.105,0.272,0.17],[0.12,0.25,0.13],[0.135,0.192,0.095]],0.005,fuelHose);
+  hose(fj,[[0.135,0.115,0.095],[0.13,0.11,0.03],[0.125,0.135,-0.03]],0.005,fuelHose);
+  A('Fuel injectors','Fuel injectors',fj,0.442,0.25,0.25,'F');
+
+  /* electronics and spark: ECM, coil-on-plug ignition, spark plugs, starter, regulator */
+  const ecm=part('ECM',true); add(ecm,rbox(0.17,0.075,0.034,0.008),ecm.c('#24292d',0.45,0.4),0.335,0.058,0.238); for(let k=0;k<8;k++) add(ecm,bx(0.004,0.06,0.012),ecm.c('#3a4146',0.4,0.6),0.265+k*0.02,0.058,0.258);
+  add(ecm,rbox(0.03,0.04,0.02,0.004),ecm.m('black'),0.24,0.06,0.25);
+  A('ECM','Engine control module (ECM)',ecm,0.335,0.07,0.255,'F');
+  const co=part('Ignition coils',true), sp=part('Spark plugs',true);
+  CYL.forEach(c=>{ const b=BANK[c.s], pl=c.s>0;
+    const coil=add(co,bx(0.036,0.028,0.032),co.c('#16191c',0.55,0.2)); coil.position.copy(bp(c.s,0.389,0,c.y)); yawTo(coil,b.d);
+    const cn=add(co,bx(0.014,0.012,0.022),co.c('#3c4348',0.5,0.3)); cn.position.copy(bp(c.s,0.395,0,c.y+0.018)); yawTo(cn,b.d);
+    const plug=add(sp,cyl(0.0068,0.11,10),sp.c('#f0ece2',0.3,0.1)); alignY(plug,b.d); plug.position.copy(bp(c.s,0.29,0,c.y));
+    const hx=add(sp,new THREE.CylinderGeometry(0.0095,0.0095,0.012,6),sp.m('steel')); alignY(hx,b.d); hx.position.copy(bp(c.s,0.325,0,c.y)); });
+  A('Ignition coils','Ignition coils',co,0.66,0.35,0.2,'F'); A('Spark plugs','Spark plugs',sp,0.56,0.235,0.12,'F');
+  const st=part('Starter motor',true), stP0=V(CK.x+0.184*Math.cos(rad(110)),0,-0.184*Math.sin(rad(110)));
+  add(st,cyl(0.038,0.16,28),st.c('#2a2f33',0.4,0.55),stP0.x,0.41,stP0.z); add(st,cyl(0.026,0.05,20),st.m('mach'),stP0.x,0.51,stP0.z);
+  add(st,gearGeo(0.016,0.013,11,0.014).rotateX(Math.PI/2),st.m('steel'),stP0.x,0.535,stP0.z); add(st,cyl(0.018,0.06,16),st.c('#1f2326',0.5,0.3),stP0.x+0.03,0.40,stP0.z-0.03);
+  A('Starter motor','Starter motor',st,stP0.x,0.40,stP0.z-0.04,'F');
+  const rr=part('Rectifier regulator',true); add(rr,rbox(0.11,0.08,0.03,0.006),rr.c('#3b4247',0.4,0.7),0.30,0.05,-0.240); for(let k=0;k<6;k++) add(rr,bx(0.10,0.004,0.012),rr.c('#4c545a',0.4,0.7),0.30,0.02+k*0.012,-0.258);
+  A('Rectifier regulator','Rectifier regulator',rr,0.30,0.08,-0.24,'F');
+
+  /* lubrication: oil pump at the foot of the crank, filter and cooler, dipstick, filler, oil pan in the upper case */
+  const op=part('Oil pump',true); add(op,cyl(0.05,0.022,28),op.c('#8c959b',0.4,0.8),CK.x,0.004,0);
+  A('Oil pump','Oil pump',op,CK.x,0.004,0.05,'P');
+  const of=part('Oil filter',true); cylZ(of,0.046,0.095,of.c('#f2f2ee',0.35,0.2),0.235,0.15,-0.2175); cylZ(of,0.035,0.02,of.c('#1e2225',0.5,0.3),0.235,0.15,-0.16);
+  add(of,rbox(0.06,0.05,0.05,0.008),of.c('#7c858b',0.45,0.8),0.24,0.15,-0.14);
+  A('Oil filter','Oil filter',of,0.235,0.15,-0.265,'P');
+  const dip=part('Dipstick',true); add(dip,cyl(0.0055,0.47,8),dip.m('steel'),0.24,0.235,0.205); add(dip,new THREE.TorusGeometry(0.016,0.004,8,20),dip.m('yellow'),0.24,0.48,0.205);
+  A('Dipstick','Dipstick',dip,0.24,0.47,0.205,'P');
+  const ofc=part('Oil filler cap',true); const fcp=bp(1,0.355,0.075,0.445); add(ofc,cyl(0.022,0.02,24),ofc.m('yellow'),fcp.x,fcp.y,fcp.z); add(ofc,rbox(0.03,0.008,0.008,0.002),ofc.m('yellow'),fcp.x,fcp.y+0.013,fcp.z);
+  A('Oil filler cap','Oil filler cap',ofc,fcp.x,fcp.y+0.01,fcp.z,'P');
+  const os=part('Oil pan',true); shell(os,rbox(0.34,0.27,0.22,0.03),os.c('#8d969c',0.5,0.7),null).position.set(0.385,-0.165,0);
+  const oilMesh=add(os,rbox(0.33,0.20,0.21,0.02),new THREE.MeshStandardMaterial({color:col('#d2901a'),transparent:true,opacity:0.65,roughness:0.2,depthWrite:false}),0.385,-0.20,0); oilMesh.userData.base=-0.20;
+  A('Oil pan','Oil pan (in the upper case)',os,0.30,-0.17,0.10,'P');
+  const odp=part('Oil drain plug',true); { const z=surfZ(UPC,UPO,0.45,-0.29); cylZ(odp,0.012,0.01,odp.m('steel'),0.45,-0.29,z+0.004); cylZ(odp,0.007,0.008,odp.m('mach'),0.45,-0.29,z+0.010); }
+  A('Oil drain plug','Oil drain plug',odp,0.45,-0.29,0.11,'P');
+
+  /* cooling on the powerhead: thermostats (one per bank), pressure control valve, tell-tale outlet, flushing connector */
+  const th=part('Thermostat',true);
+  [1,-1].forEach(s=>{ const p=bp(s,0.29,-0.05,0.442); add(th,cyl(0.022,0.022,20),th.c('#8b949a',0.4,0.8),p.x,p.y,p.z); add(th,cyl(0.012,0.02,12),th.m('brass'),p.x,p.y+0.016,p.z); });
+  A('Thermostat','Thermostats (2)',th,bp(1,0.29,-0.05,0).x,0.46,0.07,'C');
+  const TTZ0=surfZ(BOTC,BOTO,0.70,0.12), pcv=part('Pressure control valve',true); add(pcv,cyl(0.018,0.035,16),pcv.c('#8b949a',0.4,0.8),0.585,0.447,0); hose(pcv,[[0.585,0.465,0],[0.63,0.47,0.06],[0.69,0.30,0.20],[0.695,0.12,TTZ0-0.02]],0.006,pcv.c('#16191b',0.7,0.05));
+  A('Pressure control valve','Pressure control valve',pcv,0.585,0.46,0.02,'C');
+  const tt=part('Tell-tale'), TTZ=surfZ(BOTC,BOTO,0.70,0.095); add(tt,cyl(0.007,0.02,12),tt.m('steel'),0.700,0.095,TTZ).rotation.x=Math.PI/2;
+  A('Tell-tale','Tell-tale (water pilot)',tt,0.70,0.095,TTZ,'C',1);
+  const fd=part('Flushing device'), FDZ=surfZ(BOTC,BOTO,0.30,0.01); cylZ(fd,0.011,0.03,fd.m('black'),0.30,0.01,FDZ); add(fd,cyl(0.013,0.008,16),fd.c('#2c6fd6',0.4,0.3),0.30,0.01,FDZ+0.016).rotation.x=Math.PI/2;
+  A('Flushing device','Flushing connector',fd,0.30,0.01,FDZ+0.02,'C',1);
+
+  /* ======================= DRIVE: driveshaft, water pump, shift, gears ======================= */
+  const ds=part('Driveshaft',true), shaft=new THREE.Group(); shaft.position.set(CK.x,0,0); ds.add(shaft);
+  add(shaft,cyl(0.0125,0.905,16),ds.c('#c3cbd0',0.22,0.95),0,-0.4525,0);
+  for(let k=0;k<4;k++) add(shaft,bx(0.004,0.03,0.03),ds.m('steel'),0,-0.01-0.003*k,0).rotation.y=k*Math.PI/4;   // splines at the crank coupling
+  A('Driveshaft','Driveshaft',ds,CK.x,-0.35,0.02,'D');
+  const wt=part('Water tube',true); hose(wt,[[0.285,-0.585,0.025],[0.282,-0.45,0.026],[0.28,-0.20,0.026],[0.282,-0.03,0.03],[0.30,0.005,0.04]],0.008,wt.c('#9aa3a9',0.3,0.8));
+  A('Water tube','Water tube',wt,0.28,-0.30,0.04,'C');
+  const wp=part('Water pump',true), imp=new THREE.Group(); imp.position.set(CK.x,-0.605,0); wp.add(imp);
+  const wpH=add(wp,new THREE.CylinderGeometry(0.056,0.056,0.04,32,1,true),wp.c('#a8b0b5',0.35,0.8,{side:THREE.DoubleSide,clippingPlanes:[SECTION],clipShadows:true}),CK.x,-0.605,0);
+  add(wp,cyl(0.058,0.006,32),wp.c('#8c959b',0.4,0.8),CK.x,-0.582,0); add(wp,cyl(0.058,0.006,32),wp.c('#8c959b',0.4,0.8),CK.x,-0.628,0);
+  add(imp,cyl(0.018,0.032,16),wp.c('#20262a',0.7,0.1),0,0,0);
+  for(let k=0;k<9;k++){ const a=k/9*Math.PI*2, v=add(imp,bx(0.034,0.03,0.006),wp.c('#1d2a3a',0.8,0.05),Math.cos(a)*0.034,0,Math.sin(a)*0.034); v.rotation.y=-a+0.35; }
+  A('Water pump','Water pump (impeller)',wp,CK.x+0.06,-0.605,0.05,'C');
+  // exhaust: from the V down the upper case, through the gearcase and out through the propeller hub
+  const exhCurve=curve3([[0.585,0.02,0],[0.59,-0.15,0],[0.565,-0.33,0],[0.505,-0.50,0],[0.482,-0.62,0],[0.472,-0.72,0],[0.475,-0.84,0],[0.52,-0.925,0],[0.60,-0.943,0]]);
+  add(exm,new THREE.TubeGeometry(curve3([[0.585,0.02,0],[0.59,-0.15,0],[0.565,-0.33,0],[0.505,-0.50,0],[0.484,-0.585,0]]),48,0.022,12),exm.c('#454b50',0.6,0.4));
+  const exg=part('Gearcase exhaust',true); add(exg,new THREE.TubeGeometry(curve3([[0.484,-0.585,0],[0.478,-0.65,0],[0.472,-0.72,0],[0.475,-0.84,0],[0.52,-0.925,0],[0.60,-0.943,0]]),48,0.022,12),exg.c('#454b50',0.6,0.4));
+  A('Exhaust passage','Exhaust passage',exm,0.53,-0.42,0.035,'C');
+  // shift: actuator at the foot of the powerhead turns the shift rod; the cam moves the plunger and dog clutch
+  const sr=part('Shift rod',true), srod=new THREE.Group(); srod.position.set(0.245,0,0.0); sr.add(srod);
+  add(srod,cyl(0.0065,0.905,10),sr.m('steel'),0,-0.4725,0); add(srod,bx(0.04,0.008,0.012),sr.m('steel'),0.016,-0.02,0);
+  const scam=add(srod,bx(0.026,0.016,0.012),sr.m('mach'),0.006,-0.927,0);
+  A('Shift rod','Shift rod',sr,0.245,-0.40,0.02,'D');
+  const sa=part('Shift actuator',true); add(sa,rbox(0.05,0.045,0.07,0.008),sa.c('#22272b',0.5,0.25),0.25,0.035,0.105); cylZ(sa,0.019,0.05,sa.c('#3a4147',0.4,0.6),0.25,0.035,0.16);
+  const saRod=add(sa,cyl(0.004,0.07,8),sa.m('steel'),0.25,-0.01,0.055); saRod.rotation.x=Math.PI/2;
+  A('Shift actuator','Shift actuator',sa,0.25,0.035,0.165,'D');
   const gr=part('Gears and clutch',true);
-  const pin=add(gr,bevelGear(0.14,15,0.085).rotateX(Math.PI/2),gr.m('brass'),CX,0.19,0);
-  const fwd=add(gr,bevelGear(0.205,23,0.085).rotateY(Math.PI/2),gr.m('brass'),-0.47,0,0);
-  const rev=add(gr,bevelGear(0.205,23,0.085).rotateY(-Math.PI/2),gr.m('brass'),-0.13,0,0);
-  const dog=new THREE.Group(); dog.position.x=CX; gr.add(dog);
-  cylX(dog,0.072,0.1,gr.m('black'),0,0);
-  for(let i=0;i<6;i++){ const a=i/6*Math.PI*2; add(dog,rbox(0.16,0.022,0.022,0.005),gr.m('mach'),0,Math.cos(a)*0.068,Math.sin(a)*0.068).rotation.x=a; }
-  [-0.57,0.0,0.6].forEach(x=>add(gr,new THREE.TorusGeometry(0.075,0.022,12,40),gr.m('steel'),x,0,0).rotation.y=Math.PI/2);
-  A('Gears and clutch','Gears and clutch',-0.48,0.1,0.17,'D');
-  const pr=part('Propeller'), ps2=new THREE.Group(); pr.add(ps2);
-  cylX(ps2,0.048,1.85,pr.m('mach'),0.38,0);
-  cylX(ps2,0.165,0.4,pr.m('black'),0.92,0,0,48); cylX(ps2,0.18,0.035,pr.m('steel'),0.715,0,0,48); cylX(ps2,0.172,0.03,pr.m('mach'),1.12,0,0,48);
-  cylX(ps2,0.095,0.1,pr.m('brass'),1.19,0,0,6); cylX(ps2,0.05,0.11,pr.m('steel'),1.28,0); cylZ(ps2,0.012,0.13,pr.m('steel'),1.28,0);
-  const blade=(i,j,NU,NV)=>{ const t=i/NU, r=0.15+0.31*t, w=0.2*Math.pow(Math.sin(Math.PI*(0.2+0.77*t)),0.7), b=Math.atan(1.25/(2*Math.PI*r)), v=j/NV*2-1, c=v*w+0.07*t*t; return V(c*Math.sin(b), r*(1-0.05*v*v*t), c*Math.cos(b)); };
-  const NU=30,NV=24,pos=[],idx=[];
-  for(let i=0;i<=NU;i++) for(let j=0;j<=NV;j++){ const p=blade(i,j,NU,NV); pos.push(p.x,p.y,p.z); }
-  for(let i=0;i<NU;i++) for(let j=0;j<NV;j++){ const a=i*(NV+1)+j, c=a+NV+1; idx.push(a,c,a+1,c,c+1,a+1); }
-  const bg=new THREE.BufferGeometry(); bg.setAttribute('position',new THREE.Float32BufferAttribute(pos,3)); bg.setIndex(idx); bg.computeVertexNormals();
-  const rim=[]; for(let i=0;i<=NU;i+=3) rim.push(blade(i,0,NU,NV)); for(let j=3;j<=NV;j+=3) rim.push(blade(NU,j,NU,NV)); for(let i=NU-3;i>=0;i-=3) rim.push(blade(i,NV,NU,NV));
-  const rimGeo=new THREE.TubeGeometry(new THREE.CatmullRomCurve3(rim,false,'centripetal'),120,0.008,8);
-  const bm=pr.keep('blade',()=>std('#aeb8be',0.16,0.98,Object.assign({side:THREE.DoubleSide},SMOOTH)));
-  for(let k=0;k<3;k++){ const arm=new THREE.Group(); arm.position.x=0.92; arm.rotation.x=k*Math.PI*2/3; ps2.add(arm); add(arm,bg,bm); add(arm,rimGeo,bm); }
-  A('Propeller','Propeller',0.95,-0.31,0.18,'D',1);
+  const gearM=gr.c('#c9d0d4',0.22,0.95), pin=new THREE.Group(); pin.position.set(CK.x,-0.897,0); gr.add(pin);
+  add(pin,bevelGear(0.034,12,0.03).rotateX(Math.PI/2),gearM,0,0,0);
+  const fwd=new THREE.Group(), rev=new THREE.Group(), pshaft=new THREE.Group(), dog=new THREE.Group();
+  [fwd,rev,pshaft].forEach(o=>{ o.position.set(0,PSY,0); gr.add(o); });
+  const fg=add(fwd,bevelGear(0.058,21,0.03),gearM,CK.x-0.052,0,0); fg.rotation.y=Math.PI/2;           // teeth face aft
+  const rg=add(rev,bevelGear(0.058,21,0.03),gearM,CK.x+0.052,0,0); rg.rotation.y=-Math.PI/2;          // teeth face forward
+  add(pshaft,cyl(0.0125,0.56,16).rotateZ(Math.PI/2),gr.c('#c3cbd0',0.22,0.95),0.53,0,0);
+  pshaft.add(dog); dog.position.set(CK.x,0,0); add(dog,cyl(0.021,0.03,6).rotateZ(Math.PI/2),gr.c('#e2e6e8',0.2,1),0,0,0);
+  [-1,1].forEach(s=>{ for(let k=0;k<3;k++){ const a=k/3*Math.PI*2; add(dog,bx(0.008,0.012,0.012),gr.c('#e2e6e8',0.2,1),s*0.019,Math.cos(a)*0.012,Math.sin(a)*0.012); } });
+  const plunger=add(gr,cyl(0.006,0.075,10).rotateZ(Math.PI/2),gr.m('steel'),0.282,PSY,0);
+  A('Gears and clutch','Gears and dog clutch',gr,CK.x,PSY-0.03,0.07,'D');
 
-  const drops=[[upC,16,0.02,wt],[stream,26,0.026,tt]].map(([c,n,r,p])=>({c,d:[...Array(n)].map(()=>add(p,new THREE.SphereGeometry(r,10,10),new THREE.MeshBasicMaterial({color:0x2f8fff})))}));
+  /* ======================= BRACKET: clamp brackets, tilt tube, swivel, mounts, PTT, steering ======================= */
+  const brM=c=>std(c,0.42,0.55,SMOOTH);
+  const cb=part('Clamp brackets',false,FIX);
+  const CBP=[[-0.078,0.046],[-0.078,-0.022],[-0.062,-0.022],[-0.062,0.004],[0.0,0.004],[0.0,-0.468],[0.028,-0.492],[0.074,-0.486],[0.094,-0.452],[0.092,-0.33],[0.078,-0.15],[0.072,-0.04],[0.078,0.028],[0.058,0.058],[0.02,0.064]];
+  [1,-1].forEach(s=>{ add(cb,slabXY(CBP,0.026,0.004,false),cb.paint('#8f969c',0.6,0.36),0,0,s*0.170);
+    [[-0.06],[-0.42]].forEach(([y])=>{ cylX(cb,0.0075,0.10,cb.m('steel'),-0.025,y,s*0.170); cylX(cb,0.014,0.012,cb.m('steel'),-0.067,y,s*0.170); add(cb,new THREE.CylinderGeometry(0.012,0.012,0.012,6).rotateZ(Math.PI/2),cb.m('steel'),-0.078,y,s*0.170); hexBolt(cb,0.006,y,s*0.170,V(1,0,0),0.011); }); });
+  A('Clamp brackets','Clamp brackets',cb,0.03,-0.30,0.185,'D',1);
+  const tube=part('Tilt tube',false,FIX); cylZ(tube,0.019,0.43,tube.m('steel'),T.x,T.y,0); [1,-1].forEach(s=>add(tube,new THREE.CylinderGeometry(0.026,0.026,0.016,6).rotateX(Math.PI/2),tube.m('steel'),T.x,T.y,s*0.222));
+  const transom=part('Boat transom',false,FIX);
+  const trMesh=add(transom,rbox(0.06,0.66,0.62,0.006),transom.c('#b9bfc4',0.4,0.7),-0.03,-0.31,0);
+  const trCap=add(transom,rbox(0.14,0.04,0.62,0.008),transom.c('#aeb5ba',0.4,0.7),-0.08,0.0,0);
+  A('Boat transom','Boat transom',transom,-0.03,-0.20,0.40,'D',1);
+  // swivel bracket (moves with trim/tilt) carrying the steering shaft
+  const sw=part('Swivel bracket',false,swI);
+  const swM=sw.paint('#8f969c',0.6,0.36);
+  cylZ(sw,0.026,0.29,swM,T.x,T.y,0);                                                   // bushing round the tilt tube
+  add(sw,cyl(0.036,0.47,24),swM,S.x,-0.18,0); add(sw,cyl(0.03,0.02,20),sw.m('steel'),S.x,0.064,0);   // steering shaft housing and shaft head
+  [1,-1].forEach(s=>add(sw,slabXY([[T.x-0.01,T.y+0.03],[S.x+0.02,0.04],[S.x+0.03,-0.42],[0.07,-0.40],[0.05,-0.17],[T.x-0.025,T.y-0.02]],0.02,0.004,false),swM,0,0,s*0.125));
+  add(sw,rbox(0.05,0.03,0.25,0.008),swM,0.085,-0.165,0);                              // tilt ram pin boss
+  add(sw,rbox(0.05,0.024,0.24,0.008),swM,0.118,-0.255,0);                             // trim ram thrust pads
+  A('Swivel bracket','Swivel bracket + steering shaft',sw,S.x,-0.12,0.05,'D',1);
+  const tsl=part('Tilt support lever',false,swI); const tslG=new THREE.Group(); tslG.position.set(0.07,-0.05,0.137); tsl.add(tslG);
+  add(tslG,rbox(0.11,0.016,0.012,0.005),tsl.c('#20252a',0.5,0.3),-0.04,0,0); add(tslG,new THREE.SphereGeometry(0.012,12,10),tsl.m('red'),-0.095,0,0);
+  A('Tilt support lever','Tilt support lever',tsl,0.03,-0.05,0.14,'D',1);
+  // rubber mounts: upper pair near the bottom cowl, lower pair at the foot of the upper case ("long-span mounts")
+  const rm=part('Rubber mounts',false);
+  const rub=rm.c('#16191b',0.85,0.05), mb=rm.paint('#8f969c',0.6,0.36);
+  [1,-1].forEach(s=>{ cylX(rm,0.03,0.07,rub,0.172,0.035,s*0.11); cylX(rm,0.026,0.06,rub,0.185,-0.455,s*0.07); });
+  add(rm,rbox(0.07,0.024,0.26,0.008),mb,0.135,0.045,0); add(rm,rbox(0.08,0.024,0.17,0.008),mb,0.145,-0.43,0);
+  A('Rubber mounts','Rubber mounts (upper and lower)',rm,0.172,0.035,0.145,'D',1);
+  // steering arm on the steering shaft, front-mount hydraulic cylinder on the tilt tube
+  const sta=part('Steering cylinder',false), arm=add(sta,rbox(0.20,0.026,0.045,0.01),sta.paint('#8f969c',0.6,0.36),S.x-0.10,0.068,0);
+  add(sta,cyl(0.012,0.04,12),sta.m('steel'),S.x-0.19,0.068,0);
+  const scyl=part('Steering cylinder',false,swI), SCX=-0.105, SCY=0.075;
+  cylZ(scyl,0.009,0.58,scyl.m('steel'),SCX,SCY,0);
+  [1,-1].forEach(s=>{ add(scyl,slabXY([[T.x,T.y+0.02],[T.x+0.01,T.y-0.02],[SCX+0.01,SCY-0.02],[SCX-0.012,SCY+0.012]],0.012,0.003,false),scyl.paint('#8f969c',0.6,0.36),0,0,s*0.29); });
+  const barrel=new THREE.Group(); barrel.position.set(SCX,SCY,0); scyl.add(barrel);
+  cylZ(barrel,0.031,0.25,scyl.c('#c4c9cc',0.25,0.9),0,0,0); add(barrel,rbox(0.05,0.02,0.03,0.006),scyl.m('steel'),-0.024,0,0);
+  [1,-1].forEach(s=>hose(barrel,[[0,0.026,s*0.11],[-0.03,0.06,s*0.12],[-0.12,0.08,s*0.16],[-0.26,0.05,s*0.2]],0.006,scyl.c('#111315',0.8,0.05)));
+  const link=add(scyl,rbox(0.10,0.014,0.02,0.005),scyl.m('steel'),0,SCY-0.005,0);
+  A('Steering cylinder','Steering cylinder',scyl,SCX,SCY+0.03,0.10,'D',1);
+  // power trim and tilt unit between the clamp brackets: two trim rams, one tilt ram, motor and reservoir
+  const ptt=part('Power trim and tilt',false,FIX), black=ptt.c('#15181b',0.5,0.35), chrome=ptt.c('#e6eaec',0.12,1);
+  add(ptt,rbox(0.11,0.075,0.25,0.012),black,0.045,-0.455,0);
+  cylZ(ptt,0.012,0.31,ptt.m('steel'),0.045,-0.445,0);
+  add(ptt,cyl(0.040,0.14,28),black,0.012,-0.35,0.088); add(ptt,cyl(0.028,0.02,24),ptt.c('#2a3035',0.5,0.3),0.012,-0.272,0.088);
+  add(ptt,rbox(0.06,0.11,0.06,0.01),black,0.012,-0.37,-0.09); add(ptt,cyl(0.01,0.012,12),ptt.m('red'),0.012,-0.31,-0.09);
+  const TPIV=V(0.045,-0.445,0), TTOP=V(0.090,-0.165,0);                                // tilt ram pivots (TTOP moves with the swivel)
+  const tiltBar=new THREE.Group(), tiltRod=new THREE.Group(); ptt.add(tiltBar); tiltBar.add(tiltRod);
+  add(tiltBar,cyl(0.033,0.22,24),black,0,0.11,0); add(tiltRod,cyl(0.014,0.27,16),chrome,0,0.135,0); add(tiltRod,cyl(0.018,0.03,16).rotateX(Math.PI/2),chrome,0,0.27,0);
+  const trims=[1,-1].map(s=>{ const piv=V(0.072,-0.41,s*0.066), dir=V(0.32,0.947,0).normalize(); const bar=new THREE.Group(); bar.position.copy(piv); alignY(bar,dir); ptt.add(bar);
+    add(bar,cyl(0.034,0.105,24),black,0,0.0525,0); const rod=new THREE.Group(); bar.add(rod); add(rod,cyl(0.017,0.11,16),chrome,0,0.055,0); add(rod,cyl(0.022,0.01,16),chrome,0,0.11,0); return {piv,dir,rod}; });
+  A('Power trim and tilt','Power trim and tilt (PTT)',ptt,0.03,-0.36,0.10,'D',1);
+  const anB=part('Anode',false,FIX); add(anB,rbox(0.06,0.026,0.18,0.008),anB.m('zinc'),0.06,-0.508,0);
+  A('Anode','Anode',anB,0.06,-0.51,0.09,'D',1);
 
+  /* ======================= in the boat: remote control with kill switch, fuel hose and primer bulb ======================= */
+  const RC=V(-0.42,0.16,0.20);
+  const rcBox=part('Gear shift',false,FIX);
+  add(rcBox,rbox(0.08,0.42,0.08,0.01),rcBox.c('#7f878d',0.5,0.4),RC.x,RC.y-0.32,RC.z);
+  add(rcBox,rbox(0.17,0.13,0.11,0.03),rcBox.c('#2b3034',0.45,0.25),RC.x,RC.y,RC.z);
+  const lever=new THREE.Group(); lever.position.set(RC.x,RC.y+0.03,RC.z+0.062); rcBox.add(lever);
+  add(lever,rbox(0.026,0.19,0.022,0.008),rcBox.c('#c8ced2',0.25,0.9),0,0.095,0); add(lever,rbox(0.11,0.034,0.04,0.016),rcBox.c('#181b1e',0.55,0.15),0,0.19,0.01);
+  A('Gear shift','Remote control (shift and throttle)',rcBox,RC.x,RC.y+0.2,RC.z+0.06,'D',1);
+  add(rcBox,cyl(0.014,0.012,16).rotateX(Math.PI/2),rcBox.m('red'),RC.x+0.05,RC.y-0.03,RC.z+0.058);
+  const ks=part('Kill switch',false,FIX);
+  const clip=new THREE.Group(); clip.position.set(RC.x+0.05,RC.y-0.03,RC.z+0.07); ks.add(clip);
+  add(clip,rbox(0.024,0.014,0.01,0.004),clip&&ks.c('#e8c21c',0.5,0.2),0,0,0);
+  const cord=[]; for(let i=0;i<=40;i++){ const t=i/40; cord.push(V(Math.cos(t*30)*0.008,-t*0.22,0.012+Math.sin(t*30)*0.008)); } add(clip,new THREE.TubeGeometry(new THREE.CatmullRomCurve3(cord),120,0.0018,5),ks.c('#d63a2a',0.6,0.1));
+  A('Kill switch','Kill switch (lanyard)',ks,RC.x+0.05,RC.y-0.03,RC.z+0.075,'D',1);
+  const fc=part('Fuel hose and primer bulb',false,FIX);
+  const fcon=new THREE.Group(); stI.add(fcon); const FCP=V(0.37,-0.035,surfZ(BOTC,BOTO,0.37,-0.035)+0.004);
+  add(fcon,cyl(0.012,0.03,12).rotateX(Math.PI/2),fc.m('black'),FCP.x,FCP.y,FCP.z); parts['Fuel hose and primer bulb'].groups.push(fcon);
+  hose(fc,[[FCP.x,FCP.y,FCP.z+0.01],[0.30,-0.06,0.27],[0.12,-0.03,0.31],[-0.02,0.06,0.31],[-0.16,0.03,0.31],[-0.24,-0.06,0.31],[-0.30,-0.16,0.31]],0.0085,fc.c('#1b1e20',0.75,0.05));
+  const bulb=add(fc,new THREE.SphereGeometry(0.03,20,14),fc.c('#15171a',0.8,0.05),-0.20,-0.01,0.30); bulb.scale.set(1.0,1.7,1.0); bulb.rotation.z=0.9;
+  A('Fuel hose and primer bulb','Fuel hose and primer bulb',fc,-0.20,0.0,0.32,'F',1);
+
+  /* ======================= flows: cooling water, tell-tale, exhaust, fuel ======================= */
+  const dotSet=(curve,n,r,color,parent,jit=0)=>{ const m=new THREE.MeshBasicMaterial({color,transparent:true,opacity:0.95,depthWrite:false}); const geo=new THREE.SphereGeometry(r,8,6);
+    return {curve,list:[...Array(n)].map((_,i)=>{ const o=add(parent,geo,m); o.castShadow=o.receiveShadow=false; o.renderOrder=3; o.userData.j=[Math.sin(i*2.1)*jit,Math.cos(i*1.7)*jit]; return o; })}; };
+  const flowW=dotSet(curve3([[0.25,-0.835,0.062],[0.27,-0.74,0.035],[0.30,-0.64,0.03],[0.31,-0.605,0.035],[0.285,-0.58,0.025],[0.282,-0.30,0.026],[0.285,-0.03,0.03],[0.36,0.03,0.08],[0.45,0.10,0.10],[0.52,0.25,0.11],[0.56,0.40,0.10],[0.586,0.445,0.10],[0.585,0.465,0.0],[0.63,0.47,0.06],[0.69,0.30,0.20],[0.695,0.12,TTZ0-0.02],[0.70,0.095,TTZ]]),34,0.0062,0x2f8fff,stI,0.004);
+  const flowT=dotSet(curve3([[0.70,0.095,TTZ],[0.70,0.092,TTZ+0.035],[0.70,0.07,TTZ+0.075],[0.70,0.02,TTZ+0.105],[0.70,-0.06,TTZ+0.125]]),12,0.0058,0x2f8fff,stI,0.002);
+  const flowE=dotSet(exhCurve,20,0.009,0x9aa0a6,stI,0.008);
+  const flowB=dotSet(curve3([[0.80,PSY,0],[0.90,PSY+0.004,0],[1.00,PSY+0.012,0],[1.10,PSY+0.03,0]]),14,0.010,0xdfe8ee,stI,0.02);
+  const flowF=dotSet(curve3([[FCP.x,FCP.y,FCP.z],[0.11,0.0,0.15],[0.105,0.145,0.165],[0.105,0.262,0.165],[0.10,0.30,0.12],[0.098,0.11,0.08],[0.098,0.03,0.08],[0.11,0.0,0.02],[0.118,0.04,-0.045],[0.118,0.24,-0.03],[0.14,0.43,0.02],[0.30,0.43,0.25],[0.43,0.41,0.262],[0.43,0.11,0.262]]),18,0.005,0xf5a524,stI,0.002);
+  const FLOWS_IN=[flowW,flowE,flowF], FLOWS_OUT=[flowT,flowB];
+  const runFlow=(f,t,speed)=>f.list.forEach((o,i)=>{ const u=(i/f.list.length+t*speed)%1; o.position.copy(f.curve.getPointAt(u)); o.position.x+=o.userData.j[0]; o.position.z+=o.userData.j[1]; });
+
+  /* ======================= controls: trim/tilt, steering, gear ======================= */
+  let trimT=0, trimNow=0, steerT=0, steerNow=0, gear='F', clutchNow=-0.012, shiftNow=0.5, leverNow=-0.6, propAng=0, lastDeg=null, tslNow=0;
+  const setTrim=d=>{ trimT=Math.max(-3,Math.min(67,d)); }, setSteer=d=>{ steerT=Math.max(-32,Math.min(32,d)); }, setGear=gg=>{ gear=gg==='R'||gg==='N'?gg:'F'; };
+  const PAD=V(0.118,-0.267,0), rotT=(p,q)=>V(T.x+(p.x-T.x)*Math.cos(q)-(p.y-T.y)*Math.sin(q),T.y+(p.x-T.x)*Math.sin(q)+(p.y-T.y)*Math.cos(q),p.z);
+  const trimLen=(tr,q)=>{ const pw=rotT(PAD,q); return pw.clone().sub(tr.piv).dot(tr.dir); };
+  const TRIM_MAX=trims.map(tr=>trimLen(tr,rad(16))), TRIM_MIN=trims.map(tr=>trimLen(tr,rad(-3)));
+  const handles={swP,stP,prop,tiltBar,tiltRod,trimRods:trims.map(t=>t.rod),barrel,link,tslG,lever};
+  function pose(h,q,phi,pa){
+    h.swP.rotation.z=q; h.stP.rotation.y=phi; h.prop.rotation.x=pa;
+    const top=rotT(TTOP,q), dir=top.clone().sub(TPIV); h.tiltBar.position.copy(TPIV); alignY(h.tiltBar,dir); h.tiltRod.position.y=dir.length()-0.27;
+    const qq=Math.max(rad(-3),Math.min(rad(16),q)); trims.forEach((tr,i)=>{ const L=Math.max(TRIM_MIN[i],Math.min(TRIM_MAX[i],trimLen(tr,qq))); h.trimRods[i].position.y=L-0.11+0.012; });
+    const ex=S.x-0.19*Math.cos(phi), ez=0.19*Math.sin(phi); h.barrel.position.z=ez; h.link.position.set((SCX+ex)/2,SCY-0.005,ez); h.link.scale.x=Math.max(0.2,Math.abs(ex-SCX)/0.10);
+  }
+  const tag=(o,k)=>{ o.userData.tag=k; return o; };
+  Object.entries(handles).forEach(([k,o])=>{ if(Array.isArray(o)) o.forEach((x,i)=>tag(x,k+i)); else tag(o,k); });
+
+  /* ======================= the running engine ======================= */
+  const _m=new THREE.Matrix4(), UP=V(0,1,0);
   const update=(deg,time)=>{
-    const spin=rad(deg);
-    wheel.rotation.y=spin; shaft.rotation.y=spin; imp.rotation.y=spin; camP.rotation.y=spin/2; pin.rotation.y=spin;
-    fwd.rotation.x=spin*0.62; rev.rotation.x=-spin*0.62; dog.rotation.x=spin*0.62; ps2.rotation.x=spin*0.62;
-    const cyc=i=>(deg+i*240)%720;
-    cyls.forEach((c,i)=>{
-      const a=cyc(i), t=rad(a%360), kx=CX+CR*Math.cos(t), kz=-CR*Math.sin(t), px=kx+Math.sqrt(ROD*ROD-Math.pow(CR*Math.sin(t),2));
-      c.piston.position.x=px; c.thr.rotation.y=t;
-      c.rod.position.set((kx+px)/2,c.y,kz/2); c.rod.rotation.y=Math.atan2(kz,px-kx);
-      const crown=px+0.08, len=Math.max(0.008,FACE-crown); c.gas.scale.y=len; c.gas.position.x=crown+len/2;
+    const th=rad(deg), dd=lastDeg==null?0:Math.max(-90,Math.min(90,deg-lastDeg)); lastDeg=deg;
+    trimNow+=(trimT-trimNow)*0.06; if(Math.abs(trimT-trimNow)<0.01) trimNow=trimT;
+    steerNow+=(steerT-steerNow)*0.08; if(Math.abs(steerT-steerNow)<0.01) steerNow=steerT;
+    crank.rotation.y=-th; wheel.rotation.y=-th; shaft.rotation.y=-th; imp.rotation.y=-th; pin.rotation.y=-th;
+    sprG.forEach((gp,i)=>gp.rotation.y=-th*sprockets[i].k);
+    cams.forEach(c=>c.g.rotation.y=-th/2);
+    teeth.forEach((o,i)=>{ const u=((i/teeth.length-th*0.032/beltLen)%1+1)%1; o.position.copy(beltCurve.getPointAt(u)); const t=beltCurve.getTangentAt(u); o.rotation.y=Math.atan2(-t.z,t.x); });
+    CYL.forEach(c=>{ const a=((deg-c.tdc)%720+720)%720, al=rad(a%360);
+      const sPin=RT*Math.cos(al)+Math.sqrt(ROD*ROD-Math.pow(RT*Math.sin(al),2));
+      c.piston.position.copy(bp(c.s,sPin,0,c.y));
+      const pa=rad(c.delta)-th, cp=V(CK.x+RT*Math.cos(pa),c.y,-RT*Math.sin(pa)), u=c.piston.position.clone().sub(cp).normalize(), xa=new THREE.Vector3().crossVectors(u,UP).normalize();
+      _m.makeBasis(xa,u,UP); c.rod.quaternion.setFromRotationMatrix(_m); c.rod.position.copy(cp);
+      const crown=sPin+CMP, len=Math.max(0.002,DECK-crown); c.gas.scale.set(1,len,1); c.gas.position.copy(bp(c.s,crown+len/2,0,c.y));
       c.gasMat.color.setHex(STROKES4[Math.floor(a/180)].color); c.gasMat.opacity=a>=360&&a<540?0.85-0.4*(a-360)/180:0.42;
-      c.spark.visible=a>=348&&a<385; c.spark.scale.setScalar(0.7+Math.random()*0.8);
-    });
-    valves.forEach(({v,lobe,i,peak,intake,spr,len})=>{
-      const a=cyc(i), lift=intake?(a<180?Math.sin(rad(a)):0):(a>=540?Math.sin(rad(a-540)):0);
-      v.position.x=-0.028*lift; lobe.rotation.y=rad((a-peak)/2);
-      if(spr) spr.scale.x=(len-0.028*lift)/len;
-    });
-    drops.forEach(({c,d})=>d.forEach((o,i)=>o.position.copy(c.getPoint((i/d.length+time*0.5)%1))));
+      c.spark.visible=a>=350&&a<372; });
+    valves.forEach(v=>{ const a=((deg-v.c.tdc)%720+720)%720; let x=v.intake?(a+12)%720:((a-492)%720+720)%720; const lift=x<240?Math.sin(Math.PI*x/240):0; v.g.position.copy(v.seat).addScaledVector(v.d,-0.0095*lift); });
+    // gearcase: pinion turns both gears; the dog clutch locks one of them to the propeller shaft
+    fwd.rotation.x=-th/1.75; rev.rotation.x=th/1.75;
+    const k=gear==='F'?-1/1.75:gear==='R'?1/1.75:0; propAng+=rad(dd)*k;
+    const ct=gear==='F'?-0.012:gear==='R'?0.012:0; clutchNow+=(ct-clutchNow)*0.18; dog.position.x=CK.x+clutchNow; plunger.position.x=0.282+clutchNow;
+    pshaft.rotation.x=propAng;
+    const st=gear==='F'?0.5:gear==='R'?-0.5:0; shiftNow+=(st-shiftNow)*0.18; srod.rotation.y=shiftNow; saRod.position.x=0.25+shiftNow*0.02;
+    const lt=gear==='F'?-0.6:gear==='R'?0.6:0; leverNow+=(lt-leverNow)*0.2; lever.rotation.z=leverNow;
+    tslNow+=((trimNow>45?-1.25:0)-tslNow)*0.12; tslG.rotation.z=tslNow;
+    pose(handles,rad(trimNow),rad(steerNow),propAng);
+    clones.forEach(c=>pose(c.h,rad(trimNow),rad(steerNow),propAng*c.dir));
+    const tf=time*0.35; FLOWS_IN.forEach(f=>runFlow(f,tf,f===flowE?0.9:0.6)); runFlow(flowT,tf,1.6); runFlow(flowB,tf,gear==='N'?0.4:1.2);
+    g.updateMatrixWorld(true); SECTION.copy(SECL).applyMatrix4(stI.matrixWorld); PB.copy(PBL).applyMatrix4(stI.matrixWorld);
   };
-  const ALIAS={'Spark plugs and coils':['Spark plugs','Ignition coils'],'Fuel system':['Fuel filter','Fuel pump','Carburettors'],'Water tube and tell-tale':['Tell-tale','Water tube'],'Powerhead':['Cylinder block','Cylinder head','Pistons']};
+
+  /* ======================= highlight and views ======================= */
+  const ALIAS={'Exhaust passage':['Exhaust passage','Gearcase exhaust'],'Cowling':['Cowling','Bottom cowling'],'Spark plugs and coils':['Spark plugs','Ignition coils'],'Fuel system':['Fuel filter','Fuel pump','Vapour separator','Fuel injectors'],'Water tube and tell-tale':['Tell-tale','Water tube'],'Powerhead':['Cylinder block','Cylinder head','Pistons'],'Steering':['Steering cylinder','Swivel bracket']};
   let lastHl=null, curV='cut';
   const FADE=0.42;
+  const clipMats=[]; [linerM,jackM].forEach(m=>clipMats.push(m)); Object.values(parts).forEach(r=>Object.entries(r.mats).forEach(([k,m])=>{ if(/^(runP|railP|injP)$/.test(k)) clipMats.push(m); }));
+  wpH.material.userData.clip=SECTION; clipMats.push(wpH.material); let sealMesh=null; parts['Cowling'].groups[0].traverse(o=>{ if(o.userData.clipS) sealMesh=o; }); { const sm=parts['Cowling'].mats.seal; sm.userData.clip=SECTION; clipMats.push(sm); }
   const highlight=name=>{
     lastHl=name; const on=name?(ALIAS[name]||[name]):[];
     Object.entries(parts).forEach(([k,rec])=>{
@@ -968,45 +1172,36 @@ function outboard(){
         if(o.userData.__cs===undefined) o.userData.__cs=o.castShadow; o.castShadow=fade?false:o.userData.__cs;
       }));
     });
-    edges.visible=curV==='cut'&&!on.length;
+    edgeList.forEach(e=>e.visible=curV==='cut'&&!on.length);
     return on;
   };
   const setView=v=>{
-    shells.forEach(({o,i})=>{
+    shells.forEach(({o,i,pl})=>{
       const m=o.material, x=v==='xray';
       delete m.userData.__s;
-      m.clippingPlanes=v==='cut'?[SECTION]:[]; m.clipShadows=true; m.transparent=x; m.opacity=x?0.15:1; m.depthWrite=!x; m.side=x?THREE.DoubleSide:THREE.FrontSide;
+      m.clippingPlanes=v==='cut'?[pl||SECTION]:[]; m.clipShadows=true; m.transparent=x; m.opacity=x?0.15:1; m.depthWrite=!x; m.side=x?THREE.DoubleSide:THREE.FrontSide;
       m.needsUpdate=true; o.castShadow=!x; i.visible=v==='cut';
     });
-    curV=v; edges.visible=v==='cut'&&!(lastHl); decals.visible=v==='full'; inside.forEach(p=>p.visible=v!=='full');
+    clipMats.forEach(m=>{ m.clippingPlanes=v==='cut'?[m.userData.clip||PB]:[]; m.needsUpdate=true; });
+    curV=v; edgeList.forEach(e=>e.visible=v==='cut'&&!lastHl); decals.visible=v==='full'; inside.forEach(p=>p.visible=v!=='full');
+    sealMesh.visible=v==='full';
+    FLOWS_IN.forEach(f=>f.list.forEach(o=>o.visible=v!=='full'));
     if(lastHl) highlight(lastHl);
   };
-  // external fuel connector, hose and primer bulb (squeeze to prime the carburettors)
-  const fc=part('Fuel hose and primer bulb');
-  cylX(fc,0.05,0.12,fc.m('brass'),1.0,2.28,0.1); cylX(fc,0.065,0.03,fc.m('black'),0.945,2.28,0.1);
-  const fh=hose(fc,[[1.06,2.28,0.1],[1.25,2.26,0.1],[1.5,2.12,0.1],[1.64,1.8,0.05],[1.7,1.4,0.0]],0.024,fc.m('rubber'));
-  const bulb=add(fc,new THREE.SphereGeometry(0.1,24,16),fc.m('rubber'),1.42,2.18,0.1); bulb.scale.set(1.5,0.85,0.85); bulb.rotation.z=-0.42;
-  [-1,1].forEach(k=>{ const c=add(fc,cyl(0.04,0.04,16),fc.m('steel'),1.42+k*0.15*Math.cos(0.42),2.18-k*0.15*Math.sin(0.42)*-1+0,0.1); c.rotation.z=Math.PI/2-0.42; });
-  clamp(fc,1.55,2.07,0.1,0.034);
-  A('Fuel hose and primer bulb','Primer bulb',1.42,2.24,0.2,'F',1); A('Fuel hose','Fuel hose',1.66,1.65,0.08,'F',1);
-  // tilt lock lever on the transom clamp
-  const tl=part('Tilt lock lever');
-  add(tl,rbox(0.07,0.42,0.05,0.016),tl.m('black'),-0.82,2.4,0.45).rotation.z=0.5;
-  add(tl,new THREE.SphereGeometry(0.05,14,10),tl.m('red'),-0.99,2.58,0.45);
-  cylZ(tl,0.022,0.12,tl.m('steel'),-0.74,2.2,0.4);
-  A('Tilt lock lever','Tilt lock lever',-0.92,2.5,0.5,'D',1);
-  /* parts that can be taken off for the teardown tasks */
-  const OFF={'Cowling':[0,1.9],'Spark plugs':[0,0.8],'Timing belt':[-1.4,0.6],'Cylinder head':[1.3,0.4],'Pistons':[1.3,-0.6],'Gearcase':[0,-0.9],'Shift rod':[-1.2,0.3],'Water pump':[1.3,-0.3],'Propeller':[1.4,0],'Oil sump':[-1.4,-0.2],'Oil filter':[1.2,-0.3],'Fuel filter':[-1.3,0.3],'Kill switch':[-1.3,0.8],'Gear shift':[-1.2,-0.3],'Oil drain plug':[-1.2,-0.4],'Oil filler cap':[0,0.9],'Dipstick':[0.9,0.5],'Gear oil plugs':[-1.1,-0.5],'Anode':[0.9,-0.6],'Thermostat':[1.0,0.45],'Fuel hose and primer bulb':[0.9,-0.25]};
-  const LINK={'Gearcase':['Gears and clutch','Propeller','Skeg','Anode','Trim tab','Anti-ventilation plate','Water intake'],'Pistons':['Connecting rods']};
+
+  /* ======================= parts that come off for the service jobs (offsets in metres) ======================= */
+  const OFF={'Cowling':[0,0.55,0],'Spark plugs':[0.16,0,0],'Timing belt':[0.30,0.10,0],'Cylinder head':[0.26,0,0],'Pistons':[0.24,0,0],'Gearcase':[0,-0.40,0],'Shift rod':[-0.07,0.04,0],'Water pump':[0.22,-0.40,0.0],'Propeller':[0.30,0,0],'Oil filter':[-0.04,0,-0.16],'Oil drain plug':[0,-0.02,0.09],'Oil filler cap':[0,0.14,0],'Dipstick':[0,0.24,0],'Fuel filter':[-0.09,0,0.12],'Gear oil plugs':[0,0,0.07],'Anode':[0,-0.10,0],'Thermostat':[0,0.14,0],'Kill switch':[0.02,-0.08,0.10],'Fuel hose and primer bulb':[-0.10,0,0.10]};
+  const LINK={'Gearcase':['Gears and clutch','Propeller','Skeg','Trim tab','Anti-ventilation plate','Water intake','Gear oil plugs','Water pump','Driveshaft','Gearcase exhaust'],'Pistons':['Connecting rods'],'Cylinder head':['Valves and camshaft','Ignition coils']};
   Object.values(parts).forEach(r=>{ r.cur=new THREE.Vector3(); r.tgt=new THREE.Vector3(); });
-  anchors.forEach(a=>{ const r=parts[a.key]; if(!r) return; const base=a.live; a.live=()=>{ const p=base?base():a.pos; return p.clone().add(r.cur); }; });
   let slowK=0.12; const setSlow=on=>{ slowK=on?0.035:0.12; };
-  const detach=(name,on)=>{ const o=OFF[name]; if(!o) return; [name,...(LINK[name]||[])].forEach(k=>{ const r=parts[k]; if(r) r.tgt.set(on?o[0]:0,on?o[1]:0,0); }); };
+  const detach=(name,on)=>{ const o=OFF[name]; if(!o) return; [name,...(LINK[name]||[])].forEach(k=>{ const r=parts[k]; if(r) r.tgt.set(on?o[0]:0,on?o[1]:0,on?o[2]:0); }); };
   const restoreAll=()=>Object.values(parts).forEach(r=>r.tgt.set(0,0,0));
-  const settle=()=>Object.values(parts).forEach(r=>{ if(r.cur.distanceToSquared(r.tgt)<1e-6){ if(r.cur.distanceToSquared(r.tgt)>0){ r.cur.copy(r.tgt); r.groups.forEach(p=>p.position.copy(r.cur)); } return; } r.cur.lerp(r.tgt,slowK); r.groups.forEach(p=>p.position.copy(r.cur)); });
+  const settle=()=>Object.values(parts).forEach(r=>{ if(r.cur.distanceToSquared(r.tgt)<1e-8){ if(r.cur.distanceToSquared(r.tgt)>0){ r.cur.copy(r.tgt); r.groups.forEach(p=>p.position.copy(r.cur)); } return; } r.cur.lerp(r.tgt,slowK); r.groups.forEach(p=>p.position.copy(r.cur)); });
   /* oil level and falling drops for the service jobs */
+  const toW=p=>p.clone().multiplyScalar(K).add(ORG);
   const oilDrops=new THREE.Group(); g.add(oilDrops);
-  const streams={oil:{x:0.04,y:1.97,z:-0.19,len:0.8,col:0xe8a020,until:0},fill:{x:0.3,y:4.1,z:0.0,len:0.42,col:0xe8a020,until:0},gear:{x:-0.3,y:-0.34,z:-0.04,len:0.75,col:0xd7e04a,until:0}};
+  const mk=(p,len,col)=>({p:toW(p),len:len*K,col,until:0});
+  const streams={oil:mk(V(0.45,-0.30,surfZ(UPC,UPO,0.45,-0.29)+0.02),0.30,0xe8a020),fill:mk(V(fcp.x,fcp.y+0.16,fcp.z),0.15,0xe8a020),gear:mk(V(0.40,PSY-0.07,0.085),0.30,0xd7e04a)};
   Object.values(streams).forEach(s=>{ s.m=[]; for(let i=0;i<8;i++){ const m=new THREE.Mesh(new THREE.SphereGeometry(0.03,12,10),new THREE.MeshBasicMaterial({color:s.col,depthTest:false,transparent:true,toneMapped:false})); m.renderOrder=20; m.visible=false; oilDrops.add(m); s.m.push(m); } });
   let oilTo=1, oilNow=1;
   const fx=(name,instant)=>{ const now=performance.now();
@@ -1014,36 +1209,41 @@ function outboard(){
     if(name==='fill'){ oilTo=1; if(instant) oilNow=1; else streams.fill.until=now+2600; }
     if(name==='gear'&&!instant) streams.gear.until=now+3200; };
   const resetFx=()=>{ oilTo=1; Object.values(streams).forEach(s=>s.until=0); };
-  const fxStep=()=>{ const now=performance.now(); oilNow+=(oilTo-oilNow)*0.03; oilMesh.scale.y=Math.max(0.02,oilNow); oilMesh.position.y=2.045+0.065*oilNow;
-    Object.values(streams).forEach(s=>{ const on=now<s.until; s.m.forEach((m,i)=>{ m.visible=on; if(on){ const t=((now/1000)*1.4+i/8)%1; m.position.set(s.x,s.y-t*s.len,s.z); } }); }); };
-  /* ---- fine detail: cheap geometry, merged with its part ---- */
-  // cooling fins on the back of the block, ribs on the cam cover
-  for(let k=0;k<15;k++) add(blk,rbox(0.27,0.015,0.035,0.005),blk.m('cast'),0.045,2.58+k*0.0675,-0.292);
-  [-0.2,-0.14,-0.08,-0.02].forEach(z=>add(hd,rbox(0.012,0.92,0.014,0.004),hd.m('cast'),0.512,3.04,z));
-  add(hd,cyl(0.03,0.04,24),hd.m('mach'),0.512,3.42,-0.11).rotation.z=Math.PI/2;
-  add(hd,cyl(0.018,0.05,24),hd.m('black'),0.53,3.42,-0.11).rotation.z=Math.PI/2;
-  // gearcase: bearing carrier bolts, split-line ring, cavitation-plate bolts
-  for(let k=0;k<6;k++){ const a=k/6*Math.PI*2+0.3; bolt(gc,0.668,Math.cos(a)*0.155,Math.sin(a)*0.155,'x',0.8); }
-  add(decals,new THREE.TorusGeometry(0.311,0.006,8,64),std('#dfe4e7',0.3,0.9),-0.62,0,0).rotation.y=Math.PI/2;
-  [[-0.5,0.14],[0.2,0.2],[0.8,0.2],[0.8,-0.2],[0.2,-0.2],[-0.5,-0.14]].forEach(([x,z])=>bolt(av,x,0.626,z,'y',1.1));
-  // exterior: cowling latches, parting line, warning label (shown in the complete view)
-  add(decals,rbox(1.97,0.012,0.012,0.004),std('#0b1a2b',0.5,0.2),-0.04,2.535,0.628);
-  [-0.62,0.5].forEach(x=>{ add(decals,rbox(0.13,0.075,0.03,0.012),std('#c4ccd1',0.25,0.9),x,2.575,0.64); add(decals,rbox(0.05,0.03,0.04,0.01),std('#15191c',0.5,0.3),x,2.575,0.655); });
-  const warn=plate(0.3,0.1,(c,W,H)=>{ c.fillStyle='#f2b705'; c.fillRect(0,0,W,H); c.fillStyle='#15191c'; c.textAlign='center'; c.font='800 150px Arial'; c.fillText('WARNING',W/2,H*0.5); c.font='600 96px Arial'; c.fillText('READ THE MANUAL',W/2,H*0.86); });
-  warn.position.set(0.58,2.69,0.634); decals.add(warn);
-  /* Merge every part that never moves into one mesh per part and material: same picture, far fewer draw calls */
+  const fxStep=()=>{ const now=performance.now(); oilNow+=(oilTo-oilNow)*0.03; oilMesh.scale.y=Math.max(0.02,oilNow); oilMesh.position.y=-0.30+0.10*oilNow+0.005;
+    Object.values(streams).forEach(s=>{ const on=now<s.until; s.m.forEach((m,i)=>{ m.visible=on; if(on){ const t=((now/1000)*1.4+i/8)%1; m.position.set(s.p.x,s.p.y-t*s.len,s.p.z); } }); }); };
+
+  /* ======================= three engines on the transom (like the boat in the photo) ======================= */
+  const clones=[];
+  const RIG_PARTS=['Clamp brackets','Tilt tube','Power trim and tilt','Anode'];
+  const rig=new THREE.Group(); M.add(rig); rig.add(swP); RIG_PARTS.forEach(n=>parts[n].groups.forEach(p=>{ if(p.parent===FIX) rig.add(p); }));
+  const findTag=(root,k)=>{ let f=null; root.traverse(o=>{ if(!f&&o.userData.tag===k) f=o; }); return f; };
+  const bladeLH=bladeGeo(true); let tripleOn=false;
+  function buildTriple(){
+    if(clones.length) return;
+    [[0.66,-1],[-0.66,1]].forEach(([z,dir])=>{ const c=rig.clone(true); c.position.z=z; M.add(c);
+      c.traverse(o=>{ if(o.userData.internal||o===edges) o.visible=false; if(o.isMesh&&o.material&&o.material.clippingPlanes&&o.material.clippingPlanes.length&&o.material.side===THREE.BackSide) o.visible=false; });
+      const h={}; Object.keys(handles).forEach(k=>{ if(k==='trimRods') h.trimRods=[findTag(c,'trimRods0'),findTag(c,'trimRods1')]; else h[k]=findTag(c,k); });
+      if(dir<0) h.prop.children.forEach(m=>{ if(m.isMesh&&m.geometry&&m.geometry.type==='BufferGeometry'&&m.geometry.attributes.position.count>200) m.geometry=bladeLH; });
+      clones.push({c,h,dir}); });
+  }
+  const setTriple=on=>{ tripleOn=!!on; if(on) buildTriple(); clones.forEach(x=>x.c.visible=tripleOn); trMesh.scale.z=tripleOn?3.4:1; trCap.scale.z=tripleOn?3.4:1; };
+  let arOn=false; const setAR=on=>{ arOn=!!on; FIX.visible=!arOn; };
+
+  /* ======================= merge everything that never moves ======================= */
   const mergeStatic=()=>{
     const snapshot=()=>{ g.updateMatrixWorld(true); const m=new Map(); g.traverse(o=>{ if(o.isMesh) m.set(o,o.matrixWorld.elements.slice()); }); return m; };
     update(0,0); const base=snapshot(), dyn=new Set();
     [[137,0.9],[301,2.3]].forEach(([d,t])=>{ update(d,t); g.updateMatrixWorld(true); g.traverse(o=>{ if(!o.isMesh) return; const a=base.get(o), b=o.matrixWorld.elements; for(let i=0;i<16;i++) if(Math.abs(a[i]-b[i])>1e-6){ dyn.add(o); break; } }); });
     update(0,0); g.updateMatrixWorld(true);
-    const keep=new Set([oilMesh]); shells.forEach(({o,i})=>{ keep.add(o); keep.add(i); });
+    const keep=new Set([oilMesh,...edgeList]); shells.forEach(({o,i})=>{ keep.add(o); keep.add(i); });
+    const HSET=new Set(); Object.values(handles).forEach(h=>(Array.isArray(h)?h:[h]).forEach(x=>HSET.add(x)));
     const owner=new Map(); Object.values(parts).forEach(r=>r.groups.forEach(p=>owner.set(p,p)));
     const ownerOf=o=>{ for(let n=o.parent;n;n=n.parent) if(owner.has(n)) return n; return null; };
     const buckets=new Map(), inv=new THREE.Matrix4(), rel=new THREE.Matrix4();
     g.traverse(o=>{
-      if(!o.isMesh||dyn.has(o)||keep.has(o)||!o.visible||Array.isArray(o.material)||o.material.transparent||o.geometry.groups.length>1) return;
+      if(!o.isMesh||dyn.has(o)||keep.has(o)||!o.visible||Array.isArray(o.material)||o.material.transparent) return;
       for(let n=o.parent;n&&n!==g;n=n.parent) if(!n.visible) return;
+      if(HSET.has(o)||HSET.has(o.parent)) return;
       const p=ownerOf(o); if(!p) return;
       const key=p.id+'|'+o.material.uuid+'|'+o.castShadow+'|'+o.receiveShadow+'|'+o.renderOrder;
       (buckets.get(key)||buckets.set(key,{p,mat:o.material,cs:o.castShadow,rs:o.receiveShadow,ro:o.renderOrder,list:[]}).get(key)).list.push(o);
@@ -1068,15 +1268,19 @@ function outboard(){
     });
     return {before,after};
   };
+
+  /* ======================= finish: labels in scene units, first pose, API ======================= */
   update(0,0); setView('cut');
-  /* world-space box of a part (or its alias group) and the space it needs once it has come off */
+  g.updateMatrixWorld(true);
+  anchors.forEach(a=>{ const obj=a.obj, loc=a.loc; a.pos=obj.localToWorld(loc.clone()); a.live=()=>obj.localToWorld(loc.clone()); });
   const _b=new THREE.Box3(), _t=new THREE.Box3();
   const partBox=name=>{ const names=ALIAS[name]||[name]; let any=false; _b.makeEmpty(); g.updateMatrixWorld(true);
-    names.forEach(k=>{ const r=parts[k]; if(!r) return; r.groups.forEach(p=>{ _t.setFromObject(p); if(!_t.isEmpty()){ _b.union(_t); any=true; } }); });
+    names.forEach(k=>{ const r=parts[k]; if(!r) return; r.groups.forEach(p=>{ if(!p.visible) return; _t.setFromObject(p); if(!_t.isEmpty()){ _b.union(_t); any=true; } }); });
     if(!any) return null; const c=_b.getCenter(new THREE.Vector3()), sz=_b.getSize(new THREE.Vector3()), lo=_b.min.clone(), hi=_b.max.clone();
-    const r=parts[names[0]]; if(r){ const d=r.tgt.clone().sub(r.cur); lo.min(lo.clone().add(d)); hi.max(hi.clone().add(d)); }
+    const r=parts[names[0]]; if(r){ const d=r.tgt.clone().sub(r.cur).multiplyScalar(K); lo.min(lo.clone().add(d)); hi.max(hi.clone().add(d)); }
     return {c,s:sz,lo,hi}; };
-  return {g,mergeStatic,anchors,partBox,setSlow,update:(d,t)=>{ update(d,t); settle(); fxStep(); },highlight,setView,detach,fx,restoreAll:()=>{ restoreAll(); resetFx(); }};
+  return {g,K,ORG,mergeStatic,anchors,partBox,setSlow,update:(d,t)=>{ update(d,t); settle(); fxStep(); },highlight,setView,detach,fx,restoreAll:()=>{ restoreAll(); resetFx(); },
+    setTrim,setSteer,setGear,setTriple,setAR,get trim(){ return trimT; },get steer(){ return steerT; },get gear(){ return gear; },get triple(){ return tripleOn; },parts};
 }
 function pose(e,a,two,time){
   const pin=pinY(a);
@@ -1111,8 +1315,8 @@ function pose(e,a,two,time){
 }
 /* ---- Camera framing ---- */
 const VIEWS={'4':{x:0,y:1.5,h:5.2,w:3.5,t:0.14},'2':{x:0.55,y:0.95,h:3.7,w:4.4,t:0.14},'D':{x:0.45,y:1.55,h:6.0,w:5.6,t:0.14}};
-const SYS={all:{x:-0.12,y:1.4,h:5.6,w:3.3},P:{x:-0.05,y:3.15,h:1.9,w:2.1},F:{x:0,y:3.06,h:1.9,w:2.2},C:{x:0.15,y:1.85,h:3.9,w:2.5},D:{x:-0.35,y:1.05,h:4.1,w:3.1}};
-const KEY=new Set(['Cowling','Flywheel','Cylinder block','Pistons','Crankshaft','Fuel filter','Water pump','Driveshaft','Gears and clutch','Gearcase','Propeller','Skeg','Tiller handle','Transom clamp','Fuel hose and primer bulb']);
+const SYS={all:{x:-0.31,y:1.38,h:5.2,w:3.4},P:{x:0.2,y:2.76,h:2.4,w:2.3},F:{x:-0.35,y:2.35,h:2.9,w:3.4},C:{x:0.35,y:1.5,h:3.9,w:2.4},D:{x:-0.3,y:0.65,h:3.9,w:3.5}};
+const KEY=new Set(['Cowling','Flywheel','Timing belt','Cylinder block','Pistons','Crankshaft','Fuel filter','Water pump','Driveshaft','Gears and clutch','Gearcase','Propeller','Power trim and tilt','Clamp brackets','Steering cylinder','Fuel hose and primer bulb']);
 let lgroup='key'; const KEYP=new Set(['Piston','Cylinder','Cylinder head','Connecting rod','Crankshaft','Spark plug','Injector','Glow plug','Intake valve','Exhaust valve','Camshaft','Timing chain','Turbocharger','Intercooler','Exhaust port','Transfer port','Reed valve','Carburettor','Fuel injection pump']); const groupOf=k=>/spark|inject|glow|fuel|leak|carb/i.test(k)?'fuel':/tappet|chain|sprocket|air filter|throttle|port|valve|spring|cam|turbo|intercool|charge|reed|transfer|intake|exhaust/i.test(k)?'air':'eng';
 let sys='all', look='cut', labelsOn=true, picked=[], onPick=null, labelSet=[];
 const isOut=()=>mode==='O'||mode==='F'||mode==='A';
@@ -1181,7 +1385,7 @@ function drawLabels(){
   const screen=p=>{ proj.copy(p).project(camera); return [(proj.x+1)/2*W,(1-proj.y)/2*H]; };
   labelSet.forEach(it=>{
     const a=it.a;
-    const show=!!(labelsOn && (isOut()||lgroup==='all'||(lgroup==='key'?KEYP.has(a.key):groupOf(a.key)===lgroup)) && (!isOut() || ((sys==='all'||a.sys.includes(sys)) && (look!=='full'||a.ext))) && !((mode==='A'||(mode==='F'&&narrow))&&!picked.includes(a.key)) && !(narrow&&mode==='O'&&sys==='all'&&!KEY.has(a.key)&&!picked.includes(a.key)));
+    const show=!!(labelsOn && (isOut()||lgroup==='all'||(lgroup==='key'?KEYP.has(a.key):groupOf(a.key)===lgroup)) && (!isOut() || ((sys==='all'||a.sys.includes(sys)) && (look!=='full'||a.ext))) && !((mode==='A'||(mode==='F'&&narrow))&&!picked.includes(a.key)) && !((mode==='O'||mode==='F')&&sys==='all'&&look!=='full'&&!KEY.has(a.key)&&!picked.includes(a.key)));
     if(it.btn.hidden===show){ it.btn.hidden=!show; it.g.style.display=show?'':'none'; }
     if(!show) return;
     if(!it.w){ it.w=it.btn.offsetWidth; it.h=it.btn.offsetHeight; it.key=''; }
@@ -1298,26 +1502,45 @@ function enginePanel(two,dsl){
   };
 }
 const PART_INFO=[
- ['Powerhead',[['Cowling','Top and bottom covers that keep spray off the engine and let air in.'],['Flywheel','Smooths the turning. Magnets under it help make electricity and spark, and the starter turns its toothed ring.'],['Timing belt','Turns the camshaft at half crankshaft speed. Replace it at the interval in the manual.'],['Cylinder block','Holds the cylinders. The blue strips in the cut face are cooling water passages.'],['Cylinder head','Closes the cylinders and carries the valves and spark plugs.'],['Valves and camshaft','Cam lobes push the valves open and springs close them.'],['Pistons','Pushed along the cylinders by the burning mixture.'],['Connecting rods','Link each piston to the crankshaft.'],['Crankshaft','Stands upright in an outboard and turns piston movement into rotation.'],['Oil filter','Cleans the engine oil. Change it with the oil.'],['Oil sump','Holds the engine oil below the powerhead. It is separate from the fuel and from the gear oil.'],['Oil drain plug','The plug at the bottom of the sump. Take it out to let the old oil drain into a pan. Fit a new washer when you refit it.'],['Oil filler cap','Where new engine oil goes in. Refit it tightly before you start the engine.'],['Dipstick','Shows the oil level. Check it before use, following the manual for engine position.']]],
- ['Starting, fuel and spark',[['Starter motor','Its small gear meshes with the flywheel to crank the engine.'],['Carburettors','Mix fuel with air, one per cylinder here. Many newer engines use fuel injection instead.'],['Fuel filter','Traps dirt and water before they reach the engine. Check the bowl often.'],['Fuel pump','Draws fuel from the tank and feeds the carburettors.'],['Ignition unit','Electronic module that times the spark.'],['Ignition coils','Step up the voltage to make the spark.'],['Spark plugs','Light the compressed mixture.']]],
- ['Cooling and exhaust',[['Water intake','Where cooling water enters. Keep it clear of weed and plastic.'],['Water pump','A rubber impeller that pushes water up to the engine. Never run it dry.'],['Water tube','Carries cooling water from the pump to the engine.'],['Thermostat','Controls water flow so the engine runs at working temperature.'],['Tell-tale','The stream that shows water is being pumped. No stream means stop the engine.'],['Exhaust passage','Takes exhaust gas down and out under the water through the propeller hub.']]],
- ['Drive',[['Driveshaft','Carries rotation from the crankshaft down to the gears.'],['Shift rod','Links the gear shift to the clutch in the gearcase.'],['Gears and clutch','A pinion drives the forward and reverse gears. The clutch locks one of them to the propeller shaft.'],['Midsection','The leg joining powerhead and gearcase.'],['Gear oil plugs','Two screws on the gearcase. The lower one drains the gear oil and the upper one lets air out while it refills. Milky oil means water is getting in.'],['Gearcase','Holds the gears and gear oil. Milky oil means water is getting in.'],['Anti-ventilation plate','Helps stop the propeller drawing air down from the surface.'],['Trim tab','Adjusted to balance steering pull.'],['Anode','Soft metal that corrodes instead of the engine. Replace it when worn.'],['Skeg','Fin that protects the propeller and helps steering.'],['Propeller','Pushes water back to drive the boat forward. Remove the lanyard before touching it.']]],
- ['Mounting and controls',[['Tiller handle','Steers the boat. Twisting the grip works the throttle.'],['Kill switch','The lanyard clips here. Pulling it off stops the engine if the operator falls.'],['Gear shift','Selects forward, neutral and reverse. Start in neutral.'],['Transom clamp','Holds the engine to the boat and lets it steer and tilt.'],['Boat transom','The back wall of the boat. Use a safety chain or bolts as well as the clamp screws.']]]
+ ['Powerhead',[['Cowling','Top and bottom covers. Air comes in through the vents at the back of the top cowl. Two lock levers hold it on.'],['Flywheel','Sits on top of the crankshaft. Its magnets spin round the alternator coils, and the starter turns its toothed ring.'],['Alternator stator','The coils under the flywheel that make the charging current, up to 70 A.'],['Timing belt','Driven by the crankshaft, it turns the exhaust camshafts at half engine speed and the intake cams follow. Replace it at the interval in the manual.'],['Cylinder block','A 60° V6: two banks of three cylinders, 96 mm bore and 96 mm stroke, 4169 cc. The bores are sprayed straight onto the aluminium, with no liners. The blue strips in the cut face are water passages.'],['Cylinder head','One per bank, with four valves per cylinder, two camshafts and the spark plugs.'],['Valves and camshaft','24 valves and two camshafts per bank (DOHC). Variable camshaft timing (VCT) turns the intake cams to give more pull at low and middle speed.'],['Pistons','Six pistons. In an outboard they move sideways, because the crankshaft stands upright.'],['Connecting rods','Link the pistons to the crankshaft. Each pair of rods sits on a split crankpin so the cylinders fire evenly, in the order 1-2-3-4-5-6.'],['Crankshaft','Stands upright. It turns the flywheel on top and the driveshaft below.'],['Oil pump','At the foot of the crankshaft. It pushes oil from the oil pan through the filter to the bearings.'],['Oil filter','Spin-on filter on the front of the engine, with an oil cooler behind it. Change it with the oil.'],['Oil pan','The oil tank of this wet-sump engine, inside the upper case. An oil change takes about 6.3 litres with a new filter.'],['Oil drain plug','At the bottom of the oil pan. Fit a new washer each time.'],['Oil filler cap','Yellow cap on top of the port head cover. Pour slowly and check the dipstick.'],['Dipstick','Yellow handle on the port side. Check the oil with the engine upright and stopped.'],['Flywheel cover','Plastic cover over the flywheel and timing belt. Keep hands clear when the engine can turn.'],['Rectifier regulator','Turns the alternator output into steady direct current to charge the battery. It is water cooled.']]],
+ ['Fuel, air and electrics',[['Fuel hose and primer bulb','Brings fuel from the boat\'s tank. Squeeze the bulb until it is firm to fill the engine\'s fuel system.'],['Fuel filter','Catches dirt and water. A sensor in the clear bowl warns the driver when water collects.'],['Fuel pump','The low-pressure pump draws fuel through the filter and feeds the vapour separator.'],['Vapour separator','A small tank that takes out air and vapour. The electric high-pressure pump inside sends fuel to the injectors at about 330 kPa.'],['Fuel injectors','One per cylinder, in the intake runners. The ECM opens each one for a few thousandths of a second.'],['Intake silencer','Quietens the air going in. Air enters at the back of the cowl and reaches the silencer at the front.'],['Throttle body (ETV)','An electric motor opens the throttle valve when the control lever moves: there is no throttle cable.'],['Intake manifold','Six long runners carry the air round the sides of the engine to each cylinder. Long runners give more pull at low speed.'],['ECM','The engine computer. It reads the sensors and controls fuel, spark, VCT, the throttle and the gear shift.'],['Ignition coils','One coil sits straight on top of each spark plug.'],['Spark plugs','Six plugs, NGK LFR6A-11, gap 1.0 to 1.1 mm.'],['Starter motor','Its small gear meshes with the flywheel ring gear to crank the engine.'],['Gear shift','The remote control lever. Push it forward for forward gear, pull it back for reverse; moving it further opens the throttle. Start in neutral.'],['Kill switch','The lanyard clip on the remote control. Pull it off and the engine stops. Clip the other end to the driver.']]],
+ ['Cooling and exhaust',[['Water intake','Two inlets, one on each side of the gearcase. Keep them clear of weed and plastic.'],['Water pump','A rubber impeller on the driveshaft at the top of the gearcase. It pumps water up to the engine. Never run it dry.'],['Water tube','Carries the water from the pump up to the powerhead.'],['Thermostat','Two, one per bank. They stay shut until about 52 °C so the engine warms up quickly, then open.'],['Pressure control valve','Lets extra water bypass at high speed so the pressure in the engine does not get too high.'],['Tell-tale','The stream from the side of the bottom cowl that shows the pump is working. No stream: stop the engine.'],['Flushing device','Screw a garden hose on here to flush salt out after use, with the engine stopped.'],['Exhaust passage','Exhaust leaves from inside the V, runs down through the upper case and gearcase, and comes out through the propeller hub.']]],
+ ['Drive',[['Driveshaft','Turns with the crankshaft and carries the power down to the gearcase.'],['Shift actuator','An electric motor at the foot of the powerhead that turns the shift rod when the control lever moves.'],['Shift rod','Turns the shift cam in the gearcase, which slides the dog clutch.'],['Gears and clutch','The 12-tooth pinion drives the 21-tooth forward and reverse gears, so the propeller turns at engine speed divided by 1.75. The dog clutch locks one gear to the propeller shaft.'],['Midsection','The upper case. It carries the oil pan, the exhaust passage and the water tube, and joins the powerhead to the gearcase.'],['Gearcase','Holds the gears and about 1 litre of gear oil. Milky oil means water is getting in.'],['Gear oil plugs','Drain plug at the bottom, level plug just under the anti-ventilation plate. Fill from the bottom until oil comes out of the top.'],['Anti-ventilation plate','Stops the propeller drawing air down from the surface. It should sit level with the bottom of the hull, or up to 25 mm below it.'],['Trim tab','A zinc anode shaped like a small fin. Turn it to balance the steering pull.'],['Skeg','Protects the propeller and helps the boat run straight.'],['Propeller','Stainless steel, three blades, about 15¼ in across. Exhaust leaves through its hub. It turns clockwise seen from behind; a counter-rotating LF300 turns the other way.']]],
+ ['Mounting, trim and steering',[['Clamp brackets','Bolted through the transom with four bolts. They carry the whole engine, about 260 kg.'],['Tilt tube','The pivot the engine trims and tilts on.'],['Swivel bracket','Turns on the tilt tube. The steering shaft runs through it.'],['Rubber mounts','Upper and lower mounts hold the engine to the steering shaft and soak up vibration.'],['Power trim and tilt','An electric pump and three rams. The two short trim rams set the angle from −3° to 16°; the long tilt ram lifts the engine up to 67°.'],['Tilt support lever','Flip it down to hold the engine when it is tilted up for towing or work. Never work under an engine held up by the rams alone.'],['Steering cylinder','The hydraulic cylinder moves the steering arm. The engine turns 32° each way.'],['Anode','Zinc block on the bracket. It corrodes so the aluminium does not. Replace it when about a third has worn away.'],['Boat transom','The back wall of the boat. Three F300s put nearly 800 kg on it.']]]
 ];
 function outboardPanel(){
   const P=$('panel'); P.innerHTML=''; live=null; $('badge').textContent='Outboard';
-  P.append(el('h2','Inside an outboard'),el('p','Tap a name on the model or in this list to light up the part. Use the buttons under the model to zoom in on one system.'));
-  const info=el('p','Power goes from the pistons to the crankshaft, down the driveshaft, through the gears and out to the propeller.','info');
+  P.append(el('h2','Yamaha F300 outboard'),el('p','The 300 hp, 4.2-litre V6 on the boat, built to its real size. Tap a name on the model or in this list to light up the part. Use the buttons under the model to zoom in on one system.'));
+  const info=el('p','Power goes from the six pistons to the upright crankshaft, down the driveshaft, through the gears (1.75 to 1) and out to the propeller.','info');
   P.append(info);
+  /* working controls: gear, trim and tilt, steering, three engines */
+  const box=document.createElement('details'); box.className='grp ctl obctl'; box.open=true;
+  const sm=document.createElement('summary'); sm.innerHTML='<span>Work the engine</span><small>gear, trim, steering</small>'; box.append(sm);
+  const gearRow=el('div',null,'row chips'), gb={};
+  [['F','Forward'],['N','Neutral'],['R','Reverse']].forEach(([k,t])=>{ const b=el('button',t); b.type='button'; b.onclick=()=>{ out.setGear(k); sync(); }; gb[k]=b; gearRow.append(b); });
+  const slider=(label,min,max,val,on)=>{ const l=document.createElement('label'); const r=document.createElement('input'); r.type='range'; r.min=min; r.max=max; r.step=1; r.value=val; const v=el('span'); r.oninput=()=>{ on(+r.value); sync(); }; l.append(el('b',label),r,v); return {l,r,v}; };
+  const trim=slider('Trim / tilt',-3,67,out.trim,v=>out.setTrim(v)), steer=slider('Steering',-32,32,out.steer,v=>out.setSteer(v));
+  const tri=el('button','Show all three engines'); tri.type='button'; tri.className='wide';
+  tri.onclick=()=>{ const on=!out.triple; out.setTriple(on); if(on){ look='full'; out.setView('full'); syncChips(); focus={x:-0.1,y:1.5,h:5.6,w:6.6}; fit(); cam.t=2.45; cam.p=1.32; place(); } else { focus=null; fit(); } sync(); };
+  const note=el('p','','mute');
+  function sync(){
+    Object.entries(gb).forEach(([k,b])=>b.setAttribute('aria-pressed',String(out.gear===k)));
+    const t=out.trim; trim.r.value=t; trim.v.textContent=t<=16?(t>0?'+':'')+t+'° trim':'tilted '+t+'°';
+    const sv=out.steer; steer.r.value=sv; steer.v.textContent=sv===0?'straight':(Math.abs(sv)+'° to '+(sv<0?'port':'starboard'));
+    tri.setAttribute('aria-pressed',String(out.triple)); tri.textContent=out.triple?'Show one engine':'Show all three engines';
+    note.textContent=out.gear==='N'?'Neutral: the dog clutch sits between the gears, so the propeller stays still while the engine runs.':out.gear==='R'?'Reverse: the dog clutch locks the reverse gear to the propeller shaft, so the propeller turns the other way.':t>16?'Above 16° the trim rams stop and the long tilt ram lifts the engine on its own. Only tilt this far at low speed or when stopped.':'Forward: the dog clutch locks the forward gear to the propeller shaft. Trim out (up) for speed, trim in (down) to get on the plane.';
+  }
+  out.onTriple=sync;
+  box.append(el('b','Gear','lbl'),gearRow,trim.l,steer.l,tri,note); P.append(box); sync();
   const buttons={}, text={};
   PART_INFO.forEach(([group,items])=>{
     const row=el('div',null,'row chips');
     items.forEach(([name,about])=>{ text[name]=about; const b=el('button',name); b.type='button'; b.setAttribute('aria-pressed','false'); b.onclick=()=>pick(name); buttons[name]=b; row.append(b); });
     const d=document.createElement('details'); d.className='grp'; if(group===PART_INFO[0][0]) d.open=true;
-    const sm=document.createElement('summary'); sm.innerHTML='<span>'+group+'</span><small>'+items.length+' parts</small>';
-    d.append(sm,row); P.append(d);
+    const sm2=document.createElement('summary'); sm2.innerHTML='<span>'+group+'</span><small>'+items.length+' parts</small>';
+    d.append(sm2,row); P.append(d);
   });
-  P.append(el('p','A generic 3-cylinder four-stroke tiller outboard for teaching, shown running in slow motion. It is not a copy of any maker\'s engine, and layouts differ between makes.','mute'));
+  P.append(el('p','Built to Yamaha\'s published figures for the F300 (2010 to 2020 model, 25 in shaft): 958 mm long, 634 mm wide, 1890 mm tall, about 260 kg. Inside parts are drawn simply so you can see how they work; check the Yamaha service manual for exact shapes and figures.','mute'));
   onPick=name=>{
     Object.entries(buttons).forEach(([k,b])=>b.setAttribute('aria-pressed',k===name)); if(buttons[name]){ const dd=buttons[name].closest('details'); if(dd) dd.open=true; }
     if(text[name]){ info.innerHTML=`<b>${name}.</b> ${text[name]}`; const t=$('tip'); t.innerHTML=`<b>${name}.</b> ${text[name]}`; t.classList.add('on'); }
@@ -1331,7 +1554,7 @@ const JOBS=[
          ['Remove the cowling','Cowling','The cover must come off to reach anything inside.',['-Cowling']],
          ['Take out the spark plugs','Spark plugs','Plugs come out first so the engine turns easily by hand and the plug threads are not damaged when the head lifts.',['-Spark plugs']],
          ['Release the timing belt','Timing belt','The belt drives the camshaft, so it must be free before the head lifts.',['-Timing belt']],
-         ['Unbolt and lift off the cylinder head','Cylinder head','Loosen the bolts in the maker\'s sequence, then lift the head straight up.',['-Cylinder head']],
+         ['Unbolt and lift off the cylinder heads','Cylinder head','Loosen the bolts in the maker\'s sequence, then pull each head straight off the block.',['-Cylinder head']],
          ['Inspect the piston crowns and cylinder walls','Pistons','With the head off you can see the piston crowns and bores. Look for scoring, cracks and heavy carbon.',[]]]},
  {title:'Change the water pump impeller', intro:'Overheating with a weak tell-tale stream often means a worn impeller. Put the steps in order.',
   steps:[['Pull the kill switch clip and disconnect the battery','Kill switch','Safety first.',['-Kill switch']],
@@ -1346,9 +1569,9 @@ const JOBS=[
          ['Take out the oil drain plug and drain the old oil into a pan','Oil drain plug','Drain while the engine is warm so the oil carries the dirt out with it.',['-Oil drain plug','!drain']],
          ['Unscrew the old oil filter','Oil filter','Catch the oil that runs out of it.',['-Oil filter']],
          ['Fit the new filter and refit the drain plug','Oil filter','Wet the new filter seal with clean oil. Use a new washer on the drain plug.',['+Oil filter','+Oil drain plug']],
-         ['Take off the filler cap and pour in the new oil','Oil filler cap','Pour slowly, a little less than the full amount.',['-Oil filler cap','!fill']],
+         ['Take off the filler cap and pour in the new oil','Oil filler cap','Pour slowly. The F300 takes about 6.3 litres with a new filter; add a little less, then check.',['-Oil filler cap','!fill']],
          ['Refit the cap and check the level on the dipstick','Dipstick','Wipe the dipstick, push it in fully, then read the level.',['+Oil filler cap','-Dipstick']],
-         ['Replace the spark plugs','Spark plugs','Plugs wear and foul. Set the gap to the manual.',['-Spark plugs'],8],
+         ['Replace the spark plugs','Spark plugs','Plugs wear and foul. Set the gap to the manual (1.0 to 1.1 mm on the F300).',['-Spark plugs'],8],
          ['Replace the fuel filter','Fuel filter','Check for leaks as the system fills.',['-Fuel filter'],8],
          ['Drain and refill the gear oil at the lower unit','Gear oil plugs','Drain from the lower plug, then fill from the lower hole until oil shows at the upper vent. Milky oil means water is getting in.',['-Gear oil plugs','!gear'],8],
          ['Check the anode and replace it if it is worn away','Anode','The anode is sacrificial. When it is gone, the gearcase starts to corrode.',['-Anode'],8],
@@ -1367,7 +1590,7 @@ const JOBS=[
          ['Refit the cowling, run in water and check the tell-tale','Tell-tale','A steady stream and normal temperature prove the repair.',['+Cowling','+Kill switch']]]},
  {title:'Change the gear oil', intro:'Gear oil is changed at every service, and any time it looks milky. Put the steps in order.',
   steps:[['Pull the kill switch clip','Kill switch','Safety first.',['-Kill switch']],
-         ['Lower the engine so it stands upright and lock it','Tilt lock lever','Upright, the oil drains fully and fills to the correct level.',[]],
+         ['Trim the engine down so the gearcase stands upright','Power trim and tilt','Upright, the oil drains fully and fills to the correct level.',[]],
          ['Remove the lower drain plug, then the upper vent plug','Gear oil plugs','Opening the vent lets the oil run out freely into the pan.',['-Gear oil plugs','!gear']],
          ['Check the old oil and the drain plug magnet','Gear oil plugs','Milky oil means water is getting in. Metal paste on the magnet means gear wear.',[]],
          ['Pump new gear oil in at the lower hole until it comes out of the upper hole','Gear oil plugs','Filling from the bottom pushes all the air out of the top.',[]],
@@ -1375,10 +1598,10 @@ const JOBS=[
  {title:'Replace the spark plugs', intro:'Fit new spark plugs at the service interval. Put the steps in order.',
   steps:[['Pull the kill switch clip and let the engine cool','Kill switch','Safety first, and plug threads in a hot aluminium head damage easily.',['-Kill switch']],
          ['Remove the cowling','Cowling','The plugs are under the cover.',['-Cowling']],
-         ['Pull the plug caps off by the boot, not the lead','Ignition coils','Pulling the lead can break the connection inside the cap.',[]],
+         ['Unplug each ignition coil and pull it straight off its plug','Ignition coils','The F300 has a coil on top of each plug. Unplug the connector first, then pull the coil by its body.',[]],
          ['Unscrew the old plugs and read their colour','Spark plugs','Light tan is healthy. Black and wet, or white and blistered, points to another fault.',['-Spark plugs']],
          ['Gap the new plugs, start them by hand and torque them','Spark plugs','Use the plug type and gap in the manual. Starting by hand stops cross-threading.',['+Spark plugs']],
-         ['Refit the caps firmly and put the cowling back on','Cowling','Each cap must click on fully or the cylinder can misfire.',['+Cowling','+Kill switch']]]},
+         ['Refit the coils firmly and put the cowling back on','Cowling','Each coil must push fully onto its plug and its connector must click, or the cylinder can misfire.',['+Cowling','+Kill switch']]]},
  {title:'Replace the fuel filter', intro:'Fit a new fuel filter. Put the steps in order.',
   steps:[['Pull the kill switch clip, keep sparks and flames away','Kill switch','Fuel vapour lights very easily.',['-Kill switch']],
          ['Disconnect the fuel hose from the engine','Fuel hose and primer bulb','This stops fuel flowing from the tank while the filter is off.',['-Fuel hose and primer bulb']],
@@ -1507,7 +1730,7 @@ const FAULTS=[
  {title:'Rough idle and low power', symptom:'The engine shakes at idle, smells of unburnt fuel and will not reach full speed.',
   checks:[['Remove and inspect the spark plugs','One plug is black, wet and fouled. The others look normal.','Spark plugs',1],['Check the fuel filter bowl','Clean fuel.','Fuel filter'],['Inspect the propeller','No damage.','Propeller'],['Look at the tell-tale','Strong stream.','Water tube and tell-tale'],['Check compression','All cylinders are even and within the manual figure.','Powerhead']],
   cause:['Fouled spark plug','Blocked water intake','Fuel tank vent closed'], fix:['Fit the correct new plug, gapped to the manual, and find why it fouled','Turn the idle speed right up','Remove the thermostat'],
-  steps:['Remove the lanyard and let the engine cool.','Label the plug leads and remove the fouled plug.','Fit the plug type named in the manual, set to the correct gap.','Thread it in by hand first, then tighten to specification.','If it fouls again, check the carburettor or injector, ignition and oil mix.']},
+  steps:['Remove the lanyard and let the engine cool.','Unplug that cylinder\'s coil and remove the fouled plug.','Fit the plug type named in the manual, set to the correct gap.','Thread it in by hand first, then tighten to specification.','If it fouls again, check that cylinder\'s injector and ignition coil.']},
  {title:'Dies after a few minutes', symptom:'The engine starts well, runs for a few minutes, loses power and stops. After a rest it starts again.',
   checks:[['Squeeze the primer bulb right after it stops','The bulb is collapsed and the fuel tank sides are pulled in.','Fuel system',1],['Check the tank vent','The vent screw is closed.','Fuel system',1],['Test for spark with a spark tester','Good spark.','Spark plugs and coils'],['Look at the tell-tale','Strong stream, engine not hot.','Water tube and tell-tale'],['Inspect the propeller','No damage.','Propeller']],
   cause:['Fuel tank vent closed','Fouled spark plug','Milky gear oil'], fix:['Open the vent, prime the bulb and run again','Drill a hole in the fuel line','Replace the ignition coils'],
@@ -1541,9 +1764,9 @@ const FAULTS=[
   cause:['Air leak at the fuel connector','Blocked fuel filter','Fouled spark plug'], fix:['Replace the connector O-ring (or the bulb if it leaks), reconnect and prime until firm','Squeeze the bulb harder','Wrap the connector in tape'],
   steps:['Stop and keep sparks and flames away.','Disconnect the fuel hose at the engine.','Replace the O-ring in the connector, or the whole connector or bulb if it is cracked.','Reconnect firmly and squeeze the bulb until it is hard.','Check every joint for leaks, then start.']},
  {title:'Propeller races in turns', symptom:'On a new boat, the engine revs up and the boat slows whenever it turns or hits a wave. The propeller is new.',
-  checks:[['Look at how high the engine sits on the transom','The anti-ventilation plate is well above the bottom of the hull.','Anti-ventilation plate',1],['Inspect the propeller','New, no damage, hub firm.','Propeller'],['Check the trim setting','Trimmed fully out.','Transom clamp'],['Check the fuel filter bowl','Clean fuel.','Fuel filter'],['Test for spark with a spark tester','Good spark.','Spark plugs and coils']],
+  checks:[['Look at how high the engine sits on the transom','The anti-ventilation plate is well above the bottom of the hull.','Anti-ventilation plate',1],['Inspect the propeller','New, no damage, hub firm.','Propeller'],['Check the trim setting','Trimmed fully out.','Power trim and tilt'],['Check the fuel filter bowl','Clean fuel.','Fuel filter'],['Test for spark with a spark tester','Good spark.','Spark plugs and coils']],
   cause:['Engine mounted too high, so the propeller draws in air','Spun propeller hub','Fuel tank vent closed'], fix:['Lower the engine so the plate is level with or just below the hull bottom, and trim in for turns','Fit a larger propeller','Only run at full throttle'],
-  steps:['Remove the lanyard and support the engine.','Loosen the transom clamp screws.','Lower the engine one mounting step, so the anti-ventilation plate is level with or just below the hull bottom.','Tighten the clamps and fit the safety bolts or rope.','Sea trial: trim in for turns and check the propeller no longer races.']}
+  steps:['Remove the lanyard and take the engine\'s weight with a hoist.','Remove the four transom bolts.','Lower the engine one set of holes in the clamp brackets, so the anti-ventilation plate is level with or up to 25 mm below the hull bottom.','Refit the bolts with sealant and tighten them to the manual.','Sea trial: trim in for turns and check the propeller no longer races.']}
 ];
 const TEST_SIZE=5;
 let faultTest=null;
@@ -1661,6 +1884,10 @@ const QUIZ=[
  ['Where should the anti-ventilation plate sit on a correctly mounted outboard?',['About level with, or just below, the bottom of the hull','Well above the hull bottom','Right at the waterline'],0,'Mounted too high, the propeller draws in air and races in turns.','Outboard'],
  ['Why do you fill gear oil from the lower hole?',['Oil fills from the bottom up and pushes the air out of the top hole','It is quicker','So water can escape'],0,'Fill until oil comes out of the upper hole, then fit the upper plug first.','Outboard'],
  ['What does the flywheel do on an outboard?',['Smooths the turning, its magnets help make spark and charge, and the starter turns its teeth','Pumps cooling water','Drives the propeller directly'],0,'It sits on top of the crankshaft under the cowling.','Outboard'],
+ ['On the Yamaha F300, what do the two short rams in the power trim and tilt unit do?',['Set the trim angle, from about −3° to 16°','Steer the engine','Lift the engine all the way up to 67°'],0,'Above 16° the trim rams stop and the long tilt ram lifts the engine on its own.','Outboard'],
+ ['The F300 gearcase has a 12-tooth pinion driving 21-tooth gears. At 5500 rpm, about how fast does the propeller turn?',['About 3100 rpm','5500 rpm','About 9600 rpm'],0,'21 ÷ 12 = 1.75, so the propeller turns at 5500 ÷ 1.75, about 3100 rpm.','Outboard'],
+ ['The engine is running in neutral. Why does the propeller not turn?',['The dog clutch sits between the forward and reverse gears','The driveshaft is stopped','The water pump is switched off'],0,'Both gears spin, but neither is locked to the propeller shaft until the dog clutch slides into one of them.','Outboard'],
+ ['How does the exhaust leave a running F300?',['Down through the gearcase and out through the propeller hub','Out of the vents at the back of the cowl','Through the tell-tale hole'],0,'Under water it is much quieter. At idle a little leaves through a relief hole at the back of the upper case.','Outboard'],
  ['Before draining fuel or water from a fuel filter you should…',['Stop the engine and keep sparks and flames well away','Run the engine so it stays warm','Use a lighter to see better'],0,'Fuel vapour lights very easily.','Safety'],
  ['What should you do with old oil and fuel after a service?',['Collect it and take it to an approved disposal point','Pour it overboard','Mix it into the fuel tank'],0,'Used oil and fuel pollute the water and are hazardous waste.','Safety']];
 const QUIZ_N=15;   // questions drawn for each attempt (the leaderboard is out of 15)
@@ -1890,7 +2117,7 @@ body.hubOn>*:not(header):not(#hub):not(script):not(style):not(link){display:none
 </style>
 <script>
 (function(){
-  var CFG={"title": "Boat engines", "sub": "See inside the engines, practise the jobs, then test what you know.", "click": false, "groups": [{"label": "x", "items": [{"name": "4-stroke", "sub": "Learn \u00b7 How it runs", "btn": "t4", "hash": "four", "tone": "t3", "art": "four"}, {"name": "2-stroke", "sub": "Learn \u00b7 How it runs", "btn": "t2", "hash": "two", "tone": "t4", "art": "two"}, {"name": "Diesel", "sub": "Learn \u00b7 No spark plug", "btn": "tD", "hash": "diesel", "tone": "t6", "art": "diesel"}, {"name": "Outboard", "sub": "Learn \u00b7 43 labelled parts", "btn": "tO", "hash": "outboard", "tone": "dk", "art": "outboard"}, {"name": "Service order", "sub": "Practise \u00b7 Strip it down", "btn": "tA", "hash": "service", "tone": "t1", "art": "service"}, {"name": "Find the fault", "sub": "Practise \u00b7 Fix the engine", "btn": "tF", "hash": "fault", "tone": "t2", "art": "fault"}, {"name": "Quiz", "sub": "Test \u00b7 Top 5 leaderboard", "btn": "tQ", "hash": "quiz", "tone": "t5", "art": "quiz"}]}]};
+  var CFG={"title": "Boat engines", "sub": "See inside the engines, practise the jobs, then test what you know.", "click": false, "groups": [{"label": "x", "items": [{"name": "4-stroke", "sub": "Learn \u00b7 How it runs", "btn": "t4", "hash": "four", "tone": "t3", "art": "four"}, {"name": "2-stroke", "sub": "Learn \u00b7 How it runs", "btn": "t2", "hash": "two", "tone": "t4", "art": "two"}, {"name": "Diesel", "sub": "Learn \u00b7 No spark plug", "btn": "tD", "hash": "diesel", "tone": "t6", "art": "diesel"}, {"name": "Outboard", "sub": "Learn \u00b7 Yamaha F300 V6", "btn": "tO", "hash": "outboard", "tone": "dk", "art": "outboard"}, {"name": "Service order", "sub": "Practise \u00b7 Strip it down", "btn": "tA", "hash": "service", "tone": "t1", "art": "service"}, {"name": "Find the fault", "sub": "Practise \u00b7 Fix the engine", "btn": "tF", "hash": "fault", "tone": "t2", "art": "fault"}, {"name": "Quiz", "sub": "Test \u00b7 Top 5 leaderboard", "btn": "tQ", "hash": "quiz", "tone": "t5", "art": "quiz"}]}]};
   var ICON={
    book:'<path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 0 6.5 23H20"/><path d="M9 8h7M9 12h5"/>',
    cable:'<path d="M5 19V9a3 3 0 0 1 3-3h8a3 3 0 0 1 3 3v10"/><circle cx="5" cy="20" r="1.6"/><circle cx="19" cy="20" r="1.6"/><path d="M12 6V3"/>',
@@ -2001,9 +2228,9 @@ return {models:{
   steps:[{name:'1. Intake',line:'The piston goes down with the intake valve open. Only air is drawn in.',color:'#4aa8ff'},
          {name:'2. Compression',line:'Both valves are shut. The piston squeezes the air so hard it gets very hot.',color:'#8f7bff'},
          {name:'3. Power',line:'Fuel is injected, lights in the hot air and pushes the piston down.',color:'#ff7a1a'},EX]},
- outboard:{title:'Outboard motor (see-through)',short:'Outboard',src:'models/outboard.glb',ios:'models/outboard.usdz',labels:'models/outboard.labels.json',xray:{title:'Outboard motor',src:'models/outboard-xray.glb',ios:'models/outboard-xray.usdz',labels:'models/outboard-xray.labels.json',moveText:'X-ray: everything that stays still is glass, so you can watch the moving parts from any side, even from behind. Watch the crankshaft, driveshaft, gears, water pump and propeller turn.'},what:'outboard',orbit:'-25deg 78deg 106%',
-  groups:[['key','Key parts'],['P','Powerhead'],['F','Fuel & spark'],['C','Cooling'],['D','Drive']],
-  moveText:'It runs with the cowl see-through, so you can watch the engine, water pump and propeller turn.'}},
+ outboard:{title:'Yamaha F300 outboard (real size)',short:'Outboard',src:'models/outboard.glb',ios:'models/outboard.usdz',labels:'models/outboard.labels.json',xray:{title:'Yamaha F300 X-ray (real size)',src:'models/outboard-xray.glb',ios:'models/outboard-xray.usdz',labels:'models/outboard-xray.labels.json',moveText:'X-ray: everything that stays still is glass, so you can watch the V6 work from any side. Watch the six pistons, the crankshaft, camshafts and timing belt, the driveshaft, gears, water pump and propeller.'},what:'outboard',orbit:'-35deg 80deg 105%',
+  groups:[['key','Key parts'],['P','Powerhead'],['F','Fuel & electrics'],['C','Cooling'],['D','Drive & bracket']],
+  moveText:'The complete Yamaha F300 at its real size: 1.89 m tall on a 25 in shaft. Place it in your workshop to compare it with the real engine. The propeller turns and the tell-tale runs.'}},
  current:function(){var h=(location.hash||'').slice(1);return {four:'four',two:'two',diesel:'diesel',outboard:'outboard'}[h]||null;}};
 })();</script>
 <style>
