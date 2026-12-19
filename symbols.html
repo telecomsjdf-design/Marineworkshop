@@ -1,0 +1,971 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Circuit symbols</title>
+<meta name="description" content="Circuit symbols and what each part does, with an animated circuit for every one, and a test.">
+<meta name="theme-color" content="#0e2a47"><link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20120%20120%22%3E%3Crect%20x%3D%2256%22%20y%3D%224%22%20width%3D%228%22%20height%3D%2212%22%20rx%3D%222%22%20fill%3D%22%230e2a47%22%20transform%3D%22rotate%280%2060%2060%29%22/%3E%3Crect%20x%3D%2256%22%20y%3D%224%22%20width%3D%228%22%20height%3D%2212%22%20rx%3D%222%22%20fill%3D%22%230e2a47%22%20transform%3D%22rotate%2830%2060%2060%29%22/%3E%3Crect%20x%3D%2256%22%20y%3D%224%22%20width%3D%228%22%20height%3D%2212%22%20rx%3D%222%22%20fill%3D%22%230e2a47%22%20transform%3D%22rotate%2860%2060%2060%29%22/%3E%3Crect%20x%3D%2256%22%20y%3D%224%22%20width%3D%228%22%20height%3D%2212%22%20rx%3D%222%22%20fill%3D%22%230e2a47%22%20transform%3D%22rotate%2890%2060%2060%29%22/%3E%3Crect%20x%3D%2256%22%20y%3D%224%22%20width%3D%228%22%20height%3D%2212%22%20rx%3D%222%22%20fill%3D%22%230e2a47%22%20transform%3D%22rotate%28120%2060%2060%29%22/%3E%3Crect%20x%3D%2256%22%20y%3D%224%22%20width%3D%228%22%20height%3D%2212%22%20rx%3D%222%22%20fill%3D%22%230e2a47%22%20transform%3D%22rotate%28150%2060%2060%29%22/%3E%3Crect%20x%3D%2256%22%20y%3D%224%22%20width%3D%228%22%20height%3D%2212%22%20rx%3D%222%22%20fill%3D%22%230e2a47%22%20transform%3D%22rotate%28180%2060%2060%29%22/%3E%3Crect%20x%3D%2256%22%20y%3D%224%22%20width%3D%228%22%20height%3D%2212%22%20rx%3D%222%22%20fill%3D%22%230e2a47%22%20transform%3D%22rotate%28210%2060%2060%29%22/%3E%3Crect%20x%3D%2256%22%20y%3D%224%22%20width%3D%228%22%20height%3D%2212%22%20rx%3D%222%22%20fill%3D%22%230e2a47%22%20transform%3D%22rotate%28240%2060%2060%29%22/%3E%3Crect%20x%3D%2256%22%20y%3D%224%22%20width%3D%228%22%20height%3D%2212%22%20rx%3D%222%22%20fill%3D%22%230e2a47%22%20transform%3D%22rotate%28270%2060%2060%29%22/%3E%3Crect%20x%3D%2256%22%20y%3D%224%22%20width%3D%228%22%20height%3D%2212%22%20rx%3D%222%22%20fill%3D%22%230e2a47%22%20transform%3D%22rotate%28300%2060%2060%29%22/%3E%3Crect%20x%3D%2256%22%20y%3D%224%22%20width%3D%228%22%20height%3D%2212%22%20rx%3D%222%22%20fill%3D%22%230e2a47%22%20transform%3D%22rotate%28330%2060%2060%29%22/%3E%3Ccircle%20cx%3D%2260%22%20cy%3D%2260%22%20r%3D%2246%22%20fill%3D%22%230e2a47%22%20stroke%3D%22%234d7ea8%22%20stroke-width%3D%222%22/%3E%3Ccircle%20cx%3D%2260%22%20cy%3D%2260%22%20r%3D%2238%22%20fill%3D%22none%22%20stroke%3D%22%231aa6b7%22%20stroke-width%3D%223%22/%3E%3Cpath%20d%3D%22M60%2060%20C50%2044%2052%2028%2060%2022%20C68%2028%2070%2044%2060%2060Z%22%20fill%3D%22%23ffffff%22%20transform%3D%22rotate%280%2060%2060%29%22/%3E%3Cpath%20d%3D%22M60%2060%20C50%2044%2052%2028%2060%2022%20C68%2028%2070%2044%2060%2060Z%22%20fill%3D%22%23ffffff%22%20transform%3D%22rotate%28120%2060%2060%29%22/%3E%3Cpath%20d%3D%22M60%2060%20C50%2044%2052%2028%2060%2022%20C68%2028%2070%2044%2060%2060Z%22%20fill%3D%22%23ffffff%22%20transform%3D%22rotate%28240%2060%2060%29%22/%3E%3Ccircle%20cx%3D%2260%22%20cy%3D%2260%22%20r%3D%227%22%20fill%3D%22%23f5a623%22/%3E%3C/svg%3E">
+<link rel="manifest" href="manifest.webmanifest"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Marine Lab">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700;800&family=Inter:wght@400;500;600;700;800&display=swap">
+<script src="progress.js"></script>
+<style>
+:root{--bg:#f5f5f7;--fg:#1d1d1f;--mute:#6e6e73;--card:#fff;--line:#e3e3e8;--accent:#0e2a47;--gold:#f2b705;--ok:#1c7a46;--no:#b3261e;--soft:#eef3f7;
+  --wire:#28323a;--e:#1f6feb;--e2:#d9480f;--demo:#fbfcfd;--symc:#1d1d1f;--lbl:#45525a}
+@media (prefers-color-scheme:dark){:root{--bg:#000;--fg:#f5f5f7;--mute:#a1a1a6;--card:#1c1c1e;--line:#2c2c2e;--accent:#9cc0ff;--ok:#5fd08f;--no:#ff8a80;--soft:#16202b;
+  --wire:#c9d3da;--e:#5aa2ff;--e2:#ff9a5c;--demo:#121417;--symc:#f2f4f6;--lbl:#b9c3ca}}
+*{box-sizing:border-box}
+html.shOn{overflow:hidden}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:Inter,-apple-system,system-ui,sans-serif;-webkit-font-smoothing:antialiased;line-height:1.45}
+.wrap{max-width:1040px;margin:0 auto;padding:0 max(16px,env(safe-area-inset-right,0px)) 110px max(16px,env(safe-area-inset-left,0px))}
+header{display:flex;align-items:center;gap:10px;padding:14px 0}
+header a.home{display:inline-flex;align-items:center;gap:6px;font:600 15px Inter,system-ui,sans-serif;color:var(--fg);text-decoration:none;border:1px solid var(--line);background:var(--card);border-radius:999px;padding:8px 14px;margin-left:auto;min-height:40px}
+h1{font-family:'Inter Tight',Inter,system-ui,sans-serif;letter-spacing:-.02em;font-size:clamp(30px,5vw,44px);line-height:1.05;margin:6px 0 8px;text-wrap:balance}
+.lead{color:var(--mute);font-size:17px;margin:0 0 16px;max-width:62ch}
+button{font:600 15px Inter,system-ui,sans-serif;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--fg);padding:10px 16px;cursor:pointer;min-height:44px;-webkit-tap-highlight-color:transparent}
+button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+button.pri{background:var(--accent);color:#fff;border-color:var(--accent)}
+@media (prefers-color-scheme:dark){button.pri{color:#0b1520}}
+button[aria-pressed="true"]{background:var(--gold);border-color:var(--gold);color:#1b1500}
+button:disabled{opacity:.45;cursor:default}
+.tabs{display:inline-flex;gap:4px;padding:4px;border-radius:14px;background:var(--card);border:1px solid var(--line);margin:0 0 6px}
+.tabs button{border:0;min-height:40px;padding:8px 18px;border-radius:10px;background:transparent}
+.tabs button[aria-selected="true"]{background:var(--accent);color:#fff}
+@media (prefers-color-scheme:dark){.tabs button[aria-selected="true"]{color:#0b1520}}
+.keys{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:14px 0 4px}
+.keys div{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px}
+.keys b{display:block;font-size:16px}.keys span{color:var(--mute);font-size:14.5px}
+.keys .law{grid-column:1/-1;display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.keys .law code{font:700 18px 'Inter Tight',Inter,sans-serif;background:var(--soft);border-radius:8px;padding:4px 10px}
+@media(max-width:640px){.keys{grid-template-columns:1fr}}
+.grp h2{font-size:20px;margin:26px 0 10px}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(178px,1fr));gap:10px}
+.scard{display:flex;flex-direction:column;align-items:flex-start;text-align:left;gap:4px;padding:12px 14px 14px;border-radius:16px;min-height:0;height:100%}
+.scard:hover{box-shadow:0 6px 18px rgba(0,0,0,.08)}
+.scard .symi{width:100%;height:64px;color:var(--symc);background:var(--demo);border-radius:10px;padding:6px 10px;margin-bottom:6px}
+.scard .nm{font-size:15.5px;font-weight:700;line-height:1.25}
+.scard .wh{font-size:13.5px;font-weight:500;color:var(--mute);line-height:1.35}
+@media(max-width:420px){.cards{grid-template-columns:repeat(2,minmax(0,1fr))}.scard .wh{display:none}}
+.sym{fill:none;stroke:currentColor;stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+.sym .f{fill:currentColor;stroke:none}.sym .bg{fill:var(--demo)}
+.sym .t{fill:currentColor;stroke:none;font:700 12px Inter,system-ui,sans-serif}.sym .t.big{font-size:19px}
+.sym .spk{stroke:#ff7a00;stroke-width:2.2}
+/* detail sheet */
+#sheetBack{position:fixed;inset:0;background:rgba(0,0,0,.42);z-index:60}
+#sheet{position:fixed;z-index:61;left:50%;top:max(16px,env(safe-area-inset-top,0px));transform:translateX(-50%);width:min(760px,calc(100% - 24px));max-height:calc(100dvh - 32px);overflow:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;
+  background:var(--bg);border-radius:22px;box-shadow:0 20px 60px rgba(0,0,0,.35);padding:0 0 18px}
+@media(max-width:640px){#sheet{left:0;right:0;transform:none;width:100%;top:max(8px,env(safe-area-inset-top,0px));bottom:0;max-height:none;border-radius:20px 20px 0 0;padding-bottom:max(18px,env(safe-area-inset-bottom,0px))}}
+.shHead{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:12px;padding:12px 14px 10px;background:var(--bg);border-bottom:1px solid var(--line)}
+.shHead .symb{width:86px;height:46px;flex:none;color:var(--symc);background:var(--demo);border-radius:10px;padding:4px 8px;border:1px solid var(--line)}
+.shHead .alt{display:none}
+.shHead h2{margin:0;font:700 20px/1.15 'Inter Tight',Inter,sans-serif}.shHead small{color:var(--mute);font-size:13px}
+#shClose{margin-left:auto;flex:none;width:44px;height:44px;padding:0;border-radius:50%;font-size:22px;line-height:1}
+.stage2{margin:12px 14px 0;background:var(--demo);border:1px solid var(--line);border-radius:16px;overflow:hidden}
+#demo{display:block;width:100%;height:auto;aspect-ratio:340/212;touch-action:manipulation}
+.ctrls{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:10px 12px 12px;border-top:1px solid var(--line);background:var(--card)}
+.ctrls .ro{flex:1 0 100%;margin:2px 0 0;font-size:14.5px;line-height:1.4;color:var(--fg);min-height:2.8em}
+.ctrls .sl{flex:1 1 100%;display:grid;grid-template-columns:auto 1fr auto;gap:10px;align-items:center;font-size:14px;font-weight:600}
+.ctrls .sl output{font-variant-numeric:tabular-nums;color:var(--mute);font-weight:600;min-width:6.5em;text-align:right}
+.ctrls input[type=range]{width:100%;accent-color:var(--gold);min-height:32px}
+.ctrls .hold{touch-action:none;user-select:none;-webkit-user-select:none}.ctrls .hold.down{background:var(--gold);border-color:var(--gold);color:#1b1500;transform:scale(.97)}
+.ctrls .seg{display:inline-flex;gap:4px}.ctrls .ka[aria-pressed="true"]{background:#cfe0ff;border-color:#9cc0ff;color:#0b2a66}.ctrls .kb[aria-pressed="true"]{background:#ffe0cc;border-color:#ffb38a;color:#6b2a00}
+.shText{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 14px 0}
+.tx{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:11px 13px}.tx h3{margin:0 0 3px;font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--mute)}.tx p{margin:0;font-size:15px}
+.tx.tip{background:color-mix(in srgb,var(--gold) 16%,var(--card));border-color:color-mix(in srgb,var(--gold) 45%,var(--line))}
+.tx:first-child{grid-column:1/-1}
+@media(max-width:640px){.shText{grid-template-columns:1fr}}
+.shAlt{margin:8px 0 0;flex-wrap:wrap;display:flex;align-items:center;gap:10px;color:var(--mute);font-size:13.5px}.shAlt .syms{width:80px;height:40px;color:var(--symc)}
+.shNav{display:flex;justify-content:space-between;gap:10px;margin:14px 14px 0}
+.shNav button{display:flex;flex-direction:column;align-items:flex-start;max-width:48%;text-align:left}.shNav button:last-child{align-items:flex-end;text-align:right;margin-left:auto}
+.shNav small{color:var(--mute);font-weight:500;font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+/* demo drawing */
+#demo .w{fill:none;stroke:var(--wire);stroke-width:3;stroke-linecap:round}
+#demo .sym{color:var(--symc)}
+#demo .e{fill:var(--e)}#demo .e2{fill:var(--e2)}#demo .ef{fill:#ff3b30}
+#demo .glow{fill:url(#glg);mix-blend-mode:normal;pointer-events:none}#demo .glow2{fill:url(#glg);pointer-events:none}
+#demo .ledglow{fill:url(#gll);pointer-events:none}
+#demo .heat{fill:#ff6a00;filter:blur(5px)}
+#demo .lbl{fill:var(--lbl);font:600 12px Inter,system-ui,sans-serif}#demo .lbl.sm{font-size:10.5px}#demo .lbl.xs{font-size:9.5px}#demo .lbl.bk{fill:#e8edf0}
+#demo .big{fill:var(--fg);font:700 15px 'Inter Tight',Inter,sans-serif}
+#demo .amp{fill:var(--e);font:700 12px Inter,sans-serif}
+#demo .pol{fill:var(--fg);font:700 20px Inter,sans-serif}
+#demo .dot{fill:var(--wire)}#demo .dotb{fill:var(--demo);stroke:var(--wire);stroke-width:2}
+#demo .ring{fill:none;stroke:#f2b705;stroke-width:2;stroke-dasharray:3 3}
+#demo .ca{color:#2563eb}#demo .cb{color:#c2410c}
+#demo .case{fill:color-mix(in srgb,var(--wire) 10%,transparent);stroke:var(--wire);stroke-width:2.5}#demo .case.live{fill:rgba(255,59,48,.35);stroke:#ff3b30}
+#demo .earthw{stroke:#3a9a3a}#demo .ew{color:#2e8b2e}
+#demo .gnd{stroke:#6b7a3a;stroke-width:2;stroke-dasharray:6 4;fill:none}
+#demo .faultl{fill:none;stroke:#ff3b30;stroke-width:3}
+#demo .warn{fill:#ff3b30;font:800 12px Inter,sans-serif}
+#demo .eblock{fill:#6b7378}
+#demo .copper{fill:#e8a370;stroke:#b8693a;stroke-width:2}#demo .rubber{fill:#3d4246;stroke:#25292c;stroke-width:2}
+#demo .ion{fill:rgba(0,0,0,.14)}#demo .ionp{fill:rgba(0,0,0,.45);font:700 11px Inter,sans-serif}
+@media (prefers-color-scheme:dark){#demo .ion{fill:rgba(0,0,0,.25)}#demo .ionp{fill:rgba(0,0,0,.6)}}
+#demo .rubber~.ion{fill:rgba(255,255,255,.08)}
+#demo .bbox{fill:#2b3136}#demo .bcell{fill:#4a5258}#demo .bcell.on{fill:#2f9e5b}
+#demo .axis{fill:none;stroke:var(--lbl);stroke-width:1.2;opacity:.6}#demo .wave{fill:none;stroke:#f2b705;stroke-width:2.6}#demo .mk{fill:#f2b705}
+#demo .stator{fill:none;stroke:var(--wire);stroke-width:2;stroke-dasharray:2 3}#demo .coil{stroke:#c2410c;stroke-width:3}
+#demo .magN{fill:#d63b30}#demo .magS{fill:#2f6fd6}#demo .mag{fill:#fff;font:800 10px Inter,sans-serif}
+#demo .hit{fill:transparent;cursor:pointer}
+#demo .snd path{fill:none;stroke:#f2b705;stroke-width:2.5}
+#demo .flash{fill:#ffd84d}
+#demo .coilbox{fill:var(--demo);stroke:var(--wire);stroke-width:2.5}
+#demo .link{stroke:var(--wire);stroke-width:2;stroke-dasharray:4 3}
+#demo .field ellipse{fill:none;stroke:#7c4dff;stroke-width:1.6;stroke-dasharray:4 3}#demo .field{transition:opacity .1s}
+#demo .blade2{fill:#7a8a94}#demo .hub{fill:#4a5258}#demo .shaft{stroke:#7a8a94}
+#demo .bulb{fill:color-mix(in srgb,var(--demo) 70%,#cfe4ff);stroke:var(--wire);stroke-width:2}#demo .fil{fill:none;stroke-width:2.4}#demo .cap{fill:#9aa3a9}
+#demo .track{fill:var(--demo);stroke:var(--wire);stroke-width:3}#demo .used{fill:#f2b70555}#demo .arrowf{fill:var(--wire)}
+#demo .block path{stroke:#ff3b30;stroke-width:4;stroke-linecap:round}
+#demo .qp{fill:#d63b30;font:800 12px Inter,sans-serif}#demo .qn{fill:#2f6fd6;font:800 12px Inter,sans-serif}
+#demo .bar0{fill:var(--line)}#demo .bar1{fill:#2f9e5b}
+#demo .spark{fill:none;stroke:#ffb400;stroke-width:3}
+#demo .core{stroke:var(--wire);stroke-width:2.5}
+#demo .lcd{fill:#1b2a1f;stroke:#3a4a3e}#demo .lcdt{fill:#8dff9a;font:700 14px ui-monospace,Menlo,monospace}
+/* test */
+.tcard{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px;max-width:720px}
+.tbar{height:6px;border-radius:3px;background:var(--line);overflow:hidden;margin:6px 0 12px}.tbar i{display:block;height:100%;width:0;background:var(--gold);transition:width .3s}
+.tnum{font-size:13px;font-weight:700;color:var(--mute);text-transform:uppercase;letter-spacing:.06em}
+#tPrompt p{font:700 19px/1.3 'Inter Tight',Inter,sans-serif;margin:4px 0 10px;outline:none}
+#tPrompt .symq{display:block;width:min(260px,70%);height:auto;color:var(--symc);background:var(--demo);border-radius:14px;padding:14px 22px;margin:0 0 12px;border:1px solid var(--line)}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:8px}.opts button{text-align:left;min-height:52px}
+.opts.pick button{display:grid;place-items:center;padding:8px}.opts .symo{width:100%;max-width:150px;height:58px;color:var(--symc)}
+.opts button.right{background:color-mix(in srgb,var(--ok) 18%,var(--card));border-color:var(--ok);opacity:1}
+.opts button.wrong{background:color-mix(in srgb,var(--no) 16%,var(--card));border-color:var(--no);opacity:1}
+@media(max-width:520px){.opts{grid-template-columns:1fr}.opts.pick{grid-template-columns:1fr 1fr}}
+.fb{margin:12px 0 0;padding:10px 12px;border-radius:12px;font-size:15px;border:1px solid var(--line)}.fb.good{border-color:var(--ok)}.fb.bad{border-color:var(--no)}
+.linkish{border:0;background:none;padding:0;min-height:0;color:var(--accent);text-decoration:underline;font-weight:700}
+#tNext{margin-top:12px}
+.score{display:flex;flex-direction:column;gap:2px;padding:14px 16px;border-radius:14px;margin-bottom:10px;outline:none}.score b{font:800 34px 'Inter Tight',Inter,sans-serif}
+.score.pass{background:color-mix(in srgb,var(--ok) 15%,var(--card))}.score.nopass{background:color-mix(in srgb,var(--gold) 18%,var(--card))}
+.miss{margin:6px 0 12px;padding-left:20px}
+
+html.shOn body>#tabbar#tabbar,html.shOn #mwBell{display:none!important}
+.keyd{margin:12px 0 4px}.keyd>summary{cursor:pointer;font-weight:700;font-size:15.5px;padding:10px 14px;border-radius:14px;background:var(--card);border:1px solid var(--line);list-style:none;display:flex;align-items:center;gap:8px}
+.keyd>summary::-webkit-details-marker{display:none}.keyd>summary::after{content:'▾';margin-left:auto;color:var(--mute)}.keyd[open]>summary::after{content:'▴'}
+.keyd .keys{margin-top:8px}
+.shAlt figure{display:flex;flex-direction:column;align-items:center;margin:0;gap:2px}.shAlt figcaption{font-size:12.5px}
+</style>
+<script src="board-config.js"></script><script src="visits.js" defer></script><script src="nav.js"></script><script src="news.js" defer></script>
+</head>
+<body>
+<div class="wrap">
+<header><svg width="40" height="40" viewBox="0 0 120 120" aria-hidden="true"><rect x="56" y="4" width="8" height="12" rx="2" fill="#0e2a47" transform="rotate(0 60 60)"/><rect x="56" y="4" width="8" height="12" rx="2" fill="#0e2a47" transform="rotate(30 60 60)"/><rect x="56" y="4" width="8" height="12" rx="2" fill="#0e2a47" transform="rotate(60 60 60)"/><rect x="56" y="4" width="8" height="12" rx="2" fill="#0e2a47" transform="rotate(90 60 60)"/><rect x="56" y="4" width="8" height="12" rx="2" fill="#0e2a47" transform="rotate(120 60 60)"/><rect x="56" y="4" width="8" height="12" rx="2" fill="#0e2a47" transform="rotate(150 60 60)"/><rect x="56" y="4" width="8" height="12" rx="2" fill="#0e2a47" transform="rotate(180 60 60)"/><rect x="56" y="4" width="8" height="12" rx="2" fill="#0e2a47" transform="rotate(210 60 60)"/><rect x="56" y="4" width="8" height="12" rx="2" fill="#0e2a47" transform="rotate(240 60 60)"/><rect x="56" y="4" width="8" height="12" rx="2" fill="#0e2a47" transform="rotate(270 60 60)"/><rect x="56" y="4" width="8" height="12" rx="2" fill="#0e2a47" transform="rotate(300 60 60)"/><rect x="56" y="4" width="8" height="12" rx="2" fill="#0e2a47" transform="rotate(330 60 60)"/><circle cx="60" cy="60" r="46" fill="#0e2a47" stroke="#4d7ea8" stroke-width="2"/><circle cx="60" cy="60" r="38" fill="none" stroke="#1aa6b7" stroke-width="3"/><path d="M60 60 C50 44 52 28 60 22 C68 28 70 44 60 60Z" fill="#ffffff" transform="rotate(0 60 60)"/><path d="M60 60 C50 44 52 28 60 22 C68 28 70 44 60 60Z" fill="#ffffff" transform="rotate(120 60 60)"/><path d="M60 60 C50 44 52 28 60 22 C68 28 70 44 60 60Z" fill="#ffffff" transform="rotate(240 60 60)"/><circle cx="60" cy="60" r="7" fill="#f5a623"/></svg><a class="home" href="battery.html#menu"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>Technician</a></header>
+<h1>Circuit symbols</h1>
+<p class="lead">The parts you will meet on wiring diagrams, what each one does, and how to read its symbol. Tap any part to see it working.</p>
+<div class="tabs" role="tablist" aria-label="Learn or test"><button type="button" role="tab" data-t="learn" aria-selected="true">Learn</button><button type="button" role="tab" data-t="test" aria-selected="false">Test</button></div>
+
+<main id="learn">
+ <details class="keyd"><summary>Volts, amps and ohms: the three words to know</summary><div class="keys">
+  <div><b>Voltage (V)</b><span>The push that drives the current, like water pressure. Measured in volts.</span></div>
+  <div><b>Current (A)</b><span>How much charge flows each second, like the flow of water. Measured in amps.</span></div>
+  <div><b>Resistance (Ω)</b><span>How hard it is for current to get through, like a narrow pipe. Measured in ohms.</span></div>
+  <div class="law"><code>V = I × R</code><span>Ohm’s law: current = voltage ÷ resistance. In the demos the moving dots show the current, flowing from + round to −, the way it is drawn on diagrams.</span></div>
+ </div></details>
+ <div id="grid"></div>
+</main>
+
+<main id="test" hidden>
+ <div class="tcard">
+  <div id="tIntro"><h2 style="margin-top:0">Circuit symbols test</h2><p><span id="tCount"></span> questions: name the symbol, pick the right symbol, and what the parts do. You need 70% to pass. Each time you get a new set of questions.</p><button type="button" class="pri" id="tStart">Start the test</button></div>
+  <div id="tQ" hidden><div class="tnum" id="tNum"></div><div class="tbar"><i id="tBar"></i></div><div id="tPrompt"></div><div class="opts" id="tOpts"></div><div class="fb" id="tFb" hidden role="status"></div><button type="button" class="pri" id="tNext" hidden>Next question</button></div>
+  <div id="tEnd" hidden></div>
+ </div>
+</main>
+</div>
+
+<div id="sheetBack" hidden></div>
+<section id="sheet" hidden role="dialog" aria-modal="true" aria-labelledby="shName">
+ <div class="shHead"><div id="shSym"></div><div><h2 id="shName"></h2><small id="shGroup"></small></div><button type="button" id="shClose" aria-label="Close">×</button></div>
+ <div class="stage2"><svg id="demo" viewBox="0 0 340 212" role="img" aria-label="Animated circuit"></svg><div class="ctrls" id="ctrls"></div></div>
+ <div class="shText" id="shText"></div>
+ <div class="shNav"><button type="button" id="shPrev">← Previous<small id="shPrevN"></small></button><button type="button" id="shNext">Next →<small id="shNextN"></small></button></div>
+</section>
+<script>
+/* ---------- circuit symbols (IEC style, as used on ship drawings). viewBox 0 0 100 50, leads at y=25 ---------- */
+const SYM={
+  wire:'<path d="M0 25H100"/>',
+  insul:'<path d="M0 25H34M66 25H100"/><rect class="bg" x="34" y="15" width="32" height="20" rx="3" stroke-dasharray="4 3"/>',
+  junction:'<path d="M0 25H100M50 25V50"/><circle class="f" cx="50" cy="25" r="5"/>',
+  cross:'<path d="M0 25H100M50 0V50"/>',
+  earth:'<path d="M50 2V24M28 24H72M36 33H64M44 42H56"/>',
+  chassis:'<path d="M50 2V24M28 24H72M32 24L24 36M44 24L36 36M56 24L48 36M68 24L60 36"/>',
+  cell:'<path d="M0 25H44M56 25H100M44 7V43"/><path d="M56 15V35" stroke-width="6"/><text class="t" x="34" y="13">+</text>',
+  battery:'<path d="M0 25H30M70 25H100M30 7V43M58 7V43"/><path d="M40 15V35M70 15V35" stroke-width="6"/><path d="M42 25H56" stroke-dasharray="3 3"/><text class="t" x="20" y="13">+</text>',
+  ac:'<circle class="bg" cx="50" cy="25" r="18"/><path d="M0 25H32M68 25H100M39 25c3.5-9 7.5-9 11 0s7.5 9 11 0"/>',
+  gen:'<circle class="bg" cx="50" cy="25" r="18"/><path d="M0 25H32M68 25H100"/><text class="t big" x="50" y="31.5" text-anchor="middle">G</text>',
+  motor:'<circle class="bg" cx="50" cy="25" r="18"/><path d="M0 25H32M68 25H100"/><text class="t big" x="50" y="31.5" text-anchor="middle">M</text>',
+  switch:'<path d="M0 25H30M70 25H100M30 25L67 9"/><circle class="bg" cx="30" cy="25" r="3"/><circle class="bg" cx="70" cy="25" r="3"/>',
+  switchc:'<path d="M0 25H30M70 25H100M30 25L70 22"/><circle class="bg" cx="30" cy="25" r="3"/><circle class="bg" cx="70" cy="25" r="3"/>',
+  push:'<path d="M0 30H30M70 30H100M26 17H74M50 17V5M42 5H58"/><circle class="bg" cx="30" cy="30" r="3"/><circle class="bg" cx="70" cy="30" r="3"/>',
+  pushc:'<path d="M0 30H30M70 30H100M26 28H74M50 28V14M42 14H58"/><circle class="bg" cx="30" cy="30" r="3"/><circle class="bg" cx="70" cy="30" r="3"/>',
+  fuse:'<rect class="bg" x="28" y="16" width="44" height="18" rx="1.5"/><path d="M0 25H100"/>',
+  fuseb:'<rect class="bg" x="28" y="16" width="44" height="18" rx="1.5"/><path d="M0 25H44M56 25H100"/><path class="spk" d="M47 19l3 5-3 2 4 6"/>',
+  breaker:'<path d="M0 25H30M70 25H100M30 25L70 22M64 17l12 12M76 17L64 29"/><circle class="bg" cx="30" cy="25" r="3"/>',
+  breakero:'<path d="M0 25H30M70 25H100M30 25L66 7M64 17l12 12M76 17L64 29"/><circle class="bg" cx="30" cy="25" r="3"/>',
+  relay:'<rect class="bg" x="6" y="27" width="28" height="16"/><path d="M0 35H6M34 35H40M58 35H64M64 35L88 23M88 35H100"/><path d="M20 27V14H76V27" stroke-dasharray="4 3"/><circle class="bg" cx="64" cy="35" r="2.5"/><circle class="bg" cx="88" cy="35" r="2.5"/>',
+  lamp:'<circle class="bg" cx="50" cy="25" r="16"/><path d="M0 25H34M66 25H100M38.7 13.7l22.6 22.6M61.3 13.7L38.7 36.3"/>',
+  resistor:'<rect class="bg" x="25" y="16" width="50" height="18" rx="1"/><path d="M0 25H25M75 25H100"/>',
+  resistorUS:'<path d="M0 25H22l4.5-10 9 20 9-20 9 20 9-20 9 20 4.5-10H100"/>',
+  varres:'<rect class="bg" x="25" y="16" width="50" height="18" rx="1"/><path d="M0 25H25M75 25H100M30 42L70 8"/><path class="f" d="M74 5l-2.5 9.5-6.5-7z"/>',
+  pot:'<rect class="bg" x="25" y="12" width="50" height="18" rx="1"/><path d="M0 21H25M75 21H100M50 50V36"/><path class="f" d="M50 31l-5.5 8h11z"/>',
+  buzzer:'<path d="M0 25H36M64 25H100"/><path class="bg" d="M34 30a16 16 0 0 1 32 0z"/><path d="M50 14V6"/>',
+  diode:'<path d="M0 25H36M64 25H100M64 9V41"/><path class="f" d="M36 9V41L64 25z"/>',
+  led:'<path d="M0 25H36M64 25H100M64 9V41"/><path class="f" d="M36 9V41L64 25z"/><path d="M58 8l9-8M68 9l9-8"/><path class="f" d="M68 0l-6 1.6 4.2 3.8zM78 1l-6 1.6 4.2 3.8z"/>',
+  npn:'<circle class="bg" cx="56" cy="25" r="22"/><path d="M0 25H46M46 11V39M46 18L66 6V0M46 32L66 44V50"/><path class="f" d="M67 44.8l-10.3-1.4 4.6-6.8z"/>',
+  cap:'<path d="M0 25H44M56 25H100M44 7V43M56 7V43"/>',
+  ind:'<path d="M0 25H18a8 8 0 0 1 16 0a8 8 0 0 1 16 0a8 8 0 0 1 16 0a8 8 0 0 1 16 0H100"/>',
+  xfmr:'<circle cx="40" cy="25" r="16"/><circle cx="60" cy="25" r="16"/><path d="M0 25H24M76 25H100"/>',
+  volt:'<circle class="bg" cx="50" cy="25" r="18"/><path d="M0 25H32M68 25H100"/><text class="t big" x="50" y="31.5" text-anchor="middle">V</text>',
+  amp:'<circle class="bg" cx="50" cy="25" r="18"/><path d="M0 25H32M68 25H100"/><text class="t big" x="50" y="31.5" text-anchor="middle">A</text>'
+};
+
+/* ---------- the parts: what each is, what it does, how to read its symbol ---------- */
+const GROUPS=[['basics','Wires and connections'],['power','Power sources'],['control','Switching and protection'],['loads','Loads: parts that use power'],['semi','Semiconductors'],['store','Storage and magnetism'],['meters','Meters']];
+const ITEMS=[
+ {id:'conductor',g:'basics',name:'Conductor (wire)',sym:'wire',demo:'conductor',
+  what:'A material that lets electric current flow easily. Copper, aluminium, steel and salt water are conductors.',
+  does:'Metals have “free” electrons that are not tied to one atom. When a battery pushes on them they all drift along the wire together, and that drift is the current.',
+  read:'A plain line is a wire. Every line on a drawing is a conductor joining two parts.',
+  boat:'Boat wiring is tinned copper: the tin stops salt air turning the copper green and brittle.',
+  tip:'Thicker wire carries more current with less heat and less voltage drop.'},
+ {id:'insulator',g:'basics',name:'Insulator',sym:'insul',demo:'insulator',
+  what:'A material that stops current flowing. Rubber, PVC plastic, glass, dry wood and air are insulators.',
+  does:'Its electrons are held tightly by their atoms. A battery can tug on them but they cannot move along, so no current flows.',
+  read:'There is no single symbol: on a drawing, anything not joined by a line is insulated. Cable sheaths and terminal covers are insulators.',
+  boat:'Damaged cable insulation lets bare copper touch metal or bilge water: that causes short circuits, corrosion and shocks.',
+  tip:'Water with salt in it conducts. A wet insulator can stop insulating.'},
+ {id:'junction',g:'basics',name:'Junction (joined wires)',sym:'junction',demo:'junction',
+  what:'A point where two or more wires are connected together.',
+  does:'Current arriving at a junction splits between the paths. What goes in must come out: 2 A in can be 1 A + 1 A out.',
+  read:'The dot means “joined”. Lines that meet with a dot are connected.',
+  boat:'Bus bars and terminal blocks in a distribution panel are big junctions.',
+  tip:'No dot at a crossing means the wires are not joined.'},
+ {id:'cross',g:'basics',name:'Crossing wires (not joined)',sym:'cross',demo:'cross',
+  what:'Two wires drawn crossing each other on a diagram without being connected.',
+  does:'Each wire carries its own current. They just pass on the drawing, like a bridge over a road.',
+  read:'A plain cross with no dot: not connected. Older drawings sometimes show a small hump where one wire hops over the other.',
+  boat:'Wiring diagrams for a switchboard have hundreds of crossings. Look for the dots.',
+  tip:'Dot = joined. No dot = not joined.'},
+ {id:'earth',g:'basics',name:'Earth (protective earth)',sym:'earth',demo:'earth',
+  what:'A connection to earth (or to the ship’s hull) used for safety.',
+  does:'Metal cases are joined to earth. If a live wire touches the case, the fault current runs to earth and blows the fuse or trips the breaker, instead of going through a person.',
+  read:'Three lines getting shorter, like a stake going into the ground.',
+  boat:'On a steel ship, the hull is the earth for AC safety. The yellow-green wire is the earth wire.',
+  tip:'Never cut off or disconnect an earth wire to “stop” a breaker tripping: find the fault.'},
+ {id:'chassis',g:'basics',name:'Chassis / frame connection',sym:'chassis',demo:'chassis',
+  what:'A connection to the metal frame of a machine, such as an engine block.',
+  does:'On engines and vehicles the metal block often carries the negative return current back to the battery, so one wire can be saved.',
+  read:'A line with short slanted strokes under it, like a comb.',
+  boat:'An engine block may be the negative return for its own starter and alternator, but the boat’s hull must never carry DC current: use a separate negative wire.',
+  tip:'A bad engine earth strap gives slow cranking and odd faults.'},
+ {id:'cell',g:'power',name:'Cell',sym:'cell',demo:'cell',
+  what:'A single chemical unit that makes a voltage, like one AA battery (1.5 V) or one lead-acid cell (2 V).',
+  does:'A chemical reaction pushes charge out of the + terminal, round the circuit, and back into the − terminal.',
+  read:'Long thin line = positive (+). Short thick line = negative (−).',
+  boat:'A 12 V lead-acid battery is six 2 V cells inside one case.',
+  tip:'Turn a cell round and the current flows the other way.'},
+ {id:'battery',g:'power',name:'Battery',sym:'battery',demo:'battery',
+  what:'Two or more cells joined together.',
+  does:'Cells joined + to − (in series) add their voltages: six 2 V cells make 12 V.',
+  read:'Several cell symbols in a row, or two cells with a dashed line between them.',
+  boat:'Engine start batteries and house batteries are 12 V or 24 V banks. See the Battery bank lab.',
+  tip:'More cells in series = more voltage. Cells in parallel = more capacity (amp-hours).'},
+ {id:'ac',g:'power',name:'AC supply',sym:'ac',demo:'ac',
+  what:'A supply whose voltage swings from + to − and back many times a second: alternating current.',
+  does:'The current flows one way, then the other. At 50 Hz it reverses 100 times a second, so a lamp looks steady.',
+  read:'A circle with a wave (~) inside.',
+  boat:'The ship’s main power is 400 V / 230 V, 50 Hz AC from the generators or from shore.',
+  tip:'DC (from batteries) flows one way. AC (from generators and shore) keeps reversing.'},
+ {id:'gen',g:'power',name:'Generator',sym:'gen',demo:'gen',
+  what:'A machine that turns mechanical turning into electricity.',
+  does:'A magnet spins inside coils of wire (or coils spin past magnets). The moving magnetic field pushes current through the coils, first one way then the other: AC.',
+  read:'A circle with G inside.',
+  boat:'The diesel generator sets (DG1, DG2) make the ship’s 400 V AC. An alternator on an engine is a small generator for charging batteries.',
+  tip:'Spin it faster: more voltage and a higher frequency.'},
+ {id:'switch',g:'control',name:'Switch',sym:'switch',demo:'switch',
+  what:'A part that opens or closes a circuit.',
+  does:'Closed: the contacts touch and current flows. Open: there is an air gap and the current stops.',
+  read:'A line hinged at one end. Drawn open (off) unless the drawing says otherwise.',
+  boat:'Navigation light switches, bilge pump switches and battery isolators.',
+  tip:'A switch goes in the positive (live) wire, so the load is dead when it is off.'},
+ {id:'push',g:'control',name:'Push button',sym:'push',demo:'push',
+  what:'A switch that is only on while you press it (normally open).',
+  does:'Press: the bar bridges the contacts and current flows. Let go: a spring opens it again.',
+  read:'A bar above two contacts, with a push stem on top.',
+  boat:'Horn buttons, engine start buttons and the emergency stop (that one is normally closed).',
+  tip:'“Normally open” means off until pressed.'},
+ {id:'fuse',g:'control',name:'Fuse',sym:'fuse',demo:'fuse',
+  what:'A thin wire that melts on purpose when too much current flows.',
+  does:'If the current goes above its rating (for example 10 A) the wire gets hot and melts, opening the circuit before the cable can overheat and start a fire.',
+  read:'A rectangle with a line through it.',
+  boat:'Blade fuses in DC panels; big ANL or class-T fuses close to the batteries.',
+  tip:'Always replace a fuse with the same rating. A bigger fuse lets the cable burn.'},
+ {id:'breaker',g:'control',name:'Circuit breaker',sym:'breaker',demo:'breaker',
+  what:'An automatic switch that opens on overload or short circuit.',
+  does:'Does the same job as a fuse, but it trips (opens) instead of melting, and you can reset it.',
+  read:'A switch symbol with a cross on the contact.',
+  boat:'The switchboard breakers (Q1, Q2, Q3 in the Generator lab) and the breakers in every DC panel.',
+  tip:'If it trips again straight after a reset, there is a fault. Find it before resetting again.'},
+ {id:'relay',g:'control',name:'Relay',sym:'relay',demo:'relay',
+  what:'A switch worked by an electromagnet.',
+  does:'A small current through the coil makes a magnetic field that pulls the contacts closed. So a small switch can control a big current.',
+  read:'A rectangle (the coil) joined by a dashed line to a set of contacts.',
+  boat:'Starter solenoids, windlass and bow-thruster contactors, horn relays.',
+  tip:'Two separate circuits: the control circuit (coil) and the power circuit (contacts).'},
+ {id:'lamp',g:'loads',name:'Lamp',sym:'lamp',demo:'lamp',
+  what:'A part that turns electricity into light.',
+  does:'In a filament lamp the current heats a thin wire until it glows white-hot. More voltage: more current, hotter and brighter.',
+  read:'A circle with a cross inside.',
+  boat:'Navigation lights, cabin lights and indicator lamps on the switchboard.',
+  tip:'A filament lamp is just a resistor that gets very hot.'},
+ {id:'resistor',g:'loads',name:'Resistor',sym:'resistor',us:'resistorUS',demo:'resistor',
+  what:'A part that resists (slows) the flow of current. Its resistance is measured in ohms (Ω).',
+  does:'More resistance means less current for the same voltage: I = V ÷ R (Ohm’s law). The energy it takes is turned into heat.',
+  read:'A rectangle (European / IEC). American drawings use a zig-zag.',
+  boat:'Inside every electronic unit; also heaters, which are resistors made to get hot.',
+  tip:'12 V across 6 Ω gives 2 A. Double the resistance and the current halves.'},
+ {id:'varres',g:'loads',name:'Variable resistor (potentiometer)',sym:'varres',demo:'varres',
+  what:'A resistor whose resistance you can change by turning or sliding a contact.',
+  does:'Moving the wiper changes how much of the resistance wire the current has to pass through, so it changes the current.',
+  read:'A resistor with an arrow through it. A potentiometer has the arrow pointing at the body (the wiper).',
+  boat:'Panel light dimmers, the speed and voltage setting on a generator, fuel gauge senders (a float moves the wiper).',
+  tip:'Turn it up: less resistance, more current.'},
+ {id:'motor',g:'loads',name:'Motor',sym:'motor',demo:'motor',
+  what:'A machine that turns electricity into turning movement.',
+  does:'Current in its coils makes a magnetic field that pushes against magnets, so the shaft turns. A DC motor reverses when you swap its wires.',
+  read:'A circle with M inside.',
+  boat:'Bilge pumps, the starter motor, the windlass, fans and steering pumps.',
+  tip:'A motor that hums but won’t turn may be jammed: it will soon overheat.'},
+ {id:'buzzer',g:'loads',name:'Buzzer / horn',sym:'buzzer',demo:'buzzer',
+  what:'A part that makes a sound when current flows.',
+  does:'An electromagnet makes a metal disc vibrate very fast, and the vibration is the sound.',
+  read:'A half-circle (dome) on the line.',
+  boat:'Engine alarms (low oil pressure, high temperature) and the ship’s horn.',
+  tip:'Alarm buzzers are usually worked by a sensor switch, not a person.'},
+ {id:'diode',g:'semi',name:'Diode',sym:'diode',demo:'diode',
+  what:'A one-way valve for current.',
+  does:'Current can flow in the direction the arrow points, but is blocked the other way.',
+  read:'A triangle (arrow) pointing at a bar. Current flows into the triangle and out through the bar (the cathode, marked with a band on the real part).',
+  boat:'Inside alternators (changing AC to DC), battery isolators and across relay coils.',
+  tip:'Arrow = the way current is allowed to go.'},
+ {id:'led',g:'semi',name:'LED (light-emitting diode)',sym:'led',demo:'led',
+  what:'A diode that gives out light when current flows through it the right way.',
+  does:'It only lights in one direction, uses very little power and lasts for years. It needs a resistor in series to limit its current.',
+  read:'A diode symbol with two arrows pointing out (light coming out).',
+  boat:'Modern navigation lights, cabin lights and panel indicators.',
+  tip:'LED backwards = no light (and no harm at low voltage).'},
+ {id:'npn',g:'semi',name:'Transistor (NPN)',sym:'npn',demo:'npn',
+  what:'An electronic switch and amplifier with three legs: base, collector and emitter.',
+  does:'A small current into the base lets a much bigger current flow from collector to emitter, about 100 times bigger.',
+  read:'A circle with a bar (base) and two slanted legs. The arrow on the emitter points out on an NPN.',
+  boat:'Inside every control unit: engine ECUs, chargers, autopilots and alarm panels.',
+  tip:'No base current: switched off. Enough base current: switched fully on.'},
+ {id:'cap',g:'store',name:'Capacitor',sym:'cap',demo:'cap',
+  what:'A part that stores electric charge, made of two metal plates with an insulator between.',
+  does:'Connected to a battery it charges up: + collects on one plate and − on the other. Disconnected, it can give that charge back in a quick burst.',
+  read:'Two parallel lines with a gap: the two plates.',
+  boat:'Motor start capacitors on pumps and fans, filters in electronics and the camera-flash style strobe in a life-jacket light.',
+  tip:'A big capacitor can stay charged after the power is off: discharge it before touching.'},
+ {id:'ind',g:'store',name:'Inductor (coil)',sym:'ind',demo:'ind',
+  what:'A coil of wire that stores energy in a magnetic field.',
+  does:'It resists changes in current: switch on and the current builds up slowly; switch off and the collapsing field kicks out a high voltage spark.',
+  read:'A row of loops or bumps: turns of wire.',
+  boat:'Relay and solenoid coils, ignition coils and the windings of motors and generators.',
+  tip:'That kick is why relay coils have a diode across them.'},
+ {id:'xfmr',g:'store',name:'Transformer',sym:'xfmr',demo:'xfmr',
+  what:'Two coils on one iron core that change AC voltage up or down.',
+  does:'AC in the first coil makes a changing magnetic field that makes a voltage in the second coil. Fewer turns on the second coil: lower voltage. It only works on AC.',
+  read:'Two overlapping circles, or two coils with lines (the core) between them.',
+  boat:'On the Stan Patrol 4207, T1 steps the 400 V busbar down to 230 V for lights and sockets.',
+  tip:'Voltage ratio = turns ratio. 200 turns to 115 turns: 400 V becomes 230 V.'},
+ {id:'volt',g:'meters',name:'Voltmeter',sym:'volt',demo:'volt',
+  what:'A meter that measures voltage: the electrical “push” between two points.',
+  does:'It is connected across (in parallel with) the part you are measuring. It takes almost no current.',
+  read:'A circle with V inside.',
+  boat:'The switchboard voltmeter shows the busbar voltage; your multimeter on the V setting.',
+  tip:'Volts: measure across. Leave the circuit connected.'},
+ {id:'amp',g:'meters',name:'Ammeter',sym:'amp',demo:'amp',
+  what:'A meter that measures current: how much charge flows each second, in amps (A).',
+  does:'The current has to flow through it, so it goes in series, in the wire itself.',
+  read:'A circle with A inside.',
+  boat:'Battery monitors and the generator ammeters on the switchboard. A clamp meter measures current without cutting the wire.',
+  tip:'Amps: measure in series (or clamp round one wire). Never put an ammeter across a battery.'}
+];
+const BYID={}; ITEMS.forEach(it=>BYID[it.id]=it);
+
+/* ---------- test: extra questions about what the parts do ---------- */
+const CONCEPT=[
+ ['Which of these is a good conductor?',['Copper','Rubber','Dry wood','Glass'],0,'Metals like copper have free electrons that can drift along.'],
+ ['Why does a wire’s plastic coating stop current?',['Plastic is an insulator: its electrons cannot move freely','Plastic is a conductor','It is too thick for electricity','It is coloured'],0,'Insulators hold their electrons tightly.'],
+ ['On a diagram two wires cross with no dot. Are they connected?',['No','Yes','Only on AC','Only if they are the same colour'],0,'A dot means joined. No dot means the wires just pass.'],
+ ['What does a fuse do when too much current flows?',['Its wire melts and opens the circuit','It makes more voltage','It stores the extra current','It turns into a resistor'],0,'It protects the cable from overheating.'],
+ ['A 10 A fuse keeps blowing. What should you do?',['Find the fault or overload','Fit a 20 A fuse','Wrap it in foil','Remove it'],0,'A bigger fuse lets the cable overheat and burn.'],
+ ['What is the difference between a fuse and a circuit breaker?',['A breaker can be reset; a fuse must be replaced','A fuse can be reset','A breaker makes current','There is none'],0,'Both protect the circuit from overcurrent.'],
+ ['12 V is connected across a 6 Ω resistor. What current flows?',['2 A','72 A','0.5 A','18 A'],0,'I = V ÷ R = 12 ÷ 6 = 2 A.'],
+ ['You double the resistance in a circuit. What happens to the current?',['It halves','It doubles','It stays the same','It reverses'],0,'Ohm’s law: I = V ÷ R.'],
+ ['Which way does current flow through a diode?',['In the direction the arrow points','Against the arrow','Both ways','Neither way'],0,'The bar end (cathode) is where current leaves.'],
+ ['An LED does not light. What simple thing could be wrong?',['It is connected the wrong way round','It is too cold','The wire is too short','It needs AC'],0,'An LED is a diode: it only lights one way.'],
+ ['What does a relay let you do?',['Switch a big current with a small one','Store charge','Change AC to DC','Measure current'],0,'A small coil current pulls the big contacts closed.'],
+ ['How is a voltmeter connected?',['Across (in parallel with) the part','In series in the wire','Instead of the fuse','Across the battery with the circuit cut'],0,'It measures the push between two points.'],
+ ['How is an ammeter connected?',['In series, so the current flows through it','Across the battery','Across the lamp','To earth'],0,'An ammeter across a battery is a short circuit.'],
+ ['What does a transformer need to work?',['AC','DC','A battery','A diode'],0,'Only a changing current makes a changing magnetic field.'],
+ ['A transformer has 200 turns in and 100 turns out. 400 V goes in. What comes out?',['200 V','800 V','400 V','100 V'],0,'Voltage ratio = turns ratio: 400 × 100 ÷ 200.'],
+ ['What is the earth wire for?',['Safety: it carries fault current away so the fuse blows','It carries the normal current','It makes the voltage higher','Nothing on a boat'],0,'It stops a metal case becoming live.'],
+ ['On a cell symbol, which line is positive?',['The long thin line','The short thick line','Both','Neither'],0,'Long = +, short = −.'],
+ ['How many 2 V cells make a 12 V lead-acid battery?',['6','2','12','24'],0,'6 × 2 V = 12 V, in series.'],
+ ['What happens in a transistor when a small base current flows?',['A much bigger collector current can flow','It blocks all current','It stores charge','It makes AC'],0,'A typical gain is about 100.'],
+ ['Why should you discharge a big capacitor before touching it?',['It can stay charged after the power is off','It gets very cold','It is magnetic','It always leaks'],0,'It stores charge on its plates.'],
+ ['What does a generator need to make electricity?',['Turning: a magnet moving past coils','A battery inside','Sunlight','A transformer'],0,'Moving magnetism pushes current in the coils.'],
+ ['A DC motor runs backwards. What is the simplest cause?',['Its two wires are swapped','The fuse is too big','The voltage is too high','It needs AC'],0,'Reversing a DC motor’s supply reverses it.']
+];
+
+/* ---------- tiny animation kit for the demos ---------- */
+const NS='http://www.w3.org/2000/svg';
+const SVGDEFS='<defs><radialGradient id="glg"><stop offset="0" stop-color="#fff7c2"/><stop offset=".35" stop-color="#ffd84d" stop-opacity=".85"/><stop offset="1" stop-color="#ffb400" stop-opacity="0"/></radialGradient>'+
+  [['r','#ff3b30'],['g','#22c55e'],['b','#3b82f6']].map(([k,c])=>'<radialGradient id="led'+k+'"><stop offset="0" stop-color="#fff" stop-opacity=".95"/><stop offset=".3" stop-color="'+c+'" stop-opacity=".85"/><stop offset="1" stop-color="'+c+'" stop-opacity="0"/></radialGradient>').join('')+'</defs>';
+function S(tag,a,parent){ const e=document.createElementNS(NS,tag); for(const k in a) e.setAttribute(k,a[k]); if(parent) parent.appendChild(e); return e; }
+function T(parent,x,y,txt,cls,anchor){ const t=S('text',{x,y,class:cls||'lbl','text-anchor':anchor||'middle'},parent); t.textContent=txt; return t; }
+function uprightText(g,rot){ if(!rot||rot%360===0) return; g.querySelectorAll('.t').forEach(t=>{ const x=+t.getAttribute('x'), y=+t.getAttribute('y'), big=t.classList.contains('big'); t.setAttribute('transform',`rotate(${-rot} ${big?50:x} ${big?25:y-4})`); }); }
+function sym(parent,id,x,y,rot,sc){ const g=S('g',{class:'sym',transform:`translate(${x} ${y}) rotate(${rot||0}) scale(${sc||1}) translate(-50 -25)`},parent); g.dataset.rot=rot||0; g.innerHTML=SYM[id]; uprightText(g,rot||0); return g; }
+function setSym(g,id){ g.innerHTML=SYM[id]; uprightText(g,+g.dataset.rot||0); }
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+const K=55;   // px per second for 1 A of current
+
+/* dots moving along a polyline: they show the current (from + round to −, the way it is drawn) */
+class Flow{
+  constructor(layer,pts,{gap=26,closed=true,hide=[],cls='e',r=3.3}={}){
+    this.p=closed?pts.concat([pts[0]]):pts.slice(); this.L=[0];
+    for(let i=1;i<this.p.length;i++) this.L.push(this.L[i-1]+Math.hypot(this.p[i][0]-this.p[i-1][0],this.p[i][1]-this.p[i-1][1]));
+    this.len=this.L[this.L.length-1]; this.n=Math.max(2,Math.round(this.len/gap)); this.gap=this.len/this.n; this.off=0; this.hide=hide;
+    this.d=[]; for(let i=0;i<this.n;i++) this.d.push(S('circle',{r,class:cls},layer)); this.draw();
+  }
+  at(s){ s=((s%this.len)+this.len)%this.len; let i=1; while(i<this.L.length-1&&this.L[i]<s) i++; const a=this.p[i-1],b=this.p[i],k=(s-this.L[i-1])/((this.L[i]-this.L[i-1])||1); return [a[0]+(b[0]-a[0])*k,a[1]+(b[1]-a[1])*k]; }
+  sOf(x,y){ let best=0,bd=1e9; for(let i=1;i<this.p.length;i++){ const a=this.p[i-1],b=this.p[i],L=this.L[i]-this.L[i-1]; const k=clamp(((x-a[0])*(b[0]-a[0])+(y-a[1])*(b[1]-a[1]))/(L*L||1),0,1); const px=a[0]+(b[0]-a[0])*k,py=a[1]+(b[1]-a[1])*k, d=Math.hypot(px-x,py-y); if(d<bd){ bd=d; best=this.L[i-1]+k*L; } } return best; }
+  step(ds){ this.off=(this.off+ds)%this.len; this.draw(); }
+  set(o){ this.off=o; this.draw(); }
+  show(v){ this.d.forEach(c=>c.style.display=v?'':'none'); }
+  draw(){ for(let i=0;i<this.n;i++){ const s=((i*this.gap+this.off)%this.len+this.len)%this.len; let h=false; for(const [a,b] of this.hide){ const ss=s<a-this.len/2?s+this.len:s; if(ss>a&&ss<b) h=true; } const c=this.d[i]; if(h){ c.setAttribute('opacity',0); continue; } const p=this.at(s); c.setAttribute('cx',p[0].toFixed(1)); c.setAttribute('cy',p[1].toFixed(1)); c.setAttribute('opacity',1); } }
+}
+/* hide dots where a symbol sits (centre ±w along the path) */
+function hideAt(f,list){ f.hide=list.map(([x,y,w])=>{ const s=f.sOf(x,y); return [s-(w||40),s+(w||40)]; }); f.draw(); return f; }
+/* wires of a polyline, leaving gaps where symbols sit: segs = [[x1,y1,x2,y2],...] */
+function wires(parent,segs){ segs.forEach(s=>S('path',{class:'w',d:'M'+s[0]+' '+s[1]+'L'+s[2]+' '+s[3]},parent)); }
+/* rectangular loop with symbols on its sides. slots: {top:{id,at,flip,sc}, right:..., bottom:..., left:...}  */
+function loop(parent,R,slots){
+  const {L,T:Tp,R:Rt,B}=R, segs=[], syms={}, ctr={};
+  const side=(name,a,b,fixed,horiz,rot)=>{ const sl=slots[name]; if(!sl){ segs.push(horiz?[a,fixed,b,fixed]:[fixed,a,fixed,b]); return; }
+    const at=sl.at!=null?sl.at:(a+b)/2, half=50*(sl.sc||1);
+    const lo=Math.min(a,b), hi=Math.max(a,b);
+    if(at-half>lo) segs.push(horiz?[lo,fixed,at-half,fixed]:[fixed,lo,fixed,at-half]);
+    if(at+half<hi) segs.push(horiz?[at+half,fixed,hi,fixed]:[fixed,at+half,fixed,hi]);
+    const x=horiz?at:fixed, y=horiz?fixed:at; ctr[name]=[x,y]; syms[name]=sym(parent,sl.id,x,y,rot+(sl.flip?180:0),sl.sc||1); };
+  side('top',L,Rt,Tp,true,0); side('right',Tp,B,Rt,false,90); side('bottom',L,Rt,B,true,180); side('left',Tp,B,L,false,270);
+  wires(parent,segs); return {syms,ctr,pts:[[L,Tp],[Rt,Tp],[Rt,B],[L,B]]};
+}
+function glow(parent,x,y,r,cls){ return S('circle',{cx:x,cy:y,r,class:cls||'glow',opacity:0},parent); }
+const BOX={L:40,T:45,R:300,B:175};
+
+/* ---------- controls under each demo ---------- */
+function ctrlBtn(box,label,fn,toggle){ const b=document.createElement('button'); b.type='button'; b.textContent=label; if(toggle!=null) b.setAttribute('aria-pressed',String(!!toggle)); b.onclick=()=>fn(b); box.append(b); return b; }
+function ctrlHold(box,label,on){ const b=document.createElement('button'); b.type='button'; b.textContent=label; b.className='hold';
+  const dn=e=>{ e.preventDefault(); b.classList.add('down'); on(true); }, up=()=>{ if(!b.classList.contains('down')) return; b.classList.remove('down'); on(false); };
+  b.addEventListener('pointerdown',dn); b.addEventListener('pointerup',up); b.addEventListener('pointerleave',up); b.addEventListener('pointercancel',up);
+  b.addEventListener('keydown',e=>{ if(e.key===' '||e.key==='Enter'){ e.preventDefault(); if(!b.classList.contains('down')) dn(e); } }); b.addEventListener('keyup',up); box.append(b); return b; }
+function ctrlSlider(box,label,min,max,step,val,fmt,fn){ const w=document.createElement('label'); w.className='sl'; const s=document.createElement('span'); const i=document.createElement('input'); i.type='range'; i.min=min; i.max=max; i.step=step; i.value=val; const o=document.createElement('output');
+  const upd=()=>{ s.textContent=label; o.textContent=fmt(+i.value); fn(+i.value); }; i.oninput=upd; w.append(s,i,o); box.append(w); upd(); return i; }
+function readout(box){ const r=document.createElement('p'); r.className='ro'; r.setAttribute('aria-live','polite'); box.append(r); return r; }
+function seg(box,opts,val,fn){ const w=document.createElement('div'); w.className='seg'; const bs={}; opts.forEach(([k,t])=>{ const b=document.createElement('button'); b.type='button'; b.textContent=t; b.onclick=()=>{ set(k); fn(k); }; bs[k]=b; w.append(b); });
+  const set=k=>Object.entries(bs).forEach(([kk,b])=>b.setAttribute('aria-pressed',String(kk===k))); set(val); box.append(w); return {set}; }
+
+/* ---------- the demos: each builds its picture in svg, its controls in box, and returns tick(dt,t) ---------- */
+const DEMOS={
+ conductor(svg,box){ return atoms(svg,box,false); },
+ insulator(svg,box){ return atoms(svg,box,true); },
+
+ junction(svg,box){
+  const g=S('g',{},svg);
+  sym(g,'battery',40,110,90); wires(g,[[40,45,40,60],[40,160,40,175],[40,45,300,45],[300,45,300,60],[300,160,300,175],[40,175,300,175],[170,45,170,60],[170,160,170,175]]);
+  sym(g,'lamp',170,110,90); sym(g,'lamp',300,110,90); S('circle',{cx:170,cy:45,r:5,class:'dot'},g); S('circle',{cx:170,cy:175,r:5,class:'dot'},g);
+  const gl1=glow(g,170,110,30), gl2=glow(g,300,110,30);
+  const lay=S('g',{},svg);
+  const main=new Flow(lay,[[40,175],[40,45],[170,45]],{closed:false,gap:13}), mainB=new Flow(lay,[[170,175],[40,175]],{closed:false,gap:13});
+  const b1=hideAt(new Flow(lay,[[170,45],[300,45],[300,175],[170,175]],{closed:false,gap:26}),[[300,110,36]]), b2=hideAt(new Flow(lay,[[170,45],[170,175]],{closed:false,gap:26}),[[170,110,36]]);
+  hideAt(main,[[40,110,38]]);
+  T(g,104,36,'2 A','amp'); T(g,236,36,'1 A','amp'); T(g,186,138,'1 A','amp','start'); T(g,104,194,'2 A','amp');
+  const ro=readout(box); ro.textContent='2 A arrives at the dot and splits: 1 A through each lamp. Both join again at the bottom dot.';
+  return dt=>{ const v=K*dt; main.step(v*2/2); mainB.step(v); b1.step(v); b2.step(v); gl1.setAttribute('opacity',.85); gl2.setAttribute('opacity',.85); };
+ },
+
+ cross(svg,box){
+  const g=S('g',{},svg); let onA=true,onB=true;
+  // circuit A: left loop; circuit B: right loop crossing it twice without dots
+  const A={L:22,T:70,R:220,B:180}, B={L:120,T:22,R:318,B:132};
+  const la=loop(g,A,{left:{id:'battery',flip:true,sc:.8},bottom:{id:'lamp',at:150,sc:.8}}), lb=loop(g,B,{top:{id:'battery',at:220,sc:.8,flip:true},right:{id:'lamp',sc:.8}});
+  la.syms.left.classList.add('ca'); lb.syms.top.classList.add('cb');
+  const gA=glow(g,150,180,26), gB=glow(g,318,77,26);
+  [[120,70],[220,132]].forEach(([x,y])=>S('circle',{cx:x,cy:y,r:10,class:'ring'},g));
+  const lay=S('g',{},svg);
+  const fA=hideAt(new Flow(lay,la.pts,{cls:'e'}),[[22,125,32],[150,180,32]]), fB=hideAt(new Flow(lay,lb.pts,{cls:'e2'}),[[220,22,32],[318,77,32]]);
+  ctrlBtn(box,'Circuit A',b=>{ onA=!onA; b.setAttribute('aria-pressed',String(onA)); },true).classList.add('ka');
+  ctrlBtn(box,'Circuit B',b=>{ onB=!onB; b.setAttribute('aria-pressed',String(onB)); },true).classList.add('kb');
+  const ro=readout(box);
+  return dt=>{ fA.show(onA); fB.show(onB); if(onA) fA.step(K*dt); if(onB) fB.step(-K*dt); gA.setAttribute('opacity',onA?.85:0); gB.setAttribute('opacity',onB?.85:0);
+    ro.textContent=(onA&&onB)?'Both circuits run. Their currents pass at the circled crossings without mixing.':onA?'Only circuit A runs. Its current passes straight through the crossings: B’s lamp stays off.':onB?'Only circuit B runs. A’s lamp stays off: the wires are not joined.':'Both off.'; };
+ },
+
+ earth(svg,box){
+  const g=S('g',{},svg); let earthOn=true, fault=false, blown=false, heat=0;
+  sym(g,'ac',40,110,90); const fu=sym(g,'fuse',130,45,0,.8);
+  wires(g,[[40,45,40,60],[40,160,40,175],[40,45,90,45],[170,45,270,45],[270,45,270,70],[270,150,270,175],[40,175,270,175]]);
+  S('rect',{x:226,y:58,width:92,height:104,rx:8,class:'case'},g); T(g,232,74,'metal case','lbl sm','start');
+  sym(g,'resistor',270,110,90,.8); T(g,282,114,'heater','lbl sm','start');
+  const ew=S('path',{class:'w earthw',d:'M232 162V186'},g); const es=sym(g,'earth',232,196,0,.42); es.classList.add('ew');
+  S('path',{class:'w',d:'M40 175V186'},g); sym(g,'earth',40,196,0,.42); const gd=S('path',{class:'gnd',d:'M58 205H214'},g); T(g,136,201,'earth / hull','lbl sm');
+  const fl=S('path',{class:'faultl',d:'M270 66 L292 62 L300 66 L316 64'},g); fl.style.display='none';
+  const warn=T(g,272,48,'','warn');
+  const lay=S('g',{},svg);
+  const norm=hideAt(new Flow(lay,[[40,175],[40,45],[270,45],[270,175]],{gap:26}),[[40,110,32],[130,45,36],[270,110,36]]);
+  const ff=new Flow(lay,[[40,175],[40,45],[270,45],[270,66],[316,64],[316,160],[232,162],[232,205],[40,205]],{gap:16,cls:'ef'}); hideAt(ff,[[40,110,32],[130,45,36]]); ff.show(false);
+  const bE=ctrlBtn(box,'Earth wire connected',b=>{ earthOn=!earthOn; b.setAttribute('aria-pressed',String(earthOn)); ew.style.display=es.style.display=earthOn?'':'none'; },true);
+  ctrlBtn(box,'Make a fault',()=>{ if(!blown){ fault=true; fl.style.display=''; } });
+  ctrlBtn(box,'Reset',()=>{ fault=false; blown=false; heat=0; fl.style.display='none'; setSym(fu,'fuse'); });
+  const ro=readout(box);
+  return (dt,t)=>{ const live=!blown;
+    norm.show(live&&!(fault&&earthOn)); if(live) norm.step(K*dt);
+    const fc=live&&fault&&earthOn; ff.show(fc); if(fc){ ff.step(K*4*dt); heat+=dt; if(heat>1.1){ blown=true; setSym(fu,'fuseb'); } }
+    const danger=fault&&!earthOn&&!blown; g.querySelector('.case').classList.toggle('live',danger&&Math.sin(t*10)>0);
+    warn.textContent=danger?'230 V on the case!':'';
+    ro.textContent=blown?'The fault current ran through the earth wire and blew the fuse. The case is safe, and the heater is off until the fault is fixed.'
+      :danger?'No earth: the live wire is touching the case, so the whole case is at 230 V. Anyone touching it becomes the path to earth.'
+      :fault?'Fault! A huge current flows from the live wire through the case and the earth wire…':'Normal: current flows out on the live wire, through the heater and back on the neutral. Press “Make a fault”.'; };
+ },
+
+ chassis(svg,box){
+  const g=S('g',{},svg);
+  sym(g,'battery',40,100,90); sym(g,'lamp',300,95,90);
+  wires(g,[[40,45,40,50],[40,150,40,160],[40,45,300,45],[300,45,300,45],[300,145,300,160]]);
+  sym(g,'chassis',40,172,0,.5); sym(g,'chassis',300,172,0,.5);
+  S('rect',{x:20,y:186,width:300,height:20,rx:5,class:'eblock'},g); T(g,170,180,'engine block (metal frame)','lbl sm');
+  const gl=glow(g,300,95,30);
+  const lay=S('g',{},svg);
+  const f=hideAt(new Flow(lay,[[40,160],[40,45],[300,45],[300,165],[300,196],[40,196]],{gap:26}),[[40,100,40],[300,95,36]]);
+  const ro=readout(box); ro.textContent='The current goes out through the wire to the lamp and comes back through the metal engine block to the battery’s negative.';
+  return dt=>{ f.step(K*dt); gl.setAttribute('opacity',.85); };
+ },
+
+ cell(svg,box){
+  const g=S('g',{},svg); let flip=false;
+  const l=loop(g,BOX,{left:{id:'cell',flip:true},right:{id:'lamp'}}); const gl=glow(g,300,110,32);
+  const plus=T(g,24,72,'+','pol'), minus=T(g,24,156,'−','pol');
+  const lay=S('g',{},svg); const f=hideAt(new Flow(lay,l.pts),[[40,110,36],[300,110,36]]);
+  ctrlBtn(box,'Turn the cell round',()=>{ flip=!flip; setSym(l.syms.left,'cell'); l.syms.left.setAttribute('transform',`translate(40 110) rotate(${flip?270:90}) translate(-50 -25)`); plus.setAttribute('y',flip?156:72); minus.setAttribute('y',flip?72:156); });
+  const ro=readout(box);
+  return dt=>{ f.step((flip?-1:1)*K*0.6*dt); gl.setAttribute('opacity',.6); ro.textContent=(flip?'Turned round: the + terminal is now at the bottom, so the current flows the other way round the circuit. ':'1.5 V: current leaves the + terminal (long line), goes through the lamp and returns to − (short line). ')+'A lamp works either way round.'; };
+ },
+
+ battery(svg,box){
+  const g=S('g',{},svg); let n=6;
+  const l=loop(g,BOX,{left:{id:'battery',flip:true},right:{id:'lamp'}}); const gl=glow(g,300,110,32);
+  const cellsG=S('g',{},g); const lab=T(g,170,150,'','big');
+  const lay=S('g',{},svg); const f=hideAt(new Flow(lay,l.pts),[[40,110,36],[300,110,36]]);
+  const drawCells=()=>{ cellsG.innerHTML=''; const w=24, x0=170-(6*w)/2; S('rect',{x:x0-6,y:76,width:6*w+12,height:46,rx:6,class:'bbox'},cellsG);
+    for(let i=0;i<6;i++){ S('rect',{x:x0+i*w+2,y:82,width:w-4,height:34,rx:3,class:i<n?'bcell on':'bcell'},cellsG); T(cellsG,x0+i*w+w/2,103,i<n?'2V':'','lbl xs'); } lab.textContent=n+' × 2 V = '+(2*n)+' V'; };
+  ctrlSlider(box,'Cells in series',1,6,1,6,v=>v+(v>1?' cells':' cell'),v=>{ n=v; drawCells(); });
+  const ro=readout(box);
+  return dt=>{ f.step(K*(n/6)*1.2*dt); gl.setAttribute('opacity',(.15+.75*n/6).toFixed(2)); ro.textContent=(2*n)+' V: '+(n===6?'a 12 V boat battery. The lamp is at full brightness.':'fewer cells, less voltage, so less current and a dimmer lamp.'); };
+ },
+
+ ac(svg,box){
+  const g=S('g',{},svg); let sp=0.6, ph=0;
+  const l=loop(g,BOX,{left:{id:'ac'},right:{id:'lamp'}}); const gl=glow(g,300,110,32);
+  const gr=S('g',{},g); S('path',{class:'axis',d:'M88 110H252M88 78V142'},gr); const wave=S('path',{class:'wave'},gr); const mk=S('circle',{r:5,class:'mk'},gr);
+  T(gr,256,114,'time','lbl xs','start'); T(gr,84,80,'+','lbl sm','end'); T(gr,84,146,'−','lbl sm','end');
+  let d='M88 110'; for(let x=0;x<=164;x+=4) d+='L'+(88+x)+' '+(110-28*Math.sin(x/164*2*Math.PI*2)).toFixed(1); wave.setAttribute('d',d);
+  const lay=S('g',{},svg); const f=hideAt(new Flow(lay,l.pts,{gap:22}),[[40,110,30],[300,110,36]]);
+  ctrlSlider(box,'Slow motion',0.2,2,0.1,0.6,v=>v.toFixed(1)+' turns a second',v=>sp=v);
+  const ro=readout(box);
+  return dt=>{ ph+=dt*sp*2*Math.PI; const s=Math.sin(ph); f.set(18*Math.sin(ph-Math.PI/2)); const x=((ph/(2*Math.PI))%2)/2*164; mk.setAttribute('cx',(88+x).toFixed(1)); mk.setAttribute('cy',(110-28*Math.sin(x/164*4*Math.PI)).toFixed(1));
+    gl.setAttribute('opacity',(.25+.6*Math.abs(s)).toFixed(2)); ro.textContent=(s>=0?'Current flowing clockwise.':'Current flowing anticlockwise.')+' Slowed right down: the real 50 Hz supply reverses 100 times a second, too fast to see the lamp flicker.'; };
+ },
+
+ gen(svg,box){
+  const g=S('g',{},svg); let rps=0.5, ang=0;
+  const l=loop(g,BOX,{left:{id:'gen'},right:{id:'lamp'}}); const gl=glow(g,300,110,32);
+  const ins=S('g',{},g); T(ins,140,66,'inside the generator','lbl xs');
+  S('circle',{cx:140,cy:116,r:40,class:'stator'},ins);
+  [[-1],[1]].forEach(([sgn])=>{ for(let i=0;i<4;i++) S('path',{class:'coil',d:`M${140+sgn*34} ${100+i*9}h${sgn*10}`},ins); });
+  const mag=S('g',{},ins); S('rect',{x:-8,y:-28,width:16,height:28,class:'magN'},mag); S('rect',{x:-8,y:0,width:16,height:28,class:'magS'},mag); T(mag,0,-12,'N','mag'); T(mag,0,18,'S','mag');
+  const gr=S('g',{},g); S('path',{class:'axis',d:'M196 116H276M196 90V142'},gr); const tr=S('path',{class:'wave'},gr); const hist=[];
+  const lay=S('g',{},svg); const f=hideAt(new Flow(lay,l.pts,{gap:22}),[[40,110,30],[300,110,36]]);
+  ctrlSlider(box,'Turning speed',0,1.2,0.05,0.5,v=>v?(v.toFixed(2)+' turns a second'):'stopped',v=>rps=v);
+  const ro=readout(box);
+  return dt=>{ ang+=dt*rps*2*Math.PI; mag.setAttribute('transform',`translate(140 116) rotate(${(ang*180/Math.PI).toFixed(1)})`);
+    const e=Math.sin(ang)*rps/1.2; hist.push(e); if(hist.length>80) hist.shift(); let d=''; hist.forEach((v,i)=>{ d+=(i?'L':'M')+(196+i)+' '+(116-v*26).toFixed(1); }); tr.setAttribute('d',d);
+    f.set(20*Math.sin(ang-Math.PI/2)*rps/1.2*2); gl.setAttribute('opacity',(rps/1.2*0.9*Math.abs(Math.sin(ang))+rps/1.2*0.1).toFixed(2));
+    ro.textContent=rps?'Each time a magnet pole sweeps past a coil the voltage rises and falls, then reverses: AC. Faster turning gives more voltage.':'Not turning: no moving magnetism, no voltage.'; };
+ },
+
+ switch(svg,box){
+  const g=S('g',{},svg); let on=false;
+  const l=loop(g,BOX,{left:{id:'battery',flip:true},top:{id:'switch'},right:{id:'lamp'}}); const gl=glow(g,300,110,32);
+  const hit=S('rect',{x:120,y:15,width:100,height:55,class:'hit'},g);
+  const lay=S('g',{},svg); const f=hideAt(new Flow(lay,l.pts),[[40,110,36],[170,45,36],[300,110,36]]);
+  const b=ctrlBtn(box,'Switch on',()=>tog(),false); const tog=()=>{ on=!on; setSym(l.syms.top,on?'switchc':'switch'); b.textContent=on?'Switch off':'Switch on'; b.setAttribute('aria-pressed',String(on)); }; hit.onclick=tog;
+  const ro=readout(box);
+  return dt=>{ f.show(on); if(on) f.step(K*dt); gl.setAttribute('opacity',on?.9:0); ro.textContent=on?'Closed: the contacts touch, current flows and the lamp lights.':'Open: there is an air gap. No current can flow, so the lamp is off. (Tap the switch.)'; };
+ },
+
+ push(svg,box){ return pushDemo(svg,box,'push'); },
+ buzzer(svg,box){ return pushDemo(svg,box,'buzzer'); },
+
+ fuse(svg,box){ return protect(svg,box,'fuse'); },
+ breaker(svg,box){ return protect(svg,box,'breaker'); },
+
+ relay(svg,box){
+  const g=S('g',{},svg); let on=false, k=0;
+  T(g,82,16,'control circuit','lbl sm'); T(g,252,16,'power circuit','lbl sm');
+  const A={L:20,T:42,R:140,B:178}, B={L:184,T:42,R:320,B:178};
+  const la=loop(g,A,{left:{id:'cell',flip:true,sc:.72},top:{id:'push',sc:.62}});
+  S('rect',{x:126,y:92,width:28,height:36,class:'coilbox'},g); wires(g,[[140,42,140,92],[140,128,140,178]]); for(let i=0;i<5;i++) S('path',{class:'coil',d:`M128 ${97+i*6.5}h24`},g);
+  const lb=loop(g,B,{top:{id:'battery',sc:.62,flip:true},right:{id:'motor',sc:.72}});
+  // contacts on the left side of the power circuit (drawn by hand so the blade can move)
+  S('path',{class:'w',d:'M184 42V92M184 138V178'},g); S('circle',{cx:184,cy:92,r:2.8,class:'dotb'},g); S('circle',{cx:184,cy:138,r:2.8,class:'dotb'},g);
+  const blade=S('path',{class:'w blade',d:'M184 138L200 98'},g);
+  S('path',{class:'link',d:'M154 110H190'},g);
+  const field=S('g',{class:'field'},g); [14,22,30].forEach(r=>S('ellipse',{cx:140,cy:110,rx:r,ry:r*1.5},field));
+  const fan=S('g',{},g); for(let i=0;i<3;i++) S('path',{class:'blade2',d:'M0 0L4 -16L-4 -16Z',transform:`rotate(${i*120})`},fan); let fa=0;
+  const lay=S('g',{},svg);
+  const fa_=hideAt(new Flow(lay,la.pts,{gap:30,r:2.6}),[[20,110,30],[80,42,28],[140,110,22]]), fb=hideAt(new Flow(lay,lb.pts,{gap:14}),[[252,42,30],[320,110,30],[184,115,26]]);
+  const hb=ctrlHold(box,'Hold the control switch',v=>{ on=v; setSym(la.syms.top,v?'pushc':'push'); });
+  const ro=readout(box);
+  return dt=>{ k=clamp(k+(on?dt*8:-dt*10),0,1); field.style.opacity=k*0.9; const closed=k>0.85;
+    blade.setAttribute('d',closed?'M184 138L184 94':'M184 138L200 98');
+    fa_.show(on); if(on) fa_.step(K*0.4*dt); fb.show(closed); if(closed){ fb.step(K*1.6*dt); fa+=dt*900; } fan.setAttribute('transform',`translate(282 110) rotate(${fa%360})`);
+    ro.textContent=closed?'A small current (about 0.2 A) through the coil makes a magnetic field that pulls the contacts shut: the motor gets its big current (about 20 A).':'Coil off: no magnetism, the spring holds the contacts open and the motor is stopped.'; };
+ },
+
+ lamp(svg,box){
+  const g=S('g',{},svg); let v=12;
+  const l=loop(g,BOX,{left:{id:'battery',flip:true},right:{id:'lamp'}});
+  const bulb=S('g',{},g); S('circle',{cx:170,cy:105,r:34,class:'bulb'},bulb); const fil=S('path',{class:'fil',d:'M156 120V104l4-8 4 8 4-8 4 8 4-8 4 8v16'},bulb); S('rect',{x:156,y:138,width:28,height:14,rx:3,class:'cap'},bulb);
+  const big=glow(g,170,105,48,'glow2'), gl=glow(g,300,110,32);
+  const lay=S('g',{},svg); const f=hideAt(new Flow(lay,l.pts),[[40,110,36],[300,110,36]]);
+  ctrlSlider(box,'Voltage',0,12,0.5,12,x=>x.toFixed(1)+' V',x=>v=x);
+  const ro=readout(box);
+  return dt=>{ const k=v/12, b=Math.pow(k,2.2); f.show(v>0); f.step(K*k*dt);
+    gl.setAttribute('opacity',b.toFixed(2)); big.setAttribute('opacity',(b*0.95).toFixed(2));
+    fil.style.stroke=k<0.25?'#6b4a3a':k<0.5?'#c2410c':k<0.75?'#f59e0b':'#fff4c2';
+    ro.textContent=v===0?'No voltage: no current, the filament is cold.':k<0.5?'Low voltage: a little current. The filament only glows dull red.':'The current heats the thin filament until it glows '+(k<0.9?'orange-yellow.':'white-hot: full brightness.'); };
+ },
+
+ resistor(svg,box){
+  const g=S('g',{},svg); let R=6; const V=12, RL=2;
+  const l=loop(g,BOX,{left:{id:'battery',flip:true},top:{id:'resistor'},right:{id:'lamp'}}); const gl=glow(g,300,110,32); const heat=S('rect',{x:120,y:34,width:100,height:22,rx:6,class:'heat',opacity:0},g);
+  g.insertBefore(heat,l.syms.top);
+  const lay=S('g',{},svg); const f=hideAt(new Flow(lay,l.pts),[[40,110,36],[170,45,30],[300,110,36]]);
+  const big=T(g,170,118,'','big'), sm=T(g,170,140,'','lbl');
+  ctrlSlider(box,'Resistance',1,30,1,6,x=>x+' Ω',x=>R=x);
+  const ro=readout(box);
+  return dt=>{ const I=V/(R+RL); f.step(K*I/1.5*dt); gl.setAttribute('opacity',clamp(I/6,0.05,1).toFixed(2)); heat.setAttribute('opacity',clamp(I*I*R/40,0,1).toFixed(2));
+    big.textContent='I = '+V+' V ÷ '+(R+RL)+' Ω = '+I.toFixed(2)+' A'; sm.textContent='(resistor '+R+' Ω + lamp '+RL+' Ω)';
+    ro.textContent=R<=3?'Low resistance: a big current. The lamp is bright.':R>=20?'High resistance: only a small current gets through, so the lamp is dim.':'The resistor holds the current back and turns some of the energy into heat.'; };
+ },
+
+ varres(svg,box){
+  const g=S('g',{},svg); let pos=0.3;
+  const l=loop(g,BOX,{left:{id:'battery',flip:true},right:{id:'lamp'}}); const gl=glow(g,300,110,32);
+  // potentiometer drawn by hand on the top wire: resistance track + moving wiper
+  wires(g,[[120,45,120,45]]); S('rect',{x:120,y:36,width:100,height:18,rx:2,class:'track'},g);
+  const used=S('rect',{x:120,y:36,width:30,height:18,rx:2,class:'used'},g); const wip=S('g',{},g); S('path',{class:'w',d:'M0 32V12'},wip); S('path',{class:'arrowf',d:'M0 10l-6 9h12z'},wip);
+  S('path',{class:'w',d:'M120 45H120'},g);
+  const lay=S('g',{},svg); const f=hideAt(new Flow(lay,[[40,175],[40,45],[120,45],[300,45],[300,175]],{gap:26}),[[40,110,36],[300,110,36],[170,45,48]]);
+  const big=T(g,170,118,'','big');
+  ctrlSlider(box,'Dimmer knob',0,1,0.01,0.7,x=>Math.round(x*100)+'%',x=>pos=1-x);
+  const ro=readout(box);
+  return dt=>{ const R=1+29*pos, I=12/(R+2); used.setAttribute('width',(4+96*pos).toFixed(1)); wip.setAttribute('transform',`translate(${(120+4+92*pos).toFixed(1)} 62) rotate(180) translate(0 -2)`);
+    f.step(K*I/1.5*dt); gl.setAttribute('opacity',clamp(I/6,0.04,1).toFixed(2)); big.textContent=R.toFixed(0)+' Ω in use → '+I.toFixed(2)+' A';
+    ro.textContent='The current only passes through the shaded part of the track, up to the wiper. Turn the knob up: less track, less resistance, a brighter lamp.'; };
+ },
+
+ motor(svg,box){
+  const g=S('g',{},svg); let v=8, rev=false, a=0;
+  const l=loop(g,BOX,{left:{id:'battery',flip:true},right:{id:'motor'}});
+  const fan=S('g',{},g); S('circle',{cx:0,cy:0,r:6,class:'hub'},fan); for(let i=0;i<3;i++) S('path',{class:'blade2',d:'M-6 -4C-14 -34 14 -34 6 -4Z',transform:`rotate(${i*120})`},fan);
+  S('path',{class:'w shaft',d:'M224 110H272'},g); const dir=T(g,198,170,'','lbl');
+  const lay=S('g',{},svg); const f=hideAt(new Flow(lay,l.pts),[[40,110,36],[300,110,30]]);
+  ctrlSlider(box,'Voltage',0,12,0.5,8,x=>x.toFixed(1)+' V',x=>v=x);
+  ctrlBtn(box,'Swap the wires',b=>{ rev=!rev; b.setAttribute('aria-pressed',String(rev)); },false);
+  const ro=readout(box);
+  return dt=>{ const s=(rev?-1:1)*v/12; a+=s*dt*720; fan.setAttribute('transform',`translate(198 110) rotate(${(a%360).toFixed(1)})`); f.show(v>0); f.step(s*K*dt);
+    dir.textContent=v?(rev?'↺ anticlockwise':'↻ clockwise'):''; ro.textContent=v?'Current in the coils makes magnetism that pushes the shaft round. More voltage: faster. Swap the wires: it runs the other way.':'No voltage: the motor stops.'; };
+ },
+
+ diode(svg,box){ return diodeDemo(svg,box,false); },
+ led(svg,box){ return diodeDemo(svg,box,true); },
+
+ npn(svg,box){
+  const g=S('g',{},svg); let ib=0;
+  sym(g,'npn',170+20-66+50-4,110,0,1).setAttribute('transform','translate(124 85)');
+  // base circuit
+  sym(g,'cell',40,142,90,.6); sym(g,'resistor',86,110,0,.6);
+  wires(g,[[40,110,40,127],[40,157,40,175],[40,110,56,110],[116,110,124,110],[190,135,190,175],[40,175,300,175]]);
+  // collector circuit
+  sym(g,'lamp',245,30,0,.72); sym(g,'battery',300,108,90,.8);
+  wires(g,[[190,85,190,30],[190,30,209,30],[281,30,300,30],[300,30,300,68],[300,148,300,175]]);
+  T(g,108,98,'base','lbl xs'); T(g,206,60,'collector','lbl xs','start'); T(g,206,152,'emitter','lbl xs','start'); T(g,34,198,'small current','lbl xs','start'); T(g,306,198,'big current','lbl xs','end');
+  const gl=glow(g,245,30,26);
+  const lay=S('g',{},svg);
+  const fb=hideAt(new Flow(lay,[[40,175],[40,110],[124,110],[190,135],[190,175]],{gap:34,r:2.4}),[[40,142,20],[86,110,22],[158,122,24]]);
+  const fc=hideAt(new Flow(lay,[[300,175],[300,30],[190,30],[190,85],[190,135],[190,175]],{gap:14}),[[300,108,32],[245,30,26],[190,110,22]]);
+  ctrlSlider(box,'Base current',0,30,1,0,x=>x+' mA',x=>ib=x);
+  const ro=readout(box);
+  return dt=>{ const ic=Math.min(ib*0.1,2.5); fb.show(ib>0); fc.show(ic>0.01); fb.step(K*(ib/30)*0.5*dt); fc.step(K*ic*dt); gl.setAttribute('opacity',clamp(ic/2.5,0,1).toFixed(2));
+    ro.textContent=ib===0?'No base current: the transistor is switched off and the lamp is dark.':'Base '+ib+' mA lets '+(ic*1000).toFixed(0)+' mA flow through the lamp'+(ic>=2.5?' (fully on: it cannot pass more).':', about 100 times more.'); };
+ },
+
+ cap(svg,box){
+  const g=S('g',{},svg); let st='off', vc=0;
+  const A={L:40,T:45,R:170,B:175}, B={L:170,T:45,R:300,B:175};
+  sym(g,'battery',40,110,90,.9); sym(g,'cap',170,110,90); sym(g,'lamp',300,110,90,.9);
+  const s1=sym(g,'switch',105,45,0,.62), s2=sym(g,'switch',235,45,0,.62);
+  wires(g,[[40,45,40,65],[40,155,40,175],[40,45,74,45],[136,45,204,45],[266,45,300,45],[300,45,300,65],[300,155,300,175],[40,175,300,175],[170,45,170,85],[170,135,170,175]]);
+  T(g,105,30,'charge','lbl xs'); T(g,235,30,'discharge','lbl xs'); const gl=glow(g,300,110,30);
+  const chg=S('g',{},g);
+  const meter=S('g',{},g); S('rect',{x:200,y:186,width:100,height:10,rx:5,class:'bar0'},meter); const bar=S('rect',{x:200,y:186,width:0,height:10,rx:5,class:'bar1'},meter); const vt=T(g,194,195,'','lbl sm','end');
+  const lay=S('g',{},svg);
+  const fa=hideAt(new Flow(lay,[[40,175],[40,45],[170,45],[170,175]],{gap:24}),[[40,110,30],[105,45,24],[170,110,24]]);
+  const fb=hideAt(new Flow(lay,[[170,175],[170,45],[300,45],[300,175]],{gap:24}),[[300,110,30],[235,45,24],[170,110,24]]);
+  const sg=seg(box,[['charge','Charge'],['off','Off'],['discharge','Discharge']],'off',k=>{ st=k; setSym(s1,k==='charge'?'switchc':'switch'); setSym(s2,k==='discharge'?'switchc':'switch'); });
+  const ro=readout(box);
+  return dt=>{ let I=0; if(st==='charge'){ I=(12-vc)/12; vc+= (12-vc)*dt/1.2; } else if(st==='discharge'){ I=vc/12; vc-=vc*dt/1.4; }
+    fa.show(st==='charge'&&I>0.02); fb.show(st==='discharge'&&I>0.02); if(st==='charge') fa.step(K*1.6*I*dt); if(st==='discharge') fb.step(K*1.6*I*dt);
+    gl.setAttribute('opacity',st==='discharge'?clamp(I*1.3,0,1).toFixed(2):0);
+    const n=Math.round(vc/12*6); if(chg.dataset.n!=n){ chg.dataset.n=n; chg.innerHTML=''; for(let i=0;i<n;i++){ T(chg,140,92+i*6.5,'+','qp'); T(chg,200,92+i*6.5,'−','qn'); } }
+    bar.setAttribute('width',(vc/12*100).toFixed(1)); vt.textContent=vc.toFixed(1)+' V';
+    ro.textContent=st==='charge'?(vc<11.5?'Charging: current flows until the plates are full of charge. It slows down as the capacitor fills.':'Full: the capacitor is at the battery’s 12 V and no more current flows.')
+      :st==='discharge'?(vc>0.4?'Discharging: the stored charge rushes out through the lamp, then fades away.':'Empty.'):(vc>0.4?'Disconnected, but still holding '+vc.toFixed(1)+' V. Careful!':'Press Charge.'); };
+ },
+
+ ind(svg,box){
+  const g=S('g',{},svg); let on=false, I=0, spark=0;
+  const l=loop(g,BOX,{left:{id:'battery',flip:true},top:{id:'switch'},right:{id:'ind'}});
+  const field=S('g',{class:'field'},g); [16,26,36].forEach(r=>S('ellipse',{cx:300,cy:110,rx:r*0.8,ry:r*1.7},field));
+  const sp=S('path',{class:'spark',d:'M160 30l6 8-5 3 8 9'},g);
+  const gr=S('g',{},g); S('path',{class:'axis',d:'M86 150H226M86 90V150'},gr); const tr=S('path',{class:'wave'},gr); T(gr,84,92,'I','lbl sm','end'); const hist=[];
+  const lay=S('g',{},svg); const f=hideAt(new Flow(lay,l.pts),[[40,110,36],[170,45,36],[300,110,40]]);
+  const b=ctrlBtn(box,'Switch on',()=>{ on=!on; if(!on&&I>0.3) spark=0.35; setSym(l.syms.top,on?'switchc':'switch'); b.textContent=on?'Switch off':'Switch on'; b.setAttribute('aria-pressed',String(on)); },false);
+  const ro=readout(box);
+  return dt=>{ I=on?I+(1-I)*dt/1.1:Math.max(0,I-dt*8); spark=Math.max(0,spark-dt); sp.style.opacity=spark>0?(Math.random()>.3?1:.2):0;
+    field.style.opacity=(I*0.9).toFixed(2); f.show(I>0.02); f.step(K*I*dt); hist.push(I); if(hist.length>140) hist.shift(); let d=''; hist.forEach((v,i)=>d+=(i?'L':'M')+(86+i)+' '+(150-v*56).toFixed(1)); tr.setAttribute('d',d);
+    ro.textContent=spark>0?'Switched off: the magnetic field collapses and kicks out a high voltage that jumps the switch gap as a spark.':on?(I<0.9?'The coil fights the change: the current builds up slowly while the magnetic field grows.':'Steady: full current and a strong magnetic field.'):'Switch it on and watch the current graph.'; };
+ },
+
+ xfmr(svg,box){
+  const g=S('g',{},svg); let ns=115, ph=0;
+  T(g,92,22,'primary 400 V','lbl sm'); const sl=T(g,248,22,'','lbl sm');
+  sym(g,'ac',40,110,90); const gl=glow(g,300,110,30); sym(g,'lamp',300,110,90);
+  wires(g,[[40,45,40,60],[40,160,40,175],[40,45,150,45],[150,45,150,70],[150,150,150,175],[40,175,150,175],[194,45,300,45],[194,45,194,70],[194,150,194,175],[194,175,300,175],[300,45,300,60],[300,160,300,175]]);
+  for(let i=0;i<5;i++){ S('path',{class:'w',d:`M150 ${72+i*16}a8 8 0 0 1 0 16`},g); }
+  const sc=S('g',{},g);
+  S('path',{class:'core',d:'M168 64V156M176 64V156'},g);
+  const lay=S('g',{},svg);
+  const fp=hideAt(new Flow(lay,[[40,175],[40,45],[150,45],[150,175]],{gap:22}),[[40,110,30],[150,110,44]]), fs=hideAt(new Flow(lay,[[194,175],[194,45],[300,45],[300,175]],{gap:22}),[[194,110,44],[300,110,30]]);
+  const big=T(g,248,198,'','lbl');
+  ctrlSlider(box,'Turns on the second coil',20,300,5,115,x=>x+' turns (first coil: 200)',x=>{ ns=x; sc.innerHTML=''; const n=Math.max(2,Math.round(x/40)); const h=80/n; for(let i=0;i<n;i++) S('path',{class:'w',d:`M194 ${70+i*h}a${h/2} ${h/2} 0 0 0 0 ${h}`},sc); });
+  const ro=readout(box);
+  return dt=>{ ph+=dt*2*Math.PI*0.6; const vs=400*ns/200; fp.set(16*Math.sin(ph)); fs.set(16*Math.sin(ph)*Math.min(vs/230,1.6)); gl.setAttribute('opacity',(clamp(vs/230,0,1)*(0.4+0.5*Math.abs(Math.sin(ph)))).toFixed(2));
+    sl.textContent='secondary '+Math.round(vs)+' V'; big.textContent='400 V × '+ns+' ÷ 200 = '+Math.round(vs)+' V';
+    ro.textContent=Math.abs(vs-230)<6?'115 of 200 turns: 400 V becomes 230 V, like T1 on the Stan Patrol 4207 feeding the lights and sockets.':vs>400?'More turns on the second coil than the first: it steps the voltage up.':vs>260?'Too high for a 230 V lamp: it would burn out.':'Fewer turns on the second coil: lower voltage.'; };
+ },
+
+ volt(svg,box){
+  const g=S('g',{},svg); let v=12;
+  const l=loop(g,{L:40,T:45,R:250,B:175},{left:{id:'battery',flip:true},right:{id:'lamp'}}); const gl=glow(g,250,110,32);
+  wires(g,[[250,62,312,62],[312,62,312,90],[312,130,312,158],[312,158,250,158]]); S('circle',{cx:250,cy:62,r:4.5,class:'dot'},g); S('circle',{cx:250,cy:158,r:4.5,class:'dot'},g);
+  sym(g,'volt',312,110,90,.8);
+  const disp=S('g',{},g); S('rect',{x:262,y:8,width:74,height:30,rx:6,class:'lcd'},disp); const rd=T(disp,299,29,'','lcdt');
+  const lay=S('g',{},svg); const f=hideAt(new Flow(lay,l.pts),[[40,110,36],[250,110,36]]);
+  ctrlSlider(box,'Battery',0,24,0.5,12,x=>x.toFixed(1)+' V',x=>v=x);
+  const ro=readout(box); ro.textContent='The voltmeter is connected across the lamp, at the two dots. It reads the push across the lamp but takes almost no current itself.';
+  return dt=>{ f.show(v>0); f.step(K*v/12*dt); gl.setAttribute('opacity',clamp(v/16,0,1).toFixed(2)); rd.textContent=v.toFixed(1)+' V'; };
+ },
+
+ amp(svg,box){
+  const g=S('g',{},svg); let n=1;
+  const l=loop(g,BOX,{left:{id:'battery',flip:true},top:{id:'amp',sc:.9},right:{id:'lamp'}});
+  const extra=S('g',{},g); const gls=[glow(g,300,110,30)];
+  const disp=S('g',{},g); S('rect',{x:133,y:2,width:74,height:26,rx:6,class:'lcd'},disp); const rd=T(disp,170,21,'','lcdt');
+  const lay=S('g',{},svg); const f=hideAt(new Flow(lay,l.pts),[[40,110,36],[170,45,32],[300,110,36]]);
+  ctrlSlider(box,'Lamps (in parallel)',1,3,1,1,x=>x+(x>1?' lamps':' lamp'),x=>{ n=x; extra.innerHTML=''; for(let i=1;i<x;i++){ const xx=300-i*62; sym(extra,'lamp',xx,110,90,.8); wires(extra,[[xx,45,xx,70],[xx,150,xx,175]]); S('circle',{cx:xx,cy:45,r:4,class:'dot'},extra); S('circle',{cx:xx,cy:175,r:4,class:'dot'},extra); } });
+  const ro=readout(box);
+  return dt=>{ const I=2*n; f.step(K*I/2.5*dt); rd.textContent=I.toFixed(1)+' A'; gls[0].setAttribute('opacity',.85);
+    extra.querySelectorAll('.sym').forEach(s=>s.classList.add('litlamp'));
+    ro.textContent='The ammeter sits in the wire (in series), so all the current goes through it. '+n+(n>1?' lamps take ':' lamp takes ')+I+' A.'; };
+ }
+};
+
+/* shared demos */
+function atoms(svg,box,ins){
+  const g=S('g',{},svg); let on=false;
+  S('rect',{x:20,y:62,width:300,height:96,rx:14,class:ins?'rubber':'copper'},g);
+  T(g,170,182,ins?'rubber (an insulator)':'copper (a conductor)','lbl');
+  const ions=[]; for(let j=0;j<3;j++) for(let i=0;i<9;i++){ const x=44+i*32+(j%2)*10, y=84+j*26; ions.push([x,y]); S('circle',{cx:x,cy:y,r:8,class:'ion'},g); T(g,x,y+4,'+','ionp'); }
+  const wireG=S('g',{},g); S('path',{class:'w',d:'M20 110H6V30H118M222 30H334V110H320'},wireG); sym(wireG,'battery',170,30,180); const mt=T(wireG,170,56,'','lbl sm');
+  const neg=T(g,30,56,'','pol'), pos=T(g,310,56,'','pol');
+  const lay=S('g',{},svg); const E=[];
+  if(ins){ ions.forEach(([x,y],k)=>E.push({x,y,a:k*1.3,el:S('circle',{r:3.3,class:'e'},lay)})); }
+  else for(let k=0;k<32;k++) E.push({x:24+Math.random()*292,y:68+Math.random()*84,vx:(Math.random()-.5)*60,vy:(Math.random()-.5)*60,el:S('circle',{r:3.3,class:'e'},lay)});
+  wireG.style.opacity=.25;
+  ctrlBtn(box,'Connect 12 V',b=>{ on=!on; b.setAttribute('aria-pressed',String(on)); b.textContent=on?'Disconnect':'Connect 12 V'; wireG.style.opacity=on?1:.25; neg.textContent=on?'−':''; pos.textContent=on?'+':''; },false);
+  const ro=readout(box);
+  return (dt,t)=>{
+    if(ins){ E.forEach(e=>{ e.a+=dt*3; const sh=on?3:0; e.el.setAttribute('cx',(e.x+sh+10*Math.cos(e.a)).toFixed(1)); e.el.setAttribute('cy',(e.y+10*Math.sin(e.a)).toFixed(1)); }); mt.textContent=on?'current: 0 A':''; }
+    else E.forEach(e=>{ e.vx+=(Math.random()-.5)*240*dt; e.vy+=(Math.random()-.5)*240*dt; e.vx*=.97; e.vy*=.97; e.x+=(e.vx+(on?70:0))*dt; e.y+=e.vy*dt;
+      if(e.y<68||e.y>152){ e.vy*=-1; e.y=clamp(e.y,68,152); } if(e.x>318) e.x-=294; if(e.x<22) e.x+=294; e.el.setAttribute('cx',e.x.toFixed(1)); e.el.setAttribute('cy',e.y.toFixed(1)); mt.textContent=on?'current flowing':''; });
+    ro.textContent=ins?(on?'The battery pulls on the electrons but they are held tightly by their atoms: they only lean a little. No current flows.':'Each electron is bound to its own atom. Try connecting the battery.')
+      :(on?'The battery pushes: all the free electrons drift along together (towards +). That drift is the electric current.':'Free electrons jiggle about at random in every direction. No overall flow, so no current.'); };
+}
+function pushDemo(svg,box,which){
+  const g=S('g',{},svg); let on=false;
+  const l=loop(g,BOX,{left:{id:'battery',flip:true},top:{id:'push'},right:{id:'buzzer'}});
+  const arcs=S('g',{class:'snd'},g); [14,24,34].forEach(r=>S('path',{d:`M${300+r*0.7} ${110-r}a${r} ${r} 0 0 1 0 ${2*r}`},arcs));
+  const lay=S('g',{},svg); const f=hideAt(new Flow(lay,l.pts),[[40,110,36],[170,45,36],[300,110,32]]);
+  ctrlHold(box,which==='push'?'Hold the button':'Hold to sound',v=>{ on=v; setSym(l.syms.top,v?'pushc':'push'); });
+  const ro=readout(box);
+  return (dt,t)=>{ f.show(on); if(on) f.step(K*dt); arcs.style.opacity=on?(0.5+0.5*Math.sin(t*30)):0; arcs.setAttribute('transform',on?`translate(${Math.sin(t*60)} 0)`:'');
+    ro.textContent=on?'Pressed: the bar bridges the contacts and the buzzer sounds.':'Not pressed: a spring keeps the contacts apart. Press and hold the button.'; };
+}
+function protect(svg,box,kind){
+  const g=S('g',{},svg); let load=6, open=false, heat=0; const rating=10;
+  const l=loop(g,BOX,{left:{id:'battery',flip:true},top:{id:kind},right:{id:'resistor'}});
+  const hot=S('rect',{x:140,y:36,width:60,height:18,rx:4,class:'heat',opacity:0},g); if(kind==='fuse') g.insertBefore(hot,l.syms.top); else hot.style.display='none';
+  const big=T(g,170,112,'','big'), sm=T(g,170,134,'','lbl'); T(g,268,112,'load','lbl sm','end');
+  const flash=S('circle',{cx:170,cy:45,r:24,class:'flash',opacity:0},g);
+  const lay=S('g',{},svg); const f=hideAt(new Flow(lay,l.pts),[[40,110,36],[170,45,36],[300,110,32]]);
+  ctrlSlider(box,'Load current',2,20,1,6,x=>x+' A',x=>load=x);
+  const rb=ctrlBtn(box,kind==='fuse'?'Fit a new fuse':'Reset the breaker',()=>{ if(!open) return; open=false; heat=0; setSym(l.syms.top,kind); });
+  const ro=readout(box); let fl=0;
+  return dt=>{ const I=open?0:load; if(!open){ heat=I>rating?heat+dt*(I/rating):Math.max(0,heat-dt); if(heat>1.2){ open=true; fl=0.5; setSym(l.syms.top,kind==='fuse'?'fuseb':'breakero'); } }
+    fl=Math.max(0,fl-dt); flash.setAttribute('opacity',fl>0?(fl*2).toFixed(2):0); rb.disabled=!open;
+    f.show(!open); if(!open) f.step(K*I/6*dt); hot.setAttribute('opacity',clamp(I/rating*0.6+heat*0.4,0,1)*(open?0:1));
+    big.textContent=open?'0 A':I+' A'; sm.textContent=(kind==='fuse'?'fuse':'breaker')+' rated '+rating+' A';
+    ro.textContent=open?(kind==='fuse'?'Blown! The fuse wire melted and opened the circuit before the cable could overheat. Lower the load, then fit a new fuse of the same rating.':'Tripped! The breaker opened. Lower the load, then reset it. If it trips again straight away, there is a fault.')
+      :I>rating?'Too much current: the '+(kind==='fuse'?'fuse wire is heating up…':'breaker is about to trip…'):'Under '+rating+' A: everything is fine. Raise the load above '+rating+' A.'; };
+}
+function diodeDemo(svg,box,led){
+  const g=S('g',{},svg); let flip=false, col='r';
+  const slots=led?{left:{id:'battery',flip:true},top:{id:'led'},right:{id:'resistor'}}:{left:{id:'battery',flip:true},top:{id:'diode'},right:{id:'lamp'}};
+  const l=loop(g,BOX,slots); const gl=glow(g,300,110,32); const lg=glow(g,170,45,34,'ledglow');
+  const x=S('g',{class:'block'},g); S('path',{d:'M158 15l24 24M182 15l-24 24'},x);
+  const lay=S('g',{},svg); const f=hideAt(new Flow(lay,l.pts),[[40,110,36],[170,45,30],[300,110,36]]);
+  ctrlBtn(box,'Turn the battery round',b=>{ flip=!flip; b.setAttribute('aria-pressed',String(flip)); l.syms.left.setAttribute('transform',`translate(40 110) rotate(${flip?270:90}) translate(-50 -25)`); },false);
+  if(led) seg(box,[['r','Red'],['g','Green'],['b','Blue']],col,c=>col=c);
+  const ro=readout(box);
+  return dt=>{ const ok=!flip; f.show(ok); if(ok) f.step(K*dt*0.8); x.style.display=ok?'none':''; gl.setAttribute('opacity',(!led&&ok)?.85:0); lg.style.fill='url(#led'+col+')'; lg.setAttribute('opacity',led&&ok?.95:0);
+    ro.textContent=ok?(led?'Forward: current flows the way the arrow points and the LED lights. The resistor stops too much current flowing.':'Forward: current flows the way the arrow points, so the lamp lights.')
+      :'Reversed: the current would have to go against the arrow. The diode blocks it and nothing flows.'; };
+}
+
+/* ---------- page: symbol cards, detail sheet with the live demo, and the test ---------- */
+(function(){
+const $=id=>document.getElementById(id);
+const symSvg=(id,cls)=>`<svg class="${cls||'symi'}" viewBox="-4 -4 108 58" aria-hidden="true"><g class="sym">${SYM[id]}</g></svg>`;
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+/* grid of cards, grouped */
+const grid=$('grid');
+GROUPS.forEach(([g,title])=>{ const sec=document.createElement('section'); sec.className='grp'; sec.innerHTML=`<h2>${esc(title)}</h2><div class="cards"></div>`; const c=sec.querySelector('.cards');
+  ITEMS.filter(it=>it.g===g).forEach(it=>{ const b=document.createElement('button'); b.type='button'; b.className='scard'; b.dataset.id=it.id;
+    b.innerHTML=symSvg(it.sym)+`<span class="nm">${esc(it.name)}</span><span class="wh">${esc(it.what.split('. ')[0].replace(/\.$/,''))}.</span>`; b.onclick=()=>openItem(it.id); c.append(b); });
+  grid.append(sec); });
+
+/* detail sheet */
+const sheet=$('sheet'), back=$('sheetBack'); let cur=null, raf=0, tick=null, last=0, t0=0, opener=null;
+function openItem(id,noFocus){ const it=BYID[id]; if(!it) return; cur=it; opener=opener||document.activeElement;
+  const i=ITEMS.indexOf(it);
+  $('shSym').innerHTML=symSvg(it.sym,'symb');
+  $('shName').textContent=it.name; $('shGroup').textContent=GROUPS.find(g=>g[0]===it.g)[1];
+  const tx=$('shText'); tx.innerHTML='';
+  [['What it is',it.what],['What it does',it.does],['Reading the symbol',it.read],['On the boat',it.boat],['Remember',it.tip]].forEach(([h,t])=>{ const d=document.createElement('div'); d.className='tx'+(h==='Remember'?' tip':''); d.innerHTML=`<h3>${esc(h)}</h3><p>${esc(t)}</p>`+(h==='Reading the symbol'&&it.us?`<div class="shAlt"><figure>${symSvg(it.sym,'syms')}<figcaption>European (IEC)</figcaption></figure><figure>${symSvg(it.us,'syms')}<figcaption>American</figcaption></figure></div>`:''); tx.append(d); });
+  $('shPrev').disabled=i===0; $('shNext').disabled=i===ITEMS.length-1;
+  $('shPrev').dataset.id=i>0?ITEMS[i-1].id:''; $('shNext').dataset.id=i<ITEMS.length-1?ITEMS[i+1].id:'';
+  $('shPrevN').textContent=i>0?ITEMS[i-1].name:''; $('shNextN').textContent=i<ITEMS.length-1?ITEMS[i+1].name:'';
+  // the live demo
+  cancelAnimationFrame(raf); const svg=$('demo'); svg.innerHTML=SVGDEFS; const box=$('ctrls'); box.innerHTML='';
+  try{ tick=DEMOS[it.demo](svg,box); }catch(e){ console.error(e); tick=null; }
+  sheet.hidden=false; back.hidden=false; document.documentElement.classList.add('shOn'); sheet.scrollTop=0;
+  last=performance.now(); t0=last; raf=requestAnimationFrame(loopFn);
+  try{ history.replaceState(null,'','#'+id); }catch(e){}
+  if(window.MW){ MW.visit('symbols:'+id); MW.visit('battery:symbols'); }
+  if(!noFocus) $('shClose').focus({preventScroll:true});
+}
+function loopFn(now){ if(sheet.hidden) return; const dt=Math.min(0.05,(now-last)/1000); last=now; if(tick&&!document.hidden) tick(dt,(now-t0)/1000); raf=requestAnimationFrame(loopFn); }
+function closeSheet(){ cancelAnimationFrame(raf); sheet.hidden=true; back.hidden=true; document.documentElement.classList.remove('shOn'); $('demo').innerHTML=''; $('ctrls').innerHTML=''; tick=null;
+  try{ history.replaceState(null,'','#learn'); }catch(e){} const o=opener||grid.querySelector(`[data-id="${cur&&cur.id}"]`); opener=null; if(o&&o.focus) o.focus({preventScroll:true}); }
+$('shClose').onclick=closeSheet; back.onclick=closeSheet;
+$('shPrev').onclick=()=>{ const id=$('shPrev').dataset.id; if(id) openItem(id,true); };
+$('shNext').onclick=()=>{ const id=$('shNext').dataset.id; if(id) openItem(id,true); };
+document.addEventListener('keydown',e=>{ if(sheet.hidden) return; if(e.key==='Escape') closeSheet();
+  if(e.key==='Tab'){ const f=[...sheet.querySelectorAll('button:not([disabled]),input,[tabindex="0"]')].filter(x=>x.offsetParent); if(!f.length) return; const a=f[0], z=f[f.length-1];
+    if(e.shiftKey&&document.activeElement===a){ e.preventDefault(); z.focus(); } else if(!e.shiftKey&&document.activeElement===z){ e.preventDefault(); a.focus(); } } });
+// swipe left/right on the text to move between parts
+(function(){ let x0=null,y0=0; sheet.addEventListener('touchstart',e=>{ if(e.target.closest('#demo,input,.ctrls')) return; x0=e.touches[0].clientX; y0=e.touches[0].clientY; },{passive:true});
+  sheet.addEventListener('touchend',e=>{ if(x0==null) return; const dx=e.changedTouches[0].clientX-x0, dy=e.changedTouches[0].clientY-y0; x0=null; if(Math.abs(dx)>70&&Math.abs(dx)>Math.abs(dy)*1.5){ (dx<0?$('shNext'):$('shPrev')).click(); } },{passive:true}); })();
+
+/* ---------- test ---------- */
+const N_SYM=8, N_PICK=3, N_CON=4, TOTAL=N_SYM+N_PICK+N_CON;
+let Q=[], qi=0, score=0, missed=[], answered=false, missSym=0, missCon=0;
+const shuf=a=>{ a=a.slice(); for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; };
+// parts that look alike make good wrong answers
+const LOOKALIKE={cell:['battery','cap'],battery:['cell','cap'],cap:['cell','battery'],lamp:['motor','gen','volt'],motor:['gen','lamp','amp'],gen:['motor','ac','volt'],volt:['amp','gen'],amp:['volt','motor'],
+  switch:['push','breaker','relay'],push:['switch','relay'],breaker:['switch','fuse'],fuse:['resistor','breaker'],resistor:['fuse','varres','ind'],varres:['resistor','fuse'],diode:['led','npn'],led:['diode','lamp'],
+  earth:['chassis','junction'],chassis:['earth','junction'],junction:['cross','wire'],cross:['junction','earth'],ind:['xfmr','resistor'],xfmr:['ind','lamp'],ac:['gen','lamp'],relay:['switch','ind'],buzzer:['lamp','push'],npn:['diode','motor']};
+function wrongs(id,n){ const pool=(LOOKALIKE[id]||[]).filter(k=>BYID[k]&&BYID[k].sym!=='insul'); const rest=shuf(ITEMS.filter(x=>x.id!==id&&!pool.includes(x.id)&&x.id!=='insulator'&&x.id!=='conductor').map(x=>x.id));
+  return shuf(pool).concat(rest).slice(0,n); }
+function build(){ const pool=shuf(ITEMS.filter(x=>x.id!=='insulator'));
+  const a=pool.slice(0,N_SYM).map(it=>({k:'sym',it,opts:shuf([it.id].concat(wrongs(it.id,3)))}));
+  const b=pool.slice(N_SYM,N_SYM+N_PICK).map(it=>({k:'pick',it,opts:shuf([it.id].concat(wrongs(it.id,3)))}));
+  const c=shuf(CONCEPT).slice(0,N_CON).map(q=>{ const o=q[1].map((t,i)=>({t,ok:i===q[2]})); return {k:'con',q:q[0],opts:shuf(o),why:q[3]}; });
+  return shuf(a.concat(b)).concat(c); }
+function startTest(){ Q=build(); qi=0; score=0; missed=[]; missSym=0; missCon=0; $('tIntro').hidden=true; $('tEnd').hidden=true; $('tQ').hidden=false; showQ(); }
+function showQ(){ const q=Q[qi]; answered=false; $('tNum').textContent='Question '+(qi+1)+' of '+TOTAL; $('tBar').style.width=(qi/TOTAL*100)+'%';
+  const P=$('tPrompt'), O=$('tOpts'), F=$('tFb'); O.innerHTML=''; F.hidden=true; F.className='fb'; $('tNext').hidden=true;
+  if(q.k==='sym'){ P.innerHTML=`<p>What is this symbol?</p>${symSvg(q.it.sym,'symq')}`; O.className='opts';
+    q.opts.forEach(id=>{ const b=document.createElement('button'); b.type='button'; b.textContent=BYID[id].name; b.onclick=()=>answer(b,id===q.it.id); O.append(b); }); }
+  else if(q.k==='pick'){ P.innerHTML=`<p>Which symbol is a <b>${esc(q.it.name.replace(/ \(.*\)/,''))}</b>?</p>`; O.className='opts pick';
+    q.opts.forEach(id=>{ const b=document.createElement('button'); b.type='button'; b.innerHTML=symSvg(BYID[id].sym,'symo'); b.setAttribute('aria-label','Symbol option'); b.onclick=()=>answer(b,id===q.it.id); b.dataset.id=id; O.append(b); }); }
+  else { P.innerHTML=`<p>${esc(q.q)}</p>`; O.className='opts';
+    q.opts.forEach(o=>{ const b=document.createElement('button'); b.type='button'; b.textContent=o.t; b.onclick=()=>answer(b,o.ok); b.dataset.ok=o.ok?1:''; O.append(b); }); }
+  P.querySelector('p').setAttribute('tabindex','-1'); P.querySelector('p').focus({preventScroll:true}); }
+function answer(btn,ok){ if(answered) return; answered=true; const q=Q[qi], O=$('tOpts'), F=$('tFb');
+  [...O.children].forEach(b=>{ b.disabled=true; const right=q.k==='con'?b.dataset.ok==='1':(q.k==='pick'?b.dataset.id===q.it.id:b.textContent===q.it.name); if(right) b.classList.add('right'); });
+  if(!ok) btn.classList.add('wrong'); if(ok) score++; else { missed.push(q.k==='con'?q.q:q.it.name); if(q.k==='con') missCon++; else missSym++; }
+  F.hidden=false; F.classList.add(ok?'good':'bad');
+  F.innerHTML=(ok?'<b>Correct.</b> ':'<b>Not quite.</b> ')+(q.k==='con'?esc(q.why):(q.k==='pick'?'That is the '+esc(q.it.name.toLowerCase())+'. ':'It is a '+esc(q.it.name.toLowerCase())+'. ')+esc(q.it.read));
+  if(q.k!=='con'){ const a=document.createElement('button'); a.type='button'; a.className='linkish'; a.textContent='See it working →'; a.onclick=()=>{ showTab('learn'); openItem(q.it.id); }; F.append(' ',a); }
+  $('tNext').hidden=false; $('tNext').textContent=qi===TOTAL-1?'See my score':'Next question'; $('tNext').focus({preventScroll:true}); }
+$('tNext').onclick=()=>{ qi++; if(qi<TOTAL) showQ(); else finish(); };
+function finish(){ $('tQ').hidden=true; const E=$('tEnd'); E.hidden=false; $('tBar').style.width='100%'; const pct=Math.round(score/TOTAL*100), pass=pct>=70;
+  E.innerHTML=`<div class="score ${pass?'pass':'nopass'}"><b>${score} / ${TOTAL}</b><span>${pct}% · ${pass?'Passed':'Not passed yet (70% needed)'}</span></div>`+
+    (missed.length?`<h3>Look again at</h3><ul class="miss">${missed.map(m=>`<li>${esc(m)}</li>`).join('')}</ul>`:'<p>Every answer right. Well done.</p>');
+  const again=document.createElement('button'); again.type='button'; again.className='pri'; again.textContent='Try a new set of questions'; again.onclick=startTest; E.append(again);
+  if(window.MW){ MW.record('sym-test',score,TOTAL); E.append(MW.slipBox('sym-test',score,TOTAL,['Symbols named correctly: '+(N_SYM+N_PICK-missSym)+' of '+(N_SYM+N_PICK),'Questions on what parts do: '+(N_CON-missCon)+' of '+N_CON])); }
+  E.querySelector('.score').setAttribute('tabindex','-1'); E.querySelector('.score').focus(); }
+$('tStart').onclick=startTest;
+$('tCount').textContent=TOTAL;
+
+/* volts, amps and ohms box: open on wide screens */
+{ const kd=document.querySelector('.keyd'); if(kd&&innerWidth>640) kd.open=true; }
+/* tabs: learn / test */
+function showTab(k){ $('learn').hidden=k!=='learn'; $('test').hidden=k!=='test'; [...document.querySelectorAll('.tabs button')].forEach(b=>b.setAttribute('aria-selected',String(b.dataset.t===k)));
+  if(k==='test'&&window.MW) MW.visit('battery:symtest'); }
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{ if(!sheet.hidden) closeSheet(); showTab(b.dataset.t); try{ history.replaceState(null,'','#'+b.dataset.t); }catch(e){} window.scrollTo(0,0); });
+function route(){ const h=location.hash.slice(1); if(h==='test'){ showTab('test'); return; } showTab('learn'); if(BYID[h]) openItem(h,true); else if(!sheet.hidden) closeSheet(); }
+addEventListener('hashchange',()=>{ const h=location.hash.slice(1); if(cur&&h===cur.id) return; route(); });
+route();
+})();
+
+</script>
+</body>
+</html>

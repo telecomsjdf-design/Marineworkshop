@@ -74,6 +74,13 @@ The ship’s generator set of the **Damen Stan Patrol 4207**. Damen’s product 
 - Two new tests (Generator quiz, Schematic reading test) appear on the instructor page and earn badges, plus a “Lights on” badge for putting the genset on load.
 - The AR model (`models/genset.*`) is real size and shows the engine turning and the water, fuel, exhaust and power flowing.
 
+## Circuit symbols (symbols.html)
+
+- In the Technician menu: **Symbols** (learn) and **Symbols test**.
+- 28 parts in 7 groups, each with its IEC symbol, what it is, what it does, how to read the symbol, where it is on the boat and a tip, plus a live circuit to work (switches, sliders, hold buttons).
+- The test draws 15 new questions each time (name the symbol, pick the symbol, what the parts do), needs 70%, records as “Circuit symbols test” for the instructor and earns the Symbol reader badge.
+- Source: `lab/sym` (`sym_data.js` parts and questions, `sym_demo.js` animations, `sym_app.js` page, `sym.css`); `python3 build.py` writes symbols.html.
+
 ## Sharing test results
 
 The engine quiz, the battery test and the battery fault-finding test each have a share button on their result screen. The links go to `quiz.html`, `battery-test.html` and `fault-test.html`. Each of these pages carries its own WhatsApp/Messages preview image (`og-*.jpg`) and then opens the test.
