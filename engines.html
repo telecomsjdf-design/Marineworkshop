@@ -1369,7 +1369,7 @@ function pick(name){
   labelSet.forEach(it=>{ const on=picked.includes(it.a.key); it.btn.classList.toggle('sel',on); it.g.classList.toggle('sel',on); const dim=picked.length>0&&!on; it.btn.classList.toggle('dim',dim); it.g.classList.toggle('dim',dim); if(on) $('leads').append(it.g); });
   if(isOut()) focusOn(name);
   if(onPick) onPick(name);
-  if(name&&innerWidth<=820){ const r=$('view').getBoundingClientRect(); if(r.top<90||r.bottom>innerHeight) $('view').scrollIntoView({behavior:'smooth',block:'start'}); }
+  if(name&&innerWidth<=820&&getComputedStyle($('view').parentElement).position!=='sticky'){ const r=$('view').getBoundingClientRect(); if(r.top<90||r.bottom>innerHeight) $('view').scrollIntoView({behavior:'smooth',block:'start'}); }
 }
 const proj=new THREE.Vector3();
 let ringEl=null;
@@ -1529,9 +1529,9 @@ function outboardPanel(){
   const box=document.createElement('details'); box.className='grp ctl obctl'; box.open=true;
   const sm=document.createElement('summary'); sm.innerHTML='<span>Work the engine</span><small>gear, trim, steering</small>'; box.append(sm);
   const gearRow=el('div',null,'row chips'), gb={};
-  [['F','Forward'],['N','Neutral'],['R','Reverse']].forEach(([k,t])=>{ const b=el('button',t); b.type='button'; b.onclick=()=>{ out.setGear(k); sync(); }; gb[k]=b; gearRow.append(b); });
+  [['F','Forward'],['N','Neutral'],['R','Reverse']].forEach(([k,t])=>{ const b=el('button',t); b.type='button'; b.onclick=()=>{ out.setGear(k); sync(); show('gear'); }; gb[k]=b; gearRow.append(b); });
   const slider=(label,min,max,val,on)=>{ const l=document.createElement('label'); const r=document.createElement('input'); r.type='range'; r.min=min; r.max=max; r.step=1; r.value=val; const v=el('span'); r.oninput=()=>{ on(+r.value); sync(); }; l.append(el('b',label),r,v); return {l,r,v}; };
-  const trim=slider('Trim / tilt',-3,67,out.trim,v=>out.setTrim(v)), steer=slider('Steering',-32,32,out.steer,v=>out.setSteer(v));
+  const trim=slider('Trim / tilt',-3,67,out.trim,v=>{ out.setTrim(v); show('trim'); }), steer=slider('Steering',-32,32,out.steer,v=>{ out.setSteer(v); show('steer'); });
   const tri=el('button','Show all three engines'); tri.type='button'; tri.className='wide';
   tri.onclick=()=>{ const on=!out.triple; out.setTriple(on); if(on){ look='full'; out.setView('full'); syncChips(); focus={x:-0.1,y:1.5,h:5.6,w:6.6}; fit(); cam.t=2.45; cam.p=1.32; place(); } else { focus=null; fit(); } sync(); };
   const note=el('p','','mute');
@@ -1539,9 +1539,36 @@ function outboardPanel(){
     Object.entries(gb).forEach(([k,b])=>b.setAttribute('aria-pressed',String(out.gear===k)));
     const t=out.trim; trim.r.value=t; trim.v.textContent=t<=16?(t>0?'+':'')+t+'° trim':'tilted '+t+'°';
     const sv=out.steer; steer.r.value=sv; steer.v.textContent=sv===0?'straight':(Math.abs(sv)+'° to '+(sv<0?'port':'starboard'));
+    $('badge').textContent=({F:'Forward',N:'Neutral',R:'Reverse'})[out.gear]+' · '+(t>16?'tilt '+t+'°':'trim '+(t>0?'+':'')+t+'°')+(sv?' · '+Math.abs(sv)+'° '+(sv<0?'port':'stbd'):'');
     tri.setAttribute('aria-pressed',String(out.triple)); tri.textContent=out.triple?'Show one engine':'Show all three engines';
     note.textContent=out.gear==='N'?'Neutral: the dog clutch sits between the gears, so the propeller stays still while the engine runs.':out.gear==='R'?'Reverse: the dog clutch locks the reverse gear to the propeller shaft, so the propeller turns the other way.':t>16?'Above 16° the trim rams stop and the long tilt ram lifts the engine on its own. Only tilt this far at low speed or when stopped.':'Forward: the dog clutch locks the forward gear to the propeller shaft. Trim out (up) for speed, trim in (down) to get on the plane.';
   }
+  /* when a control is used: turn the camera to where the change happens, and say what happened over the model */
+  // the explanation sits just under the toolbar (in the pinned part on phones), never over the model; it takes the systems row's place while it shows
+  let cap=$('obCap'); const sysRow=()=>document.querySelector('.mwsys');
+  const capClose=()=>{ cap.hidden=true; const r=sysRow(); if(r) r.style.display=''; };
+  if(!cap){ cap=el('div',null,''); cap.id='obCap'; cap.setAttribute('role','status'); cap.hidden=true; }
+  let lastKind='', lastT=0, capT=0;
+  const camTo=(t,p)=>{ const t0=cam.t,p0=cam.p,st=performance.now(); const go=()=>{ const k=Math.min(1,(performance.now()-st)/750), e=k<.5?2*k*k:1-Math.pow(-2*k+2,2)/2; cam.t=t0+(t-t0)*e; cam.p=p0+(p-p0)*e; place(); if(k<1) requestAnimationFrame(go); }; requestAnimationFrame(go); };
+  const capText=kind=>{ const g=out.gear, t=out.trim, sv=out.steer;
+    if(kind==='gear') return g==='F'?['Forward','The shift rod turns the shift cam and slides the dog clutch onto the forward gear. The pinion on the driveshaft turns that gear, so the propeller turns and pushes the boat ahead.']
+      :g==='R'?['Reverse','The dog clutch slides back onto the reverse gear, which turns the opposite way. The propeller spins backwards and pulls the boat astern.']
+      :['Neutral','The dog clutch sits between the two gears. Both gears spin with the pinion, but neither is locked to the propeller shaft, so the propeller stays still while the engine runs.'];
+    if(kind==='trim') return t>16?['Tilted up '+t+'°','Past 16° the trim rams are fully out and the long tilt ram lifts the whole engine on the tilt tube: for shallow water, beaching or flushing. Only idle when tilted up.']
+      :t>0?['Trimmed out +'+t+'°','The two short trim rams push the engine out from the transom. The propeller lifts the bow, so less hull drags in the water: faster and less fuel, until the propeller starts to suck air.']
+      :t<0?['Trimmed in '+t+'°','The trim rams pull the engine in towards the transom. The propeller pushes the bow down: use it to get onto the plane and in a head sea.']
+      :['Trim 0°','The engine sits upright on the transom. Trim out a little once the boat is on the plane.'];
+    if(sv===0) return ['Steering straight','The steering cylinder is centred, so the propeller pushes straight ahead.'];
+    const side=sv<0?'port':'starboard', other=sv<0?'starboard':'port';
+    return ['Steering '+Math.abs(sv)+'° to '+side,'The hydraulic steering cylinder pushes the steering arm and the whole engine swivels on its steering shaft. The propeller now pushes the stern to '+other+', so the bow turns to '+side+'.']; };
+  function show(kind){ const now=performance.now(), fresh=kind!==lastKind||now-lastT>4000; lastKind=kind; lastT=now;
+    if(fresh&&!out.triple){
+      if(labelsOn&&$('lab')) $('lab').click();   // labels off, so nothing hides the moving parts (the Labels button turns them back on)
+      if(kind==='gear'){ if(look==='full'){ look='cut'; out.setView('cut'); syncChips(); } focus={x:0.45,y:-0.38,h:2.1,w:2.5}; vc.moving=true; camTo(0.26,1.42); }
+      else { sys='all'; syncChips(); focus=null; vc.moving=true; camTo(kind==='trim'?0.02:0.95,kind==='trim'?1.5:0.72); } }
+    const [h,tx]=capText(kind); cap.innerHTML=''; const b=document.createElement('b'); b.textContent=h;
+    const x=document.createElement('button'); x.type='button'; x.className='x'; x.setAttribute('aria-label','Close'); x.textContent='×'; x.onclick=capClose;
+    cap.append(x,b,document.createTextNode(tx)); const r=sysRow(); if(r&&cap.nextElementSibling!==r) r.before(cap); else if(!r&&!cap.isConnected) $('view').after(cap); cap.hidden=false; if(r) r.style.display='none'; }
   out.onTriple=sync;
   box.append(el('b','Gear','lbl'),gearRow,trim.l,steer.l,tri,note); P.append(box); sync();
   const buttons={}, text={};
@@ -2035,7 +2062,7 @@ function quizPanel(){
 function syncChips(){
   [['look',look],['sys',sys]].forEach(([id,val])=>[...$(id).children].forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===val)));
 }
-function go(m){ setSlow(false); const pp=document.getElementById('pop'); if(pp) pp.remove();
+function go(m){ setSlow(false); { const c=$('obCap'); if(c) c.remove(); const sr=document.querySelector('.mwsys'); if(sr) sr.style.display=''; } const pp=document.getElementById('pop'); if(pp) pp.remove();
   mode=m; sys='all'; look='cut'; picked=[]; onPick=null; focus=null; $('tip').classList.remove('on'); $('tip').innerHTML='';
   try{ history.replaceState(null,'',({'4':'#four','2':'#two','D':'#diesel','O':'#outboard','F':'#fault','A':'#service','Q':'#quiz'})[m]); }catch(e){}
   [['t4','4'],['t2','2'],['tD','D'],['tO','O'],['tF','F'],['tA','A'],['tQ','Q']].forEach(([id,k])=>$(id).setAttribute('aria-pressed',k===m));
@@ -2529,5 +2556,11 @@ details.ctl label{display:flex;gap:10px;align-items:center;padding:0 0 10px}deta
     if(lab) lab.hidden=eng||mode==='Q'; er.hidden=!eng; })();
 })();
 </script>
+<style>
+#obCap{position:relative;background:var(--panel,#fff);color:var(--ink,#152127);border:1px solid var(--line,#ccd);border-left:4px solid #f5a524;border-radius:12px;padding:8px 40px 9px 12px;font-size:13.5px;line-height:1.38}
+#obCap[hidden]{display:none}
+#obCap b{display:block;font-size:15px;margin-bottom:1px}
+#obCap .x{position:absolute;top:4px;right:4px;width:34px;height:34px;padding:0;border:0;background:transparent;color:var(--mute,#56676f);font:400 22px/1 system-ui;cursor:pointer;border-radius:8px}
+</style>
 </body>
 </html>

@@ -25,7 +25,8 @@
     voice:'<path d="M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3z"/><path d="M19 11a7 7 0 0 1-14 0M12 18v3"/>',
     mute:'<path d="M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3z"/><path d="M19 11a7 7 0 0 1-14 0M12 18v3M3 3l18 18"/>',
     undo:'<path d="M9 14L4 9l5-5"/><path d="M4 9h11a5 5 0 0 1 0 10h-4"/>',
-    clear:'<path d="M3.5 6.5h17M9 6.5V4h6v2.5M6 6.5l1 13.5h10l1-13.5"/>'
+    clear:'<path d="M3.5 6.5h17M9 6.5V4h6v2.5M6 6.5l1 13.5h10l1-13.5"/>',
+    board:'<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 12h18M8 3v9M16 3v9M8 16v2M16 16v2"/>'
   };
 
   var css=''+
@@ -139,10 +140,11 @@
   else if($('xrBtn')&&$('resetView')){
     /* ---------- generator ---------- */
     var tg=q('.stage>.tools'); tg.after(bar); bar.append(tg);
+    if($('boardBtn')) tool($('boardBtn'),0,fixed('Board','board'));
     tool($('cutBtn'),1,function(){ return {t:'Cutaway',ic:'cut'}; }); tool($('xrBtn'),3,function(){ return {t:'X-ray',ic:'xray'}; });
     var dg=el('i','mwdiv'); dg.style.order=5; bar.append(dg);
     tool($('labBtn'),10,fixed('Labels','labels')); tool($('resetView'),90,fixed('Reset','reset'));
-    bar.after(sysRow);
+    bar.after(sysRow); if($('pwStrip')) sysRow.after($('pwStrip'));
     fade($('hint'),'mw-hint-'+page);
   }
   else return;
