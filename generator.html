@@ -238,7 +238,7 @@ ol.proc li.done{color:var(--good)}ol.proc li.done::after{content:' ✓';font-wei
 .pcheck ol.proc{font-size:13.5px;gap:3px}
 
 </style>
-<script src="board-config.js"></script><script src="visits.js" defer></script><script src="nav.js"></script>
+<script src="board-config.js"></script><script src="visits.js" defer></script><script src="nav.js"></script><script src="news.js" defer></script>
 </head>
 <body>
 <script>window.__hubStart=!location.hash||location.hash==='#menu';if(window.__hubStart)document.body.classList.add('hubOn');</script>
@@ -2089,7 +2089,7 @@ window.GEN={select,setMode,SIM,PW,LOADS,pwToggle,d2start,d2stop,PROCS,openDiagra
 .stage.fs{position:fixed!important;inset:0;z-index:100;height:100vh;height:100dvh;padding:max(8px,env(safe-area-inset-top,0px)) max(8px,env(safe-area-inset-right,0px)) max(8px,env(safe-area-inset-bottom,0px)) max(8px,env(safe-area-inset-left,0px));background:var(--bg);overflow:hidden}
 .stage.fs #view{flex:1 1 auto;height:auto!important;min-height:0}
 .stage.fs>:not(#view){flex:0 0 auto}
-.stage.fs .hintline{display:none}
+.stage.fs .hintline{display:none}html body .stage.fs>*:not(#view){display:none!important}html body .stage.fs{display:flex!important;flex-direction:column}html body .stage.fs>#view{flex:1 1 auto!important;height:auto!important;min-height:0;width:100%}
 .stage.fs #fsPlay.has{display:flex}
 html.fsOn,html.fsOn body{overflow:hidden}
 @media(max-height:520px){.stage.fs>:not(#view){display:none}}

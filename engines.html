@@ -11,7 +11,7 @@
 <meta property="og:image" content="https://telecomsjdf-design.github.io/Marineworkshop/og-engines.jpg"><meta property="og:image:width" content="1200"><meta property="og:image:height" content="630"><meta property="og:url" content="https://telecomsjdf-design.github.io/Marineworkshop/engines.html#quiz">
 <meta name="twitter:card" content="summary_large_image"><meta name="twitter:title" content="Marine Workshop virtual lab quiz"><meta name="twitter:description" content="15 questions on boat engines. Can you make the top 5?"><meta name="twitter:image" content="https://telecomsjdf-design.github.io/Marineworkshop/og-engines.jpg">
 <meta name="description" content="Marine Workshop virtual lab: 3D engine and battery training, quiz and leaderboard.">
-<script src="board-config.js"></script><script src="visits.js" defer></script><script src="nav.js"></script>
+<script src="board-config.js"></script><script src="visits.js" defer></script><script src="nav.js"></script><script src="news.js" defer></script>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600;700&display=swap">
 <style>
 :root{--bg:#e9edee;--panel:#fff;--ink:#152127;--mute:#56676f;--line:#cdd6da;--accent:#f2b705;--on:#1b1500;--good:#13744a;--bad:#b3261e;--stage:#cfd9dd;--stage-hi:#eef3f5;--stage-lo:#aebcc4;--head:'Inter Tight',Inter,system-ui,sans-serif}
@@ -2181,7 +2181,7 @@ body.hubOn>*:not(header):not(#hub):not(script):not(style):not(link){display:none
 .stage.fs{position:fixed!important;inset:0;z-index:100;height:100vh;height:100dvh;padding:max(8px,env(safe-area-inset-top,0px)) max(8px,env(safe-area-inset-right,0px)) max(8px,env(safe-area-inset-bottom,0px)) max(8px,env(safe-area-inset-left,0px));background:var(--bg);overflow:hidden}
 .stage.fs #view{flex:1 1 auto;height:auto!important;min-height:0}
 .stage.fs>:not(#view){flex:0 0 auto}
-.stage.fs .hintline{display:none}
+.stage.fs .hintline{display:none}html body .stage.fs>*:not(#view){display:none!important}html body .stage.fs{display:flex!important;flex-direction:column}html body .stage.fs>#view{flex:1 1 auto!important;height:auto!important;min-height:0;width:100%}
 .stage.fs #fsPlay.has{display:flex}
 html.fsOn,html.fsOn body{overflow:hidden}
 @media(max-height:520px){.stage.fs>:not(#view){display:none}}
