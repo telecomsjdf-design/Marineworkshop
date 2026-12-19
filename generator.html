@@ -1521,14 +1521,27 @@ const view=$('view'); let R,S,C,M,needs=true,floor=null;
 const cam={az:-0.85,el:0.36,r:3.6,t:new THREE.Vector3(-0.05,0.55,0.05)}, goal={az:null,el:null,r:null,t:null};
 const HOME={az:-0.85,el:0.36,r:3.6,t:new THREE.Vector3(-0.05,0.55,0.05)};
 let sysSel='all', sel=null, flowsOn=true, labelsOn=true, mode='learn';
+/* Same studio lighting as the 3D/AR viewer (model-viewer's "neutral" room), built for three r128 */
+function mwStudioEnv(renderer){
+  const R={top:[400,[.5,14,.5]],room:[[0,13.2,0],[31.5,28.5,31.5]],boxes:[[[-10.906,-1,1.846],-.195,[2.328,7.905,4.651]],[[-5.607,-.754,-.758],.994,[1.97,1.534,3.955]],[[6.167,-.16,7.803],.561,[3.927,6.285,3.687]],[[-2.017,.018,6.124],.333,[2.002,4.566,2.064]],[[2.291,-.756,-2.621],-.286,[1.546,1.552,1.496]],[[-2.193,-.369,-5.547],.516,[3.875,3.487,2.986]]],
+    lights:[[80,[-14,10,8],[.1,2.5,2.5]],[80,[-14,14,-4],[.1,2.5,2.5]],[23,[14,12,0],[.1,5,5]],[16,[0,9,14],[5,5,.1]],[80,[7,8,-14],[2.5,2.5,.1]],[80,[-7,16,-14],[2.5,2.5,.1]],[1,[0,20,0],[.1,.1,.1]]]};
+  const s=new THREE.Scene(); s.position.y=-3.5; const g=new THREE.BoxGeometry(); g.deleteAttribute('uv');
+  const pl=new THREE.PointLight(0xffffff,R.top[0],28,2); pl.position.set(...R.top[1]); s.add(pl);
+  const room=new THREE.Mesh(g,new THREE.MeshStandardMaterial({metalness:0,side:THREE.BackSide})); room.position.set(...R.room[0]); room.scale.set(...R.room[1]); s.add(room);
+  const bm=new THREE.MeshStandardMaterial({metalness:0}); R.boxes.forEach(([p,r,sc])=>{ const m=new THREE.Mesh(g,bm); m.position.set(...p); m.rotation.set(0,r,0); m.scale.set(...sc); s.add(m); });
+  R.lights.forEach(([k,p,sc])=>{ const mt=new THREE.MeshBasicMaterial(); mt.color.setScalar(k); const m=new THREE.Mesh(g,mt); m.position.set(...p); m.scale.set(...sc); s.add(m); });
+  const pc=renderer.physicallyCorrectLights; renderer.physicallyCorrectLights=true;
+  const pm=new THREE.PMREMGenerator(renderer); const rt=pm.fromScene(s,0.04);
+  renderer.physicallyCorrectLights=pc; pm.dispose(); g.dispose(); return rt.texture;
+}
 function init3D(){
   R=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'}); R.setPixelRatio(Math.min(devicePixelRatio,2));
   R.outputEncoding=THREE.sRGBEncoding; R.toneMapping=THREE.ACESFilmicToneMapping; R.toneMappingExposure=1.05; R.shadowMap.enabled=true; R.shadowMap.type=THREE.PCFSoftShadowMap;
   view.prepend(R.domElement);
-  S=new THREE.Scene();
-  S.add(new THREE.HemisphereLight(0xffffff,0x7b858b,0.8));
-  const d=new THREE.DirectionalLight(0xffffff,1.05); d.position.set(-2.2,3.4,2.6); d.castShadow=true; d.shadow.mapSize.set(2048,2048); Object.assign(d.shadow.camera,{left:-2.2,right:2.2,top:2,bottom:-2,near:0.5,far:9}); d.shadow.bias=-0.0004; S.add(d);
-  const d2=new THREE.DirectionalLight(0xcfe0ff,0.45); d2.position.set(2.6,1.6,-2.2); S.add(d2);
+  S=new THREE.Scene(); S.environment=mwStudioEnv(R); // same studio lighting as the 3D/AR viewer
+  S.add(new THREE.HemisphereLight(0xffffff,0x7b858b,0.12));
+  const d=new THREE.DirectionalLight(0xffffff,0.4); d.position.set(-2.2,3.4,2.6); d.castShadow=true; d.shadow.mapSize.set(2048,2048); Object.assign(d.shadow.camera,{left:-2.2,right:2.2,top:2,bottom:-2,near:0.5,far:9}); d.shadow.bias=-0.0004; S.add(d);
+  const d2=new THREE.DirectionalLight(0xcfe0ff,0.0); d2.position.set(2.6,1.6,-2.2); S.add(d2);
   // engine-room deck plate
   const c=document.createElement('canvas'); c.width=c.height=256; const x=c.getContext('2d'); x.fillStyle='#8f989d'; x.fillRect(0,0,256,256); x.strokeStyle='rgba(0,0,0,.18)'; x.lineWidth=2;
   for(let i=0;i<8;i++) for(let j=0;j<8;j++){ x.save(); x.translate(i*32+16,j*32+16); x.rotate((i+j)%2?0.8:-0.8); x.beginPath(); x.moveTo(-8,0); x.lineTo(8,0); x.stroke(); x.restore(); }

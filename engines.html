@@ -1424,6 +1424,19 @@ function drawLabels(){
 }
 
 /* ---- Renderer, studio lighting, pointer control ---- */
+/* Same studio lighting as the 3D/AR viewer (model-viewer's "neutral" room), built for three r128 */
+function mwStudioEnv(renderer){
+  const R={top:[400,[.5,14,.5]],room:[[0,13.2,0],[31.5,28.5,31.5]],boxes:[[[-10.906,-1,1.846],-.195,[2.328,7.905,4.651]],[[-5.607,-.754,-.758],.994,[1.97,1.534,3.955]],[[6.167,-.16,7.803],.561,[3.927,6.285,3.687]],[[-2.017,.018,6.124],.333,[2.002,4.566,2.064]],[[2.291,-.756,-2.621],-.286,[1.546,1.552,1.496]],[[-2.193,-.369,-5.547],.516,[3.875,3.487,2.986]]],
+    lights:[[80,[-14,10,8],[.1,2.5,2.5]],[80,[-14,14,-4],[.1,2.5,2.5]],[23,[14,12,0],[.1,5,5]],[16,[0,9,14],[5,5,.1]],[80,[7,8,-14],[2.5,2.5,.1]],[80,[-7,16,-14],[2.5,2.5,.1]],[1,[0,20,0],[.1,.1,.1]]]};
+  const s=new THREE.Scene(); s.position.y=-3.5; const g=new THREE.BoxGeometry(); g.deleteAttribute('uv');
+  const pl=new THREE.PointLight(0xffffff,R.top[0],28,2); pl.position.set(...R.top[1]); s.add(pl);
+  const room=new THREE.Mesh(g,new THREE.MeshStandardMaterial({metalness:0,side:THREE.BackSide})); room.position.set(...R.room[0]); room.scale.set(...R.room[1]); s.add(room);
+  const bm=new THREE.MeshStandardMaterial({metalness:0}); R.boxes.forEach(([p,r,sc])=>{ const m=new THREE.Mesh(g,bm); m.position.set(...p); m.rotation.set(0,r,0); m.scale.set(...sc); s.add(m); });
+  R.lights.forEach(([k,p,sc])=>{ const mt=new THREE.MeshBasicMaterial(); mt.color.setScalar(k); const m=new THREE.Mesh(g,mt); m.position.set(...p); m.scale.set(...sc); s.add(m); });
+  const pc=renderer.physicallyCorrectLights; renderer.physicallyCorrectLights=true;
+  const pm=new THREE.PMREMGenerator(renderer); const rt=pm.fromScene(s,0.04);
+  renderer.physicallyCorrectLights=pc; pm.dispose(); g.dispose(); return rt.texture;
+}
 let PR0=2, PR=2, applyPR=()=>{}, shadowTick=0, lastSig='';
 function init(){
   const view=$('view');
@@ -1432,14 +1445,13 @@ function init(){
   renderer.toneMapping=THREE.ACESFilmicToneMapping; renderer.toneMappingExposure=1.05; renderer.localClippingEnabled=true;
   view.prepend(renderer.domElement);
   scene=new THREE.Scene(); camera=new THREE.PerspectiveCamera(30,1,0.1,100);
-  const env=new THREE.Scene(); env.background=new THREE.Color(0.17,0.19,0.22);
-  [[0,7,1,9,0.2,7,2.5],[-7,2,3,0.2,6,2.2,2.8],[7,2,2,0.2,5,5,1.0],[1,2,-8,6,3,0.2,1.4],[0,-6,0,12,0.2,12,0.5]].forEach(([x,y,z,w,h,d,k])=>{ const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),new THREE.MeshBasicMaterial({color:new THREE.Color(k,k,k)})); m.position.set(x,y,z); env.add(m); });
-  scene.environment=new THREE.PMREMGenerator(renderer).fromScene(env,0.03).texture;
-  scene.add(new THREE.HemisphereLight(0xffffff,0x33454d,0.4));
-  const sun=new THREE.DirectionalLight(0xffffff,1.1); sun.position.set(-3,7,6); sun.castShadow=true; sun.shadow.mapSize.set(innerWidth<820?1024:2048,innerWidth<820?1024:2048); sun.shadow.bias=-0.0003; sun.shadow.normalBias=0.01; sun.shadow.radius=3;
+  // same studio lighting as the 3D/AR viewer, so both look alike
+  scene.environment=mwStudioEnv(renderer);
+  scene.add(new THREE.HemisphereLight(0xffffff,0x33454d,0.0));
+  const sun=new THREE.DirectionalLight(0xffffff,0.35); sun.position.set(-3,7,6); sun.castShadow=true; sun.shadow.mapSize.set(innerWidth<820?1024:2048,innerWidth<820?1024:2048); sun.shadow.bias=-0.0003; sun.shadow.normalBias=0.01; sun.shadow.radius=3;
   const sc=sun.shadow.camera; sc.left=sc.bottom=-5; sc.right=sc.top=5; scene.add(sun);
-  const rim=new THREE.DirectionalLight(0xbfdcff,0.75); rim.position.set(5,3,-5); scene.add(rim);
-  const fill=new THREE.DirectionalLight(0xfff2e0,0.25); fill.position.set(4,1,6); scene.add(fill);
+  const rim=new THREE.DirectionalLight(0xbfdcff,0.0); rim.position.set(5,3,-5); scene.add(rim);
+  const fill=new THREE.DirectionalLight(0xfff2e0,0.0); fill.position.set(4,1,6); scene.add(fill);
   renderer.shadowMap.enabled=true; renderer.shadowMap.type=THREE.PCFSoftShadowMap; renderer.shadowMap.autoUpdate=false;
   const c=document.createElement('canvas'); c.width=c.height=128; const g=c.getContext('2d'), gr=g.createRadialGradient(64,64,4,64,64,62);
   gr.addColorStop(0,'rgba(0,0,0,.42)'); gr.addColorStop(1,'rgba(0,0,0,0)'); g.fillStyle=gr; g.fillRect(0,0,128,128);

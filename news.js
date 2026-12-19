@@ -3,6 +3,8 @@
 (function(){
   // newest first; u = where "Open" goes (leave out for changes that are everywhere)
   var NEWS=[
+    {id:'look',d:'2026-12-19',tag:'Look',t:'3D models now look like AR',x:'Every 3D lab now uses the same studio lighting as the 3D / AR viewer, so metal shines, colours are richer and parts stand out, with the cutaway, X-ray, tap-a-part and controls still there.',u:'engines.html#outboard'},
+    {id:'fullscreen',d:'2026-12-19',tag:'Fix',t:'Full screen fills the screen',x:'Full screen on the engine, battery and generator labs now hides the controls and gives the whole screen to the 3D model.',u:'engines.html#outboard'},
     {id:'f300',d:'2026-12-18',tag:'Outboard',t:'Outboard: the real Yamaha F300',x:'The outboard is now the 300 hp Yamaha F300 V6 from our boats, built to its real size. Shift forward, neutral and reverse, trim, tilt and steer it, show all three engines on the transom, and watch the V6 work in X-ray or AR.',u:'engines.html#outboard'},
     {id:'genfit',d:'2026-12-18',tag:'Generator',t:'Generator: the real fittings',x:'Bolts, gaskets, double-clamped sea water hoses, wiring harness with plugs, labelled filters, fuel shut-off valve, earth strap and rating plate. 10 new parts to tap and 5 new quiz questions.',u:'generator.html#learn'},
     {id:'news',d:'2026-12-18',tag:'App',t:'This "What\'s new" bell',x:'Tap the bell on any page to see every change to the lab. The red number shows updates you have not seen yet.'},

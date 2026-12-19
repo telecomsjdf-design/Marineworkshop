@@ -110,6 +110,20 @@ details.howm{border:1px solid var(--line);border-radius:10px;padding:0 12px}deta
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
+/* Same studio lighting as the 3D/AR viewer (model-viewer's "neutral" room), built for three r128 */
+function mwStudioEnv(renderer){
+  const R={top:[400,[.5,14,.5]],room:[[0,13.2,0],[31.5,28.5,31.5]],boxes:[[[-10.906,-1,1.846],-.195,[2.328,7.905,4.651]],[[-5.607,-.754,-.758],.994,[1.97,1.534,3.955]],[[6.167,-.16,7.803],.561,[3.927,6.285,3.687]],[[-2.017,.018,6.124],.333,[2.002,4.566,2.064]],[[2.291,-.756,-2.621],-.286,[1.546,1.552,1.496]],[[-2.193,-.369,-5.547],.516,[3.875,3.487,2.986]]],
+    lights:[[80,[-14,10,8],[.1,2.5,2.5]],[80,[-14,14,-4],[.1,2.5,2.5]],[23,[14,12,0],[.1,5,5]],[16,[0,9,14],[5,5,.1]],[80,[7,8,-14],[2.5,2.5,.1]],[80,[-7,16,-14],[2.5,2.5,.1]],[1,[0,20,0],[.1,.1,.1]]]};
+  const s=new THREE.Scene(); s.position.y=-3.5; const g=new THREE.BoxGeometry(); g.deleteAttribute('uv');
+  const pl=new THREE.PointLight(0xffffff,R.top[0],28,2); pl.position.set(...R.top[1]); s.add(pl);
+  const room=new THREE.Mesh(g,new THREE.MeshStandardMaterial({metalness:0,side:THREE.BackSide})); room.position.set(...R.room[0]); room.scale.set(...R.room[1]); s.add(room);
+  const bm=new THREE.MeshStandardMaterial({metalness:0}); R.boxes.forEach(([p,r,sc])=>{ const m=new THREE.Mesh(g,bm); m.position.set(...p); m.rotation.set(0,r,0); m.scale.set(...sc); s.add(m); });
+  R.lights.forEach(([k,p,sc])=>{ const mt=new THREE.MeshBasicMaterial(); mt.color.setScalar(k); const m=new THREE.Mesh(g,mt); m.position.set(...p); m.scale.set(...sc); s.add(m); });
+  const pc=renderer.physicallyCorrectLights; renderer.physicallyCorrectLights=true;
+  const pm=new THREE.PMREMGenerator(renderer); const rt=pm.fromScene(s,0.04);
+  renderer.physicallyCorrectLights=pc; pm.dispose(); g.dispose(); return rt.texture;
+}
+
 /* ===== Settings you can edit ===== */
 const BATT_V = 12, BATT_AH = 100, BATT_A = 5, SHORT_PENALTY = 5, PASS_MARK = 55;
 // each graded test draws one series job, one parallel job and two series-parallel jobs
@@ -413,14 +427,10 @@ function initScene(){
   view.prepend(renderer.domElement);
   scene=new THREE.Scene();
   camera=new THREE.PerspectiveCamera(36,1,0.1,100);
-  // studio environment so the metal has something to reflect
-  const env=new THREE.Scene(); env.background=new THREE.Color(0.18,0.2,0.22);
-  [[0,6,0,8,0.2,8,2.2],[-7,2,2,0.2,4,6,1.1],[7,3,-2,0.2,3,5,0.8]].forEach(([x,y,z,w,h,d,k])=>{
-    const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d), new THREE.MeshBasicMaterial({color:new THREE.Color(k,k,k)})); m.position.set(x,y,z); env.add(m);
-  });
-  const pm=new THREE.PMREMGenerator(renderer); scene.environment=pm.fromScene(env,0.04).texture;
-  scene.add(new THREE.HemisphereLight(0xffffff,0x334044,0.45));
-  const sun=new THREE.DirectionalLight(0xffffff,1.1); sun.position.set(-4,8,5); sun.castShadow=true;
+  // same studio lighting as the 3D/AR viewer, so both look alike
+  scene.environment=mwStudioEnv(renderer);
+  scene.add(new THREE.HemisphereLight(0xffffff,0x334044,0.12));
+  const sun=new THREE.DirectionalLight(0xffffff,0.45); sun.position.set(-4,8,5); sun.castShadow=true;
   sun.shadow.mapSize.set(2048,2048); const s=sun.shadow.camera; s.left=-7;s.right=7;s.top=7;s.bottom=-7; sun.shadow.bias=-0.0005; sun.shadow.radius=4;
   scene.add(sun);
   const wood=canvasTex(512,512,(g,W,H)=>{
