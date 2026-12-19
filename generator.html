@@ -243,17 +243,29 @@ ol.proc li.done{color:var(--good)}ol.proc li.done::after{content:' ✓';font-wei
 #mimicHost .mimic{width:100%;height:100%;margin:0;padding:0;border:0;border-radius:0;background:none;display:flex;overflow:hidden}
 #mimicHost .mimic svg{width:100%;height:100%;display:block}
 #view.mimicOn>canvas,#view.mimicOn .labs,#view.mimicOn #hint,#view.mimicOn #fsBtn,#view.mimicOn #arBtn,#view.mimicOn #xrbar{visibility:hidden!important}
-.mimic3d{position:absolute;bottom:8px;left:8px;z-index:2;display:inline-flex;align-items:center;gap:6px;padding:7px 12px;border-radius:999px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font:700 13px var(--body);box-shadow:0 2px 8px rgba(0,0,0,.12);cursor:pointer}
-.mimic3d::before{content:"";width:16px;height:16px;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linejoin='round'%3E%3Cpath d='M12 2.5l8.5 4.8v9.4L12 21.5l-8.5-4.8V7.3z'/%3E%3Cpath d='M3.5 7.3L12 12l8.5-4.7M12 12v9.5'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linejoin='round'%3E%3Cpath d='M12 2.5l8.5 4.8v9.4L12 21.5l-8.5-4.8V7.3z'/%3E%3Cpath d='M3.5 7.3L12 12l8.5-4.7M12 12v9.5'/%3E%3C/svg%3E") center/contain no-repeat}
+.mimic3d{flex:none;align-self:stretch;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-width:56px;padding:6px 8px;border-radius:12px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font:700 12px var(--body);cursor:pointer}
+.mimic3d::before{content:"";width:22px;height:22px;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linejoin='round'%3E%3Cpath d='M12 2.5l8.5 4.8v9.4L12 21.5l-8.5-4.8V7.3z'/%3E%3Cpath d='M3.5 7.3L12 12l8.5-4.7M12 12v9.5'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linejoin='round'%3E%3Cpath d='M12 2.5l8.5 4.8v9.4L12 21.5l-8.5-4.8V7.3z'/%3E%3Cpath d='M3.5 7.3L12 12l8.5-4.7M12 12v9.5'/%3E%3C/svg%3E") center/contain no-repeat}
 html body .stage.mimicMode .mwbar{display:none!important}
-#pwStrip{display:flex;flex-direction:column;gap:6px}
+#pwStrip{display:flex;flex-wrap:wrap;gap:6px;align-items:stretch}
 #pwStrip[hidden]{display:none}
-#pwStrip .status{font-size:14px;line-height:1.35;padding:8px 12px;margin:0;border-radius:12px}
-#pwStrip .last{font-size:13.5px;line-height:1.4;padding:8px 12px;border:1px solid var(--line);border-left:4px solid var(--accent,#f2b705);border-radius:12px;background:var(--panel);color:var(--ink)}
-#pwStrip .last b{display:block;font-size:14px;margin-bottom:1px}
-#pwStrip .last.al{border-left-color:#d8261b}
-#pwStrip>button{align-self:flex-start}
+#pwStrip .last{flex:1 1 0;min-width:0;font-size:13.5px;line-height:1.36;padding:7px 11px;border:1px solid var(--line);border-left:4px solid var(--accent,#f2b705);border-radius:12px;background:var(--panel);color:var(--ink);cursor:pointer}
+#pwStrip .last b{display:block;font-size:14.5px;line-height:1.3}
+#pwStrip .last .why{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+#pwStrip .last.open .why{display:block}
+#pwStrip .last.al{border-left-color:#d8261b;background:color-mix(in srgb,#d8261b 9%,var(--panel))}
+#pwStrip .last.pop{animation:pwPop .5s ease}
+@keyframes pwPop{0%{transform:scale(.98)}50%{transform:scale(1.01)}100%{transform:none}}
+#pwStrip>button.ghost{flex:1 0 100%}
 #pwStrip>button[hidden]{display:none}
+.pwctl{margin:0 0 12px}
+.pwctl .srcTabs{margin:0 0 6px}
+.pwctl .gc{padding:8px;gap:6px}
+.pwctl .gc .row button{min-height:44px;font-size:15px}
+.pwctl .trim{flex-direction:row;gap:8px}
+.pwctl .trim span{flex:1 1 0;min-width:0;display:grid;grid-template-columns:1fr 1fr;gap:4px}
+.pwctl .trim em{grid-column:1/-1;font-style:normal;font-size:13px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pwctl .trim button{width:100%;min-width:0;min-height:38px;padding:0;font-size:18px}
+.pwctl .gc>button{min-height:40px}
 .gc[hidden]{display:none!important}
 .gc .how{margin:2px 0 0;font-size:13px}
 .srcTabs{margin-bottom:8px}
@@ -261,7 +273,8 @@ html body .stage.mimicMode .mwbar{display:none!important}
 .mimic svg .src.pick .tag{fill:#b07800}
 .mimic svg .flash{animation:pwFlash 1.2s ease}
 @keyframes pwFlash{0%,100%{filter:none}25%,60%{filter:drop-shadow(0 0 5px #f5a524) drop-shadow(0 0 2px #f5a524)}}
-@media (max-width:820px) and (min-height:560px){html body main>.stage.mwpin:not(.fs)>#view.mimicOn{height:min(calc((100vw - 32px)*1.12),50svh)!important}}
+@media (max-width:820px) and (min-height:560px){html body main>.stage.mwpin:not(.fs)>#view.mimicOn{height:min(calc((100vw - 32px)*0.72),40svh)!important}}
+@media (max-width:820px){#view.mimicOn{height:calc((100vw - 32px)*0.72)}#mimicHost{padding:4px}}
 @media (min-width:821px){#view.mimicOn{height:min(calc(100vh - 260px),640px)}}
 
 </style>
@@ -2029,7 +2042,10 @@ function pwBoard(){
    <rect class="s box" id="fb4" x="250" y="322" width="100" height="44" rx="6"/><text class="boxt" x="300" y="339" text-anchor="middle">24 V DC</text><text class="lbl" x="300" y="355" text-anchor="middle">batteries · radios</text>
    <text class="black" id="blk" x="180" y="398" text-anchor="middle"></text></svg>`;
   const host=$('mimicHost'); host.innerHTML=''; host.append(W);
-  const to3d=el('button','<span>3D model</span>','mimic3d'); to3d.type='button'; to3d.onclick=()=>{ pw3d=true; pwStage(true); }; host.append(to3d);
+  const to3d=el('button','<span>3D</span>','mimic3d'); to3d.type='button'; to3d.title='Show the 3D model'; to3d.setAttribute('aria-label','Show the 3D model'); to3d.onclick=()=>{ pw3d=true; pwStage(true); };
+  // on a phone the board shows sources, breakers and busbar; the consumers are listed below
+  const crop=()=>{ const sv=W.querySelector('svg'); if(sv) sv.setAttribute('viewBox',view.clientWidth<700?'0 0 360 250':'0 0 360 410'); }; crop();
+  if(!window.__pwCrop){ window.__pwCrop=1; addEventListener('resize',()=>{ const sv=document.querySelector('#mimicHost svg'); if(sv) sv.setAttribute('viewBox',view.clientWidth<700?'0 0 360 250':'0 0 360 410'); }); }
   $('boardBtn').onclick=()=>{ pw3d=false; pwStage(true); };
   pwStage(true);
   const flash=sel=>{ const g=W.querySelector(sel); if(!g) return; g.classList.remove('flash'); void g.getBBox; requestAnimationFrame(()=>g.classList.add('flash')); setTimeout(()=>g.classList.remove('flash'),1300); };
@@ -2053,15 +2069,20 @@ function pwBoard(){
     r.append(mk('Speed',d=>{ const g=get(); g.trim=Math.max(-1,Math.min(1,Math.round((g.trim+d*0.05)*100)/100)); }),mk('Volts',d=>{ const g=get(); g.avr=Math.max(380,Math.min(440,g.avr+d*5)); }));
     return r; }
   const strip=$('pwStrip'); strip.innerHTML='';
-  const st=el('div',null,'status'); const la=el('div',null,'last'); strip.append(st,la);
+  const st=el('div',null,'status'); const la=el('div',null,'last'); strip.append(la,to3d);
+  la.onclick=()=>la.classList.toggle('open');
   const pt=btn('Reset the preferential trip',()=>{ pwReset(); refresh(); },'ghost'); strip.append(pt);
   let lastSeen=null;
-  function lastLine(){ const m=PW.log[0]; if(m===lastSeen) return; lastSeen=m;
-    if(!m){ la.innerHTML='<b>Tap a breaker on the board, or pick DG1, DG2 or Shore below.</b>Start a generator, then close its breaker to power the busbar.'; la.className='last'; return; }
-    la.innerHTML=''; const b=el('b'); b.textContent=m; la.append(b); const w=pwWhy(m); if(w) la.append(document.createTextNode(w));
-    la.className='last'+(/OUT OF|TRIP|tripped|BLACKOUT|Interlock|wrong|Not ready|not running/i.test(m)?' al':''); }
+  let lastKey='';
+  function lastLine(hint){ const m=PW.log[0], live=PW.live;
+    const title=m||(PW.blackout?'Blackout':live?'The busbar is live':'The busbar is dead');
+    const why=(m?pwWhy(m):(live?'':'Start DG1, wait for about 400 V and 50 Hz, then close Q1. Or tap a breaker on the board.'))+(hint||'');
+    const al=/OUT OF|TRIP|tripped|BLACKOUT|Interlock|wrong|Not ready|not running/i.test(title)||(!m&&PW.blackout);
+    const key=title+'|'+why+'|'+al; if(key===lastKey) return; const fresh=m!==lastSeen; lastKey=key; lastSeen=m;
+    la.innerHTML=''; const b=el('b'); b.textContent=title; const w=el('span',null,'why'); w.textContent=why; la.append(b); if(why) la.append(w);
+    la.classList.toggle('al',al); if(fresh){ la.classList.remove('open'); la.classList.remove('pop'); void la.offsetWidth; la.classList.add('pop'); } }
   let PL=null; if(procOn){ const box=el('div',null,'pcheck'); const hd=el('div',null,'row'); const h=el('b'); h.textContent=PROCS[procI].name; hd.append(h,btn('Hide',()=>{ procOn=false; box.remove(); },'ghost')); PL=procList(); box.append(hd,PL.ol); P.append(box); }
-  P.append(el('h3','Controls'),srcTabs,G); showSrc();
+  const CW=el('div',null,'pwctl'); CW.append(srcTabs,G); P.prepend(CW); showSrc();
   P.append(el('h3','Consumers'),el('p','Example loads for a patrol vessel this size, not the ship’s official load list. Essential ones stay on when the board sheds load.','mute'));
   const LG=el('div',null,'lgrid'); LOADS.forEach(l=>{ const b=el('button',null,'ld'); b.type='button'; b.innerHTML=`<b></b><span>${l.kW} kW · ${l.sec==='24'?'24 V DC':l.sec+' V'}${l.ess?' · essential':''}</span>`; b.querySelector('b').textContent=l.name; b.onclick=()=>{ l.on=l.on?0:1; if(l.on) l.shed=0; pwLog(l.name+' switched '+(l.on?'on':'off')+' ('+l.kW+' kW).'); refresh(); }; l.btn=b; LG.append(b); }); P.append(LG);
   const log=el('ul',null,'log'); P.append(el('h3','Switchboard events'),log);
@@ -2076,7 +2097,7 @@ function pwBoard(){
     $$('w1a').classList.toggle('live',s.V>300); $$('w2a').classList.toggle('live',d.V>300); $$('w3a').classList.toggle('live',PW.shore.plug);
     $$('w1b').classList.toggle('live',live&&s.breaker); $$('w2b').classList.toggle('live',live&&d.br); $$('w3b').classList.toggle('live',live&&PW.shore.br);
     ['bus','f1','f2','f2b','f3','f3b'].forEach(i=>$$(i).classList.toggle('live',live)); ['fb1','fb2','fb3','fb4'].forEach(i=>$$(i).classList.toggle('livebox',live||i==='fb4'));
-    $$('mb').textContent=live?Math.round(PW.V)+' V · '+PW.Hz.toFixed(1)+' Hz · '+Math.round(PW.kW)+' kW':'dead';
+    $$('mb').textContent=live?Math.round(PW.V)+' V · '+PW.Hz.toFixed(1)+' Hz · '+Math.round(PW.kW)+' kW':PW.blackout?'BLACKOUT':'dead';
     $$('seq').textContent=PW.shore.plug?(PW.shore.swap?'L1-L3-L2 ✗':'L1-L2-L3 ✓'):'unplugged';
     const inc=incoming(), syncing=live&&inc; $$('ptr').setAttribute('transform',`rotate(${syncing?PW.phase:0} 235 48)`); $$('sync').classList.toggle('off',!syncing);
     const ph=Math.abs(((PW.phase+180)%360+360)%360-180); $$('ls1').classList.toggle('on',syncing&&ph>150); $$('ls2').classList.toggle('on',syncing&&ph>150);
@@ -2090,7 +2111,7 @@ function pwBoard(){
     st.textContent=(PW.blackout?'Blackout. Start a generator, wait for 400 V and 50 Hz, then close its breaker.':!live?'The busbar is dead. Start DG1 and close Q1, or use shore power.':PW.shore.br?'On shore power ('+Math.round(PW.ks)+' kW of about 70 kW available).':(s.breaker&&d.br)?'Two generators in parallel: DG1 '+Math.round(PW.k1)+' kW, DG2 '+Math.round(d.kW)+' kW.'+(Math.abs(PW.Qc)>20?' Their voltages differ by '+Math.round(Math.abs(s.V-d.V))+' V, so extra current circulates between them.':''):'One generator supplying the ship: '+Math.round(PW.kW)+' kW of 86 kW.')+synHint;
     st.className='status '+(PW.blackout?'bad':live?'good':'');
     pt.hidden=!PW.pt; if(PL) PL.upd();
-    if(s.phase==='run'&&prevPh!=='run') pwLog('DG1 running.'); if(s.phase==='off'&&prevPh&&prevPh!=='off') pwLog('DG1 stopped.'); prevPh=s.phase; lastLine();
+    if(s.phase==='run'&&prevPh!=='run') pwLog('DG1 running.'); if(s.phase==='off'&&prevPh&&prevPh!=='off') pwLog('DG1 stopped.'); prevPh=s.phase; lastLine(synHint);
     LOADS.forEach(l=>{ l.btn.classList.toggle('on',!!l.on&&!l.shed); l.btn.classList.toggle('pow',!!l.on&&!l.shed&&(live||l.sec==='24')); l.btn.classList.toggle('shed',!!l.shed); });
     log.innerHTML=''; PW.log.forEach(m=>{ const li=el('li'); li.textContent=m; if(/OUT OF|TRIP|tripped|BLACKOUT|Interlock|wrong/i.test(m)) li.className='al'; log.append(li); }); }
   refresh(); pwTimer=setInterval(()=>{ if(mode!=='power'||pwTab!=='board'){ clearInterval(pwTimer); return; } refresh(); },150);

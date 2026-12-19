@@ -1570,7 +1570,7 @@ function outboardPanel(){
     const x=document.createElement('button'); x.type='button'; x.className='x'; x.setAttribute('aria-label','Close'); x.textContent='×'; x.onclick=capClose;
     cap.append(x,b,document.createTextNode(tx)); const r=sysRow(); if(r&&cap.nextElementSibling!==r) r.before(cap); else if(!r&&!cap.isConnected) $('view').after(cap); cap.hidden=false; if(r) r.style.display='none'; }
   out.onTriple=sync;
-  box.append(el('b','Gear','lbl'),gearRow,trim.l,steer.l,tri,note); P.append(box); sync();
+  box.append(el('b','Gear','lbl'),gearRow,trim.l,steer.l,tri,note); P.prepend(box); sync();   // first in the panel: right under the pinned model on phones
   const buttons={}, text={};
   PART_INFO.forEach(([group,items])=>{
     const row=el('div',null,'row chips');

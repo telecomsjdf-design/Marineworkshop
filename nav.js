@@ -17,7 +17,7 @@
      'box-shadow:inset 0 1px 0 rgba(255,255,255,.7),inset 0 -1px 0 rgba(255,255,255,.2),inset 0 0 0 .5px rgba(255,255,255,.3),'+
       'inset 0 12px 16px -14px rgba(255,255,255,.55),inset 0 -10px 16px -14px rgba(0,0,0,.14),inset 0 0 18px rgba(255,255,255,.05),'+
       '0 0 0 .5px rgba(0,0,0,.1),0 10px 28px rgba(0,0,0,.18),0 1px 3px rgba(0,0,0,.12);'+
-     'transition:height .3s cubic-bezier(.3,1.3,.6,1),bottom .3s ease,left .3s cubic-bezier(.3,1.3,.6,1),right .3s cubic-bezier(.3,1.3,.6,1)}'+
+     'transition:height .3s cubic-bezier(.3,1.3,.6,1),bottom .3s ease,left .3s cubic-bezier(.3,1.3,.6,1),right .3s cubic-bezier(.3,1.3,.6,1),transform .3s ease,opacity .25s ease}'+
     /* the rim: a thin band round the edge that sees the page brighter and more saturated */
     '#tabbar::before{content:"";position:absolute;inset:0;border-radius:inherit;z-index:-1;pointer-events:none;'+
      '-webkit-backdrop-filter:saturate(150%) brightness(1.15);backdrop-filter:saturate(150%) brightness(1.15);'+
@@ -40,6 +40,8 @@
     '#tabbar a.on{color:#8a6400}#tabbar a.on span{font-weight:800}'+
     '#tabbar .dot{position:absolute;top:7px;left:calc(50% + 7px);width:8px;height:8px;border-radius:50%;background:#e8590c;box-shadow:0 0 0 1.5px rgba(255,255,255,.9)}'+
     /* scrolling down: a slimmer pill, icons only (just as clear) */
+    /* labs with the model pinned: the bar slides away while you scroll down to the controls, and back when you scroll up */
+    'html body>#tabbar#tabbar.away{transform:translateY(calc(100% + 40px));opacity:0;pointer-events:none}'+
     'html body>#tabbar#tabbar.mini{height:52px;left:max(34px,env(safe-area-inset-left,0px));right:max(34px,env(safe-area-inset-right,0px))}'+
     '#tabbar.mini a span{opacity:0;max-height:0}#tabbar.mini a{gap:0}'+
     '#tabbar.onDark a{color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.6),0 0 10px rgba(0,0,0,.35)}#tabbar.onDark a svg{filter:drop-shadow(0 1px 2px rgba(0,0,0,.55))}#tabbar.onDark a.on{color:#FFD27A}'+
@@ -122,7 +124,7 @@
     // slimmer while scrolling down, full size again when scrolling up or near the top
     var last=window.scrollY||0, tick=false;
     window.addEventListener('scroll',function(){ if(tick) return; tick=true; requestAnimationFrame(function(){ tick=false; var y=window.scrollY||0;
-      if(y>last+6&&y>120) nav.classList.add('mini'); else if(y<last-6||y<60) nav.classList.remove('mini'); last=y; tone(); }); },{passive:true});
+      var pin=document.querySelector('main>.stage.mwpin'); if(y>last+6&&y>(pin?24:120)) nav.classList.add(pin?'away':'mini'); else if(y<last-6||y<(pin?8:60)){ nav.classList.remove('mini'); nav.classList.remove('away'); } last=y; tone(); }); },{passive:true});
     setTimeout(tone,300); setTimeout(tone,1500); window.addEventListener('resize',tone);
     // the on-screen keyboard would push the bar over the form
     document.addEventListener('focusin',function(e){ if(/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)&&!/^(button|checkbox|radio|range|submit)$/.test(e.target.type||'')) document.documentElement.classList.add('kbOn'); });
