@@ -277,6 +277,21 @@ html body .stage.mimicMode .mwbar{display:none!important}
 @media (max-width:820px){#view.mimicOn{height:calc((100vw - 32px)*0.72)}#mimicHost{padding:4px}}
 @media (min-width:821px){#view.mimicOn{height:min(calc(100vh - 260px),640px)}}
 
+/* LED synchroscope in the style of the check synchroscope on board (DEIF CSQ-3 type) */
+.mimic svg .csqBz{fill:#24292d}
+.mimic svg .csqFace{fill:#f3f5f6;stroke:#cfd5d9;stroke-width:1}
+.mimic svg .csq text.csqT{fill:#2a2f33;font:600 8.6px var(--body);letter-spacing:.04em;paint-order:normal;stroke:none}
+.mimic svg .csq text.csqT.sm{font-size:7.8px}.mimic svg .csq text.csqT.xs{font-size:6.6px;letter-spacing:.03em}
+.mimic svg .csq text.csqR{fill:#2a2f33;font:700 8px var(--body);font-variant-numeric:tabular-nums;stroke:none}
+.mimic svg .csqL{fill:#7a2a24;opacity:.32}
+.mimic svg .csqL.on{fill:#ff2a1a;opacity:1;filter:drop-shadow(0 0 2.5px #ff3b2a)}
+.mimic svg #sync .csqL{fill:currentColor;opacity:.25}.mimic svg #sync .csqL.on{fill:#ff2a1a;opacity:1;filter:none}
+.mimic svg .csqS{fill:#2c3235}.mimic svg .csqS.on{fill:#22c55e;filter:drop-shadow(0 0 3px #22c55e)}
+.mimic svg #sync .csqS{fill:currentColor;opacity:.3}.mimic svg #sync .csqS.on{fill:#22c55e;opacity:1}
+.mimic svg .csqP{fill:#2c3235}.mimic svg .csqP.on{fill:#ffc400;filter:drop-shadow(0 0 3px #ffc400)}
+.mimic svg .csqU{fill:#7a2a24;opacity:.35}.mimic svg .csqU.on{fill:#ff2a1a;opacity:1}
+.mimic svg .csqA{fill:none;stroke:#2a2f33;stroke-width:2.6}.mimic svg .csqAh{fill:#2a2f33}
+
 </style>
 <script src="board-config.js"></script><script src="visits.js" defer></script><script src="nav.js"></script><script src="news.js" defer></script><script src="labbar.js" defer></script>
 </head>
@@ -1914,6 +1929,7 @@ const LOADS=[
  {id:'galley',name:'Galley',kW:10,ess:0,on:0,sec:'230'},
  {id:'chg',name:'24 V chargers: nav, radios, GMDSS',kW:4,ess:1,on:1,sec:'24'}];
 const DROOP=0.5; // governor droop: the frequency falls 0.5 Hz from no load to full load (86 kW)
+const SYNC_DF=0.3, SYNC_DU=20, SYNC_PHI=20, SYNC_TD=0.1; // check-synchroniser window used in the lab: 0.3 Hz, 20 V, ±20°, held 0.1 s
 const SHORE_KW=70; // e.g. a 125 A, 400 V shore supply
 const PW={d2:{st:'off',rpm:0,trim:0,avr:400,br:false,t:0,V:0,Hz:0,kW:0},shore:{plug:true,swap:Math.random()<0.5,br:false},
   live:false,V:0,Hz:0,kW:0,k1:0,ks:0,A1:0,A2:0,phase:0,olT:0,rp1:0,rp2:0,pt:false,blackout:false,was:false,log:[],sig:''};
@@ -1928,8 +1944,8 @@ function closeGen(k){ const g=genVals(k), other=busSources().filter(x=>x!==k), n
   if(PW.shore.br){ pwLog('Interlock: '+q+' cannot close while the shore breaker Q3 is closed.'); return false; }
   if((k==='dg1'&&SIM.s.phase!=='run')||(k==='dg2'&&PW.d2.st!=='run')){ pwLog(nm+' is not running.'); return false; }
   if(g.V<360||g.V>424||g.Hz<49||g.Hz>51){ pwLog('Not ready: '+nm+' is at '+Math.round(g.V)+' V, '+g.Hz.toFixed(1)+' Hz.'); return false; }
-  if(other.length){ const dv=Math.abs(g.V-PW.V), df=Math.abs(g.Hz-PW.Hz), ph=Math.abs(((PW.phase+180)%360+360)%360-180);
-    if(dv>20||df>0.3||ph>20){ pwLog('OUT OF SYNC: '+q+' closed with '+(ph>20?Math.round(ph)+'° between them':df>0.3?'the frequencies '+df.toFixed(2)+' Hz apart':Math.round(dv)+' V between them')+'. The current surge tripped it at once (on a real ship this can damage both sets). Close near 12 o’clock with the pointer turning slowly.'); return false; } }
+  if(other.length&&!PW.syncOK){ const df=g.Hz-PW.Hz, dv=g.V-PW.V, ph=Math.abs(((PW.phase+180)%360+360)%360-180);
+    pwLog('Check synchroniser held '+q+' open: '+(Math.abs(df)>SYNC_DF?nm+' is '+Math.abs(df).toFixed(2)+' Hz too '+(df>0?'fast':'slow'):Math.abs(dv)>SYNC_DU?nm+'’s voltage is '+Math.round(Math.abs(dv))+' V too '+(dv>0?'high':'low'):'the red light is '+Math.round(ph)+'° from SYNC')+'.'); return false; }
   if(k==='dg1'){ SIM.s.breaker=true; if(window.MW) MW.visit('generator:onload'); } else PW.d2.br=true;
   pwLog(q+' closed: '+nm+(other.length?' is now in parallel. Share the load with the speed controls.':' is supplying the busbar.')); return true; }
 function closeShore(){ if(!PW.shore.plug) return pwLog('Plug in the shore cable first.');
@@ -1967,6 +1983,12 @@ function pwStep(dt){ const d=PW.d2, s=SIM.s, ap=(v,to,r)=>v+(to-v)*(1-Math.exp(-
   if(PW.was&&!live){ PW.blackout=true; if(manage||mode==='power') pwLog('BLACKOUT: nothing is supplying the busbar.'); } if(live) PW.blackout=false; PW.was=live;
   // synchroscope: the phase angle between the incoming set and the busbar
   const inc=incoming(); if(live&&inc) PW.phase=(PW.phase+360*(genVals(inc).Hz-f)*dt)%360; else PW.phase=0;
+  // check synchroniser (like the DEIF CSQ-3 on board): SYNC goes green, and the breaker may close, only while
+  // the frequency, voltage and phase are all inside the window for a moment
+  if(live&&inc){ const g=genVals(inc), ph=Math.abs(((PW.phase+180)%360+360)%360-180), dfv=g.Hz-f, dvv=g.V-V;
+    PW.phiOK=ph<=SYNC_PHI; PW.uHi=dvv>SYNC_DU; PW.uLo=dvv<-SYNC_DU; PW.fOK=Math.abs(dfv)<=SYNC_DF;
+    PW.okT=(PW.phiOK&&PW.fOK&&!PW.uHi&&!PW.uLo)?PW.okT+dt:0; PW.syncOK=PW.okT>=SYNC_TD; }
+  else { PW.phiOK=PW.uHi=PW.uLo=PW.fOK=PW.syncOK=false; PW.okT=0; }
   // reverse power: a set driven as a motor by the other trips after 3 s
   if(g1&&g2&&P1<-4.3){ PW.rp1+=dt; if(PW.rp1>3){ PW.rp1=0; s.breaker=false; pwLog('Q1 tripped on REVERSE POWER: DG1 was being driven as a motor by DG2.'); } } else PW.rp1=0;
   if(g1&&g2&&P2<-4.3){ PW.rp2+=dt; if(PW.rp2>3){ PW.rp2=0; d.br=false; pwLog('Q2 tripped on REVERSE POWER: DG2 was being driven as a motor by DG1.'); } } else PW.rp2=0;
@@ -2008,6 +2030,7 @@ function pwWhy(m){
    [/^Q\d opened/,'That source is cut off from the busbar. If nothing else feeds it, the ship blacks out.'],
    [/stop: fuel off/,'Fuel is cut and the engine runs down. Open its breaker first so the ship does not black out.'],
    [/stopped\./,'The engine has stopped.'],
+   [/Check synchroniser held/,'The SYNC relay only lets the breaker close when the green SYNC lamp is lit: frequency within 0.3 Hz, voltage within 20 V and the red light at the top. Closing out of phase would make a huge current surge that can damage both sets.'],
    [/Not ready/,'A breaker only closes when its generator is at about 400 V and 50 Hz.'],
    [/is not running/,'Start the generator first, then close its breaker.'],
    [/BLACKOUT/,'Nothing is feeding the busbar, so every 400 V and 230 V consumer stopped. The 24 V DC system keeps running on batteries.'],
@@ -2019,6 +2042,7 @@ function pwWhy(m){
    [/unplugged|Plug in/,'Q3 can only close with the shore cable plugged in.']];
   for(const [r,t] of R) if(r.test(m)) return t; return ''; }
 /* ---- the switchboard mimic ---- */
+function csqRing(cx,cy,R,r,p){ let h=''; for(let i=0;i<36;i++){ const a=i*Math.PI/18; h+=`<circle class="csqL" id="${p}L${i}" cx="${(cx+R*Math.sin(a)).toFixed(1)}" cy="${(cy-R*Math.cos(a)).toFixed(1)}" r="${r}"/>`; } return h; }
 function pwBoard(){
   const W=el('div',null,'sv mimic'); const gsym=(x)=>`<circle class="s" cx="${x}" cy="48" r="22"/><text class="sym" x="${x}" y="47" text-anchor="middle">G</text><path class="s" d="M${x-7} 56q3.5-5 7 0t7 0"/>`;
   const brk=(k,x,q)=>`<g class="brk" data-k="${k}"><rect class="hitb" x="${x-22}" y="128" width="44" height="68" rx="6"/><rect class="s" x="${x-14}" y="134" width="28" height="56" rx="3"/><path class="blade" id="b${q}" d=""/><text class="tag" x="${x+20}" y="166">Q${q}</text></g>`;
@@ -2027,9 +2051,8 @@ function pwBoard(){
    <g class="src" data-k="dg1"><text class="tag" x="55" y="14" text-anchor="middle">DG1 · this set</text>${gsym(55)}<circle class="lamp" id="l1" cx="80" cy="27" r="5"/></g>
    <g class="src" data-k="dg2"><text class="tag" x="165" y="14" text-anchor="middle">DG2</text>${gsym(165)}<circle class="lamp" id="l2" cx="190" cy="27" r="5"/></g>
    <g class="src" data-k="shore"><text class="tag" x="305" y="14" text-anchor="middle">Shore</text><rect class="s box" x="268" y="28" width="74" height="42" rx="6"/><text class="lbl" x="305" y="44" text-anchor="middle">400 V 50 Hz</text><text class="lbl" id="seq" x="305" y="60" text-anchor="middle"></text></g>
-   <g id="sync"><text class="lbl" x="235" y="14" text-anchor="middle">Synchroscope</text><circle class="s" cx="235" cy="48" r="22"/><path class="s" d="M235 26v5M257 48h-5M213 48h5M235 70v-5"/><circle class="lamp" id="ls1" cx="216" cy="30" r="4"/><circle class="lamp" id="ls2" cx="254" cy="30" r="4"/>
-     <path class="ptr" id="ptr" d="M235 48V30"/><circle class="jn" cx="235" cy="48" r="3"/><text class="lbl" x="214" y="82" text-anchor="middle">SLOW</text><text class="lbl" x="256" y="82" text-anchor="middle">FAST</text>
-     <text class="mtr" id="sy1" x="235" y="100" text-anchor="middle"></text><text class="mtr" id="sy2" x="235" y="113" text-anchor="middle"></text></g>
+   <g id="sync"><text class="lbl" x="235" y="14" text-anchor="middle">Synchroscope</text>${csqRing(235,48,20,1.4,'m')}<path class="csqS" id="ms" d="M231 22h8l-4 6z"/>
+     <text class="mtr" id="sy1" x="235" y="86" text-anchor="middle"></text><text class="mtr" id="sy2" x="235" y="99" text-anchor="middle"></text><circle id="ptr" r="0" cx="0" cy="0"/><circle id="ls1" r="0"/><circle id="ls2" r="0"/></g>
    <text class="mtr" id="m1" x="55" y="90" text-anchor="middle"></text><text class="mtr" id="m1b" x="55" y="103" text-anchor="middle"></text>
    <text class="mtr" id="m2" x="165" y="90" text-anchor="middle"></text><text class="mtr" id="m2b" x="165" y="103" text-anchor="middle"></text>
    ${brk('q1',55,1)}${brk('q2',165,2)}${brk('q3',305,3)}<text class="note2" x="305" y="206" text-anchor="middle">interlocked</text>
@@ -2040,7 +2063,14 @@ function pwBoard(){
    <path class="ln" id="f2b" d="M175 303V330"/><rect class="s box" id="fb2" x="125" y="330" width="100" height="40" rx="6"/><text class="boxt" x="175" y="346" text-anchor="middle">230 V</text><text class="lbl" x="175" y="361" text-anchor="middle">lights · sockets</text>
    <path class="ln" id="f3" d="M300 244V270"/><rect class="s box" id="fb3" x="262" y="270" width="76" height="28" rx="6"/><text class="boxt" x="300" y="289" text-anchor="middle">Chargers</text><path class="ln" id="f3b" d="M300 298V322"/>
    <rect class="s box" id="fb4" x="250" y="322" width="100" height="44" rx="6"/><text class="boxt" x="300" y="339" text-anchor="middle">24 V DC</text><text class="lbl" x="300" y="355" text-anchor="middle">batteries · radios</text>
-   <text class="black" id="blk" x="180" y="398" text-anchor="middle"></text></svg>`;
+   <text class="black" id="blk" x="180" y="398" text-anchor="middle"></text>
+   <g id="csq" class="csq" transform="translate(220 2) scale(0.95)" style="display:none"><rect class="csqBz" x="2" y="2" width="144" height="208" rx="9"/><rect class="csqFace" x="7" y="7" width="134" height="198" rx="5"/>
+     <text class="csqT" x="15" y="27">TOO FAST</text><text class="csqT" x="133" y="27" text-anchor="end">TOO SLOW</text><text class="csqT sm" x="74" y="18" text-anchor="middle">SYNC</text>
+     <path class="csqS" id="cS" d="M67 22h14l-7 10z"/>${csqRing(74,96,44,3.3,'c')}<path class="csqP" id="cP" d="M68 69h12l-6-9z"/><text class="csqT sm" x="74" y="80" text-anchor="middle">φOK</text>
+     <path class="csqA" d="M${74+54*Math.sin(-2.6)} ${96-54*Math.cos(-2.6)}A54 54 0 0 1 ${74+54*Math.sin(-0.62)} ${96-54*Math.cos(-0.62)}"/><path class="csqAh" d="M${74+54*Math.sin(-0.62)} ${96-54*Math.cos(-0.62)}l-1.5 7.5l6.5-3.6z"/>
+     <path class="csqA" d="M${74+54*Math.sin(2.6)} ${96-54*Math.cos(2.6)}A54 54 0 0 0 ${74+54*Math.sin(0.62)} ${96-54*Math.cos(0.62)}"/><path class="csqAh" d="M${74+54*Math.sin(0.62)} ${96-54*Math.cos(0.62)}l1.5 7.5l-6.5-3.6z"/>
+     <text class="csqT sm" x="14" y="166">U<tspan font-size="6" dy="2">GEN</tspan></text><circle class="csqU" id="cUh" cx="18" cy="176" r="3.6"/><text class="csqT xs" x="25" y="179">TOO HIGH</text><circle class="csqU" id="cUl" cx="18" cy="190" r="3.6"/><text class="csqT xs" x="25" y="193">TOO LOW</text>
+     <text class="csqT xs" x="104" y="179" text-anchor="middle">SYNCHROSCOPE</text><text class="csqR" id="cR" x="104" y="193" text-anchor="middle"></text></g></svg>`;
   const host=$('mimicHost'); host.innerHTML=''; host.append(W);
   const to3d=el('button','<span>3D</span>','mimic3d'); to3d.type='button'; to3d.title='Show the 3D model'; to3d.setAttribute('aria-label','Show the 3D model'); to3d.onclick=()=>{ pw3d=true; pwStage(true); };
   // on a phone the board shows sources, breakers and busbar; the consumers are listed below
@@ -2088,6 +2118,13 @@ function pwBoard(){
   const log=el('ul',null,'log'); P.append(el('h3','Switchboard events'),log);
   const $$=id=>W.querySelector('#'+id);
   let prevPh=SIM.s.phase;
+  let litM=-1, litC=-1;
+  function csqDraw(on,inc){ const box=W.querySelector('#csq'); box.style.display=on?'':'none'; $$('sync').style.display=on?'none':'';
+    let idx=-1; if(on){ const df=genVals(inc).Hz-PW.Hz; idx=Math.abs(df)>3?(df>0?31:5):((Math.round((((PW.phase%360)+360)%360)/10))%36);
+      $$('cR').textContent=(inc==='dg1'?'DG1 ':'DG2 ')+(df>=0?'+':'−')+Math.abs(df).toFixed(2)+' Hz'; }
+    if(idx!==litC){ if(litC>=0){ $$('cL'+litC).classList.remove('on'); $$('mL'+litC).classList.remove('on'); } if(idx>=0){ $$('cL'+idx).classList.add('on'); $$('mL'+idx).classList.add('on'); } litC=idx; }
+    $$('cS').classList.toggle('on',on&&PW.syncOK); $$('ms').classList.toggle('on',on&&PW.syncOK); $$('cP').classList.toggle('on',on&&PW.phiOK);
+    $$('cUh').classList.toggle('on',on&&PW.uHi); $$('cUl').classList.toggle('on',on&&PW.uLo); }
   function refresh(){ const s=SIM.s, d=PW.d2, live=PW.live;
     const gtxt=(V,Hz,kW,A,run,onb)=>run?[Math.round(V)+' V · '+Hz.toFixed(2)+' Hz',onb?Math.round(kW)+' kW · '+Math.round(A)+' A':'off the board']:['stopped',''];
     const a=gtxt(s.V,s.Hz,PW.k1,PW.A1,s.rpm>100,on1()), b=gtxt(d.V,d.Hz,d.kW,PW.A2,d.rpm>100,on2()); $$('m1').textContent=a[0]; $$('m1b').textContent=a[1]; $$('m2').textContent=b[0]; $$('m2b').textContent=b[1];
@@ -2099,7 +2136,7 @@ function pwBoard(){
     ['bus','f1','f2','f2b','f3','f3b'].forEach(i=>$$(i).classList.toggle('live',live)); ['fb1','fb2','fb3','fb4'].forEach(i=>$$(i).classList.toggle('livebox',live||i==='fb4'));
     $$('mb').textContent=live?Math.round(PW.V)+' V · '+PW.Hz.toFixed(1)+' Hz · '+Math.round(PW.kW)+' kW':PW.blackout?'BLACKOUT':'dead';
     $$('seq').textContent=PW.shore.plug?(PW.shore.swap?'L1-L3-L2 ✗':'L1-L2-L3 ✓'):'unplugged';
-    const inc=incoming(), syncing=live&&inc; $$('ptr').setAttribute('transform',`rotate(${syncing?PW.phase:0} 235 48)`); $$('sync').classList.toggle('off',!syncing);
+    const inc=incoming(), syncing=live&&inc; $$('sync').classList.toggle('off',!syncing); csqDraw(syncing,inc);
     const ph=Math.abs(((PW.phase+180)%360+360)%360-180); $$('ls1').classList.toggle('on',syncing&&ph>150); $$('ls2').classList.toggle('on',syncing&&ph>150);
     const df=syncing?genVals(inc).Hz-PW.Hz:0; $$('sy1').textContent=syncing?(inc==='dg1'?'DG1':'DG2')+(Math.abs(df)>0.3?' too fast':df>0.005?' fast':df<-0.005?' slow':' locked'):''; $$('sy2').textContent=syncing?(Math.abs(df)>0.3?'Δ '+Math.abs(df).toFixed(2)+' Hz':Math.round(ph)+'° apart'):'';
     $$('sy1').classList.toggle('warn',syncing&&(Math.abs(df)>0.3||df<0));
@@ -2107,7 +2144,7 @@ function pwBoard(){
     s1.textContent=s.phase==='off'?'Start DG1':'Stop DG1'; s1.className=s.phase==='off'?'go':''; s2.textContent=d.st==='off'?'Start DG2':'Stop DG2'; s2.className=d.st==='off'?'go':'';
     q1.textContent=s.breaker?'Open Q1':'Close Q1'; q2.textContent=d.br?'Open Q2':'Close Q2'; q3.textContent=PW.shore.br?'Open Q3':'Close Q3'; pl.textContent=PW.shore.plug?'Unplug shore':'Plug in shore';
     [g1,g2].forEach((g,i)=>{ const o=i?d:s; g.querySelectorAll('.trim em')[0].textContent='Speed '+(50+o.trim).toFixed(2)+' Hz'; g.querySelectorAll('.trim em')[1].textContent='Volts '+o.avr+' V'; });
-    const synHint=syncing?(Math.abs(df)>0.3?' To parallel, bring '+(inc==='dg1'?'DG1':'DG2')+'’s speed within 0.3 Hz of the busbar (it is '+Math.abs(df).toFixed(2)+' Hz '+(df>0?'above':'below')+').':df<0?' The incoming set is slow: raise its speed a little so it turns towards FAST.':' Close its breaker when the pointer reaches 12 o’clock.'):'';
+    const synHint=syncing?(Math.abs(df)>0.3?' To parallel, bring '+(inc==='dg1'?'DG1':'DG2')+'’s speed within 0.3 Hz of the busbar (it is '+Math.abs(df).toFixed(2)+' Hz '+(df>0?'above':'below')+').':df<0?' The red light turns anticlockwise: the incoming set is too slow. Raise its speed a little so it turns slowly clockwise.':' Close its breaker when the green SYNC lamp lights, with the red light at the top.'):'';
     st.textContent=(PW.blackout?'Blackout. Start a generator, wait for 400 V and 50 Hz, then close its breaker.':!live?'The busbar is dead. Start DG1 and close Q1, or use shore power.':PW.shore.br?'On shore power ('+Math.round(PW.ks)+' kW of about 70 kW available).':(s.breaker&&d.br)?'Two generators in parallel: DG1 '+Math.round(PW.k1)+' kW, DG2 '+Math.round(d.kW)+' kW.'+(Math.abs(PW.Qc)>20?' Their voltages differ by '+Math.round(Math.abs(s.V-d.V))+' V, so extra current circulates between them.':''):'One generator supplying the ship: '+Math.round(PW.kW)+' kW of 86 kW.')+synHint;
     st.className='status '+(PW.blackout?'bad':live?'good':'');
     pt.hidden=!PW.pt; if(PL) PL.upd();
@@ -2115,6 +2152,7 @@ function pwBoard(){
     LOADS.forEach(l=>{ l.btn.classList.toggle('on',!!l.on&&!l.shed); l.btn.classList.toggle('pow',!!l.on&&!l.shed&&(live||l.sec==='24')); l.btn.classList.toggle('shed',!!l.shed); });
     log.innerHTML=''; PW.log.forEach(m=>{ const li=el('li'); li.textContent=m; if(/OUT OF|TRIP|tripped|BLACKOUT|Interlock|wrong/i.test(m)) li.className='al'; log.append(li); }); }
   refresh(); pwTimer=setInterval(()=>{ if(mode!=='power'||pwTab!=='board'){ clearInterval(pwTimer); return; } refresh(); },150);
+  (function lp(){ if(mode!=='power'||pwTab!=='board'||!W.isConnected) return; const inc=incoming(); csqDraw(!!(PW.live&&inc),inc); requestAnimationFrame(lp); })();
 }
 
 /* ---- how it connects: from the windings to the busbar ---- */
@@ -2150,7 +2188,7 @@ function pwVolts(){
 /* ---- procedures with live ticks ---- */
 const PROCS=[
  {name:'Put DG1 on a dead board',steps:[['Start DG1',()=>SIM.s.phase==='run'],['Wait for about 400 V and 50 Hz',()=>SIM.s.V>=380&&Math.abs(SIM.s.Hz-50)<0.5],['Close Q1: the busbar goes live',()=>SIM.s.breaker&&PW.live],['Switch on the consumers you need and watch the load',()=>PW.kW>20]]},
- {name:'Parallel DG2 with DG1',steps:[['DG1 on the board',()=>SIM.s.breaker],['Start DG2',()=>PW.d2.st==='run'],['Match the voltage (Volts −/+)',()=>Math.abs(PW.d2.V-PW.V)<10],['Set DG2 a little fast: the synchroscope turns slowly towards FAST',()=>{ const df=PW.d2.Hz-PW.Hz; return PW.d2.st==='run'&&df>0.01&&df<0.25; }],['Close Q2 when the pointer is at 12 o’clock',()=>PW.d2.br&&SIM.s.breaker],['Share the load equally (Speed −/+ on each set)',()=>PW.d2.br&&SIM.s.breaker&&Math.abs(PW.d2.kW-PW.k1)<6],['Bring the busbar back to 50 Hz: raise both speeds together',()=>PW.d2.br&&SIM.s.breaker&&Math.abs(PW.d2.kW-PW.k1)<6&&Math.abs(PW.Hz-50)<0.06]]},
+ {name:'Parallel DG2 with DG1',steps:[['DG1 on the board',()=>SIM.s.breaker],['Start DG2',()=>PW.d2.st==='run'],['Match the voltage (Volts −/+)',()=>Math.abs(PW.d2.V-PW.V)<10],['Set DG2 a little fast: the red light turns slowly clockwise',()=>{ const df=PW.d2.Hz-PW.Hz; return PW.d2.st==='run'&&df>0.01&&df<0.25; }],['Close Q2 when the green SYNC lamp lights',()=>PW.d2.br&&SIM.s.breaker],['Share the load equally (Speed −/+ on each set)',()=>PW.d2.br&&SIM.s.breaker&&Math.abs(PW.d2.kW-PW.k1)<6],['Bring the busbar back to 50 Hz: raise both speeds together',()=>PW.d2.br&&SIM.s.breaker&&Math.abs(PW.d2.kW-PW.k1)<6&&Math.abs(PW.Hz-50)<0.06]]},
  {name:'Take DG2 off the board',steps:[['Two sets in parallel',()=>PW.d2.br&&SIM.s.breaker],['Lower DG2’s speed until it carries only a few kW',()=>PW.d2.br&&PW.d2.kW<8],['Open Q2',()=>!PW.d2.br],['Let it cool down, then stop DG2',()=>PW.d2.st==='off']]},
  {name:'Change over to shore power',steps:[['Plug in the shore cable',()=>PW.shore.plug],['Check the phase sequence: L1-L2-L3',()=>PW.shore.plug&&!PW.shore.swap],['Open the generator breakers (a short blackout)',()=>!SIM.s.breaker&&!PW.d2.br],['Close Q3',()=>PW.shore.br],['Stop the generators',()=>SIM.s.phase==='off'&&PW.d2.st==='off']]}];
 let procI=0, procOn=false;
@@ -2170,7 +2208,9 @@ function pwSteps(){ if(!procOn) procStart(procI);
 const PWQ=[
  ['What is the nominal voltage of the Stan Patrol 4207’s main AC system (Damen standard)?',['400 V, 50 Hz (with 230 V and 24 V DC)','230 V only','24 V'],0,'Damen’s standard network is 230/400 V 50 Hz AC with 24 V DC.'],
  ['The switchboard voltmeter reads 420 V. Is that within the limits for a 400 V ship system?',['Yes: the limit is +6% (424 V)','No: anything over 400 V is a fault','Only if the frequency is 60 Hz'],0,'Class rules allow −10% to +6% in normal running.'],
- ['DG2 is running and DG1 is on the board. When do you close Q2?',['When voltage matches and the synchroscope turns slowly with the pointer at 12 o’clock','As soon as DG2 starts','When the pointer is at 6 o’clock'],0,'At 12 o’clock the two are in phase. At 6 o’clock they are completely out of phase.'],
+ ['DG2 is running and DG1 is on the board. When do you close Q2?',['When the red light turns slowly clockwise and the green SYNC lamp lights at the top','As soon as DG2 starts','When the red light is at the bottom'],0,'At the top the two are in phase and the check synchroniser allows the breaker to close. At the bottom they are completely out of phase.'],
+ ['On the synchroscope the red light runs round anticlockwise. What does it mean?',['The incoming generator is too slow: raise its speed','The incoming generator is too fast: lower its speed','It is ready: close the breaker'],0,'Clockwise means too fast, anticlockwise means too slow. The quicker it turns, the bigger the frequency difference.'],
+ ['What does the yellow φOK lamp on the synchroscope tell you?',['The phase difference is inside the window','The voltage is too high','The generator is overloaded'],0,'φOK is the phase window. SYNC (green) needs phase, frequency and voltage all OK.'],
  ['Why can Q3 (shore) not close while Q1 is closed?',['An interlock stops shore power and a generator ever being connected together','The shore cable is too small','It is only a habit'],0,'Two unsynchronised supplies on one busbar would cause a massive fault.'],
  ['Two sets are in parallel. How do you move load from DG1 to DG2?',['Raise DG2’s speed setting (and lower DG1’s)','Raise DG2’s voltage','Open Q1'],0,'The governors share the kW. The voltage settings share the reactive current.'],
  ['What does a preferential trip do?',['Switches off non-essential consumers when the supply is overloaded','Trips every breaker','Starts the second generator'],0,'It keeps the essential consumers running.'],
