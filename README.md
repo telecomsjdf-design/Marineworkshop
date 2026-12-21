@@ -81,6 +81,14 @@ The ship’s generator set of the **Damen Stan Patrol 4207**. Damen’s product 
 - The test draws 15 new questions each time (name the symbol, pick the symbol, what the parts do), needs 70%, records as “Circuit symbols test” for the instructor and earns the Symbol reader badge.
 - Source: `lab/sym` (`sym_data.js` parts and questions, `sym_demo.js` animations, `sym_app.js` page, `sym.css`); `python3 build.py` writes symbols.html.
 
+## Multimeter lab (meter.html)
+
+- In the Technician menu: **Multimeter** (learn and practice) and **Meter fault test**.
+- A 12 V nav-light circuit (battery, battery switch, 10 A fuse, panel switch, lamp) with seven test points, and a meter with a dial (OFF, V⎓, V~, Ω, continuity, A⎓), COM / VΩ / 10A jacks and two probes (tap a point or drag the probe).
+- Readings come from a real circuit calculation, including meter mistakes: ohms on a live circuit, amps with the lead in the wrong jack, and the meter’s fuse blowing if it is put across the battery in the 10 A jack.
+- Learn: eight guided steps. Find the fault: eight hidden faults (blown fuse, bad switch, broken or corroded positive wire, blown lamp, bad or broken earth, flat battery). Fault test: five faults, 70% to pass, recorded as “Multimeter fault test”, Fault finder badge.
+- Source: `lab/meter` (`meter.js`, `meter.css`); `python3 build.py` writes meter.html.
+
 ## Sharing test results
 
 The engine quiz, the battery test and the battery fault-finding test each have a share button on their result screen. The links go to `quiz.html`, `battery-test.html` and `fault-test.html`. Each of these pages carries its own WhatsApp/Messages preview image (`og-*.jpg`) and then opens the test.

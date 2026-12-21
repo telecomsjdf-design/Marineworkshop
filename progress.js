@@ -9,10 +9,11 @@
     'bat-fault':{name:'Battery fault finding',   page:'battery.html#faults', pass:70},
     'gen-quiz': {name:'Generator quiz',          page:'generator.html#quiz', pass:70},
     'gen-schem':{name:'Schematic reading test',  page:'generator.html#schem',pass:70},
-    'sym-test': {name:'Circuit symbols test',    page:'symbols.html#test',   pass:70}
+    'sym-test': {name:'Circuit symbols test',    page:'symbols.html#test',   pass:70},
+    'meter-test':{name:'Multimeter fault test',  page:'meter.html#test',     pass:70}
   };
   // which menu card belongs to which test
-  var CARD={'engines:quiz':'quiz','engines:fault':'fault','engines:service':'service','battery:test':'bat-test','battery:faults':'bat-fault','generator:quiz':'gen-quiz','generator:schem':'gen-schem','battery:symtest':'sym-test'};
+  var CARD={'engines:quiz':'quiz','engines:fault':'fault','engines:service':'service','battery:test':'bat-test','battery:faults':'bat-fault','generator:quiz':'gen-quiz','generator:schem':'gen-schem','battery:symtest':'sym-test','battery:metertest':'meter-test'};
   function load(){ try{ return JSON.parse(localStorage.getItem(K))||{}; }catch(e){ return {}; } }
   function save(d){ try{ localStorage.setItem(K,JSON.stringify(d)); }catch(e){} }
   function today(){ var d=new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
@@ -118,7 +119,8 @@
         ['gen-quiz','⚙️','Power maker','Pass the generator quiz.',T['gen-quiz'].passed],
         ['gen-schem','📐','Drawing reader','Pass the schematic reading test.',T['gen-schem'].passed],
         ['sym-test','🔌','Symbol reader','Pass the circuit symbols test.',T['sym-test'].passed],
-        ['chief','⭐','Chief engineer','Pass all eight tests.',Object.keys(TESTS).every(function(k){ return T[k].passed; })]
+        ['meter-test','🔧','Fault finder','Pass the multimeter fault test.',T['meter-test'].passed],
+        ['chief','⭐','Chief engineer','Pass all nine tests.',Object.keys(TESTS).every(function(k){ return T[k].passed; })]
       ];
       return L.map(function(b){ return {id:b[0],icon:b[1],name:b[2],how:b[3],earned:!!b[4]}; }); },
     // badges on menu cards

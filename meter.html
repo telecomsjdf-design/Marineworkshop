@@ -1,0 +1,401 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Multimeter lab</title>
+<meta name="description" content="Use a multimeter on a 12 V boat circuit: volts, ohms, continuity and amps, then find hidden faults.">
+<meta name="theme-color" content="#0e2a47"><link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20120%20120%22%3E%3Crect%20x%3D%2256%22%20y%3D%224%22%20width%3D%228%22%20height%3D%2212%22%20rx%3D%222%22%20fill%3D%22%230e2a47%22%20transform%3D%22rotate%280%2060%2060%29%22/%3E%3Crect%20x%3D%2256%22%20y%3D%224%22%20width%3D%228%22%20height%3D%2212%22%20rx%3D%222%22%20fill%3D%22%230e2a47%22%20transform%3D%22rotate%2830%2060%2060%29%22/%3E%3Crect%20x%3D%2256%22%20y%3D%224%22%20width%3D%228%22%20height%3D%2212%22%20rx%3D%222%22%20fill%3D%22%230e2a47%22%20transform%3D%22rotate%2860%2060%2060%29%22/%3E%3Crect%20x%3D%2256%22%20y%3D%224%22%20width%3D%228%22%20height%3D%2212%22%20rx%3D%222%22%20fill%3D%22%230e2a47%22%20transform%3D%22rotate%2890%2060%2060%29%22/%3E%3Crect%20x%3D%2256%22%20y%3D%224%22%20width%3D%228%22%20height%3D%2212%22%20rx%3D%222%22%20fill%3D%22%230e2a47%22%20transform%3D%22rotate%28120%2060%2060%29%22/%3E%3Crect%20x%3D%2256%22%20y%3D%224%22%20width%3D%228%22%20height%3D%2212%22%20rx%3D%222%22%20fill%3D%22%230e2a47%22%20transform%3D%22rotate%28150%2060%2060%29%22/%3E%3Crect%20x%3D%2256%22%20y%3D%224%22%20width%3D%228%22%20height%3D%2212%22%20rx%3D%222%22%20fill%3D%22%230e2a47%22%20transform%3D%22rotate%28180%2060%2060%29%22/%3E%3Crect%20x%3D%2256%22%20y%3D%224%22%20width%3D%228%22%20height%3D%2212%22%20rx%3D%222%22%20fill%3D%22%230e2a47%22%20transform%3D%22rotate%28210%2060%2060%29%22/%3E%3Crect%20x%3D%2256%22%20y%3D%224%22%20width%3D%228%22%20height%3D%2212%22%20rx%3D%222%22%20fill%3D%22%230e2a47%22%20transform%3D%22rotate%28240%2060%2060%29%22/%3E%3Crect%20x%3D%2256%22%20y%3D%224%22%20width%3D%228%22%20height%3D%2212%22%20rx%3D%222%22%20fill%3D%22%230e2a47%22%20transform%3D%22rotate%28270%2060%2060%29%22/%3E%3Crect%20x%3D%2256%22%20y%3D%224%22%20width%3D%228%22%20height%3D%2212%22%20rx%3D%222%22%20fill%3D%22%230e2a47%22%20transform%3D%22rotate%28300%2060%2060%29%22/%3E%3Crect%20x%3D%2256%22%20y%3D%224%22%20width%3D%228%22%20height%3D%2212%22%20rx%3D%222%22%20fill%3D%22%230e2a47%22%20transform%3D%22rotate%28330%2060%2060%29%22/%3E%3Ccircle%20cx%3D%2260%22%20cy%3D%2260%22%20r%3D%2246%22%20fill%3D%22%230e2a47%22%20stroke%3D%22%234d7ea8%22%20stroke-width%3D%222%22/%3E%3Ccircle%20cx%3D%2260%22%20cy%3D%2260%22%20r%3D%2238%22%20fill%3D%22none%22%20stroke%3D%22%231aa6b7%22%20stroke-width%3D%223%22/%3E%3Cpath%20d%3D%22M60%2060%20C50%2044%2052%2028%2060%2022%20C68%2028%2070%2044%2060%2060Z%22%20fill%3D%22%23ffffff%22%20transform%3D%22rotate%280%2060%2060%29%22/%3E%3Cpath%20d%3D%22M60%2060%20C50%2044%2052%2028%2060%2022%20C68%2028%2070%2044%2060%2060Z%22%20fill%3D%22%23ffffff%22%20transform%3D%22rotate%28120%2060%2060%29%22/%3E%3Cpath%20d%3D%22M60%2060%20C50%2044%2052%2028%2060%2022%20C68%2028%2070%2044%2060%2060Z%22%20fill%3D%22%23ffffff%22%20transform%3D%22rotate%28240%2060%2060%29%22/%3E%3Ccircle%20cx%3D%2260%22%20cy%3D%2260%22%20r%3D%227%22%20fill%3D%22%23f5a623%22/%3E%3C/svg%3E">
+<link rel="manifest" href="manifest.webmanifest"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Marine Lab">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700;800&family=Inter:wght@400;500;600;700;800&display=swap">
+<script src="progress.js"></script>
+<style>
+:root{--bg:#f5f5f7;--fg:#1d1d1f;--mute:#6e6e73;--card:#fff;--line:#e3e3e8;--accent:#0e2a47;--gold:#f2b705;--ok:#1c7a46;--no:#b3261e;--soft:#eef3f7;
+  --wire:#28323a;--demo:#fbfcfd;--symc:#1d1d1f;--lbl:#45525a;--red:#d92d20;--blk:#22272b}
+@media (prefers-color-scheme:dark){:root{--bg:#000;--fg:#f5f5f7;--mute:#a1a1a6;--card:#1c1c1e;--line:#2c2c2e;--accent:#9cc0ff;--ok:#5fd08f;--no:#ff8a80;--soft:#16202b;
+  --wire:#c9d3da;--demo:#121417;--symc:#f2f4f6;--lbl:#b9c3ca;--blk:#e6eaed}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:Inter,-apple-system,system-ui,sans-serif;-webkit-font-smoothing:antialiased;line-height:1.45}
+.wrap{max-width:1080px;margin:0 auto;padding:0 max(16px,env(safe-area-inset-right,0px)) 110px max(16px,env(safe-area-inset-left,0px))}
+header{display:flex;align-items:center;gap:10px;padding:14px 0}
+header a.home{display:inline-flex;align-items:center;gap:6px;font:600 15px Inter,system-ui,sans-serif;color:var(--fg);text-decoration:none;border:1px solid var(--line);background:var(--card);border-radius:999px;padding:8px 14px;margin-left:auto;min-height:40px}
+h1{font-family:'Inter Tight',Inter,system-ui,sans-serif;letter-spacing:-.02em;font-size:clamp(30px,5vw,44px);line-height:1.05;margin:6px 0 8px;text-wrap:balance}
+.lead{color:var(--mute);font-size:17px;margin:0 0 14px;max-width:62ch}
+button{font:600 15px Inter,system-ui,sans-serif;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--fg);padding:9px 14px;cursor:pointer;min-height:44px;-webkit-tap-highlight-color:transparent}
+button:focus-visible,.tp:focus-visible,.dpos:focus-visible,.jack:focus-visible,.probe:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+button.pri{background:var(--accent);color:#fff;border-color:var(--accent)}
+@media (prefers-color-scheme:dark){button.pri{color:#0b1520}}
+button.ghost{background:transparent}
+button[aria-pressed="true"]{background:var(--gold);border-color:var(--gold);color:#1b1500}
+button.warnb{background:#fff1e6;border-color:#f5a35c;color:#7a3300}
+button:disabled{opacity:.5;cursor:default}
+.tabs{display:inline-flex;gap:4px;padding:4px;border-radius:14px;background:var(--card);border:1px solid var(--line);margin:0 0 12px;max-width:100%;overflow-x:auto}
+.tabs button{border:0;min-height:40px;padding:8px 16px;border-radius:10px;background:transparent;white-space:nowrap}
+.tabs button[aria-selected="true"]{background:var(--accent);color:#fff}
+@media (prefers-color-scheme:dark){.tabs button[aria-selected="true"]{color:#0b1520}}
+.lab{display:grid;grid-template-columns:minmax(0,460px) minmax(0,1fr);gap:18px;align-items:start}
+@media(max-width:860px){.lab{grid-template-columns:1fr}}
+.rigwrap{background:var(--demo);border:1px solid var(--line);border-radius:20px;overflow:hidden;position:sticky;top:10px}
+@media(max-width:860px){.rigwrap{position:static}}
+#rig{display:block;width:100%;height:auto;aspect-ratio:360/540;touch-action:none;user-select:none;-webkit-user-select:none}
+.status{padding:8px 12px 10px;border-top:1px solid var(--line);background:var(--card)}
+#where{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13.5px;font-weight:600}
+#where .pr{display:inline-flex;align-items:center;gap:6px}#where .pr::before{content:'';width:10px;height:10px;border-radius:50%;background:var(--red)}#where .pr.k::before{background:var(--blk)}
+#msg{margin:4px 0 0;font-size:13.5px;color:var(--mute);min-height:1.4em}#msg.w{color:#b54708;font-weight:600}
+@media (prefers-color-scheme:dark){#msg.w{color:#ffb86b}}
+.side{display:flex;flex-direction:column;gap:12px;min-width:0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px}
+.card h2{margin:0 0 8px;font:700 18px 'Inter Tight',Inter,sans-serif}
+#ctl{display:flex;flex-direction:column;gap:10px}
+.crow{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.crow>b{font-size:13px;text-transform:uppercase;letter-spacing:.06em;color:var(--mute);margin-right:2px}
+.crow.sw button{flex:1 1 150px}
+.seg{display:inline-flex;gap:4px;padding:3px;border-radius:12px;background:var(--soft)}.seg button{border:0;background:transparent;min-height:38px;display:inline-flex;align-items:center;gap:6px}
+.seg button[aria-pressed="true"]{background:var(--card);color:var(--fg);box-shadow:0 1px 3px rgba(0,0,0,.15)}
+.dotc{display:inline-block;width:11px;height:11px;border-radius:50%}.dotc.r{background:var(--red)}.dotc.k{background:#22272b;box-shadow:0 0 0 1.5px #888 inset}
+.snd{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--mute)}
+.steps{margin:0;padding:0;list-style:none;counter-reset:s;display:flex;flex-direction:column;gap:8px}
+.steps li{counter-increment:s;position:relative;padding:10px 12px 10px 46px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--mute)}
+.steps li::before{content:counter(s);position:absolute;left:12px;top:10px;width:24px;height:24px;border-radius:50%;display:grid;place-items:center;font:700 13px Inter,sans-serif;background:var(--soft);color:var(--mute)}
+.steps li p{margin:0;font-size:15px}.steps li small{display:block;margin-top:4px;font-size:13.5px;color:var(--mute)}
+.steps li.cur{color:var(--fg);border-color:var(--gold);box-shadow:0 0 0 3px color-mix(in srgb,var(--gold) 25%,transparent)}.steps li.cur::before{background:var(--gold);color:#1b1500}
+.steps li.done{color:var(--fg)}.steps li.done::before{content:'✓';background:var(--ok);color:#fff}
+.steps li.pop{animation:pop .5s ease}@keyframes pop{40%{transform:scale(1.02)}}
+.well{background:color-mix(in srgb,var(--ok) 13%,var(--card));border:1px solid var(--ok);border-radius:14px;padding:10px 12px;margin:10px 0 0}
+.job p{margin:0 0 6px;font-size:15.5px}.job .sym{font-size:16.5px}.mute{color:var(--mute)!important;font-size:14px}
+.tnum{font-size:12.5px;font-weight:700;color:var(--mute);text-transform:uppercase;letter-spacing:.06em;margin-bottom:4px}
+.ans{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}.ans button{text-align:left;min-height:50px}
+.ans button.right{background:color-mix(in srgb,var(--ok) 18%,var(--card));border-color:var(--ok);opacity:1}.ans button.wrong{background:color-mix(in srgb,var(--no) 16%,var(--card));border-color:var(--no);opacity:1}
+@media(max-width:420px){.ans{grid-template-columns:1fr}}
+.fb{margin-top:10px;padding:10px 12px;border-radius:12px;border:1px solid var(--line);font-size:15px}.fb.good{border-color:var(--ok)}.fb.bad{border-color:var(--no)}.fb button{display:flex;margin-top:10px}
+.score{display:flex;flex-direction:column;gap:2px;padding:14px 16px;border-radius:14px;margin-bottom:10px;outline:none}.score b{font:800 34px 'Inter Tight',Inter,sans-serif}
+.score.pass{background:color-mix(in srgb,var(--ok) 15%,var(--card))}.score.nopass{background:color-mix(in srgb,var(--gold) 18%,var(--card))}
+.tips{margin:0;padding-left:18px;font-size:14.5px}.tips li{margin:3px 0}
+/* rig drawing */
+#rig .w{fill:none;stroke:var(--wire);stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+#rig .sym{fill:none;stroke:var(--symc);stroke-width:3;stroke-linecap:round;stroke-linejoin:round;color:var(--symc)}
+#rig .sym .f{fill:currentColor;stroke:none}#rig .sym .bg{fill:var(--demo)}#rig .sym .t{fill:currentColor;stroke:none;font:700 12px Inter,sans-serif}#rig .sym .spk{stroke:#ff7a00;stroke-width:2.2}
+#rig .lbl{fill:var(--lbl);font:600 11px Inter,system-ui,sans-serif}#rig .lbl.sm{font-size:10.5px}#rig .lbl.xs{font-size:9.5px}
+#rig .glow{fill:url(#glg);pointer-events:none}
+#rig .hit{fill:transparent;cursor:pointer}
+#rig .tp{cursor:pointer}#rig .tphit{fill:transparent}#rig .tpdot{fill:var(--demo);stroke:#d18b00;stroke-width:2.5}
+#rig .tp:hover .tpdot{fill:#ffe9a8}#rig .tp.r .tpdot{fill:var(--red);stroke:var(--red)}#rig .tp.k .tpdot{fill:#22272b;stroke:#22272b}
+#rig .tpl{fill:#a86a00;font:800 11px Inter,sans-serif}
+@media (prefers-color-scheme:dark){#rig .tpl{fill:#ffc94d}}
+#rig .mbody{fill:#f2b705;stroke:#b58700;stroke-width:1.5}
+#rig .mface{fill:#23282c}
+#rig .lcd{fill:#c9d4bf;stroke:#11161a;stroke-width:3}#rig .lcd.off{fill:#8b9584}
+#rig .lcdt{fill:#1b221a;font:700 34px ui-monospace,'SF Mono',Menlo,Consolas,monospace;letter-spacing:.02em}
+#rig .lcdu{fill:#1b221a;font:700 13px Inter,sans-serif}#rig .lcds{fill:#1b221a;font:700 10px Inter,sans-serif}
+#rig .dial{fill:#30363b;stroke:#12171a;stroke-width:2}
+#rig .knob{fill:#4a5259;stroke:#1a1f22;stroke-width:2}#rig .ptr{stroke:#f2b705;stroke-width:5;stroke-linecap:round}
+#rig .tick{stroke:#7c868d;stroke-width:2}
+#rig .dpos{cursor:pointer}#rig .dhit{fill:transparent}#rig .dlab{fill:#c9d1d6;font:700 13px Inter,sans-serif}#rig .dpos.on .dlab{fill:#f2b705}#rig .dpos.on .dhit{fill:rgba(242,183,5,.16)}
+#rig .jack{cursor:pointer}#rig .jack.com{cursor:default}#rig .jring{fill:#1a1f22;stroke:#596168;stroke-width:2}#rig .jack:not(.com) .jring{stroke:#c0392b}#rig .jhole{fill:#000}
+#rig .jack.on:not(.com) .jring{stroke:#ff5a4d;stroke-width:3}#rig .jlab{fill:#c9d1d6;font:700 10px Inter,sans-serif}
+#rig .lead{fill:none;stroke-width:4;stroke-linecap:round}#rig .lead.red{stroke:#d92d20}#rig .lead.black{stroke:#22272b}
+@media (prefers-color-scheme:dark){#rig .lead.black{stroke:#9aa4ab}}
+#rig .probe{cursor:grab}#rig .probe .ptip{fill:#c7cdd1;stroke:#6b747b;stroke-width:1}#rig .probe .phit{fill:transparent}
+#rig .probe.red .pgrip{fill:#d92d20}#rig .probe.black .pgrip{fill:#22272b;stroke:#888;stroke-width:1}
+#rig .probe.act .pgrip{stroke:#f2b705;stroke-width:2.5}
+
+#task{margin:0;padding:10px 12px;border-bottom:1px solid var(--line);background:color-mix(in srgb,var(--gold) 14%,var(--card));font-size:14.5px;line-height:1.4}
+#task b{font-weight:800}
+</style>
+<script src="board-config.js"></script><script src="visits.js" defer></script><script src="nav.js"></script><script src="news.js" defer></script>
+</head>
+<body class="navAway">
+<div class="wrap">
+<header><svg width="40" height="40" viewBox="0 0 120 120" aria-hidden="true"><rect x="56" y="4" width="8" height="12" rx="2" fill="#0e2a47" transform="rotate(0 60 60)"/><rect x="56" y="4" width="8" height="12" rx="2" fill="#0e2a47" transform="rotate(30 60 60)"/><rect x="56" y="4" width="8" height="12" rx="2" fill="#0e2a47" transform="rotate(60 60 60)"/><rect x="56" y="4" width="8" height="12" rx="2" fill="#0e2a47" transform="rotate(90 60 60)"/><rect x="56" y="4" width="8" height="12" rx="2" fill="#0e2a47" transform="rotate(120 60 60)"/><rect x="56" y="4" width="8" height="12" rx="2" fill="#0e2a47" transform="rotate(150 60 60)"/><rect x="56" y="4" width="8" height="12" rx="2" fill="#0e2a47" transform="rotate(180 60 60)"/><rect x="56" y="4" width="8" height="12" rx="2" fill="#0e2a47" transform="rotate(210 60 60)"/><rect x="56" y="4" width="8" height="12" rx="2" fill="#0e2a47" transform="rotate(240 60 60)"/><rect x="56" y="4" width="8" height="12" rx="2" fill="#0e2a47" transform="rotate(270 60 60)"/><rect x="56" y="4" width="8" height="12" rx="2" fill="#0e2a47" transform="rotate(300 60 60)"/><rect x="56" y="4" width="8" height="12" rx="2" fill="#0e2a47" transform="rotate(330 60 60)"/><circle cx="60" cy="60" r="46" fill="#0e2a47" stroke="#4d7ea8" stroke-width="2"/><circle cx="60" cy="60" r="38" fill="none" stroke="#1aa6b7" stroke-width="3"/><path d="M60 60 C50 44 52 28 60 22 C68 28 70 44 60 60Z" fill="#ffffff" transform="rotate(0 60 60)"/><path d="M60 60 C50 44 52 28 60 22 C68 28 70 44 60 60Z" fill="#ffffff" transform="rotate(120 60 60)"/><path d="M60 60 C50 44 52 28 60 22 C68 28 70 44 60 60Z" fill="#ffffff" transform="rotate(240 60 60)"/><circle cx="60" cy="60" r="7" fill="#f5a623"/></svg><a class="home" href="battery.html#menu"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>Technician</a></header>
+<h1>Multimeter lab</h1>
+<p class="lead">A 12 V nav-light circuit like the ones on board. Turn the dial, put the probes on the test points and read the meter, then hunt down hidden faults.</p>
+<div class="tabs" role="tablist" aria-label="Lab mode"><button type="button" role="tab" data-t="learn" aria-selected="true">Learn</button><button type="button" role="tab" data-t="practice" aria-selected="false">Find the fault</button><button type="button" role="tab" data-t="test" aria-selected="false">Fault test</button></div>
+<div class="lab">
+ <div class="rigwrap">
+  <p id="task" role="status"></p>
+  <svg id="rig" viewBox="0 0 360 540" role="img" aria-label="Circuit with test points, and a multimeter with a dial, jacks and two probes"></svg>
+  <div class="status"><div id="where"></div><p id="msg" role="status" aria-live="polite"></p></div>
+ </div>
+ <div class="side">
+  <div class="card"><h2>Probes and circuit</h2><div id="ctl"></div><label class="snd"><input type="checkbox" id="snd" checked> Continuity beep sound</label></div>
+  <div class="card" id="learnBox"></div>
+  <div class="card" id="faultBox" hidden></div>
+  <div class="card" id="tIntro" hidden><h2>Fault test</h2><p>Five hidden faults, one at a time. Each one comes with a job card telling you what the crew noticed. Measure, then pick the faulty part: one answer each. You need 4 out of 5 (70%) to pass, and your result goes to your instructor.</p><button type="button" class="pri" id="tStart">Start the test</button></div>
+  <div class="card"><h2>Meter rules</h2><ul class="tips">
+   <li><b>Black</b> lead in <b>COM</b>, always. Black probe on the negative side.</li>
+   <li><b>Volts</b>: measure <b>across</b> a part, power on. Volts across a closed switch or a good wire ≈ 0; full volts across a break.</li>
+   <li><b>Ohms and continuity</b>: power <b>off</b> first. OL means open (no path).</li>
+   <li><b>Amps</b>: red lead in <b>10A</b>, meter <b>in series</b> (in place of the fuse or a broken link). Never across a battery.</li>
+   <li>Tap a test point to put the chosen probe on it, or drag the probe tips.</li></ul></div>
+ </div>
+</div>
+</div>
+<script>
+const SYM={
+  wire:'<path d="M0 25H100"/>',
+  insul:'<path d="M0 25H34M66 25H100"/><rect class="bg" x="34" y="15" width="32" height="20" rx="3" stroke-dasharray="4 3"/>',
+  junction:'<path d="M0 25H100M50 25V50"/><circle class="f" cx="50" cy="25" r="5"/>',
+  cross:'<path d="M0 25H100M50 0V50"/>',
+  earth:'<path d="M50 2V24M28 24H72M36 33H64M44 42H56"/>',
+  chassis:'<path d="M50 2V24M28 24H72M32 24L24 36M44 24L36 36M56 24L48 36M68 24L60 36"/>',
+  cell:'<path d="M0 25H44M56 25H100M44 7V43"/><path d="M56 15V35" stroke-width="6"/><text class="t" x="34" y="13">+</text>',
+  battery:'<path d="M0 25H30M70 25H100M30 7V43M58 7V43"/><path d="M40 15V35M70 15V35" stroke-width="6"/><path d="M42 25H56" stroke-dasharray="3 3"/><text class="t" x="20" y="13">+</text>',
+  ac:'<circle class="bg" cx="50" cy="25" r="18"/><path d="M0 25H32M68 25H100M39 25c3.5-9 7.5-9 11 0s7.5 9 11 0"/>',
+  gen:'<circle class="bg" cx="50" cy="25" r="18"/><path d="M0 25H32M68 25H100"/><text class="t big" x="50" y="31.5" text-anchor="middle">G</text>',
+  motor:'<circle class="bg" cx="50" cy="25" r="18"/><path d="M0 25H32M68 25H100"/><text class="t big" x="50" y="31.5" text-anchor="middle">M</text>',
+  switch:'<path d="M0 25H30M70 25H100M30 25L67 9"/><circle class="bg" cx="30" cy="25" r="3"/><circle class="bg" cx="70" cy="25" r="3"/>',
+  switchc:'<path d="M0 25H30M70 25H100M30 25L70 22"/><circle class="bg" cx="30" cy="25" r="3"/><circle class="bg" cx="70" cy="25" r="3"/>',
+  push:'<path d="M0 30H30M70 30H100M26 17H74M50 17V5M42 5H58"/><circle class="bg" cx="30" cy="30" r="3"/><circle class="bg" cx="70" cy="30" r="3"/>',
+  pushc:'<path d="M0 30H30M70 30H100M26 28H74M50 28V14M42 14H58"/><circle class="bg" cx="30" cy="30" r="3"/><circle class="bg" cx="70" cy="30" r="3"/>',
+  fuse:'<rect class="bg" x="28" y="16" width="44" height="18" rx="1.5"/><path d="M0 25H100"/>',
+  fuseb:'<rect class="bg" x="28" y="16" width="44" height="18" rx="1.5"/><path d="M0 25H44M56 25H100"/><path class="spk" d="M47 19l3 5-3 2 4 6"/>',
+  breaker:'<path d="M0 25H30M70 25H100M30 25L70 22M64 17l12 12M76 17L64 29"/><circle class="bg" cx="30" cy="25" r="3"/>',
+  breakero:'<path d="M0 25H30M70 25H100M30 25L66 7M64 17l12 12M76 17L64 29"/><circle class="bg" cx="30" cy="25" r="3"/>',
+  relay:'<rect class="bg" x="6" y="27" width="28" height="16"/><path d="M0 35H6M34 35H40M58 35H64M64 35L88 23M88 35H100"/><path d="M20 27V14H76V27" stroke-dasharray="4 3"/><circle class="bg" cx="64" cy="35" r="2.5"/><circle class="bg" cx="88" cy="35" r="2.5"/>',
+  lamp:'<circle class="bg" cx="50" cy="25" r="16"/><path d="M0 25H34M66 25H100M38.7 13.7l22.6 22.6M61.3 13.7L38.7 36.3"/>',
+  resistor:'<rect class="bg" x="25" y="16" width="50" height="18" rx="1"/><path d="M0 25H25M75 25H100"/>',
+  resistorUS:'<path d="M0 25H22l4.5-10 9 20 9-20 9 20 9-20 9 20 4.5-10H100"/>',
+  varres:'<rect class="bg" x="25" y="16" width="50" height="18" rx="1"/><path d="M0 25H25M75 25H100M30 42L70 8"/><path class="f" d="M74 5l-2.5 9.5-6.5-7z"/>',
+  pot:'<rect class="bg" x="25" y="12" width="50" height="18" rx="1"/><path d="M0 21H25M75 21H100M50 50V36"/><path class="f" d="M50 31l-5.5 8h11z"/>',
+  buzzer:'<path d="M0 25H36M64 25H100"/><path class="bg" d="M34 30a16 16 0 0 1 32 0z"/><path d="M50 14V6"/>',
+  diode:'<path d="M0 25H36M64 25H100M64 9V41"/><path class="f" d="M36 9V41L64 25z"/>',
+  led:'<path d="M0 25H36M64 25H100M64 9V41"/><path class="f" d="M36 9V41L64 25z"/><path d="M58 8l9-8M68 9l9-8"/><path class="f" d="M68 0l-6 1.6 4.2 3.8zM78 1l-6 1.6 4.2 3.8z"/>',
+  npn:'<circle class="bg" cx="56" cy="25" r="22"/><path d="M0 25H46M46 11V39M46 18L66 6V0M46 32L66 44V50"/><path class="f" d="M67 44.8l-10.3-1.4 4.6-6.8z"/>',
+  cap:'<path d="M0 25H44M56 25H100M44 7V43M56 7V43"/>',
+  ind:'<path d="M0 25H18a8 8 0 0 1 16 0a8 8 0 0 1 16 0a8 8 0 0 1 16 0a8 8 0 0 1 16 0H100"/>',
+  xfmr:'<circle cx="40" cy="25" r="16"/><circle cx="60" cy="25" r="16"/><path d="M0 25H24M76 25H100"/>',
+  volt:'<circle class="bg" cx="50" cy="25" r="18"/><path d="M0 25H32M68 25H100"/><text class="t big" x="50" y="31.5" text-anchor="middle">V</text>',
+  amp:'<circle class="bg" cx="50" cy="25" r="18"/><path d="M0 25H32M68 25H100"/><text class="t big" x="50" y="31.5" text-anchor="middle">A</text>'
+};
+/* Marine Workshop: multimeter lab. A 12 V nav-light circuit, a meter with a dial, jacks and two probes. */
+(function(){
+'use strict';
+const NS='http://www.w3.org/2000/svg', $=id=>document.getElementById(id);
+const S=(tag,a,p)=>{ const e=document.createElementNS(NS,tag); for(const k in a) e.setAttribute(k,a[k]); if(p) p.appendChild(e); return e; };
+const T=(p,x,y,txt,cls,anc)=>{ const t=S('text',{x,y,class:cls||'lbl','text-anchor':anc||'middle'},p); t.textContent=txt; return t; };
+const sym=(p,id,x,y,rot,sc)=>{ const g=S('g',{class:'sym',transform:`translate(${x} ${y}) rotate(${rot||0}) scale(${sc||1}) translate(-50 -25)`},p); g.innerHTML=SYM[id]; return g; };
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+/* ---------- the circuit ---------- nodes: 0 battery −, 1 battery +, 2 after battery switch, 3 after fuse, 4 after panel switch, 5 lamp +, 6 lamp −, 7 inside the battery */
+const NODES=[
+ {id:0,x:40,y:186,lab:'B−',name:'battery −'},{id:1,x:40,y:62,lab:'B+',name:'battery +'},{id:2,x:135,y:40,lab:'1',name:'point 1 (after the battery switch)'},
+ {id:3,x:225,y:40,lab:'2',name:'point 2 (after the fuse)'},{id:4,x:320,y:62,lab:'3',name:'point 3 (after the panel switch)'},{id:5,x:320,y:104,lab:'L+',name:'lamp +'},{id:6,x:320,y:180,lab:'L−',name:'lamp −'}];
+const st={ iso:true, sw:true, fuseIn:true, fuseBlown:false, dial:'off', redJack:'v', red:null, black:null, mFuse:true, active:'red', fault:null, E:12.6 };
+const FAULTS={
+ fuse:{part:'fuse',dim:false,how:'With the power on, the full battery voltage shows across the fuse (point 1 to point 2), because an open part in a series circuit has all the voltage across it. With the power off, continuity across the fuse shows OL and no beep.'},
+ switch:{part:'switch',dim:false,how:'With the panel switch on, about 12.6 V shows across it (point 2 to point 3). A good closed switch reads almost 0 V across it.'},
+ posBroken:{part:'pos',dim:false,how:'12.6 V shows between point 3 and lamp +: the break is in the positive wire between them. Lamp + to battery − reads 0 V.'},
+ posCorroded:{part:'pos',dim:true,how:'The lamp is dim. A few volts show between point 3 and lamp + with the light on. A good wire drops almost nothing, so that terminal or wire is corroded.'},
+ lamp:{part:'lamp',dim:false,how:'The full 12.6 V reaches the lamp (lamp + to lamp − reads 12.6 V) but it does not light, and with the power off the lamp shows OL on ohms: the filament is broken.'},
+ negBad:{part:'neg',dim:true,how:'The lamp is dim. Lamp − to battery − shows a few volts with the light on. The negative (earth) wire should drop almost nothing, so its connection is bad.'},
+ negBroken:{part:'neg',dim:false,how:'Lamp + to lamp − reads 0 V, but lamp + to battery − reads 12.6 V and lamp − to battery − also reads 12.6 V: the negative wire back to the battery is broken.'},
+ flat:{part:'battery',dim:true,how:'Across the battery itself the meter reads about 10.5 V. A healthy 12 V battery reads about 12.6 V when charged; below about 11.8 V it is nearly flat.'}
+};
+const PARTS=[['battery','Battery'],['fuse','Fuse'],['switch','Panel switch'],['pos','Positive wire to the lamp'],['lamp','Lamp'],['neg','Negative (earth) wire']];
+function elements(){ const f=st.fault, OPEN=1e9;
+  return [ [7,1,0.02,'bat'], [1,2,st.iso?0.002:OPEN,'iso'], [2,3,(st.fuseIn&&!st.fuseBlown&&f!=='fuse')?0.01:OPEN,'fuse'], [3,4,(st.sw&&f!=='switch')?0.005:OPEN,'sw'],
+    [4,5,f==='posBroken'?OPEN:f==='posCorroded'?2.2:0.02,'pos'], [5,6,f==='lamp'?OPEN:6,'lamp'], [6,0,f==='negBroken'?OPEN:f==='negBad'?2.6:0.02,'neg'] ]; }
+const EMF=()=>st.fault==='flat'?10.5:12.6;
+/* nodal analysis: G·V = I with fixed nodes */
+function solve(extra,fixed,inject){ const N=8, G=[...Array(N)].map(()=>Array(N).fill(0)), I=Array(N).fill(0);
+  const add=(a,b,R)=>{ const g=1/R; G[a][a]+=g; G[b][b]+=g; G[a][b]-=g; G[b][a]-=g; };
+  extra.forEach(([a,b,R])=>add(a,b,R)); for(let i=0;i<N;i++) G[i][i]+=1e-11;
+  if(inject) I[inject[0]]+=inject[1];
+  Object.entries(fixed).forEach(([n,v])=>{ n=+n; G[n]=Array(N).fill(0); G[n][n]=1; I[n]=v; });
+  for(let c=0;c<N;c++){ let p=c; for(let r=c+1;r<N;r++) if(Math.abs(G[r][c])>Math.abs(G[p][c])) p=r; [G[c],G[p]]=[G[p],G[c]]; [I[c],I[p]]=[I[p],I[c]]; const d=G[c][c]||1e-30;
+    for(let r=0;r<N;r++){ if(r===c) continue; const k=G[r][c]/d; if(!k) continue; for(let j=c;j<N;j++) G[r][j]-=k*G[c][j]; I[r]-=k*I[c]; } }
+  return G.map((row,i)=>I[i]/(row[i]||1e-30)); }
+
+/* what the meter reads */
+let jitter=0;
+function measure(){ const both=st.red!=null&&st.black!=null&&st.red!==st.black, els=elements();
+  const shunt=st.redJack==='a'&&both&&st.mFuse;   // the 10 A jack is a near short between the probes whatever the dial says
+  const pow=els.map(e=>[e[0],e[1],e[2]]); if(shunt) pow.push([st.red,st.black,0.01]);
+  const V=solve(pow,{0:0,7:EMF()});
+  const cur=e=>(V[e[0]]-V[e[1]])/e[2];
+  const r={V, iFuse:Math.abs(cur(els[2])), iLamp:Math.abs(cur(els[5])), iShunt:shunt?(V[st.red]-V[st.black])/0.01:0, text:'', unit:'', beep:false, warn:''};
+  const d=st.dial;
+  if(d==='off'){ r.text=''; return r; }
+  if(d==='vdc'||d==='vac'){ if(st.redJack==='a'){ r.text='0.00'; r.unit=d==='vdc'?'V⎓':'V~'; r.warn='The red lead is in the 10 A jack. For volts it must be in the V Ω jack.'; return r; }
+    const v=both?V[st.red]-V[st.black]:0; r.text=d==='vac'?(Math.abs(v)>0.05?'0.0':'0.0'):fmt(v+jit(v),2); r.unit=d==='vdc'?'V⎓':'V~';
+    if(d==='vac'&&both&&Math.abs(v)>1) r.warn='AC volts reads nothing on a battery circuit: a boat’s 12 V system is DC. Use V⎓.'; return r; }
+  if(d==='adc'){ r.unit='A⎓'; if(!st.mFuse){ r.text='0.00'; r.warn='The meter’s own fuse has blown. Replace it below.'; return r; }
+    if(st.redJack!=='a'){ r.text='0.00'; r.warn=both?'For amps, move the red lead to the 10 A jack.':''; return r; }
+    r.text=fmt(r.iShunt+jit(r.iShunt),2); return r; }
+  // ohms and continuity: the circuit must be dead
+  r.unit=d==='ohm'?'Ω':'Ω'; if(st.redJack==='a'){ r.text='OL'; r.warn='Move the red lead back to the V Ω jack for ohms.'; return r; }
+  if(!both){ r.text='OL'; return r; }
+  const live=Math.abs(V[st.red]-V[st.black])>0.2||(st.iso&&(V[st.red]>0.2||V[st.black]>0.2))||[st.red,st.black].sort().join()==='0,1';
+  if(live){ r.text='– – –'; r.warn='The circuit is live. Ohms and continuity only work with the power off: turn the battery switch off'+([st.red,st.black].sort().join()==='0,1'?' (and never measure ohms across the battery itself).':'.'); return r; }
+  const dead=els.filter(e=>e[3]!=='bat').map(e=>[e[0],e[1],e[2]]); const Vo=solve(dead,{[st.black]:0},[st.red,1]); const R=Vo[st.red];
+  r.text=R>4e7?'OL':R<10?fmt(R,1):R<1000?fmt(R,0):(R/1000).toFixed(1)+'k'; r.beep=d==='cont'&&R<2; return r; }
+const fmt=(v,n)=>(v<0&&Math.abs(v)>=0.5*Math.pow(10,-n)?'-':'')+Math.abs(v).toFixed(n);
+const jit=v=>Math.abs(v)>0.05?jitter:0;
+
+/* ---------- drawing ---------- */
+const svg=$('rig'); svg.innerHTML='<defs><radialGradient id="glg"><stop offset="0" stop-color="#fff7c2"/><stop offset=".35" stop-color="#ffd84d" stop-opacity=".85"/><stop offset="1" stop-color="#ffb400" stop-opacity="0"/></radialGradient></defs>';
+const C=S('g',{},svg);
+const W=(d)=>S('path',{class:'w',d},C);
+W('M40 90V40H60M120 40H150M210 40H240M300 40H320V110M320 170V210H40V160');
+const gBat=sym(C,'battery',40,125,90,.7); T(C,62,130,'12 V','lbl sm','start');
+const gIso=sym(C,'switchc',90,40,0,.6), gFuse=sym(C,'fuse',180,40,0,.6), gSw=sym(C,'switchc',270,40,0,.6), gLamp=sym(C,'lamp',320,140,90,.6);
+T(C,90,24,'battery switch','lbl xs'); T(C,180,24,'fuse 10 A','lbl xs'); T(C,270,24,'panel switch','lbl xs'); T(C,300,142,'nav light','lbl xs','end');
+const glow=S('circle',{cx:320,cy:140,r:34,class:'glow',opacity:0},C); C.insertBefore(glow,gLamp);
+const hits=[[gIso,60,22,60,36,()=>{ st.iso=!st.iso; upd(); }],[gFuse,150,22,60,36,()=>{ st.fuseIn=!st.fuseIn; if(st.fuseIn) st.fuseBlown=false; upd(); }],[gSw,240,22,60,36,()=>{ st.sw=!st.sw; upd(); }]];
+hits.forEach(([g,x,y,w,h,fn])=>{ const r=S('rect',{x,y,width:w,height:h,class:'hit',tabindex:-1},C); r.addEventListener('click',fn); });
+const TPG=S('g',{},svg);
+NODES.forEach(n=>{ const g=S('g',{class:'tp',tabindex:0,role:'button','aria-label':'Test point '+n.name},TPG); g.dataset.n=n.id;
+  S('circle',{cx:n.x,cy:n.y,r:15,class:'tphit'},g); S('circle',{cx:n.x,cy:n.y,r:5.5,class:'tpdot'},g);
+  const lx=n.x===40?n.x+12:n.x===320?n.x-12:n.x, ly=n.y===40?n.y+20:n.y+4; T(g,lx,ly,n.lab,'tpl',n.x===40?'start':n.x===320?'end':'middle');
+  g.addEventListener('click',()=>place(n.id)); g.addEventListener('keydown',e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); place(n.id); } }); });
+
+/* the meter */
+const M=S('g',{},svg);
+S('rect',{x:70,y:256,width:220,height:272,rx:24,class:'mbody'},M); S('rect',{x:80,y:266,width:200,height:252,rx:18,class:'mface'},M);
+S('rect',{x:94,y:278,width:172,height:56,rx:8,class:'lcd'},M); const lcdT=T(M,246,320,'','lcdt','end'), lcdU=T(M,252,320,'','lcdu','start'); const lcdB=T(M,104,296,'','lcds','start'); const lcdW=T(M,104,328,'','lcds','start');
+lcdU.setAttribute('x',254); lcdU.setAttribute('text-anchor','end'); lcdT.setAttribute('x',224);
+const DIAL=[['off','OFF',-118],['vdc','V⎓',-66],['vac','V~',-26],['ohm','Ω',26],['cont','•)))',66],['adc','A⎓',118]];
+const DC={x:180,y:420}; S('circle',{cx:DC.x,cy:DC.y,r:46,class:'dial'},M); const knob=S('g',{},M); S('circle',{cx:0,cy:0,r:34,class:'knob'},knob); S('path',{d:'M0 -32V-12',class:'ptr'},knob);
+DIAL.forEach(([k,lab,a])=>{ const rad=a*Math.PI/180, x=DC.x+66*Math.sin(rad), y=DC.y-66*Math.cos(rad); const g=S('g',{class:'dpos',tabindex:0,role:'button','aria-label':'Dial: '+({off:'off',vdc:'DC volts',vac:'AC volts',ohm:'ohms',cont:'continuity',adc:'DC amps'}[k])},M); g.dataset.k=k;
+  S('circle',{cx:x,cy:y,r:17,class:'dhit'},g); T(g,x,y+5,lab,'dlab'); S('path',{d:`M${DC.x+48*Math.sin(rad)} ${DC.y-48*Math.cos(rad)}L${DC.x+52*Math.sin(rad)} ${DC.y-52*Math.cos(rad)}`,class:'tick'},M);
+  g.addEventListener('click',()=>{ st.dial=k; upd(); }); g.addEventListener('keydown',e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); st.dial=k; upd(); } }); });
+// jacks: 10 A, COM, V Ω
+const JK={a:{x:118,lab:'10A'},com:{x:180,lab:'COM'},v:{x:242,lab:'VΩ'}}; const JY=498;
+Object.entries(JK).forEach(([k,j])=>{ const g=S('g',{class:'jack'+(k==='com'?' com':''),tabindex:k==='com'?-1:0,role:k==='com'?'img':'button','aria-label':k==='com'?'COM jack (black lead)':'Put the red lead in the '+j.lab+' jack'},M); g.dataset.k=k;
+  S('circle',{cx:j.x,cy:JY,r:11,class:'jring'},g); S('circle',{cx:j.x,cy:JY,r:5,class:'jhole'},g); T(g,j.x,JY-16,j.lab,'jlab');
+  if(k!=='com'){ g.addEventListener('click',()=>{ st.redJack=k; upd(); }); g.addEventListener('keydown',e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); st.redJack=k; upd(); } }); } });
+T(M,118,522,'fused','lbl xs');
+// probes and leads
+const LEADS=S('g',{},svg); const leadR=S('path',{class:'lead red'},LEADS), leadB=S('path',{class:'lead black'},LEADS);
+const HOME={red:{x:316,y:440},black:{x:44,y:440}};
+const probe=k=>{ const g=S('g',{class:'probe '+k,tabindex:0,role:'button','aria-label':(k==='red'?'Red':'Black')+' probe'},svg); S('path',{d:'M0 0L-3 -10H3Z',class:'ptip'},g); S('rect',{x:-4.5,y:-34,width:9,height:24,rx:3,class:'pgrip'},g); S('circle',{cx:0,cy:0,r:20,class:'phit'},g); return g; };
+const PR={red:probe('red'),black:probe('black')};
+const pos=k=>{ const n=st[k]; if(n==null) return HOME[k]; const N=NODES[n]; return {x:N.x,y:N.y}; };
+// dragging a probe onto a test point
+let drag=null;
+const svgPt=e=>{ const p=svg.createSVGPoint(); p.x=e.clientX; p.y=e.clientY; return p.matrixTransform(svg.getScreenCTM().inverse()); };
+['red','black'].forEach(k=>{ const g=PR[k];
+  g.addEventListener('pointerdown',e=>{ e.preventDefault(); drag={k,moved:false,start:svgPt(e)}; g.setPointerCapture(e.pointerId); st.active=k; syncActive(); });
+  g.addEventListener('pointermove',e=>{ if(!drag||drag.k!==k) return; const p=svgPt(e); if(Math.hypot(p.x-drag.start.x,p.y-drag.start.y)>4) drag.moved=true; if(drag.moved){ drag.p=p; drawProbes(); } });
+  g.addEventListener('pointerup',e=>{ if(!drag||drag.k!==k) return; const p=svgPt(e); const d=drag; drag=null;
+    if(d.moved){ let best=null,bd=34; NODES.forEach(n=>{ const dd=Math.hypot(n.x-p.x,n.y-p.y); if(dd<bd){ bd=dd; best=n.id; } }); if(best!=null){ placeK(k,best); } else { st[k]=null; upd(); } }
+    else { st.active=k; syncActive(); } });
+  g.addEventListener('keydown',e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); st.active=k; syncActive(); } }); });
+function drawProbes(){ ['red','black'].forEach(k=>{ let p=pos(k); if(drag&&drag.k===k&&drag.p) p=drag.p; const off=k==='red'&&st.red!=null&&st.red===st.black?6:0; const x=p.x+off, y=p.y;
+  const ang=k==='red'?26:-26; PR[k].setAttribute('transform',`translate(${x} ${y}) rotate(${ang})`);
+  const gx=x+Math.sin(ang*Math.PI/180)*34, gy=y-Math.cos(ang*Math.PI/180)*34;
+  // the lead leaves its jack, drops under the meter, runs up the outside edge and over the top to the probe
+  const jx=k==='red'?JK[st.redJack].x:JK.com.x, sx=k==='red'?350:10, top=Math.max(5,Math.min(gy-14,12)), r=10, dir=k==='red'?-1:1;
+  let d=`M${jx} ${JY+10}V${528}Q${jx} 536 ${jx-dir*r} 536H${sx+dir*r}Q${sx} 536 ${sx} ${536-r}`;
+  const nearSide=k==='red'?gx>300:gx<60;
+  if(nearSide&&gy>40) d+=`V${gy+16}Q${sx} ${gy} ${gx} ${gy}`;
+  else d+=`V${top+r}Q${sx} ${top} ${sx+dir*r} ${top}H${gx-dir*r}Q${gx} ${top} ${gx} ${top+r}V${gy}`;
+  (k==='red'?leadR:leadB).setAttribute('d',d); }); }
+
+/* ---------- placing probes by tapping ---------- */
+function place(n){ placeK(st.active,n); const other=st.active==='red'?'black':'red'; if(st[other]==null){ st.active=other; syncActive(); } }
+function placeK(k,n){ st[k]=n; reading++; upd(); }
+let reading=0;
+function syncActive(){ PR.red.classList.toggle('act',st.active==='red'); PR.black.classList.toggle('act',st.active==='black'); actSeg&&actSeg.set(st.active); }
+
+/* ---------- HTML controls ---------- */
+const ctl=$('ctl');
+function mkBtn(p,label,fn){ const b=document.createElement('button'); b.type='button'; b.textContent=label; b.onclick=fn; p.append(b); return b; }
+function seg(p,opts,val,fn,lab){ const w=document.createElement('div'); w.className='seg'; if(lab){ w.setAttribute('role','group'); w.setAttribute('aria-label',lab); } const bs={}; opts.forEach(([k,t])=>{ const b=document.createElement('button'); b.type='button'; b.innerHTML=t; b.onclick=()=>{ fn(k); set(k); }; bs[k]=b; w.append(b); }); const set=k=>Object.entries(bs).forEach(([kk,b])=>b.setAttribute('aria-pressed',String(kk===k))); set(val); p.append(w); return {set}; }
+const row1=document.createElement('div'); row1.className='crow'; ctl.append(row1);
+const lab1=document.createElement('b'); lab1.textContent='Placing'; row1.append(lab1);
+const actSeg=seg(row1,[['red','<i class="dotc r"></i>Red probe'],['black','<i class="dotc k"></i>Black probe']],'red',k=>{ st.active=k; syncActive(); },'Which probe to place');
+mkBtn(row1,'Take probes off',()=>{ st.red=st.black=null; st.active='red'; syncActive(); upd(); }).className='ghost';
+const row2=document.createElement('div'); row2.className='crow sw'; ctl.append(row2);
+const bIso=mkBtn(row2,'',()=>{ st.iso=!st.iso; upd(); }), bSw=mkBtn(row2,'',()=>{ st.sw=!st.sw; upd(); }), bFuse=mkBtn(row2,'',()=>{ st.fuseIn=!st.fuseIn; if(st.fuseIn) st.fuseBlown=false; upd(); });
+const bMF=mkBtn(row2,'Replace the meter’s fuse',()=>{ st.mFuse=true; upd(); }); bMF.className='warnb';
+const where=$('where'), msg=$('msg'), task=$('task');
+
+/* ---------- beep ---------- */
+let AC=null, beeping=null;
+function beep(on){ if(!$('snd')||!$('snd').checked) on=false; try{ if(on&&!beeping){ AC=AC||new (window.AudioContext||window.webkitAudioContext)(); const o=AC.createOscillator(), g=AC.createGain(); o.frequency.value=2700; g.gain.value=0.04; o.connect(g); g.connect(AC.destination); o.start(); beeping=o; }
+  else if(!on&&beeping){ beeping.stop(); beeping=null; } }catch(e){} }
+
+/* ---------- update ---------- */
+let last=null, onUpd=[];
+function upd(){ const r=measure();
+  // the circuit's fuse blows on a short; the meter's fuse blows above 10 A
+  if(Math.abs(r.iShunt)>10&&st.mFuse){ st.mFuse=false; flash('The meter’s fuse blew! With the red lead in the 10 A jack the meter is almost a short circuit: '+Math.round(Math.abs(r.iShunt))+' A tried to flow. Never put an ammeter across a voltage.'); return upd(); }
+  if(r.iFuse>10&&st.fuseIn&&!st.fuseBlown&&st.fault!=='fuse'){ st.fuseBlown=true; flash('The circuit’s 10 A fuse blew: the probes made a short circuit.'); return upd(); }
+  last=r;
+  gIso.innerHTML=SYM[st.iso?'switchc':'switch']; gSw.innerHTML=SYM[st.sw?'switchc':'switch']; gFuse.innerHTML=st.fuseIn?SYM[st.fuseBlown?'fuseb':'fuse']:'<path d="M0 25H28M72 25H100"/><rect class="bg" x="28" y="16" width="44" height="18" rx="1.5" stroke-dasharray="3 3"/>';
+  const P=r.iLamp*r.iLamp*6, Pn=Math.min(1,P/26.5); glow.setAttribute('opacity',(Pn>0.02?0.12+0.85*Math.pow(Pn,1.4):0).toFixed(2));
+  knob.setAttribute('transform',`translate(${DC.x} ${DC.y}) rotate(${DIAL.find(d=>d[0]===st.dial)[2]})`);
+  M.querySelectorAll('.dpos').forEach(g=>g.classList.toggle('on',g.dataset.k===st.dial)); M.querySelectorAll('.jack').forEach(g=>g.classList.toggle('on',g.dataset.k===st.redJack||g.dataset.k==='com'));
+  lcdT.textContent=r.text; lcdU.textContent=st.dial==='off'?'':r.unit; lcdB.textContent=r.beep?'•))) beep':''; lcdW.textContent=st.dial!=='off'&&!st.mFuse?'FUSE':'';
+  svg.querySelector('.lcd').classList.toggle('off',st.dial==='off');
+  TPG.querySelectorAll('.tp').forEach(g=>{ const n=+g.dataset.n; g.classList.toggle('r',st.red===n); g.classList.toggle('k',st.black===n); });
+  drawProbes(); beep(r.beep);
+  bIso.textContent='Battery switch: '+(st.iso?'ON':'OFF'); bIso.setAttribute('aria-pressed',String(st.iso));
+  bSw.textContent='Panel switch: '+(st.sw?'ON':'OFF'); bSw.setAttribute('aria-pressed',String(st.sw));
+  bFuse.textContent=st.fuseIn?(st.fuseBlown?'Fit a new fuse':'Pull the fuse'):'Put the fuse back'; bFuse.onclick=()=>{ if(st.fuseIn&&st.fuseBlown){ st.fuseBlown=false; } else st.fuseIn=!st.fuseIn; upd(); };
+  bMF.hidden=st.mFuse;
+  where.innerHTML='<span class="pr r">Red: '+(st.red==null?'not placed':esc(NODES[st.red].name))+'</span><span class="pr k">Black: '+(st.black==null?'not placed':esc(NODES[st.black].name))+'</span>';
+  if(!flashT) msg.textContent=r.warn||''; msg.classList.toggle('w',!!r.warn||!!flashT);
+  onUpd.forEach(f=>f(r)); }
+let flashT=0; function flash(t){ msg.textContent=t; clearTimeout(flashT); flashT=setTimeout(()=>{ flashT=0; upd(); },6000); }
+setInterval(()=>{ if(document.hidden) return; jitter=(Math.random()-0.5)*0.02; if(last&&st.dial!=='off'&&/^-?[0-9.]+$/.test(last.text)) upd(); },700);
+
+/* ---------- Learn: guided steps ---------- */
+const pair=(a,b)=>(st.red===a&&st.black===b)||(st.red===b&&st.black===a);
+const STEPS=[
+ ['Turn the dial to <b>V⎓</b> (DC volts).','A boat’s battery system is DC, so you use V⎓, not V~.',()=>st.dial==='vdc'],
+ ['Put the <b>black</b> probe on <b>B−</b> and the <b>red</b> probe on <b>B+</b>.','A healthy, charged 12 V battery reads about 12.6 V. Black always goes to the negative side.',()=>st.dial==='vdc'&&st.red===1&&st.black===0&&st.redJack==='v'],
+ ['With both switches ON, measure across the lamp: red on <b>L+</b>, black on <b>L−</b>.','Nearly all the battery voltage appears across the lamp: that is where the energy is used.',()=>st.dial==='vdc'&&st.red===5&&st.black===6&&st.iso&&st.sw],
+ ['Measure across the closed panel switch: red on <b>2</b>, black on <b>3</b>.','A good closed switch has almost 0 V across it. If you see volts across a closed switch, it is burnt or corroded.',()=>st.dial==='vdc'&&pair(3,4)&&st.sw&&st.iso],
+ ['Now turn the <b>panel switch OFF</b> and measure across it again.','The full 12.6 V now appears across the open contacts. An open part in a series circuit has all the voltage across it: this is how you find breaks.',()=>st.dial==='vdc'&&pair(3,4)&&!st.sw&&st.iso],
+ ['Turn the <b>battery switch OFF</b>, set the dial to <b>Ω</b> and measure the lamp (L+ and L−).','Never measure ohms on a live circuit. A good lamp reads a few ohms; OL means open (broken).',()=>st.dial==='ohm'&&pair(5,6)&&!st.iso],
+ ['Set the dial to <b>•)))</b> (continuity) and test the fuse: one probe on <b>1</b>, one on <b>2</b>.','A beep means a complete path: the fuse is good. No beep and OL means it is blown.',()=>st.dial==='cont'&&pair(2,3)&&!st.iso&&st.fuseIn],
+ ['Measure the current. Battery switch ON, panel switch ON, <b>pull the fuse</b>, move the red lead to the <b>10A</b> jack, dial to <b>A⎓</b>, then put the probes on <b>1</b> and <b>2</b>.','The current now has to flow through the meter, so it reads the lamp’s current: about 2.1 A. An ammeter always goes in series, never across a voltage.',()=>st.dial==='adc'&&st.redJack==='a'&&!st.fuseIn&&st.iso&&st.sw&&pair(2,3)&&last&&Math.abs(last.iShunt)>1]
+];
+let step=0, stepDone=false;
+const L=$('learnBox');
+function drawLearn(){ L.innerHTML=''; task.innerHTML=step<STEPS.length?'<b>Step '+(step+1)+' of '+STEPS.length+'.</b> '+STEPS[step][0]:'<b>All steps done.</b> Try Find the fault next.'; const ol=document.createElement('ol'); ol.className='steps';
+  STEPS.forEach(([t,why],i)=>{ const li=document.createElement('li'); li.className=i<step?'done':i===step?'cur':''; li.innerHTML=`<p>${t}</p>`+(i<step||(i===step&&stepDone)?`<small>${why}</small>`:''); ol.append(li); });
+  L.append(ol);
+  if(step>=STEPS.length){ const d=document.createElement('p'); d.className='well'; d.innerHTML='<b>All eight done.</b> You can measure volts, ohms, continuity and amps. Now try <a href="#practice">Find the fault</a>.'; L.append(d); }
+  const r=document.createElement('div'); r.className='crow'; mkBtn(r,'Start again',()=>{ step=0; stepDone=false; reset(); drawLearn(); }).className='ghost'; L.append(r); }
+onUpd.push(()=>{ if(mode!=='learn'||step>=STEPS.length) return; if(STEPS[step][2]()){ step++; if(window.MW) MW.visit('meter:step'+step); if(step===STEPS.length&&window.MW) MW.visit('battery:meter'); drawLearn(); const c=L.querySelector('li.done:last-of-type small'); if(c) c.parentElement.classList.add('pop'); } });
+
+/* ---------- Find the fault (practice) and the scored fault test ---------- */
+const F=$('faultBox'); let mode='learn', fk=null, answered=false, tq=0, tscore=0, tlist=[], tmiss=[], startReading=0;
+const SYMPT=k=>FAULTS[k].dim?'The nav light comes on, but it is very dim.':'The nav light does not come on at all.';
+function reset(){ Object.assign(st,{iso:true,sw:true,fuseIn:true,fuseBlown:false,dial:'off',redJack:'v',red:null,black:null,mFuse:true,active:'red',fault:null}); syncActive(); upd(); }
+function newFault(k){ reset(); fk=k||Object.keys(FAULTS)[Math.floor(Math.random()*8)]; st.fault=fk; answered=false; startReading=reading; upd(); }
+function drawFault(test){ F.innerHTML='';
+  if(test&&tq>=5){ task.innerHTML='<b>Test finished.</b> Your score is below.'; const pass=tscore/5*100>=70; F.innerHTML=`<div class="score ${pass?'pass':'nopass'}" tabindex="-1"><b>${tscore} / 5</b><span>${tscore*20}% · ${pass?'Passed':'Not passed yet (70% needed)'}</span></div>`+(tmiss.length?'<h3>Look again at</h3><ul>'+tmiss.map(m=>'<li>'+esc(m)+'</li>').join('')+'</ul>':'<p>Every fault found. Well done.</p>');
+    const b=mkBtn(F,'Try another five faults',()=>startTest()); b.className='pri';
+    if(window.MW){ MW.record('meter-test',tscore,5); F.append(MW.slipBox('meter-test',tscore,5,['Faults found: '+tscore+' of 5'])); }
+    F.querySelector('.score').focus(); return; }
+  task.innerHTML=(test?'<b>Fault '+(tq+1)+' of 5.</b> ':'<b>Job card:</b> ')+SYMPT(fk)+' Find the faulty part.';
+  const h=document.createElement('div'); h.className='job'; h.innerHTML=(test?`<div class="tnum">Fault ${tq+1} of 5</div>`:'')+`<p class="sym"><b>Job card:</b> ${SYMPT(fk)} Find the faulty part with the meter.</p><p class="mute">Use the switches and the fuse like a real job. When you know, pick the faulty part below.</p>`; F.append(h);
+  const g=document.createElement('div'); g.className='ans'; PARTS.forEach(([k,t])=>{ const b=mkBtn(g,t,()=>answer(k,b,test)); b.dataset.k=k; }); F.append(g);
+  const fb=document.createElement('div'); fb.className='fb'; fb.hidden=true; fb.setAttribute('role','status'); F.append(fb); }
+function answer(k,b,test){ if(answered) return; answered=true; const f=FAULTS[fk], ok=k===f.part, n=reading-startReading;
+  F.querySelectorAll('.ans button').forEach(x=>{ x.disabled=true; if(x.dataset.k===f.part) x.classList.add('right'); }); if(!ok) b.classList.add('wrong');
+  const fb=F.querySelector('.fb'); fb.hidden=false; fb.className='fb '+(ok?'good':'bad');
+  fb.innerHTML=(ok?'<b>Found it.</b> ':'<b>Not this time.</b> It was the '+esc(PARTS.find(p=>p[0]===f.part)[1].toLowerCase())+'. ')+esc(f.how)+(n?` <span class="mute">(${n} probe placements)</span>`:'');
+  if(test){ if(ok) tscore++; else tmiss.push(PARTS.find(p=>p[0]===f.part)[1]+': '+SYMPT(fk).toLowerCase()); }
+  const nx=mkBtn(fb,test?(tq===4?'See my score':'Next fault'):'Another fault',()=>{ if(test){ tq++; if(tq<5) newFault(tlist[tq]); drawFault(true); } else { newFault(); drawFault(false); } }); nx.className='pri'; nx.focus({preventScroll:true}); }
+function startTest(){ tq=0; tscore=0; tmiss=[]; const ks=Object.keys(FAULTS); tlist=ks.sort(()=>Math.random()-0.5).slice(0,5); newFault(tlist[0]); drawFault(true); }
+
+/* ---------- tabs ---------- */
+function show(m){ mode=m; $('learnBox').hidden=m!=='learn'; F.hidden=m==='learn'; document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.t===m)));
+  if(m==='learn'){ reset(); drawLearn(); } else if(m==='practice'){ newFault(); drawFault(false); } else { if(window.MW) MW.visit('battery:metertest'); $('tIntro').hidden=false; F.hidden=true; reset(); task.innerHTML='<b>Fault test.</b> Press Start the test when you are ready.'; }
+  if(m!=='test') $('tIntro').hidden=true; }
+$('tStart').onclick=()=>{ $('tIntro').hidden=true; F.hidden=false; startTest(); };
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{ try{ history.replaceState(null,'','#'+b.dataset.t); }catch(e){} show(b.dataset.t); });
+function route(){ const h=location.hash.slice(1); show(['learn','practice','test'].includes(h)?h:'learn'); }
+addEventListener('hashchange',route);
+syncActive(); route(); if(window.MW) MW.visit('battery:meter');
+window.MeterLab={st,measure,upd,FAULTS,newFault,NODES};
+})();
+
+</script>
+</body>
+</html>

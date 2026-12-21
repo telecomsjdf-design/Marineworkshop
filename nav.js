@@ -124,7 +124,7 @@
     // slimmer while scrolling down, full size again when scrolling up or near the top
     var last=window.scrollY||0, tick=false;
     window.addEventListener('scroll',function(){ if(tick) return; tick=true; requestAnimationFrame(function(){ tick=false; var y=window.scrollY||0;
-      var pin=document.querySelector('main>.stage.mwpin'); if(y>last+6&&y>(pin?24:120)) nav.classList.add(pin?'away':'mini'); else if(y<last-6||y<(pin?8:60)){ nav.classList.remove('mini'); nav.classList.remove('away'); } last=y; tone(); }); },{passive:true});
+      var pin=document.querySelector('main>.stage.mwpin')||document.body.classList.contains('navAway'); if(y>last+6&&y>(pin?24:120)) nav.classList.add(pin?'away':'mini'); else if(y<last-6||y<(pin?8:60)){ nav.classList.remove('mini'); nav.classList.remove('away'); } last=y; tone(); }); },{passive:true});
     setTimeout(tone,300); setTimeout(tone,1500); window.addEventListener('resize',tone);
     // the on-screen keyboard would push the bar over the form
     document.addEventListener('focusin',function(e){ if(/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)&&!/^(button|checkbox|radio|range|submit)$/.test(e.target.type||'')) document.documentElement.classList.add('kbOn'); });
