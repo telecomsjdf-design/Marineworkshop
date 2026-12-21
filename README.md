@@ -27,9 +27,11 @@ The leaderboard is open: anyone can post a score, so treat it as friendly compet
 
 Opening `battery.html` or `engines.html` with no `#` in the address shows a menu page (Learn, Practise, Test) first. Pick an activity to start it. Inside an activity the top bar has just one **Back** button (to the menu) and the activity name; the menu's own **Home** button goes to the home screen. Direct links such as `engines.html#diesel`, `engines.html#service` or `battery.html#faults` skip the menu and open that activity.
 
+`hub.js` (shared by the three lab pages) draws these menus: activities grouped into **Learn**, **Practise** and **Test yourself**, a progress bar, ticks on what is done and **Next up** on what to try next. The Home page (`index.html`) has a **Continue** card (the last lab opened, saved by `MW.last()` in `progress.js`) and one card per section. The pictures in `img/*.webp` are renders of the lab's own 3D models; make them again after a model change.
+
 ## Moving around (phones)
 
-`nav.js` (on every lab page) adds a floating Liquid Glass nav pill on phones (nearly clear lens with a bright rim; on Android Chrome the rim also bends what is behind it; labels turn white over dark content), styled like the Yaad Adz tab bar: Home · Technician · Engineer · Generator · Badges. A glass drop sits under the open lab and slides to the one you tap; the pill slims to icons while you scroll down and comes back when you scroll up; a dot on Badges means today's questions are waiting. It hides in full screen, in the AR viewer and while typing, and also shows on the lab menus. Inside a lab, the top-left button names the lab menu it goes back to ("← Technician", "← Engineer", "← Generator"). 3D views show "Loading 3D model…" until the picture appears, and say so if it fails to load. Chips are at least 40 px tall on touch screens.
+`nav.js` (on every lab page) adds a floating frosted nav pill on phones, so its labels stay readable over any page: Home · Technician · Engineer · Generator · Badges. A glass drop sits under the open lab and slides to the one you tap; the pill slims to icons while you scroll down and comes back when you scroll up; a dot on Badges means today's questions are waiting. It hides in full screen, in the AR viewer and while typing, and also shows on the lab menus. Inside a lab, the top-left button names the lab menu it goes back to ("← Technician", "← Engineer", "← Generator"). 3D views show "Loading 3D model…" until the picture appears, and say so if it fails to load. Chips are at least 40 px tall on touch screens.
 
 ## Results straight to the instructor
 
@@ -40,6 +42,13 @@ On the instructor page, **Results sent from phones** loads them (enter the instr
 ## Save for offline
 
 The home page has **Use it with no signal → Save for offline**. It downloads every page, script, 3D model, label file and part photo (about 12 MB; about 26 MB on iPhone/iPad, which also get the AR files) into a separate cache that survives site updates. `offline.json` lists each file with a fingerprint, so **Check for updates** (and an automatic check whenever the home page opens with signal) downloads only files that changed. After changing any page or model, re-run the offline list (`build_offline.py` in the build tools) so phones pick up the change. AR may still need signal: Android's AR viewer always downloads the model itself.
+
+## 3D models: how they are built
+
+- The 4-stroke, 2-stroke and diesel are workshop cutaways: castings cut at the front face with red cut surfaces, drawn from cross-sections in `lab/eng/sections.py`. All three come from one function, `engine(two, diesel)`, in `lab/eng/engine.js`.
+- Only the engine that is opened is built (`modelOf(m)`), behind a "Loading the 3D model" card, so the page starts sooner on phones.
+- Do not edit `engines.html` or `battery.html` by hand for model or toolbar changes: `lab/eng/make.sh` writes them from the `*.before.html` files plus `splice.py`, `battery_patch.py` and `ui_patch.py`. The generator is `lab/gen/patch_models.py`, then `lab/gen/build_gen.py`.
+- After a model change: export the AR files again (`lab/v2/build_models3.sh`), render the pictures again, rebuild `offline.json` and raise `VERSION` in `sw.js`.
 
 ## Visits and who is online
 

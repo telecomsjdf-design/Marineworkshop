@@ -31,29 +31,35 @@ header span{font-size:20px;font-weight:700}header .brand{display:none}
 @keyframes lpulse{0%{box-shadow:0 0 0 0 rgba(25,180,107,.55)}70%{box-shadow:0 0 0 7px rgba(25,180,107,0)}100%{box-shadow:0 0 0 0 rgba(25,180,107,0)}}
 @media (prefers-reduced-motion:reduce){.ldot{animation:none}}
 header svg{flex:0 0 auto}
-h1{margin:12px 0 28px;font-size:clamp(34px,6vw,60px);line-height:1.05;font-weight:700}
-.grid{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:16px}
-a.tile{position:relative;overflow:hidden;display:flex;flex-direction:column;justify-content:space-between;gap:28px;min-height:230px;padding:28px;border-radius:28px;background:var(--card);border:1px solid var(--line);color:inherit;text-decoration:none;transition:box-shadow .15s,transform .15s;grid-column:span 3}
-a.tile:hover{box-shadow:0 10px 34px rgba(0,0,0,.14)}
-a.tile:active{transform:scale(.99)}
-a.tile:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
-a.big{grid-column:span 6;min-height:340px}
-a.dark{background:var(--dk);border-color:var(--dk);color:var(--dkfg)}
-a.dark.b1{background:radial-gradient(ellipse at 78% 30%,#24415f 0%,var(--dk) 68%)}
-a.dark.b2{background:radial-gradient(ellipse at 78% 35%,#4a3410 0%,var(--dk) 68%)}
-a.t1{background:var(--t1);border-color:transparent}a.t2{background:var(--t2);border-color:transparent}a.t3{background:var(--t3);border-color:transparent}a.t4{background:var(--t4);border-color:transparent}a.t5{background:var(--t5);border-color:transparent}a.t6{background:var(--t6);border-color:transparent}a.t6 .sub{color:var(--t6f)}a.t5 .sub{color:var(--t5f)}.grid>a.tile:not(.big){grid-column:span 4}
-.art{position:absolute;pointer-events:none}
-a.b2 .art{height:calc(100% - 92px)!important;max-height:300px!important}
-.art.sm{top:auto!important;bottom:-14px;right:-14px!important;opacity:.55}
-.txt{position:relative;z-index:1}
-.name{font-size:30px;font-weight:600;line-height:1.1}
-a.big .name{font-size:42px}
-.row{position:relative;z-index:1;display:flex;justify-content:space-between;align-items:flex-end;gap:12px}
-.sub{font-size:17px;color:var(--mute)}
-a.dark .sub{color:var(--dkmute)}
-a.t1 .sub{color:var(--t1f)}a.t2 .sub{color:var(--t2f)}a.t3 .sub{color:var(--t3f)}a.t4 .sub{color:var(--t4f)}
-.go{flex:0 0 auto;width:44px;height:44px;border-radius:22px;background:var(--go);display:flex;align-items:center;justify-content:center;color:var(--fg)}
-a.dark .go{background:rgba(255,255,255,.16);color:#fff}
+h1{margin:6px 0 24px;font-size:clamp(32px,5.4vw,56px);line-height:1.05;font-weight:700}
+.labs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}
+.lab{position:relative;display:flex;flex-direction:column;overflow:hidden;border-radius:28px;color:#fff;isolation:isolate;min-height:440px;padding:22px 22px 18px;transition:transform .22s cubic-bezier(.2,.9,.3,1),box-shadow .22s}
+.lab.b1{background:radial-gradient(ellipse 90% 60% at 50% 34%,#2f5578 0%,#12202e 66%,#0d1822 100%)}
+.lab.b2{background:radial-gradient(ellipse 90% 60% at 50% 34%,#6a4c18 0%,#1f1a12 66%,#14110d 100%)}
+.lab.b3{background:radial-gradient(ellipse 90% 60% at 50% 34%,#1f5a49 0%,#11251f 66%,#0b1815 100%)}
+.lab .hit{position:absolute;inset:0;z-index:1;border-radius:inherit}.lab .hit:focus-visible{outline:3px solid var(--gold);outline-offset:-4px}
+.lab .pics{position:absolute;left:0;right:0;top:14px;height:248px;z-index:-1;display:flex;align-items:flex-end;justify-content:center;gap:0;padding:0 18px;transition:transform .4s cubic-bezier(.2,.9,.3,1)}
+.lab .pics img{max-width:100%;max-height:100%;object-fit:contain;filter:drop-shadow(0 18px 20px rgba(0,0,0,.45))}
+.lab.b2 .pics img{max-width:52%}.lab.b2 .pics img+img{margin-left:-4%}
+.lab .tx{margin-top:auto}
+.lab h2{font:700 34px/1.05 'Inter Tight',Inter,system-ui,sans-serif;letter-spacing:-.03em;margin:0 0 5px}
+.lab p{margin:0;font-size:15.5px;line-height:1.4;color:rgba(255,255,255,.74);max-width:34ch}
+.lab .pb{display:flex;align-items:center;gap:10px;margin:12px 0 0;font:600 13px Inter,system-ui,sans-serif;color:rgba(255,255,255,.78)}
+.lab .pb i{flex:1;height:6px;border-radius:9px;background:rgba(255,255,255,.17);overflow:hidden}.lab .pb i b{display:block;height:100%;width:0;border-radius:9px;background:var(--gold);transition:width .8s cubic-bezier(.2,.8,.2,1)}
+.lab .ql{position:relative;z-index:2;display:flex;gap:8px;margin:14px -22px 0;padding:0 22px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}.lab .ql::-webkit-scrollbar{display:none}
+.lab .ql a{flex:none;display:inline-flex;align-items:center;min-height:40px;padding:8px 14px;border-radius:999px;background:rgba(255,255,255,.13);border:1px solid rgba(255,255,255,.16);color:#fff;font:600 14px Inter,system-ui,sans-serif;text-decoration:none;-webkit-tap-highlight-color:transparent;transition:background .15s}
+.lab .ql a:active{background:rgba(255,255,255,.26)}.lab .ql a:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+@media(hover:hover){.lab:hover{transform:translateY(-4px);box-shadow:0 26px 50px -24px rgba(10,20,30,.6)}.lab:hover .pics{transform:translateY(-4px) scale(1.03)}.lab .ql a:hover{background:rgba(255,255,255,.24)}}
+.top{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px;margin:0 0 16px}.top:empty{display:none}.top>*{margin:0!important}
+.cont{display:flex;align-items:center;gap:12px;padding:10px 14px 10px 10px;border-radius:18px;background:var(--card);border:1px solid var(--line);color:inherit;text-decoration:none;min-height:72px}
+.cont .th{flex:none;width:64px;height:54px;border-radius:12px;background:radial-gradient(circle at 50% 35%,#2f5578,#12202e);display:grid;place-items:center;overflow:hidden}.cont .th img{width:92%;height:92%;object-fit:contain}
+.cont .sx{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}.cont .sx small{font-size:13px;color:var(--mute);font-weight:600}.cont .sx b{font-size:16.5px;line-height:1.2}
+.cont .cta{flex:none;width:40px;height:40px;border-radius:50%;background:var(--gold);color:#1d1d1f;display:grid;place-items:center}
+@media (max-width:980px){.labs{grid-template-columns:1fr 1fr}.lab.b3{grid-column:span 2;min-height:360px}}
+@media (max-width:640px){.labs{grid-template-columns:1fr;gap:14px}.lab,.lab.b3{grid-column:auto;min-height:262px;padding:18px 18px 16px;border-radius:26px}
+ .lab .pics{left:auto;right:-6px;top:12px;width:56%;height:168px;padding:0 10px 0 0;justify-content:flex-end}.lab.b1{background:radial-gradient(ellipse 80% 70% at 74% 34%,#2f5578 0%,#12202e 70%)}.lab.b2{background:radial-gradient(ellipse 80% 70% at 74% 34%,#6a4c18 0%,#1f1a12 70%)}.lab.b3{background:radial-gradient(ellipse 80% 70% at 74% 34%,#1f5a49 0%,#11251f 70%)}
+ .lab .tx{margin-top:0;flex:1;max-width:48%}.lab h2{font-size:29px}.lab p{font-size:14.5px}.lab .pb{margin-top:16px}.lab .ql{margin:12px -18px 0;padding:0 18px}}
+@media (prefers-reduced-motion:reduce){.lab,.lab .pics,.lab .pb i b{transition:none}}
 
 .more{margin-top:18px}.links3{display:grid;grid-template-columns:1fr;gap:12px}
 a.mini{display:flex;flex-direction:column;gap:4px;padding:18px 20px;border-radius:20px;background:var(--card);border:1px solid var(--line);color:inherit;text-decoration:none}
@@ -63,7 +69,7 @@ a.mini b{font-size:17px}a.mini span{color:var(--mute);font-size:14.5px}a.mini:ho
 .offl .ofb{display:flex;gap:8px;flex-wrap:wrap}.offl button{font:700 15px Inter,system-ui,sans-serif;border-radius:999px;padding:10px 18px;border:1px solid var(--gold);background:var(--gold);color:#10202e;cursor:pointer}
 .offl button.ghost{background:transparent;color:var(--fg);border-color:var(--line)}.offl button:disabled{opacity:.55;cursor:default}
 .ofbar{flex:1 1 100%;height:8px;border-radius:99px;background:var(--line);overflow:hidden;order:2}.ofbar[hidden]{display:none}.ofbar i{display:block;height:100%;width:0;background:var(--gold);transition:width .3s}
-.revc{display:flex;align-items:center;gap:12px;margin:0 0 12px;padding:12px 16px;border-radius:16px;background:var(--card);border:1px solid var(--line);color:inherit;text-decoration:none;font-size:15px;flex-wrap:wrap}.revc:hover{box-shadow:0 8px 24px rgba(0,0,0,.1)}.revc .ri{position:relative;flex:none;width:44px;height:44px;border-radius:14px;background:var(--t1);color:var(--t1f);display:grid;place-items:center}.revc .ri svg{width:24px;height:24px}.revc .ri b{position:absolute;top:-6px;right:-8px;min-width:22px;height:22px;padding:0 6px;border-radius:11px;background:#e8590c;color:#fff;font-size:12.5px;display:grid;place-items:center;box-shadow:0 0 0 2px var(--card)}.revc .sx{flex:1 1 200px;display:flex;flex-direction:column;gap:2px;min-width:0}.revc .sx b{font-size:16px}.revc .mute{color:var(--mute);font-size:14px}.revc .cta{flex:none;font-weight:700;padding:8px 14px;border-radius:999px;background:var(--gold);color:#1d1d1f}
+.revc{display:flex;align-items:center;gap:12px;margin:0 0 12px;padding:10px 14px;border-radius:18px;min-height:72px;background:var(--card);border:1px solid var(--line);color:inherit;text-decoration:none;font-size:15px}.revc:hover{box-shadow:0 8px 24px rgba(0,0,0,.1)}.revc .ri{position:relative;flex:none;width:44px;height:44px;border-radius:14px;background:var(--t1);color:var(--t1f);display:grid;place-items:center}.revc .ri svg{width:24px;height:24px}.revc .ri b{position:absolute;top:-6px;right:-8px;min-width:22px;height:22px;padding:0 6px;border-radius:11px;background:#e8590c;color:#fff;font-size:12.5px;display:grid;place-items:center;box-shadow:0 0 0 2px var(--card)}.revc .sx{flex:1 1 0;display:flex;flex-direction:column;gap:2px;min-width:0}.revc .sx b{font-size:16px}.revc .mute{color:var(--mute);font-size:14px}.revc .cta{flex:none;font-weight:700;padding:8px 14px;border-radius:999px;background:var(--gold);color:#1d1d1f}
 .progbar{margin:0 0 12px;padding:0;border-radius:16px;background:var(--card);border:1px solid var(--line);font-size:15px}.strk{display:flex;align-items:center;gap:12px;padding:12px 16px;color:inherit;text-decoration:none;flex-wrap:wrap}.strk .fl{font-size:30px;line-height:1}.strk .fl.off{filter:grayscale(1);opacity:.5}.strk .sx{flex:1 1 180px;display:flex;flex-direction:column;gap:2px;min-width:0}.strk .sx b{font-size:17px}.strk .mute{color:var(--mute)}.strk .sm{font-size:13.5px}.strk .cta{flex:none;font:700 14px Inter,system-ui,sans-serif;padding:9px 14px;border-radius:999px;background:var(--gold);color:#10202e;white-space:nowrap}.strk .cta.done{background:transparent;border:1px solid var(--line);color:var(--fg)}
 .tilebadge{position:relative;z-index:1;align-self:flex-start;font:700 13px Inter,system-ui,sans-serif;padding:6px 11px;border-radius:999px;background:rgba(255,255,255,.14);color:#d6f5e1;margin-top:8px}
 @media(max-width:760px){.links3{grid-template-columns:1fr}}
@@ -87,14 +93,7 @@ header .help{margin-left:auto;font:600 14px Inter,system-ui,sans-serif;color:var
 .dots{display:flex;gap:6px;flex:1;justify-content:center}.dots i{width:7px;height:7px;border-radius:50%;background:var(--line)}.dots i.on{background:var(--gold);width:18px;border-radius:4px}
 @media(max-width:420px){.tnav button{padding:11px 14px}.dots{display:none}}
 footer{margin-top:32px;font-size:13px;color:var(--mute)}
-@media (max-width:900px){.grid>a.tile:not(.big){grid-column:span 6}.grid>a.tile.big{grid-column:span 12}}
-@media (max-width:560px){.grid>a.tile,.grid>a.tile.big{grid-column:span 12!important}a.tile,a.big{min-height:150px;padding:22px;gap:18px}.name,a.big .name{font-size:26px}a.big{min-height:240px}a.b2 .art{top:14px!important;right:22px!important;height:calc(100% - 86px)!important;max-height:210px!important}}
 
-@media (max-width:350px){a.b1 .art{top:52px!important}}
-
-a.dark.b3{background:radial-gradient(ellipse at 76% 38%,#3d3210 0%,var(--dk) 66%)}
-@media (min-width:901px){.grid>a.tile.b3{grid-column:span 12;min-height:260px}a.b3 .art{width:min(46%,440px)!important}}
-@media (max-width:560px){a.b3 .art{top:54px!important;width:min(52%,220px)!important}a.b3 .sub{max-width:62%}}
 </style>
 <link rel="manifest" href="manifest.webmanifest"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Marine Lab"><script src="progress.js"></script><script src="board-config.js"></script><script src="visits.js" defer></script><script src="nav.js"></script><script src="news.js" defer></script>
 </head>
@@ -110,53 +109,29 @@ a.dark.b3{background:radial-gradient(ellipse at 76% 38%,#3d3210 0%,var(--dk) 66%
 <p class="lead">What do you want to practise?</p>
 <p class="live" data-live-box hidden aria-live="polite"><span class="ldot" aria-hidden="true"></span><b data-live="online">0</b>&nbsp;online now<span class="lsep" aria-hidden="true">·</span><b data-live="today">0</b>&nbsp;<span data-live-word="today" data-one="visitor" data-plural="visitors">visitors</span>&nbsp;today</p>
 <button class="tourbar" id="tourBar" type="button"><span class="tb-ic" aria-hidden="true">?</span><span><b>New here?</b> Take the one-minute tour</span><span class="tb-go" aria-hidden="true">&rarr;</span></button>
-<div class="grid">
-
-<a class="tile big dark b1" href="battery.html">
-<svg class="art" style="right:20px;top:20px;width:min(62%,420px)" viewBox="0 0 420 260" aria-hidden="true">
-<defs><linearGradient id="bg1" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4d5a68"/><stop offset="1" stop-color="#1b232c"/></linearGradient><radialGradient id="gl1"><stop offset="0" stop-color="#5aa2ff" stop-opacity=".55"/><stop offset="1" stop-color="#5aa2ff" stop-opacity="0"/></radialGradient></defs>
-<ellipse cx="210" cy="130" rx="200" ry="110" fill="url(#gl1)"/>
-<g><rect x="40" y="86" width="150" height="130" rx="16" fill="url(#bg1)"/><rect x="40" y="132" width="150" height="34" fill="#f5a300"/><rect x="66" y="70" width="26" height="18" rx="3" fill="#e5484d"/><rect x="138" y="70" width="26" height="18" rx="3" fill="#9aa5b3"/><text x="115" y="156" text-anchor="middle" font-family="Inter Tight" font-weight="700" font-size="20" fill="#1d1d1f">12 V</text></g>
-<g><rect x="230" y="86" width="150" height="130" rx="16" fill="url(#bg1)"/><rect x="230" y="132" width="150" height="34" fill="#f5a300"/><rect x="256" y="70" width="26" height="18" rx="3" fill="#e5484d"/><rect x="328" y="70" width="26" height="18" rx="3" fill="#9aa5b3"/><text x="305" y="156" text-anchor="middle" font-family="Inter Tight" font-weight="700" font-size="20" fill="#1d1d1f">12 V</text></g>
-<path d="M151 70 C175 20 255 20 269 70" fill="none" stroke="#ffb020" stroke-width="7" stroke-linecap="round"/>
-<g fill="#7db6ff"><circle cx="178" cy="36" r="5"/><circle cx="210" cy="26" r="5"/><circle cx="242" cy="36" r="5"/></g>
-</svg>
-<div class="txt"><div class="name d">Technician</div></div>
-<div class="row"><span class="sub">Learn, practise, find faults, test.</span><span class="go" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 9h10M10 5l4 4-4 4"/></svg></span></div>
-</a>
-
-<a class="tile big dark b2" href="engines.html">
-<svg class="art" style="right:36px;top:12px;height:calc(100% - 24px);max-height:330px" viewBox="0 0 260 440" aria-hidden="true">
-<defs><linearGradient id="cw2" x1="0" x2="1"><stop offset="0" stop-color="#2b3642"/><stop offset=".45" stop-color="#6b7d94"/><stop offset="1" stop-color="#1a222b"/></linearGradient><linearGradient id="md2" x1="0" x2="1"><stop offset="0" stop-color="#3a4654"/><stop offset=".5" stop-color="#8e9cb0"/><stop offset="1" stop-color="#2a333d"/></linearGradient><linearGradient id="gc2" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#b7c2d0"/><stop offset="1" stop-color="#4a5666"/></linearGradient></defs>
-<rect x="30" y="150" width="30" height="130" rx="7" fill="#586678"/><rect x="56" y="176" width="40" height="14" rx="7" fill="#7b8a9d"/><rect x="6" y="104" width="62" height="12" rx="6" fill="#222c36"/>
-<path d="M78 24 C78 6 182 6 182 24 L196 132 C198 152 62 152 64 132 Z" fill="url(#cw2)"/><path d="M92 22 C100 14 120 12 130 14 L124 130 L84 130 Z" fill="#fff" opacity=".09"/><path d="M66 112 L194 112 L196 126 L64 126 Z" fill="#f5a300"/>
-<path d="M84 150 L176 150 L168 300 L92 300 Z" fill="url(#md2)"/><rect x="72" y="298" width="116" height="9" rx="4.5" fill="#d3dae3"/>
-<rect x="108" y="306" width="44" height="36" fill="url(#gc2)"/><ellipse cx="130" cy="348" rx="60" ry="21" fill="url(#gc2)"/><path d="M112 362 L148 362 L140 414 L116 414 Z" fill="#3b5fa8"/>
-<ellipse cx="196" cy="326" rx="7" ry="22" fill="#dfe5ec" transform="rotate(14 196 326)"/><ellipse cx="196" cy="370" rx="7" ry="22" fill="#c4ccd6" transform="rotate(-14 196 370)"/><circle cx="192" cy="348" r="9" fill="#f5a300"/>
-</svg>
-<div class="txt"><div class="name d">Engineer</div></div>
-<div class="row"><span class="sub">4-stroke, 2-stroke, diesel, outboard.</span><span class="go" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 9h10M10 5l4 4-4 4"/></svg></span></div>
-</a>
-
-<a class="tile big dark b3" href="generator.html">
-<svg class="art" style="right:22px;top:18px;width:min(58%,440px)" viewBox="0 0 460 250" aria-hidden="true">
-<defs><radialGradient id="gl3"><stop offset="0" stop-color="#ffc93a" stop-opacity=".45"/><stop offset="1" stop-color="#ffc93a" stop-opacity="0"/></radialGradient>
-<linearGradient id="gy3" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffd24a"/><stop offset="1" stop-color="#d79a06"/></linearGradient>
-<linearGradient id="gk3" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4b545c"/><stop offset="1" stop-color="#15191c"/></linearGradient></defs>
-<ellipse cx="230" cy="130" rx="220" ry="110" fill="url(#gl3)"/>
-<rect x="34" y="196" width="392" height="20" rx="4" fill="#20262b"/><rect x="60" y="216" width="26" height="12" rx="3" fill="#0d1013"/><rect x="374" y="216" width="26" height="12" rx="3" fill="#0d1013"/>
-<rect x="56" y="78" width="168" height="118" rx="16" fill="url(#gy3)"/><rect x="70" y="46" width="140" height="38" rx="12" fill="url(#gy3)"/>
-<rect x="66" y="26" width="108" height="26" rx="12" fill="#c99a1d"/><circle cx="66" cy="39" r="15" fill="#a8743a"/><rect x="146" y="10" width="30" height="24" rx="5" fill="#2c3135"/>
-<circle cx="56" cy="150" r="26" fill="#33383c"/><circle cx="56" cy="150" r="10" fill="#9aa3a9"/>
-<rect x="222" y="86" width="178" height="110" rx="46" fill="url(#gk3)"/><rect x="270" y="58" width="86" height="34" rx="6" fill="#24282b"/>
-<g fill="#111315"><rect x="392" y="112" width="12" height="6" rx="2"/><rect x="392" y="126" width="12" height="6" rx="2"/><rect x="392" y="140" width="12" height="6" rx="2"/><rect x="392" y="154" width="12" height="6" rx="2"/></g>
-<path d="M356 70 C410 64 430 110 436 196" stroke="#0d1013" stroke-width="7" fill="none"/><path d="M366 70 C420 66 442 110 448 196" stroke="#0d1013" stroke-width="7" fill="none"/>
-<path d="M300 40 l-12 22 h12 l-8 20 22-28 h-12 l8-14z" fill="#ffd400"/>
-</svg>
-<div class="txt"><div class="name d">Generator</div></div>
-<div class="row"><span class="sub">Run the 86 ekW genset, use the switchboard, read schematics.</span><span class="go" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 9h10M10 5l4 4-4 4"/></svg></span></div>
-</a>
-
+<div class="top" id="top"></div>
+<div class="labs">
+<article class="lab b1" data-lab="battery">
+<a class="hit" href="battery.html" aria-label="Technician: Batteries, wiring, circuit symbols and the multimeter."></a>
+<div class="pics" aria-hidden="true"><img src="img/battery.webp" width="640" height="470" alt="" decoding="async"></div>
+<div class="tx"><h2>Technician</h2><p>Batteries, wiring, circuit symbols and the multimeter.</p></div>
+<div class="pb"><i><b></b></i><span></span></div>
+<nav class="ql" aria-label="Technician shortcuts"><a href="battery.html#learn">Wire a bank</a><a href="meter.html#learn">Multimeter</a><a href="symbols.html#learn">Symbols</a><a href="battery.html#faults">Find faults</a><a href="loto.html#bilge">Lock-out</a></nav>
+</article>
+<article class="lab b2" data-lab="engines">
+<a class="hit" href="engines.html" aria-label="Engineer: See inside boat engines, strip them down and find faults."></a>
+<div class="pics" aria-hidden="true"><img src="img/four.webp" width="356" height="520" alt="" decoding="async"><img src="img/outboard_full.webp" width="303" height="560" alt="" decoding="async"></div>
+<div class="tx"><h2>Engineer</h2><p>See inside boat engines, strip them down and find faults.</p></div>
+<div class="pb"><i><b></b></i><span></span></div>
+<nav class="ql" aria-label="Engineer shortcuts"><a href="engines.html#four">4-stroke</a><a href="engines.html#two">2-stroke</a><a href="engines.html#diesel">Diesel</a><a href="engines.html#outboard">Outboard</a><a href="engines.html#service">Service</a><a href="engines.html#quiz">Quiz</a></nav>
+</article>
+<article class="lab b3" data-lab="generator">
+<a class="hit" href="generator.html" aria-label="Generator: Run the 86 ekW genset, the switchboard and its schematics."></a>
+<div class="pics" aria-hidden="true"><img src="img/genset.webp" width="680" height="632" alt="" decoding="async"></div>
+<div class="tx"><h2>Generator</h2><p>Run the 86 ekW genset, the switchboard and its schematics.</p></div>
+<div class="pb"><i><b></b></i><span></span></div>
+<nav class="ql" aria-label="Generator shortcuts"><a href="generator.html#learn">Explore</a><a href="generator.html#run">Start it up</a><a href="generator.html#power">Ship’s power</a><a href="generator.html#schem">Schematics</a><a href="loto.html#dg2">Lock-out</a></nav>
+</article>
 </div>
 <section class="more" aria-label="More">
 <div id="prog" class="progbar" hidden></div>
@@ -243,17 +218,26 @@ if(location.hash==='#tour')open(null);
 </div>
 <script>
 (function(){ if(!window.MW) return; var S=MW.status(), T=MW.TESTS, keys=Object.keys(T), passed=keys.filter(function(k){ return S.tests[k].passed; }).length, taken=keys.filter(function(k){ return S.tests[k].best!=null; }).length;
-  var V=S.visits, cnt=function(page,list){ return list.filter(function(h){ return V[page+':'+h]; }).length; };
-  var bat=cnt('battery',['learn','practice','faults','test']), eng=cnt('engines',['four','two','diesel','outboard','service','fault','quiz']), gen=cnt('generator',['learn','run','schem','parts','quiz']);
-  [['battery.html',bat,4],['engines.html',eng,7],['generator.html',gen,5]].forEach(function(x){ if(!x[1]) return; var a=document.querySelector('a.tile[href="'+x[0]+'"] .txt'); if(!a) return; var b=document.createElement('div'); b.className='tilebadge'; b.textContent=x[1]+' of '+x[2]+' sections opened'; a.appendChild(b); });
+  var top=document.getElementById('top');
+  // progress on each lab: sections opened, tests passed
+  var LAB={battery:['learn','practice','faults','test','symbols','symtest','meter','metertest','loto'],engines:['four','two','diesel','outboard','service','fault','quiz'],generator:['learn','run','power','schem','parts','quiz','loto']};
+  Object.keys(LAB).forEach(function(k){ var el=document.querySelector('.lab[data-lab="'+k+'"]'); if(!el) return; var L=LAB[k], n=L.filter(function(h){ var b=MW.badge(k,h); return b&&b.ok; }).length;
+    el.querySelector('.pb span').textContent=n?n+' of '+L.length+' done':L.length+' sections'; setTimeout(function(){ el.querySelector('.pb i b').style.width=Math.round(n/L.length*100)+'%'; },60); });
+  // carry on where you left off
+  var NM={'battery:learn':['Wire a battery bank','battery.html#learn','battery'],'battery:practice':['Wiring practice','battery.html#practice','battery'],'battery:faults':['Battery faults','battery.html#faults','battery'],'battery:test':['Battery wiring test','battery.html#test','battery'],'battery:metertest':['Meter fault test','meter.html#test','battery'],'battery:symtest':['Circuit symbols test','symbols.html#test','battery'],
+    'engines:four':['4-stroke engine','engines.html#four','four'],'engines:two':['2-stroke engine','engines.html#two','two'],'engines:diesel':['Diesel engine','engines.html#diesel','diesel'],'engines:outboard':['Outboard F300','engines.html#outboard','outboard'],'engines:service':['Service order','engines.html#service','outboard'],'engines:fault':['Find the engine fault','engines.html#fault','outboard'],'engines:quiz':['Engine quiz','engines.html#quiz','four'],
+    'generator:learn':['Explore the generator','generator.html#learn','genset'],'generator:run':['Start the generator','generator.html#run','genset'],'generator:power':['Ship’s power','generator.html#power','genset'],'generator:schem':['Generator schematics','generator.html#schem','genset'],'generator:parts':['Generator parts','generator.html#parts','genset'],'generator:quiz':['Generator quiz','generator.html#quiz','genset'],
+    'loto:dg2':['Lock-out: DG2','loto.html#dg2','genset'],'loto:bilge':['Lock-out: bilge pump','loto.html#bilge','battery'],'loto:learn':['Lock-out / tag-out','loto.html','genset']};
+  var la=MW.last&&MW.last(), go=la&&(NM[la.k]||(/^symbols:/.test(la.k)?['Circuit symbols','symbols.html#learn','battery']:/^(meter|battery:meter)/.test(la.k)?['Multimeter lab','meter.html#learn','battery']:/^battery:sym/.test(la.k)?['Circuit symbols','symbols.html#learn','battery']:null));
+  if(go){ var c=document.createElement('a'); c.className='cont'; c.href=go[1]; c.innerHTML='<span class="th"><img src="img/'+go[2]+'.webp" alt=""></span><span class="sx"><small>Continue</small><b></b></span><span class="cta" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg></span>'; c.querySelector('b').textContent=go[0]; top.appendChild(c); }
   var st=MW.streak(), all=MW.badges(), got=all.filter(function(b){ return b.earned; }).length, p=document.getElementById('prog'); p.hidden=false;
   var head=st.count?st.count+'-day streak':'Daily questions', line=st.doneToday?'✓ Today’s questions are done. Come back tomorrow.':(st.count?'Answer today’s 3 questions to keep it going.':'3 quick questions a day build a streak and earn badges.');
   var extra=[]; if(got) extra.push(got+' of '+all.length+' badges'); if(taken) extra.push(passed+' of '+keys.length+' tests passed');
   p.innerHTML='<a class="strk" href="badges.html"><span class="fl'+(st.count?'':' off')+'" aria-hidden="true">🔥</span><span class="sx"><b>'+head+'</b><span class="mute">'+line+'</span>'+(extra.length?'<span class="mute sm">'+extra.join(' · ')+'</span>':'')+'</span><span class="cta'+(st.doneToday?' done':'')+'">'+(st.doneToday?'Badges':(st.count?'Today’s questions':'Start'))+' <span aria-hidden="true">→</span></span></a>';
   var rc=MW.review?MW.review.count():0;
   if(rc){ var rv=document.createElement('a'); rv.className='revc'; rv.href='review.html';
-    rv.innerHTML='<span class="ri" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 12a8.5 8.5 0 1 0 2.6-6.1L3.5 8.5"/><path d="M3.5 3.5v5h5"/><path d="M12 8v4l2.5 2"/></svg><b>'+rc+'</b></span><span class="sx"><b>Review my mistakes</b><span class="mute">'+rc+' answer'+(rc===1?'':'s')+' to put right. Get each one right twice to clear it.</span></span><span class="cta">Review <span aria-hidden="true">→</span></span>';
-    p.parentNode.insertBefore(rv,p.nextSibling); }
+    rv.innerHTML='<span class="ri" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3.5 12a8.5 8.5 0 1 0 2.6-6.1L3.5 8.5"/><path d="M3.5 3.5v5h5"/><path d="M12 8v4l2.5 2"/></svg><b>'+rc+'</b></span><span class="sx"><b>Review my mistakes</b><span class="mute">'+rc+' answer'+(rc===1?'':'s')+' to put right</span></span><span class="cta">Review</span>';
+    top.appendChild(rv); }
 })();
 </script>
 </body>

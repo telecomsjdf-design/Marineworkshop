@@ -6,14 +6,16 @@
   var page=(location.pathname.split('/').pop()||'index.html').replace(/\.html$/,'')||'index';
   var css=document.createElement('style');
   css.textContent=
+   ':root{--head:"Inter Tight",Inter,-apple-system,system-ui,sans-serif;--body:Inter,-apple-system,system-ui,sans-serif}'+
+   '@view-transition{navigation:auto}'+
    '#tabbar{display:none}'+
    '@media (max-width:760px){'+
     /* Liquid Glass: a nearly clear lens. Light blur, a bright rim and a soft bevel; on Android
        Chrome the rim also bends what is behind it (SVG displacement, see refract() below) */
     'html body>#tabbar#tabbar{display:block!important;position:fixed;z-index:90;left:max(12px,env(safe-area-inset-left,0px));right:max(12px,env(safe-area-inset-right,0px));'+
      'bottom:max(12px,calc(env(safe-area-inset-bottom,0px) - 8px));height:64px;padding:5px;border-radius:32px;isolation:isolate;'+
-     'background:linear-gradient(180deg,rgba(255,255,255,.12),rgba(255,255,255,.02));'+
-     '-webkit-backdrop-filter:blur(1px) saturate(160%) brightness(1.05);backdrop-filter:blur(1px) saturate(160%) brightness(1.05);'+
+     /* frosted */'background:linear-gradient(180deg,rgba(255,255,255,.66),rgba(255,255,255,.52));'+
+     '-webkit-backdrop-filter:blur(16px) saturate(190%);backdrop-filter:blur(16px) saturate(190%);'+
      'box-shadow:inset 0 1px 0 rgba(255,255,255,.7),inset 0 -1px 0 rgba(255,255,255,.2),inset 0 0 0 .5px rgba(255,255,255,.3),'+
       'inset 0 12px 16px -14px rgba(255,255,255,.55),inset 0 -10px 16px -14px rgba(0,0,0,.14),inset 0 0 18px rgba(255,255,255,.05),'+
       '0 0 0 .5px rgba(0,0,0,.1),0 10px 28px rgba(0,0,0,.18),0 1px 3px rgba(0,0,0,.12);'+
@@ -23,7 +25,7 @@
      '-webkit-backdrop-filter:saturate(150%) brightness(1.15);backdrop-filter:saturate(150%) brightness(1.15);'+
      '-webkit-mask:linear-gradient(180deg,#000 0,#000 2px,transparent 11px,transparent calc(100% - 11px),#000 calc(100% - 2px)),linear-gradient(90deg,#000 0,#000 2px,transparent 16px,transparent calc(100% - 16px),#000 calc(100% - 2px));'+
      '-webkit-mask-composite:source-over;mask:linear-gradient(180deg,#000 0,#000 2px,transparent 11px,transparent calc(100% - 11px),#000 calc(100% - 2px)),linear-gradient(90deg,#000 0,#000 2px,transparent 16px,transparent calc(100% - 16px),#000 calc(100% - 2px));mask-composite:add}'+
-    'html.mwRefract body>#tabbar#tabbar{-webkit-backdrop-filter:blur(.5px) saturate(160%) brightness(1.05) url(#mwPill);backdrop-filter:blur(.5px) saturate(160%) brightness(1.05) url(#mwPill)}'+
+    'html.mwRefract body>#tabbar#tabbar{-webkit-backdrop-filter:blur(14px) saturate(190%) url(#mwPill);backdrop-filter:blur(14px) saturate(190%) url(#mwPill)}'+
     '#tabbar .tb{position:relative;display:flex;height:100%;gap:2px}'+
     /* the drop of glass under the open tab */
     '#tabbar .drop{position:absolute;top:0;bottom:0;left:0;width:20%;border-radius:27px;'+
@@ -45,12 +47,13 @@
     'html body>#tabbar#tabbar.mini{height:52px;left:max(34px,env(safe-area-inset-left,0px));right:max(34px,env(safe-area-inset-right,0px))}'+
     '#tabbar.mini a span{opacity:0;max-height:0}#tabbar.mini a{gap:0}'+
     '#tabbar.onDark a{color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.6),0 0 10px rgba(0,0,0,.35)}#tabbar.onDark a svg{filter:drop-shadow(0 1px 2px rgba(0,0,0,.55))}#tabbar.onDark a.on{color:#FFD27A}'+
+    'html body>#tabbar#tabbar.onDark{background:linear-gradient(180deg,rgba(28,34,40,.62),rgba(18,22,27,.56))}'+
     '#tabbar.onDark .drop{background:linear-gradient(180deg,rgba(255,255,255,.2),rgba(255,255,255,.06));box-shadow:inset 0 1px 0 rgba(255,255,255,.45),inset 0 0 0 .5px rgba(255,255,255,.22)}'+
     'body.hasTabs{padding-bottom:calc(92px + env(safe-area-inset-bottom,0px))!important}'+
     'html.fsOn body>#tabbar#tabbar,html.arOn body>#tabbar#tabbar,html.kbOn body>#tabbar#tabbar{display:none!important}'+
    '}'+
    '@media (max-width:760px) and (prefers-color-scheme:dark){'+
-    'html body>#tabbar#tabbar{background:linear-gradient(180deg,rgba(255,255,255,.09),rgba(255,255,255,.02));'+
+    'html body>#tabbar#tabbar{background:linear-gradient(180deg,rgba(40,44,50,.66),rgba(24,27,31,.60));'+
      'box-shadow:inset 0 1px 0 rgba(255,255,255,.45),inset 0 -1px 0 rgba(255,255,255,.1),inset 0 0 0 .5px rgba(255,255,255,.18),'+
       'inset 0 12px 16px -14px rgba(255,255,255,.35),inset 0 -10px 16px -14px rgba(0,0,0,.3),0 10px 28px rgba(0,0,0,.4)}'+
     '#tabbar a{color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.6),0 0 10px rgba(0,0,0,.35)}#tabbar a svg{filter:drop-shadow(0 1px 2px rgba(0,0,0,.55))}'+

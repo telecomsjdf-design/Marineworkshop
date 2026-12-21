@@ -53,7 +53,9 @@
   var MW={
     TESTS:TESTS,
     page:(location.pathname.split('/').pop()||'index.html').replace('.html','')||'index',
-    visit:function(key){ var d=load(); d.v=d.v||{}; if(!d.v[key]){ d.v[key]=today(); save(d); } },
+    // the last section opened, for the Continue card on the Home page
+    last:function(){ return lsGet('mw-last',null); },
+    visit:function(key){ lsSet('mw-last',{k:key,t:Date.now()}); var d=load(); d.v=d.v||{}; if(!d.v[key]){ d.v[key]=today(); save(d); } },
     record:function(test,score,max){ var d=load(); d.t=d.t||{}; var pct=max?Math.round(score/max*100):0, r=d.t[test]||{best:0,tries:0};
       r.tries++; r.last=pct; r.date=today(); if(pct>=r.best){ r.best=pct; r.bestScore=score+'/'+max; } d.t[test]=r; save(d); return r; },
     status:function(){ var d=load(), out={}; Object.keys(TESTS).forEach(function(k){ var r=(d.t||{})[k]; out[k]={best:r?r.best:null,tries:r?r.tries:0,passed:!!(r&&r.best>=TESTS[k].pass),date:r&&r.date}; }); return {tests:out,visits:d.v||{}}; },

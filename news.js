@@ -55,7 +55,7 @@
   var css=document.createElement('style');
   css.textContent=
    'html body>#mwBell#mwBell{display:flex!important;position:fixed;z-index:95;right:max(16px,env(safe-area-inset-right,0px));bottom:max(18px,env(safe-area-inset-bottom,0px));width:50px;height:50px;border-radius:50%;'+
-    'align-items:center;justify-content:center;padding:0;cursor:pointer;color:var(--ink,#152127);border:1px solid rgba(0,0,0,.08);'+
+    'align-items:center;justify-content:center;padding:0;cursor:pointer;color:var(--ink,var(--fg,#152127));border:1px solid rgba(0,0,0,.08);'+
     'background:rgba(255,255,255,.82);-webkit-backdrop-filter:blur(12px) saturate(160%);backdrop-filter:blur(12px) saturate(160%);'+
     'box-shadow:inset 0 1px 0 rgba(255,255,255,.8),0 8px 22px rgba(0,0,0,.18),0 1px 3px rgba(0,0,0,.12);transition:transform .15s ease,bottom .3s ease}'+
    '#mwBell:active{transform:scale(.94)}#mwBell:focus-visible{outline:3px solid var(--accent,#f2b705);outline-offset:3px}'+
@@ -116,7 +116,7 @@
    '#mwNews .nx:focus-visible,#mwNews .mwgo:focus-visible,#mwNews .nf button:focus-visible,#mwNews .more:focus-visible{outline:3px solid var(--nw-acc);outline-offset:2px}'+
    /* docked in the page's top bar instead of floating over the lab */
    'html body #mwBell.mwdock{position:relative;display:inline-flex!important;flex:none;align-items:center;justify-content:center;width:42px;height:42px;min-width:0;padding:0!important;margin:0 0 0 auto!important;border-radius:50%!important;'+
-    'border:1px solid var(--line,#cdd6da)!important;background:var(--panel,#fff)!important;color:var(--ink,#152127)!important;box-shadow:none!important;cursor:pointer;font:inherit}'+
+    'border:1px solid var(--line,#cdd6da)!important;background:var(--panel,var(--card,#fff))!important;color:var(--ink,var(--fg,#152127))!important;box-shadow:none!important;cursor:pointer;font:inherit}'+
    'html body #mwBell.mwdock svg{width:21px;height:21px}html body #mwBell.mwdock b{top:-5px;right:-6px}'+
    'html body #mwBell.mwabs{position:absolute;top:max(14px,env(safe-area-inset-top,0px));right:max(16px,env(safe-area-inset-right,0px));margin:0!important;z-index:5}'+
    'html.fsOn #mwBell.mwdock,html.arOn #mwBell.mwdock{visibility:hidden}'+
