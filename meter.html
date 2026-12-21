@@ -21,7 +21,7 @@ body{margin:0;background:var(--bg);color:var(--fg);font-family:Inter,-apple-syst
 header{display:flex;align-items:center;gap:10px;padding:14px 0}
 header a.home{display:inline-flex;align-items:center;gap:6px;font:600 15px Inter,system-ui,sans-serif;color:var(--fg);text-decoration:none;border:1px solid var(--line);background:var(--card);border-radius:999px;padding:8px 14px;margin-left:auto;min-height:40px}
 h1{font-family:'Inter Tight',Inter,system-ui,sans-serif;letter-spacing:-.02em;font-size:clamp(30px,5vw,44px);line-height:1.05;margin:6px 0 8px;text-wrap:balance}
-.lead{color:var(--mute);font-size:17px;margin:0 0 14px;max-width:62ch}
+p.lead{color:var(--mute);font-size:17px;margin:0 0 14px;max-width:62ch}
 button{font:600 15px Inter,system-ui,sans-serif;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--fg);padding:9px 14px;cursor:pointer;min-height:44px;-webkit-tap-highlight-color:transparent}
 button:focus-visible,.tp:focus-visible,.dpos:focus-visible,.jack:focus-visible,.probe:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
 button.pri{background:var(--accent);color:#fff;border-color:var(--accent)}
@@ -38,11 +38,13 @@ button:disabled{opacity:.5;cursor:default}
 @media(max-width:860px){.lab{grid-template-columns:1fr}}
 .rigwrap{background:var(--demo);border:1px solid var(--line);border-radius:20px;overflow:hidden;position:sticky;top:10px}
 @media(max-width:860px){.rigwrap{position:static}}
-#rig{display:block;width:100%;height:auto;touch-action:none;user-select:none;-webkit-user-select:none}
+/* the page scrolls when you swipe on the drawing; only the two probes hold your finger */
+#rig{display:block;width:100%;height:auto;touch-action:pan-y pinch-zoom;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+#rig .probe{touch-action:none}
 .status{padding:6px 12px 8px;border-top:1px solid var(--line);background:var(--card)}
 #where{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;font-weight:600}
 #where .pr{display:inline-flex;align-items:center;gap:6px}#where .pr::before{content:'';width:10px;height:10px;border-radius:50%;background:var(--red)}#where .pr.k::before{background:var(--blk)}
-#msg{margin:4px 0 0;font-size:13.5px;color:var(--mute);min-height:1.4em}#msg.w{color:#b54708;font-weight:600}
+#msg{margin:4px 0 0;font-size:13.5px;color:var(--mute);min-height:1.4em}#msg.w{color:#b54708;font-weight:600}#msg.g{color:var(--ok);font-weight:600}
 @media (prefers-color-scheme:dark){#msg.w{color:#ffb86b}}
 .side{display:flex;flex-direction:column;gap:12px;min-width:0}
 .card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px}
@@ -53,6 +55,7 @@ button:disabled{opacity:.5;cursor:default}
 .seg{display:inline-flex;gap:4px;padding:3px;border-radius:12px;background:var(--soft)}.seg button{border:0;background:transparent;min-height:38px;display:inline-flex;align-items:center;gap:6px}
 .seg button[aria-pressed="true"]{background:var(--card);color:var(--fg);box-shadow:0 1px 3px rgba(0,0,0,.15)}
 .dotc{display:inline-block;width:11px;height:11px;border-radius:50%}.dotc.r{background:var(--red)}.dotc.k{background:#22272b;box-shadow:0 0 0 1.5px #888 inset}
+@media (prefers-color-scheme:dark){.seg button[aria-pressed="true"]{background:#3a444d}}
 .snd{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--mute)}
 .steps{margin:0;padding:0;list-style:none;counter-reset:s;display:flex;flex-direction:column;gap:8px}
 .steps li{counter-increment:s;position:relative;padding:10px 12px 10px 46px;border-radius:14px;border:1px solid var(--line);background:var(--card);color:var(--mute)}
@@ -71,41 +74,82 @@ button:disabled{opacity:.5;cursor:default}
 .score{display:flex;flex-direction:column;gap:2px;padding:14px 16px;border-radius:14px;margin-bottom:10px;outline:none}.score b{font:800 34px 'Inter Tight',Inter,sans-serif}
 .score.pass{background:color-mix(in srgb,var(--ok) 15%,var(--card))}.score.nopass{background:color-mix(in srgb,var(--gold) 18%,var(--card))}
 .tips{margin:0;padding-left:18px;font-size:14.5px}.tips li{margin:3px 0}
-/* rig drawing */
+/* rig drawing: circuit */
 #rig .w{fill:none;stroke:var(--wire);stroke-width:3;stroke-linecap:round;stroke-linejoin:round}
+#rig .wc{fill:none;stroke:rgba(0,0,0,.34);stroke-width:4.6;stroke-linecap:round;stroke-linejoin:round}#rig .wc.bus{stroke-width:9}
+#rig .flow{fill:none;stroke:#fff;stroke-width:2.2;stroke-linecap:round;stroke-dasharray:.1 11;animation:mflow .75s linear infinite;pointer-events:none}@keyframes mflow{to{stroke-dashoffset:-11.1}}
+@media (prefers-reduced-motion:reduce){#rig .flow{animation:none}}
 #rig .sym{fill:none;stroke:var(--symc);stroke-width:3;stroke-linecap:round;stroke-linejoin:round;color:var(--symc)}
 #rig .sym .f{fill:currentColor;stroke:none}#rig .sym .bg{fill:var(--demo)}#rig .sym .t{fill:currentColor;stroke:none;font:700 12px Inter,sans-serif}#rig .sym .spk{stroke:#ff7a00;stroke-width:2.2}
 #rig .lbl{fill:var(--lbl);font:600 11px Inter,system-ui,sans-serif}#rig .lbl.sm{font-size:10.5px}#rig .lbl.xs{font-size:9.5px}
+#rig .stt{fill:var(--lbl);font:800 12px Inter,sans-serif}#rig .stt.on{fill:var(--ok)}
 #rig .glow{fill:url(#glg);pointer-events:none}
+#rig .bt1{fill:#7d8d99}#rig .bt2{fill:#aebac3}#rig .btw{fill:#2d4152}#rig .bt3{fill:none;stroke:#7d8d99;stroke-width:1.8;stroke-linecap:round}#rig .bt4{fill:#c3ccd3;stroke:#7d8d99;stroke-width:1}#rig .bt4.lit{fill:#ffe27a;stroke:#d18b00}#rig .bt5{stroke:#fff;stroke-opacity:.4;stroke-width:1.2}#rig .sea{fill:#4aa3d8;opacity:.42}
+@media (prefers-color-scheme:dark){#rig .bt1{fill:#5d6c77}#rig .bt2{fill:#7e8d98}#rig .btw{fill:#111a22}}
 #rig .hit{fill:transparent;cursor:pointer}
-#rig .tp{cursor:pointer}#rig .tphit{fill:transparent}#rig .tpdot{fill:var(--demo);stroke:#d18b00;stroke-width:2.5}
-#rig .tp:hover .tpdot{fill:#ffe9a8}#rig .tp.r .tpdot{fill:var(--red);stroke:var(--red)}#rig .tp.k .tpdot{fill:#22272b;stroke:#22272b}
-#rig .tpl{fill:#a86a00;font:800 11px Inter,sans-serif}
+#rig .tp{cursor:pointer}#rig .tphit{fill:transparent}#rig .tpdot{fill:var(--demo);stroke:#d18b00;stroke-width:2.5}#rig .tpin{fill:#d18b00;pointer-events:none}#rig .tpring{fill:none;stroke:none;pointer-events:none}
+#rig .tp:hover .tpdot{fill:#ffe9a8}#rig .tp.r .tpdot{fill:var(--red);stroke:var(--red)}#rig .tp.k .tpdot{fill:#22272b;stroke:#22272b}#rig .tp.r .tpin,#rig .tp.k .tpin{fill:#fff}
+#rig .tp.near .tpring{stroke:#f2b705;stroke-width:3}
+#rig .tpl{fill:#a86a00;font:800 11px Inter,sans-serif;paint-order:stroke;stroke:var(--demo);stroke-width:3px;stroke-linejoin:round}
 @media (prefers-color-scheme:dark){#rig .tpl{fill:#ffc94d}}
-#rig .mbody{fill:#f2b705;stroke:#b58700;stroke-width:1.5}
-#rig .mface{fill:#23282c}
-#rig .lcd{fill:#c9d4bf;stroke:#11161a;stroke-width:3}#rig .lcd.off{fill:#8b9584}
-#rig .lcdt{fill:#1b221a;font:700 34px ui-monospace,'SF Mono',Menlo,Consolas,monospace;letter-spacing:.02em}
-#rig .lcdu{fill:#1b221a;font:700 13px Inter,sans-serif}#rig .lcds{fill:#1b221a;font:700 10px Inter,sans-serif}
-#rig .dial{fill:#30363b;stroke:#12171a;stroke-width:2}
-#rig .knob{fill:#4a5259;stroke:#1a1f22;stroke-width:2}#rig .ptr{stroke:#f2b705;stroke-width:5;stroke-linecap:round}
-#rig .tick{stroke:#7c868d;stroke-width:2}
-#rig .dpos{cursor:pointer}#rig .dhit{fill:transparent}#rig .dlab{fill:#c9d1d6;font:700 13px Inter,sans-serif}#rig .dpos.on .dlab{fill:#f2b705}#rig .dpos.on .dhit{fill:rgba(242,183,5,.16)}
-#rig .jack{cursor:pointer}#rig .jack.com{cursor:default}#rig .jring{fill:#1a1f22;stroke:#596168;stroke-width:2}#rig .jack:not(.com) .jring{stroke:#c0392b}#rig .jhole{fill:#000}
-#rig .jack.on:not(.com) .jring{stroke:#ff5a4d;stroke-width:3}#rig .jlab{fill:#c9d1d6;font:700 10px Inter,sans-serif}
-#rig .lead{fill:none;stroke-width:4;stroke-linecap:round}#rig .lead.red{stroke:#d92d20}#rig .lead.black{stroke:#22272b}
-@media (prefers-color-scheme:dark){#rig .lead.black{stroke:#9aa4ab}}
-#rig .probe{cursor:grab}#rig .probe .ptip{fill:#c7cdd1;stroke:#6b747b;stroke-width:1}#rig .probe .phit{fill:transparent}
-#rig .probe.red .pgrip{fill:#d92d20}#rig .probe.black .pgrip{fill:#22272b;stroke:#888;stroke-width:1}
-#rig .probe.act .pgrip{stroke:#f2b705;stroke-width:2.5}
+/* what to touch next (Learn) */
+#rig .tp.want .tpring{stroke:#f2b705;stroke-width:3;transform-box:fill-box;transform-origin:center;animation:want 1.3s ease-out infinite}
+#rig .dpos.want .dpill,#rig .jack.want .jring{stroke:#f2b705;stroke-width:2.4;animation:wantb 1.1s ease-in-out infinite alternate}#rig .dpos.want .dlab{fill:#ffd257}
+@keyframes want{0%{transform:scale(.7);opacity:1}100%{transform:scale(1.75);opacity:0}}@keyframes wantb{from{stroke-opacity:.35}to{stroke-opacity:1}}
+.dockwrap button.want{box-shadow:0 0 0 3px var(--gold);animation:wantd 1.1s ease-in-out infinite alternate}@keyframes wantd{from{box-shadow:0 0 0 2px color-mix(in srgb,var(--gold) 40%,transparent)}to{box-shadow:0 0 0 3.5px var(--gold)}}
+@media (prefers-reduced-motion:reduce){#rig .want *,.dockwrap button.want{animation:none!important}#rig .tp.want .tpring{opacity:1}}
+/* ring round a chosen or faulty part */
+#rig .hl{fill:color-mix(in srgb,#2f8fd6 14%,transparent);stroke:#2f8fd6;stroke-width:2.4;pointer-events:none}#rig .hl.bad{fill:rgba(217,45,32,.13);stroke:#d92d20;animation:wantb .9s ease-in-out infinite alternate}#rig .hl.ok{fill:rgba(28,122,70,.14);stroke:#1c8a4e}
+/* the meter */
+#rig .brand{fill:#8f9ca5;font:700 6.2px Inter,sans-serif;letter-spacing:.14em}
+#rig .sg{fill:#1a2218;opacity:.055}#rig .sg.on{opacity:1}
+#rig .ann{fill:#1a2218;font:800 7.2px Inter,sans-serif;letter-spacing:.03em}#rig .annp{fill:#1a2218}#rig .lcdu{fill:#1a2218;font:800 13px Inter,sans-serif}
+#rig .arcV,#rig .arcO,#rig .arcA,#rig .arcN{fill:none;stroke-width:2.4;stroke-linecap:round}#rig .arcV{stroke:#f2b705}#rig .arcO{stroke:#3fb978}#rig .arcA{stroke:#e5483b}#rig .arcN{stroke:#6d7981}
+#rig .knobg{transition:transform .28s cubic-bezier(.3,1.35,.6,1)}#rig .plug{transition:transform .3s cubic-bezier(.3,1.1,.5,1);pointer-events:none}@media (prefers-reduced-motion:reduce){#rig .knobg,#rig .plug{transition:none}}
+#rig .knurl{stroke:#6c777f;stroke-width:1.5;fill:none}#rig .ptr{stroke:#ffd257;stroke-width:3.4;stroke-linecap:round}#rig .khit{fill:transparent;cursor:pointer}
+#rig .tick{stroke:#8d989f;stroke-width:1.6}
+#rig .dpos{cursor:pointer}#rig .dhit{fill:transparent}#rig .dpill{fill:transparent;stroke:transparent}#rig .dlab{fill:#dce3e7;font:800 13px Inter,sans-serif;pointer-events:none}#rig .dpos[data-k=off] .dlab{font-size:10.5px}
+#rig .dsym{fill:none;stroke:#dce3e7;stroke-width:1.5;stroke-linecap:round;pointer-events:none}#rig .dfill{fill:#dce3e7}
+#rig .dpos.on .dpill{fill:rgba(255,210,87,.2);stroke:rgba(255,210,87,.55);stroke-width:1}#rig .dpos.on .dlab,#rig .dpos.on .dfill{fill:#ffd257}#rig .dpos.on .dsym{stroke:#ffd257}
+#rig .jack{cursor:pointer}#rig .jack.com{cursor:default}#rig .jhit{fill:transparent}#rig .jring{fill:#0d1012;stroke:#59646b;stroke-width:2}#rig .jack:not(.com) .jring{stroke:#c23a2e}#rig .jlab{fill:#dce3e7;font:800 9.5px Inter,sans-serif}
+#rig .lead{fill:none;stroke-linecap:round;stroke-linejoin:round;pointer-events:none}#rig .lead.ls{stroke:#000;stroke-opacity:.14;stroke-width:6;transform:translate(1px,2px)}
+#rig .lead.lb{stroke-width:4.4}#rig .lead.lb.red{stroke:#c9281c}#rig .lead.lb.black{stroke:#22282c}#rig .lead.lh{stroke-width:1.1;stroke:#fff;stroke-opacity:.38}
+@media (prefers-color-scheme:dark){#rig .lead.lb.black{stroke:#59646c}}
+#rig .probe{cursor:grab}#rig .probe .phit{fill:transparent}#rig .probe .pgrip{stroke:#000;stroke-opacity:.4;stroke-width:.6}@media (prefers-color-scheme:dark){#rig .probe.black .pgrip{stroke:#a9b5bd;stroke-opacity:.85;stroke-width:1}}
+#rig .probe.act .pgrip{stroke:#f2b705;stroke-opacity:1;stroke-width:1.6}
+#rig .park{fill:var(--mute);font:600 9.5px Inter,sans-serif;transition:opacity .2s;pointer-events:none}
 
 #task{margin:0;padding:10px 12px;border-bottom:1px solid var(--line);background:color-mix(in srgb,var(--gold) 14%,var(--card));font-size:14.5px;line-height:1.4}
 #task b{font-weight:800}
 
-.dockwrap{display:flex;flex-direction:column;gap:8px;padding:10px 12px;border-top:1px solid var(--line);background:var(--card)}
-.dockwrap .crow{gap:6px;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch;margin:0 -12px;padding:0 12px}.dockwrap .crow::-webkit-scrollbar{display:none}.dockwrap .crow>*{flex:none}.dockwrap button{min-height:40px;padding:8px 12px;font-size:14px;border-radius:11px}
-#dock button{flex:none;white-space:nowrap}
-.seg.s2{align-items:center}.seg.s2 .s2l{font:800 12px Inter,sans-serif;color:var(--mute);padding:0 6px 0 8px}
+#task .pb{display:block;height:4px;border-radius:3px;margin-top:8px;background:color-mix(in srgb,var(--gold) 26%,transparent);overflow:hidden}#task .pb i{display:block;height:100%;border-radius:3px;background:var(--gold);transition:width .4s ease}
+.dockwrap{display:flex;flex-direction:column;gap:8px;padding:10px 10px 10px;border-top:1px solid var(--line);background:var(--card)}
+.dockwrap .crow{gap:7px;flex-wrap:wrap}.dockwrap button{min-height:44px;padding:8px 10px;font-size:14px;border-radius:12px}
+.dockwrap .crow.three{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}.dockwrap .crow.boat{display:grid;grid-template-columns:repeat(6,minmax(0,1fr))}.crow.boat .seg{grid-column:span 4}.crow.boat .tg{grid-column:span 2}
+#pdock .seg{flex:1 1 auto}#pdock .seg button{flex:1;justify-content:center}#pdock>button{flex:0 0 auto}
+.tg{display:inline-flex;align-items:center;justify-content:center;gap:6px;white-space:nowrap;background:var(--soft);border-color:transparent}.tg b{font-weight:800}
+.tg .led{width:9px;height:9px;border-radius:50%;background:#8b979f;box-shadow:inset 0 1px 2px rgba(0,0,0,.4);flex:none}.tg[aria-pressed="true"]{background:color-mix(in srgb,var(--ok) 15%,var(--card));border-color:color-mix(in srgb,var(--ok) 45%,transparent);color:var(--fg)}
+.tg[aria-pressed="true"] .led{background:#34c26f;box-shadow:0 0 7px #34c26f}.tg.act{background:var(--card);border-color:var(--line)}
+.seg.s2{align-items:center}.seg.s2 button{flex:1;justify-content:center;padding:8px 4px}.seg.s2 .s2l{font:800 13px Inter,sans-serif;color:var(--mute);padding:0 4px 0 8px}
+/* job: readings, parts, repair, marks */
+.job p.sym{margin:0}.side h3{font:700 16px 'Inter Tight',Inter,sans-serif;margin:16px 0 8px}
+.lgw .log{list-style:none;margin:0;padding:0;border-radius:14px;background:#10171c;color:#dfe8ec;overflow:hidden}.log li{display:flex;align-items:center;gap:10px;padding:9px 13px;border-top:1px solid rgba(255,255,255,.08);font-size:14.5px}.log li:first-child{border-top:0}
+.log .tt{flex:1;min-width:0;font-weight:700}.log .tt i{font-style:normal;font-weight:500;opacity:.6}.log small{display:block;font-weight:500;font-size:12px;color:#93a3ac;margin-top:1px}.log b{font:700 17px ui-monospace,'SF Mono',Menlo,monospace;color:#9df5c4;white-space:nowrap}
+.log em{font-style:normal;font-size:12px;font-weight:700;color:#8fa0a9}.log li.odd em{color:#ffb86b}.log li.odd b{color:#ffcf8a}.log li.none{color:#93a3ac;font-size:14px;line-height:1.4}.log li.ev{color:#ffb86b}
+button.sm{min-height:40px;padding:8px 14px;font-size:14px}.lgw>button.sm{margin-top:9px}.ckt{margin:8px 0 0!important}.ckt:empty{display:none}
+.pick .grp>span{display:block;font-size:13px;font-weight:700;color:var(--mute);margin:12px 0 0}.pick .grp:first-of-type>span{margin-top:0}
+.pick .ans{grid-template-columns:1fr 1fr;margin-top:6px}.pick .ans button{min-height:48px;padding:8px 12px;font-size:14.5px;line-height:1.25}.ans button.sel{border-color:#2f8fd6;box-shadow:0 0 0 2px #2f8fd6;background:color-mix(in srgb,#2f8fd6 12%,var(--card))}
+.ans.one{grid-template-columns:1fr!important}
+.conf{display:block;width:100%;margin-top:14px;min-height:50px;position:sticky;bottom:calc(env(safe-area-inset-bottom,0px) + 90px);z-index:5;box-shadow:0 12px 26px -10px rgba(0,0,0,.5)}.conf[hidden]{display:none}@media(min-width:861px){.conf{position:static;box-shadow:none}}
+.fix{outline:none}.ver{margin:14px 0 0;padding:10px 12px;border-radius:12px;border:1px solid var(--ok);background:color-mix(in srgb,var(--ok) 12%,var(--card))}.ver.bad{border-color:var(--no);background:color-mix(in srgb,var(--no) 10%,var(--card))}
+.fb{outline:none}.fb p{margin:10px 0 0}.fb .crow{margin-top:12px}.fb .crow button{display:inline-flex;margin:0;flex:1 1 150px;justify-content:center;text-align:center}.fb .nx{width:100%;justify-content:center;min-height:50px}
+.tot{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 8px}.tot>b{font:800 32px/1 'Inter Tight',Inter,sans-serif}.tot>span{font-weight:700;color:var(--mute)}.mks{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;flex-basis:100%;margin-top:6px}
+.mk{font-size:12.5px;font-weight:600;padding:6px 4px;border-radius:10px;text-align:center;white-space:nowrap;background:color-mix(in srgb,var(--ok) 15%,var(--card))}.mk.n{background:color-mix(in srgb,var(--no) 13%,var(--card))}
+.tbl{list-style:none;margin:0 0 10px;padding:0}.tbl li{display:grid;grid-template-columns:1fr auto;gap:2px 12px;padding:12px 0;border-top:1px solid var(--line)}.tbl li:first-child{border-top:0}.tbl small{display:block;color:var(--mute);font-size:13px;margin-top:2px}.tbl strong{font:800 18px 'Inter Tight',Inter,sans-serif}.tbl .mks{grid-column:1/-1}
+.mk b{display:block;font-size:15px}
+#back{display:block;width:calc(100% - 20px);margin:10px 10px 0;min-height:42px;font-size:14px;background:color-mix(in srgb,var(--gold) 20%,var(--card));border-color:color-mix(in srgb,var(--gold) 55%,transparent)}#back[hidden]{display:none}
+body.navAway #mwWhere .tk .tx{-webkit-line-clamp:3}
+.mkl{list-style:none;margin:12px 0;padding:0;display:grid;gap:8px}.mkl li{display:flex;gap:12px;align-items:center}.mkl li>b{width:34px;height:34px;flex:none;border-radius:10px;display:grid;place-items:center;font:800 17px 'Inter Tight',Inter,sans-serif;background:var(--gold);color:#1b1500}
 /* boat schematic */
 #rig .ttl{fill:var(--lbl);font:800 10px Inter,sans-serif;letter-spacing:.06em}
 #rig .wtag{fill:var(--mute);font:700 7.5px ui-monospace,Menlo,monospace}
@@ -118,9 +162,8 @@ button:disabled{opacity:.5;cursor:default}
 #rig .dot{fill:var(--wire)}#rig .dotb{fill:var(--demo);stroke:var(--wire);stroke-width:2}#rig .dotb.off{stroke-dasharray:2 2}
 #rig .w.lever{stroke:var(--fg);stroke-width:3.4}
 #rig .spin{fill:none;stroke:#3b82f6;stroke-width:2.5;stroke-dasharray:6 5;transition:opacity .2s}
-#rig .mlbl{fill:#9aa4ab}
-@media(max-width:860px){.lead{font-size:16px}}
-@media(min-width:861px){.dockwrap .crow{flex-wrap:wrap;overflow:visible;margin:0;padding:0}}
+@media(max-width:860px){p.lead{font-size:16px}}
+@media(max-width:600px){header{padding:10px 0 4px}p.lead{display:none}h1{font-size:28px;margin:4px 0 10px}.rigwrap{margin:0 -6px}}
 .resumed{margin:0 0 10px;padding:8px 12px;border-radius:10px;background:color-mix(in srgb,#1c7a46 10%,transparent);font-weight:700;font-size:14.5px}
 </style>
 <script src="board-config.js"></script><script src="visits.js" defer></script><script src="nav.js"></script><script src="where.js" defer></script><script src="news.js" defer></script>
@@ -134,6 +177,7 @@ button:disabled{opacity:.5;cursor:default}
 <div class="lab">
  <div class="rigwrap">
   <p id="task" role="status"></p>
+  <button type="button" id="back" hidden>Back to my result ↓</button>
   <svg id="rig" viewBox="0 0 360 418" role="img" aria-label="Circuit with test points, and a multimeter with a dial, jacks and two probes"></svg>
   <div class="dockwrap"><div class="crow" id="pdock"></div><div class="crow" id="dock"></div></div>
   <div class="status"><div id="where"></div><p id="msg" role="status" aria-live="polite"></p></div>
@@ -142,7 +186,7 @@ button:disabled{opacity:.5;cursor:default}
 
   <div class="card" id="learnBox"></div>
   <div class="card" id="faultBox" hidden></div>
-  <div class="card" id="tIntro" hidden><h2>Fault test</h2><p>Five real faults on the boat schematic, one at a time, each on a different part. Each comes with a job card saying what the crew noticed. Measure, then pick the faulty part: one answer each. You need 4 out of 5 (70%) to pass, and your result goes to your instructor.</p><button type="button" class="pri" id="tStart">Start the test</button></div>
+  <div class="card" id="tIntro" hidden><h2>Fault test</h2><p>Five faults on this boat, one at a time. Each has a job card saying what the crew noticed. Work it like a real job.</p><ul class="mkl"><li><b>2</b><span>Name the faulty <strong>part</strong>.</span></li><li><b>1</b><span><strong>Prove it</strong>: your readings must leave only that part.</span></li><li><b>1</b><span>Choose the right <strong>repair</strong>.</span></li><li><b>1</b><span>Work <strong>safely</strong>: no blown fuses, no ohms on a live circuit.</span></li></ul><p class="mute">25 marks. You need 70% to pass, and your result goes to your instructor.</p><button type="button" class="pri" id="tStart">Start the test</button></div>
   <div class="card"><h2>Meter rules</h2><ul class="tips">
    <li><b>Black</b> lead in <b>COM</b>, always. Black probe on the negative side.</li>
    <li><b>Volts</b>: measure <b>across</b> a part, power on. Volts across a closed switch or a good wire ≈ 0; full volts across a break.</li>
@@ -200,31 +244,42 @@ const T=(p,x,y,txt,cls,anc)=>{ const t=S('text',{x,y,class:cls||'lbl','text-anch
 const sym=(p,id,x,y,rot,sc)=>{ const g=S('g',{class:'sym',transform:`translate(${x} ${y}) rotate(${rot||0}) scale(${sc||1}) translate(-50 -25)`},p); g.innerHTML=SYM[id]; return g; };
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const fmt=(v,n)=>(v<0&&Math.abs(v)>=0.5*Math.pow(10,-n)?'-':'')+Math.abs(v).toFixed(n);
+const wire=(p,d,cl)=>{ S('path',{class:'wc '+(cl||''),d},p); return S('path',{class:'w '+(cl||''),d},p); };
 const OPEN=1e9;
 const FUSEGONE='<path d="M0 25H28M72 25H100"/><rect class="bg" x="28" y="16" width="44" height="18" rx="1.5" stroke-dasharray="3 3"/>';
 
 /* ======================= circuit 1: the simple nav-light circuit (Learn) ======================= */
 const SIMPLE={
- H:250, src:7, N:8, title:'',
- nodes:[{x:40,y:186,lab:'B−',name:'battery −'},{x:40,y:62,lab:'B+',name:'battery +'},{x:135,y:40,lab:'1',name:'point 1 (after the battery switch)'},
-  {x:225,y:40,lab:'2',name:'point 2 (after the fuse)'},{x:320,y:62,lab:'3',name:'point 3 (after the panel switch)'},{x:320,y:104,lab:'L+',name:'lamp +'},{x:320,y:180,lab:'L−',name:'lamp −'}],
+ H:190, src:7, N:8, title:'',
+ nodes:[{x:40,y:148,lab:'B−',name:'battery −'},{x:40,y:66,lab:'B+',name:'battery +'},{x:135,y:42,lab:'1',name:'point 1 (after the battery switch)'},
+  {x:225,y:42,lab:'2',name:'point 2 (after the fuse)'},{x:320,y:58,lab:'3',name:'point 3 (after the panel switch)'},{x:320,y:91,lab:'L+',name:'lamp +'},{x:320,y:149,lab:'L−',name:'lamp −'}],
  init:()=>({iso:true,sw:true,fuseIn:true,fuseBlown:false}),
  emf:()=>12.6,
  elements:c=>[[7,1,0.02,'bat'],[1,2,c.iso?0.002:OPEN,'iso'],[2,3,(c.fuseIn&&!c.fuseBlown)?0.01:OPEN,'fuse',10],[3,4,c.sw?0.005:OPEN,'sw'],[4,5,0.02,'pos'],[5,6,6,'lamp'],[6,0,0.02,'neg']],
  blow:(c,key)=>{ if(key==='fuse'&&c.fuseIn&&!c.fuseBlown){ c.fuseBlown=true; return 'The circuit’s 10 A fuse blew: the probes made a short circuit.'; } },
- draw(g,c){ const W=d=>S('path',{class:'w',d},g);
-  W('M40 90V40H60M120 40H150M210 40H240M300 40H320V110M320 170V210H40V160');
-  sym(g,'battery',40,125,90,.7); T(g,62,130,'12 V','lbl sm','start');
-  const v={iso:sym(g,'switchc',90,40,0,.6), fuse:sym(g,'fuse',180,40,0,.6), sw:sym(g,'switchc',270,40,0,.6)}; sym(g,'lamp',320,140,90,.6);
-  T(g,90,24,'battery switch','lbl xs'); T(g,180,24,'fuse 10 A','lbl xs'); T(g,270,24,'panel switch','lbl xs'); T(g,300,142,'nav light','lbl xs','end');
-  const glow=S('circle',{cx:320,cy:140,r:34,class:'glow',opacity:0},g); g.insertBefore(glow,g.firstChild);
-  [[60,22,()=>{ c.iso=!c.iso; }],[150,22,()=>{ c.fuseIn=!c.fuseIn; if(c.fuseIn) c.fuseBlown=false; }],[240,22,()=>{ c.sw=!c.sw; }]].forEach(([x,y,fn])=>S('rect',{x,y,width:60,height:36,class:'hit'},g).addEventListener('click',()=>{ fn(); upd(); }));
+ draw(g,c){ wire(g,'M40 76V42H62M118 42H152M208 42H242M298 42H320V92','red'); wire(g,'M320 148V178H40V140','yl');
+  // moving dots: which way the current goes, and how much
+  const fl=[['M40 76V42H152',0],['M152 42H208',1],['M208 42H320V178H40V140',2]].map(([d])=>S('path',{class:'flow',d},g));
+  sym(g,'battery',40,107,90,.62); T(g,60,111,'12 V','lbl sm','start');
+  const v={iso:sym(g,'switchc',90,42,0,.6), fuse:sym(g,'fuse',180,42,0,.6), sw:sym(g,'switchc',270,42,0,.6)}; sym(g,'lamp',320,120,90,.58);
+  T(g,90,24,'battery switch','lbl xs'); T(g,180,24,'fuse 10 A','lbl xs'); T(g,270,24,'panel switch','lbl xs'); T(g,300,124,'nav light','lbl xs','end');
+  const glow=S('circle',{cx:320,cy:120,r:32,class:'glow',opacity:0},g); g.insertBefore(glow,g.firstChild);
+  const pic=S('g',{class:'pic',transform:'translate(103 99) scale(.93)'},g); pic.innerHTML=
+   '<circle class="glow mast" cx="83" cy="5" r="15"/><path class="bt3" d="M83 26V7M76 14h14M83 9l8 9"/><circle class="bt4" cx="83" cy="5" r="2.6"/>'+
+   '<path class="bt2" d="M48 41l5-14h38l11 14z"/><path class="btw" d="M56.5 30h9l-1.5 7H54zM68.500 30h9v7h-9zM80.500 30h8l5 7H80.500z"/><path class="bt1" d="M6 40h118c-5 11-11 18-19 22H20C13 56 8 49 6 40z"/><path class="bt5" d="M8.500 46H121"/>'+
+   '<path class="sea" d="M-6 62q8-5 16 0t16 0 16 0 16 0 16 0 16 0 16 0 16 0 16 0V71H-6z"/>';
+  const s1=T(g,163,79,'','stt'), s2=T(g,163,91,'','lbl xs');
+  [[60,20,()=>{ c.iso=!c.iso; }],[150,20,()=>{ if(c.fuseIn&&c.fuseBlown) c.fuseBlown=false; else c.fuseIn=!c.fuseIn; }],[240,20,()=>{ c.sw=!c.sw; }]].forEach(([x,y,fn])=>S('rect',{x,y,width:60,height:40,class:'hit'},g).addEventListener('click',()=>{ fn(); upd(); }));
+  const mast=pic.querySelector('.mast'), bulb=pic.querySelector('.bt4');
   return sol=>{ v.iso.innerHTML=SYM[c.iso?'switchc':'switch']; v.sw.innerHTML=SYM[c.sw?'switchc':'switch']; v.fuse.innerHTML=c.fuseIn?SYM[c.fuseBlown?'fuseb':'fuse']:FUSEGONE;
-   const P=sol.I.lamp*sol.I.lamp*6; glow.setAttribute('opacity',P>0.3?(0.12+0.85*Math.min(1,P/26.5)).toFixed(2):0); }; },
- controls(box,c){ return [
-  tog(box,()=>'Battery switch: '+(c.iso?'ON':'OFF'),()=>c.iso,()=>{ c.iso=!c.iso; }),
-  tog(box,()=>'Panel switch: '+(c.sw?'ON':'OFF'),()=>c.sw,()=>{ c.sw=!c.sw; }),
-  tog(box,()=>c.fuseIn?(c.fuseBlown?'Fit a new fuse':'Pull the fuse'):'Put the fuse back',()=>false,()=>{ if(c.fuseIn&&c.fuseBlown) c.fuseBlown=false; else c.fuseIn=!c.fuseIn; }) ]; }
+   const I=sol.I.lamp, P=I*I*6, k=P>0.3?0.12+0.85*Math.min(1,P/26.5):0; glow.setAttribute('opacity',k.toFixed(2)); mast.setAttribute('opacity',k.toFixed(2)); bulb.classList.toggle('lit',k>0.3);
+   const on=I>0.3, thru=on&&(!c.fuseIn||c.fuseBlown); fl.forEach((p,i)=>{ p.style.display=on&&!(i===1&&thru)?'':'none'; });
+   s1.textContent=thru?'Current flows through the meter':on?'Current is flowing':'No current'; s1.classList.toggle('on',on);
+   s2.textContent=thru?'The meter bridges the gap at the fuse':on?'The loop is complete, so the light is on':!c.iso?'The loop is open at the battery switch':!c.fuseIn?'The loop is open: the fuse is out':c.fuseBlown?'The loop is open at the blown fuse':!c.sw?'The loop is open at the panel switch':'The loop is open'; }; },
+ controls(box,c){ box.className='crow three'; return [
+  tog(box,()=>['Battery',c.iso?'ON':'OFF'],()=>c.iso,()=>{ c.iso=!c.iso; },'iso'),
+  tog(box,()=>['Panel',c.sw?'ON':'OFF'],()=>c.sw,()=>{ c.sw=!c.sw; },'sw'),
+  tog(box,()=>c.fuseIn?(c.fuseBlown?['New fuse','']:['Pull fuse','']):['Fit fuse',''],null,()=>{ if(c.fuseIn&&c.fuseBlown) c.fuseBlown=false; else c.fuseIn=!c.fuseIn; },'fuse') ]; }
 };
 
 /* ======================= circuit 2: a real boat 12 V DC system (faults) ======================= */
@@ -244,32 +299,32 @@ const BOAT={
   {x:104,y:118,lab:'3',lx:104,ly:134,name:'point 3 (F2 bilge fuse output)'},
   {x:246,y:212,lab:'4',lx:246,ly:228,name:'point 4 (S2 AUTO output)'},
   {x:312,y:252,lab:'J',lx:306,ly:247,a:'end',name:'pump feed junction J'},
-  {x:330,y:262,lab:'M1+',lx:321,ly:266,a:'end',name:'pump + terminal'},
+  {x:330,y:270,lab:'M1+',lx:320,ly:274,a:'end',name:'pump + terminal'},
   {x:330,y:318,lab:'M1−',lx:321,ly:322,a:'end',name:'pump − terminal'},
   {x:210,y:326,lab:'−BUS',lx:210,ly:342,name:'negative bus bar'},
   null,
   {x:246,y:252,lab:'5',lx:246,ly:268,name:'point 5 (S2 MAN output)'}],
  init:()=>({s1:true,cb1:true,cbTrip:false,s2:'auto',water:true,f2In:true,f2Blown:false,f1Blown:false}),
  emf:()=>12.7,
- elements(c,f){ return [[17,1,0.01,'bat'],[1,2,(c.s1&&f!=='s1bad')?0.002:OPEN,'s1'],[2,3,c.f1Blown?OPEN:0.002,'f1',40],[3,4,(c.cb1&&!c.cbTrip&&f!=='cb1')?0.005:OPEN,'cb1',10],
-  [4,5,f==='mastWire'?OPEN:0.08,'mastWire'],[5,6,f==='mastLamp'?OPEN:14.4,'l1'],[6,14,0.05,'l1n'],[4,7,0.08,'sternWire'],[7,8,14.4,'l2'],[8,14,0.05,'l2n'],
+ elements(c,f){ return [[17,1,0.01,'bat'],[1,2,(c.s1&&f!=='s1bad')?0.002:OPEN,'s1'],[2,3,(c.f1Blown||f==='f1')?OPEN:0.002,'f1',40],[3,4,(c.cb1&&!c.cbTrip&&f!=='cb1')?0.005:OPEN,'cb1',10],
+  [4,5,f==='mastWire'?OPEN:0.08,'mastWire'],[5,6,f==='mastLamp'?OPEN:14.4,'l1'],[6,14,f==='mastNeg'?12:0.05,'l1n'],[4,7,0.08,'sternWire'],[7,8,f==='sternLamp'?OPEN:14.4,'l2'],[8,14,0.05,'l2n'],
   [1,9,(c.f2In&&!c.f2Blown&&f!=='f2')?0.01:OPEN,'f2',7.5],[9,10,c.s2==='auto'?0.005:OPEN,'s2a'],[9,16,(c.s2==='man'&&f!=='s2man')?0.005:OPEN,'s2m'],
-  [10,11,(c.water&&f!=='float')?0.01:OPEN,'s3'],[16,11,0.05,'manWire'],[11,12,f==='pumpCrimp'?1.6:0.04,'pumpPos'],[12,13,f==='pumpOpen'?OPEN:f==='pumpSeized'?0.35:3.0,'m1'],
+  [10,11,(f==='floatOn'||(c.water&&f!=='float'))?0.01:OPEN,'s3'],[16,11,0.05,'manWire'],[11,12,f==='pumpCrimp'?1.6:0.04,'pumpPos'],[12,13,f==='pumpOpen'?OPEN:f==='pumpSeized'?0.35:3.0,'m1'],
   [13,14,f==='pumpNeg'?OPEN:0.04,'pumpNeg'],[14,0,f==='negBus'?0.5:0.003,'negMain']]; },
  blow:(c,key)=>{ if(key==='f2'&&c.f2In&&!c.f2Blown){ c.f2Blown=true; return 'Fuse F2 blew!'; } if(key==='cb1'&&!c.cbTrip&&c.cb1){ c.cbTrip=true; return 'Breaker CB1 tripped on overload.'; } if(key==='f1'&&!c.f1Blown){ c.f1Blown=true; return 'The 40 A main fuse F1 blew: the probes made a short circuit.'; } },
  draw(g,c){
-  const W=(d,cl)=>S('path',{class:'w '+(cl||''),d},g), tag=(x,y,t,a)=>T(g,x,y,t,'wtag',a||'middle'), des=(x,y,t,a)=>T(g,x,y,t,'des',a||'middle');
+  const W=(d,cl)=>wire(g,d,cl), tag=(x,y,t,a)=>T(g,x,y,t,'wtag',a||'middle'), des=(x,y,t,a)=>T(g,x,y,t,'des',a||'middle');
   // bilge well with water (drawn first, behind everything)
-  S('rect',{x:258,y:196,width:94,height:122,rx:8,class:'bilge'},g); const water=S('path',{class:'water'},g); T(g,264,313,'bilge well','lbl xs','start');
-  S('rect',{x:122,y:24,width:134,height:256,rx:8,class:'panel'},g); T(g,128,274,'DC PANEL','lbl xs','start');
+  S('rect',{x:258,y:196,width:94,height:122,rx:8,class:'bilge'},g); const water=S('path',{class:'water'},g); T(g,264,304,'bilge well','lbl xs','start');
+  S('rect',{x:158,y:24,width:98,height:256,rx:10,class:'panel'},g); T(g,207,292,'DC PANEL','lbl xs');
   // positive mains (red)
   W('M26 140V44H44M92 44H112M156 44H176','red'); tag(32,82,'RD 6','start'); S('path',{class:'bus pos',d:'M180 36V104'},g);
   // nav lights (grey) and their negatives (yellow)
   W('M180 92H184','red'); W('M232 92H266V52H318M266 92V128H318','gy'); tag(232,104,'GY 16','end');
   W('M318 92V100H348M318 168V176H348M348 100V326','yl');
   // bilge: fused red feed from the battery, brown to the pump
-  W('M26 118H48M92 118H140V232H162','red'); tag(146,176,'RD 14','start');
-  W('M206 212H264M304 212H312V252M206 252H330V270','bn'); tag(284,262,'BN 14');
+  W('M26 118H48M92 118H140V232H162','red'); tag(135,176,'RD 14','end');
+  W('M206 212H264M304 212H312V252M206 252H330V272','bn'); tag(284,246,'BN 14');
   W('M330 310V326','yl');
   // negative mains (yellow)
   W('M26 200V326H150','yl'); tag(90,320,'YL 6'); S('path',{class:'bus neg',d:'M150 326H352'},g);
@@ -278,12 +333,12 @@ const BOAT={
   sym(g,'battery',26,170,90,.6); des(40,168,'B1','start'); T(g,40,180,'12 V','lbl xs','start');
   const v={s1:sym(g,'switchc',68,44,0,.48), f1:sym(g,'fuse',134,44,0,.44), cb1:sym(g,'breaker',208,92,0,.48), f2:sym(g,'fuse',70,118,0,.44), s3:sym(g,'switch',284,212,0,.4)};
   des(68,30,'S1 battery sw'); des(134,30,'F1 40A'); des(208,78,'CB1 10A'); des(70,136,'F2 7.5A'); des(284,200,'S3 float');
-  sym(g,'lamp',318,72,90,.4); sym(g,'lamp',318,148,90,.4); des(306,74,'L1','end'); T(g,306,85,'masthead','lbl xs','end'); des(306,150,'L2','end'); T(g,306,161,'stern','lbl xs','end');
+  sym(g,'lamp',318,72,90,.4); sym(g,'lamp',318,148,90,.4); des(306,74,'L1','end'); T(g,306,85,'mast','lbl xs','end'); des(306,150,'L2','end'); T(g,306,161,'stern','lbl xs','end');
   const g1=S('circle',{cx:318,cy:72,r:22,class:'glow',opacity:0},g), g2=S('circle',{cx:318,cy:148,r:22,class:'glow',opacity:0},g); g.insertBefore(g1,g.firstChild); g.insertBefore(g2,g.firstChild);
   sym(g,'motor',330,290,90,.4); des(318,284,'M1','end'); T(g,318,295,'pump','lbl xs','end'); const spin=S('circle',{cx:330,cy:290,r:12,class:'spin'},g);
   // S2 bilge switch OFF / AUTO / MAN
   des(186,198,'S2 BILGE'); S('circle',{cx:164,cy:232,r:3,class:'dotb'},g);
-  [212,232,252].forEach((y,i)=>{ S('circle',{cx:204,cy:y,r:3,class:i===1?'dotb off':'dotb'},g); T(g,211,y+3,['AUTO','OFF','MAN'][i],'lbl xs','start'); });
+  [212,232,252].forEach((y,i)=>{ S('circle',{cx:204,cy:y,r:3,class:i===1?'dotb off':'dotb'},g); T(g,i===1?212:222,i===1?y+3:i===0?y-6:y+12,['AUTO','OFF','MAN'][i],'lbl xs',i===1?'start':'middle'); });
   const lever=S('path',{class:'w lever'},g);
   // things you can tap on the drawing
   [[44,30,48,28,()=>{ c.s1=!c.s1; }],[184,78,48,28,()=>{ if(c.cbTrip){ c.cbTrip=false; c.cb1=true; } else c.cb1=!c.cb1; }],[48,104,44,28,()=>{ if(c.f2In&&c.f2Blown) c.f2Blown=false; else c.f2In=!c.f2In; }],
@@ -295,33 +350,92 @@ const BOAT={
    const sy=c.water?206:298; water.setAttribute('d',`M260 ${sy}q7.5 -4 15 0t15 0t15 0t15 0t15 0t15 0V316H260Z`);
    const p1=sol.I.l1*sol.I.l1*14.4, p2=sol.I.l2*sol.I.l2*14.4; g1.setAttribute('opacity',p1>0.3?(0.15+0.8*Math.min(1,p1/11)).toFixed(2):0); g2.setAttribute('opacity',p2>0.3?(0.15+0.8*Math.min(1,p2/11)).toFixed(2):0);
    const pp=sol.I.m1*sol.I.m1*3; ang=(ang+pp*1.4)%360; spin.setAttribute('transform',`rotate(${ang} 330 290)`); spin.style.opacity=pp>1?1:0; }; },
- controls(box,c){
+ controls(box,c){ box.className='crow boat';
   const sg=document.createElement('div'); sg.className='seg s2'; sg.setAttribute('role','group'); sg.setAttribute('aria-label','S2 bilge switch');
   const lab=document.createElement('span'); lab.textContent='S2'; lab.className='s2l'; sg.append(lab);
   ['off','auto','man'].forEach(k=>{ const b=document.createElement('button'); b.type='button'; b.textContent=k.toUpperCase(); b.onclick=()=>{ c.s2=k; upd(); }; b.dataset.k=k; sg.append(b); });
   box.append(sg);
   return [{sync(){ sg.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.k===c.s2))); }},
-   tog(box,()=>'Water: '+(c.water?'HIGH':'LOW'),()=>c.water,()=>{ c.water=!c.water; }),
-   tog(box,()=>'S1 battery: '+(c.s1?'ON':'OFF'),()=>c.s1,()=>{ c.s1=!c.s1; }),
-   tog(box,()=>c.cbTrip?'CB1 tripped: reset':'CB1 nav: '+(c.cb1?'ON':'OFF'),()=>c.cb1&&!c.cbTrip,()=>{ if(c.cbTrip){ c.cbTrip=false; c.cb1=true; } else c.cb1=!c.cb1; }),
-   tog(box,()=>c.f2In?(c.f2Blown?'Fit a new F2':'Pull F2'):'Put F2 back',()=>false,()=>{ if(c.f2In&&c.f2Blown) c.f2Blown=false; else c.f2In=!c.f2In; })]; }
+   tog(box,()=>['Water',c.water?'HIGH':'LOW'],()=>c.water,()=>{ c.water=!c.water; },'water'),
+   tog(box,()=>['S1',c.s1?'ON':'OFF'],()=>c.s1,()=>{ c.s1=!c.s1; },'s1'),
+   tog(box,()=>c.cbTrip?['CB1','RESET']:['CB1',c.cb1?'ON':'OFF'],()=>c.cb1&&!c.cbTrip,()=>{ if(c.cbTrip){ c.cbTrip=false; c.cb1=true; } else c.cb1=!c.cb1; },'cb1'),
+   tog(box,()=>c.f2In?(c.f2Blown?['New F2','']:['Pull F2','']):['Fit F2',''],null,()=>{ if(c.f2In&&c.f2Blown) c.f2Blown=false; else c.f2In=!c.f2In; },'f2')]; }
 };
+/* Each fault: the faulty part, the job card, why, the repair (first one is right) and the reading that proves it. */
 const BOAT_FAULTS={
- f2:{part:'f2',sym:'The bilge pump does nothing on AUTO or MAN. The nav lights work.',how:'With S2 on AUTO (or MAN) the full 12.7 V shows across F2 (B1+ to point 3): an open part in a series circuit has the whole voltage across it. With the power off, continuity across F2 is OL. A cartridge fuse can look fine and still be open.'},
- float:{part:'s3',sym:'The bilge pump works on MAN, but on AUTO it never starts, even with water in the bilge.',how:'On AUTO with water HIGH, point 4 to J reads 12.7 V: the float switch should be closed and read almost 0 V. The float is stuck or its contacts have failed.'},
- s2man:{part:'s2',sym:'With water in the bilge the pump starts on AUTO, but on MAN it does nothing.',how:'On MAN, point 3 to point 5 reads 12.7 V across S2: its MAN contact is burnt open. On AUTO, S2 works, which is why the pump still starts by itself.'},
- pumpCrimp:{part:'pumpPos',sym:'The bilge pump runs, but slowly: it takes ages to empty the bilge.',how:'With the pump running, J to M1+ shows about 4 V. A good brown wire drops almost nothing, so the crimp at the pump’s + terminal is corroded. Cut back to clean copper and fit a new heat-shrink crimp.'},
- pumpNeg:{part:'pumpNeg',sym:'The bilge pump does nothing on AUTO or MAN. The nav lights work.',how:'M1+ to −BUS reads 12.7 V but M1+ to M1− reads 0 V, and M1− to −BUS reads 12.7 V: the pump’s yellow negative wire is broken between the pump and the bus.'},
- pumpOpen:{part:'m1',sym:'The bilge pump does nothing on AUTO or MAN. The nav lights work.',how:'The full 12.7 V reaches the pump (M1+ to M1− reads 12.7 V) but it does not run. With the pump’s feed dead (S2 OFF or F2 pulled) it reads OL on ohms: its motor winding is burnt open. Replace the pump.'},
- pumpSeized:{part:'m1',sym:'Every time the bilge pump tries to start, fuse F2 blows.',start:c=>{ c.f2Blown=true; },how:'A new F2 blows as soon as the pump starts. With the power off (F2 pulled), the pump reads only about 0.3 Ω on ohms; a healthy pump reads about 3 Ω. The motor is seized (often jammed by debris), so it draws a huge current. Clear or replace the pump; never fit a bigger fuse.'},
- mastWire:{part:'mastWire',sym:'The stern light works, but the masthead light is out.',how:'Point 2 to L1+ reads 12.7 V with CB1 on, so the grey wire to the masthead is open between them (chafed through or a broken connection up the mast). L1+ to L1− reads 0 V.'},
- mastLamp:{part:'l1',sym:'The stern light works, but the masthead light is out.',how:'L1+ to L1− reads 12.7 V, so the power is reaching the lamp, but it stays dark: the bulb (or LED unit) has failed. Careful with ohms here: with CB1 off you read through the stern light too, so a blown masthead bulb shows about 14 Ω instead of about 7 Ω, not OL.'},
- cb1:{part:'cb1',sym:'Neither nav light comes on, even with breaker CB1 on. The bilge pump works.',how:'+BUS to point 2 reads 12.7 V with CB1 on: the breaker is not closing inside. A good closed breaker reads almost 0 V across it. Replace CB1.'},
- negBus:{part:'negMain',sym:'Everything is weak: the nav lights are dim and the bilge pump runs slowly.',how:'With the loads on, −BUS to B1− reads about 2 to 3 V, where a good cable reads almost 0. The main yellow negative cable (or its lug on the battery or bus) is corroded or loose, so every circuit loses voltage on the way back.'},
- s1bad:{part:'s1',sym:'With battery switch S1 ON the nav lights stay dark, but the bilge pump still works on AUTO and MAN.',how:'B1+ to point 1 reads 12.7 V with S1 ON: the switch is not making contact. The pump still works because it is wired straight to the battery through F2, so it can run with the boat left switched off.'}
+ f2:{part:'f2',sym:'The bilge pump does nothing on AUTO or MAN. The nav lights work.',
+  how:'With S2 on AUTO (or MAN) the full 12.7 V shows across F2 (B1+ to point 3): an open part in a series circuit has the whole voltage across it. A cartridge fuse can look fine and still be open.',
+  fix:['Find what overloaded it, then fit a new 7.5 A fuse','Fit a 15 A fuse so it lasts longer','Bridge the holder with wire for now'],
+  demo:{c:{s2:'auto',water:true},d:'vdc',r:1,b:9,say:'12.7 V across F2: a good fuse reads almost 0 V.'}},
+ float:{part:'s3',sym:'The bilge pump works on MAN, but on AUTO it never starts, even with water in the bilge.',
+  how:'On AUTO with water HIGH, point 4 to J reads 12.7 V: the float switch should be closed and read almost 0 V. The float is stuck down or its contacts have failed.',
+  fix:['Free or replace the float switch, then lift it by hand to test it','Leave S2 on MAN all the time','Replace the bilge pump'],
+  demo:{c:{s2:'auto',water:true},d:'vdc',r:10,b:11,say:'Water is HIGH, but 12.7 V sits across the float switch: it is not closing.'}},
+ floatOn:{part:'s3',sym:'On AUTO the bilge pump never stops, even when the bilge is dry.',
+  how:'On AUTO with water LOW, point 4 to J reads almost 0 V. The float switch should be open and show 12.7 V. It is stuck up or its contacts have welded shut, so the pump runs dry and can burn out.',
+  fix:['Free or replace the float switch so it opens when the bilge is dry','Leave S2 OFF so the pump can rest','Fit a smaller fuse so the pump stops'],
+  demo:{c:{s2:'auto',water:false},d:'vdc',r:10,b:11,say:'Water is LOW, yet there is almost 0 V across the float switch: it is stuck closed.'}},
+ s2man:{part:'s2',sym:'With water in the bilge the pump starts on AUTO, but on MAN it does nothing.',
+  how:'On MAN, point 3 to point 5 reads 12.7 V across S2: its MAN contact is burnt open. On AUTO, S2 works, which is why the pump still starts by itself.',
+  fix:['Replace switch S2','Join points 3 and 5 with a wire','Replace the float switch'],
+  demo:{c:{s2:'man'},d:'vdc',r:9,b:16,say:'S2 is on MAN, but 12.7 V sits across its MAN contact: it is open.'}},
+ pumpCrimp:{part:'pumpPos',sym:'The bilge pump runs, but slowly: it takes ages to empty the bilge.',
+  how:'With the pump running, J to M1+ shows about 4 V. A good brown wire drops almost nothing, so the crimp at the pump’s + terminal is corroded.',
+  fix:['Cut back to clean copper and fit a new heat-shrink crimp','Squeeze the old crimp tighter and tape it','Fit a bigger pump'],
+  demo:{c:{s2:'man'},d:'vdc',r:11,b:12,say:'About 4 V is lost in a short brown wire: the crimp is corroded.'}},
+ pumpNeg:{part:'pumpNeg',sym:'The bilge pump does nothing on AUTO or MAN. The nav lights work.',
+  how:'M1+ to −BUS reads 12.7 V but M1+ to M1− reads 0 V, and M1− to −BUS reads 12.7 V: the pump’s yellow negative wire is broken between the pump and the bus.',
+  fix:['Run a new yellow negative to −BUS with crimped, sealed ends','Twist the broken ends together and tape them','Replace the pump'],
+  demo:{c:{s2:'man'},d:'vdc',r:13,b:14,say:'12.7 V between the pump’s − terminal and −BUS: the return wire is broken.'}},
+ pumpOpen:{part:'m1',sym:'The bilge pump does nothing on AUTO or MAN. The nav lights work.',
+  how:'The full 12.7 V reaches the pump (M1+ to M1− reads 12.7 V) but it does not run. With the pump’s feed dead (S2 OFF or F2 pulled) it reads OL on ohms: its motor winding is burnt open.',
+  fix:['Fit a new pump of the same rating, with sealed joints','Fit a bigger fuse','Bypass the float switch'],
+  demo:{c:{s2:'man'},d:'vdc',r:12,b:13,say:'The pump has its full 12.7 V but does not turn: the pump itself has failed.'}},
+ pumpSeized:{part:'m1',sym:'Every time the bilge pump tries to start, fuse F2 blows.',start:c=>{ c.f2Blown=true; },
+  how:'A new F2 blows as soon as the pump starts. With the power off (F2 pulled), the pump reads only about 0.3 Ω on ohms; a healthy pump reads about 3 Ω. The motor is seized (often jammed by debris), so it draws a huge current.',
+  fix:['Isolate, clear or replace the pump, then fit a new 7.5 A fuse','Fit a 20 A fuse so the pump can start','Keep S2 on MAN until the pump frees itself'],
+  demo:{c:{s2:'off',f2In:false},d:'ohm',r:12,b:13,say:'Power off: only about 0.3 Ω, where a healthy pump reads about 3 Ω.'}},
+ mastWire:{part:'mastWire',sym:'The stern light works, but the masthead light is out.',
+  how:'Point 2 to L1+ reads 12.7 V with CB1 on, so the grey wire to the masthead is open between them (chafed through or a broken connection up the mast). L1+ to L1− reads 0 V.',
+  fix:['Trace the grey wire up the mast and repair or replace it','Fit a new masthead bulb','Replace CB1'],
+  demo:{c:{},d:'vdc',r:4,b:5,say:'12.7 V along the grey wire: it is broken between point 2 and the light.'}},
+ mastLamp:{part:'l1',sym:'The stern light works, but the masthead light is out.',
+  how:'L1+ to L1− reads 12.7 V, so the power is reaching the lamp, but it stays dark: the bulb (or LED unit) has failed. Careful with ohms here: with CB1 off you read through the stern light too, so a blown masthead bulb shows about 14 Ω instead of about 7 Ω, not OL.',
+  fix:['Fit a new bulb or LED unit of the right type','Run a new grey wire up the mast','Replace CB1'],
+  demo:{c:{},d:'vdc',r:5,b:6,say:'The lamp has its full 12.7 V but stays dark: the lamp has failed.'}},
+ mastNeg:{part:'l1n',sym:'The masthead light is dim. The stern light is bright.',
+  how:'With CB1 on, L1− to −BUS reads almost 6 V, where a good yellow wire reads almost 0. The joint in the masthead light’s negative wire is corroded, so the lamp only gets about half the battery voltage.',
+  fix:['Clean and remake the yellow negative joint at the light','Fit a brighter bulb','Fit a bigger breaker'],
+  demo:{c:{},d:'vdc',r:6,b:14,say:'Almost 6 V is lost in the yellow return wire: its joint is corroded.'}},
+ sternLamp:{part:'l2',sym:'The masthead light works, but the stern light is out.',
+  how:'L2+ to L2− reads 12.7 V, so power reaches the stern light, but it stays dark: the bulb (or LED unit) has failed.',
+  fix:['Fit a new bulb or LED unit of the right type','Replace the masthead light','Replace battery switch S1'],
+  demo:{c:{},d:'vdc',r:7,b:8,say:'The stern light has its full 12.7 V but stays dark: the lamp has failed.'}},
+ cb1:{part:'cb1',sym:'Neither nav light comes on, even with S1 and CB1 on. The bilge pump works.',
+  how:'+BUS to point 2 reads 12.7 V with CB1 on: the breaker is not closing inside. A good closed breaker reads almost 0 V across it.',
+  fix:['Fit another 10 A breaker','Join +BUS to point 2 and leave the breaker out','Fit a 30 A breaker'],
+  demo:{c:{},d:'vdc',r:3,b:4,say:'CB1 is ON, but 12.7 V sits across it: it is open inside.'}},
+ f1:{part:'f1',sym:'Neither nav light comes on, even with S1 and CB1 on. The bilge pump works.',
+  how:'Point 1 to +BUS reads 12.7 V: main fuse F1 has blown, so the whole panel is dead. The pump still works because F2 feeds it straight from the battery.',
+  fix:['Find the overload or short, then fit a new 40 A fuse','Fit an 80 A fuse','Run a wire round F1'],
+  demo:{c:{},d:'vdc',r:2,b:3,say:'12.7 V across F1: the main fuse is open and the panel is dead.'}},
+ s1bad:{part:'s1',sym:'Neither nav light comes on, even with S1 and CB1 on. The bilge pump works.',
+  how:'B1+ to point 1 reads 12.7 V with S1 ON: the switch is not making contact. The pump still works because it is wired straight to the battery through F2, so it can run with the boat left switched off.',
+  fix:['Disconnect the battery, then replace switch S1','Wire the nav lights straight to the battery','Replace CB1'],
+  demo:{c:{},d:'vdc',r:1,b:2,say:'S1 is ON, but 12.7 V sits across it: it is not making contact.'}},
+ negBus:{part:'negMain',sym:'Everything is weak: the nav lights are dim and the bilge pump runs slowly.',
+  how:'With the loads on, −BUS to B1− reads about 2 to 3 V, where a good cable reads almost 0. The main yellow negative cable (or its lug on the battery or bus) is corroded or loose, so every circuit loses voltage on the way back.',
+  fix:['Disconnect the battery, then clean and tighten the cable lugs','Fit a bigger battery','Fit new nav lamps and a new pump'],
+  demo:{c:{s2:'man'},d:'vdc',r:14,b:0,say:'Over 2 V is lost in the main negative cable: a lug is corroded or loose.'}}
 };
-const BOAT_PARTS=[['battery','B1 battery'],['s1','S1 battery switch'],['f1','F1 main fuse'],['cb1','CB1 nav breaker'],['mastWire','Grey wire to masthead'],['l1','L1 masthead light'],['l2','L2 stern light'],
- ['f2','F2 bilge fuse'],['s2','S2 bilge switch'],['s3','S3 float switch'],['pumpPos','Brown wire / crimp at pump +'],['m1','M1 bilge pump'],['pumpNeg','Pump yellow negative wire'],['negMain','Main negative cable']];
+/* keep a number and its unit on one line */
+Object.values(BOAT_FAULTS).forEach(f=>{ const nb=t=>t.replace(/(\d) (A|V|Ω)(?![a-z])/g,'$1\u00a0$2'); f.how=nb(f.how); f.sym=nb(f.sym); f.fix=f.fix.map(nb); f.demo.say=nb(f.demo.say); });
+/* parts to choose from, by system, and where each one sits on the drawing */
+const BOAT_GROUPS=[['Power',['battery','s1','f1','negMain']],['Nav lights',['cb1','mastWire','l1','l1n','l2']],['Bilge pump',['f2','s2','s3','pumpPos','m1','pumpNeg']]];
+const BOAT_PARTS=[['battery','B1 battery',[7,138,50,64]],['s1','S1 battery switch',[40,22,56,36]],['f1','F1 main fuse',[108,22,52,36]],['negMain','Main negative cable',[16,308,132,30]],
+ ['cb1','CB1 nav breaker',[182,70,52,36]],['mastWire','Grey wire to masthead',[256,44,42,40]],['l1','L1 masthead light',[300,55,36,34]],['l1n','L1 yellow negative',[312,88,42,26]],['l2','L2 stern light',[300,131,36,34]],
+ ['f2','F2 bilge fuse',[44,102,52,40]],['s2','S2 bilge switch',[152,190,62,76]],['s3','S3 float switch',[262,192,44,32]],['pumpPos','Brown wire / crimp at pump +',[303,240,40,38]],['m1','M1 bilge pump',[310,272,40,36]],['pumpNeg','Pump yellow negative',[318,304,36,28]]];
+const partName=k=>(BOAT_PARTS.find(p=>p[0]===k)||['',''])[1];
 
 /* ======================= the shared engine ======================= */
 const st={ dial:'off', redJack:'v', red:null, black:null, mFuse:true, active:'red', fault:null };
@@ -335,85 +449,160 @@ function solve(els,N,fixed,inject){ const G=[...Array(N)].map(()=>Array(N).fill(
     for(let r=0;r<N;r++){ if(r===c) continue; const k=G[r][c]/d; if(!k) continue; for(let j=c;j<N;j++) G[r][j]-=k*G[c][j]; I[r]-=k*I[c]; } }
   return G.map((row,i)=>I[i]/(row[i]||1e-30)); }
 let jitter=0; const jit=v=>Math.abs(v)>0.05?jitter:0;
-function measure(){ const both=st.red!=null&&st.black!=null&&st.red!==st.black, els=CIR.elements(cs,st.fault);
-  const shunt=st.redJack==='a'&&both&&st.mFuse;   // the 10 A jack is a near short between the probes, whatever the dial says
-  const pow=els.map(e=>[e[0],e[1],e[2]]); if(shunt) pow.push([st.red,st.black,0.01]);
+function read(c,fault,m){ const both=m.red!=null&&m.black!=null&&m.red!==m.black, els=CIR.elements(c,fault);
+  const shunt=m.redJack==='a'&&both&&m.mFuse;   // the 10 A jack is a near short between the probes, whatever the dial says
+  const pow=els.map(e=>[e[0],e[1],e[2]]); if(shunt) pow.push([m.red,m.black,0.01]);
   const V=solve(pow,CIR.N,{0:0,[CIR.src]:CIR.emf()});
   const I={}; els.forEach(e=>I[e[3]]=Math.abs((V[e[0]]-V[e[1]])/e[2]));
-  const r={V,I,els,iShunt:shunt?(V[st.red]-V[st.black])/0.01:0,text:'',unit:'',beep:false,warn:''}, d=st.dial;
+  const r={V,I,els,iShunt:shunt?(V[m.red]-V[m.black])/0.01:0,text:'',unit:'',val:null,beep:false,warn:'',live:false}, d=m.dial;
   if(d==='off') return r;
-  if(d==='vdc'||d==='vac'){ r.unit=d==='vdc'?'V⎓':'V~'; if(st.redJack==='a'){ r.text='0.00'; r.warn='The red lead is in the 10 A jack. For volts it must be in the V Ω jack.'; return r; }
-    const v=both?V[st.red]-V[st.black]:0; r.text=d==='vac'?'0.0':fmt(v+jit(v),2); if(d==='vac'&&both&&Math.abs(v)>1) r.warn='AC volts reads nothing on a battery circuit: a boat’s 12 V system is DC. Use V⎓.'; return r; }
-  if(d==='adc'){ r.unit='A⎓'; if(!st.mFuse){ r.text='0.00'; r.warn='The meter’s own fuse has blown. Replace it with the button below.'; return r; }
-    if(st.redJack!=='a'){ r.text='0.00'; r.warn=both?'For amps, move the red lead to the 10 A jack.':''; return r; } r.text=fmt(r.iShunt+jit(r.iShunt),2); return r; }
-  r.unit='Ω'; if(st.redJack==='a'){ r.text='OL'; r.warn='Move the red lead back to the V Ω jack for ohms.'; return r; }
+  if(d==='vdc'||d==='vac'){ r.unit=d==='vdc'?'V⎓':'V~'; if(m.redJack==='a'){ r.text='0.00'; r.warn='The red lead is in the 10 A jack. For volts it must be in the V Ω jack.'; return r; }
+    const v=both?V[m.red]-V[m.black]:0; r.val=v; r.text=d==='vac'?'0.0':fmt(v+jit(v),2); if(d==='vac'){ r.val=null; if(both&&Math.abs(v)>1) r.warn='AC volts reads nothing on a battery circuit: a boat’s 12 V system is DC. Use V⎓.'; } return r; }
+  if(d==='adc'){ r.unit='A⎓'; if(!m.mFuse){ r.text='0.00'; r.warn='The meter’s own fuse has blown. Replace it with the button below.'; return r; }
+    if(m.redJack!=='a'){ r.text='0.00'; r.warn=both?'For amps, move the red lead to the 10 A jack.':''; return r; } r.val=r.iShunt; r.text=fmt(r.iShunt+jit(r.iShunt),2); return r; }
+  r.unit='Ω'; if(m.redJack==='a'){ r.text='OL'; r.warn='Move the red lead back to the V Ω jack for ohms.'; return r; }
   if(!both){ r.text='OL'; return r; }
-  const live=Math.abs(V[st.red]-V[st.black])>0.2||V[st.red]>0.2||V[st.black]>0.2;
-  if(live){ r.text='– – –'; r.warn='That part is live. Ohms and continuity only work with the power off: switch off, pull the fuse or open the breaker first.'; return r; }
-  const dead=els.filter(e=>e[3]!=='bat').map(e=>[e[0],e[1],e[2]]); const R=solve(dead,CIR.N,{[st.black]:0},[st.red,1])[st.red];
-  r.text=R>4e7?'OL':R<10?fmt(R,1):R<1000?fmt(R,0):(R/1000).toFixed(1)+'k'; r.beep=d==='cont'&&R<2; return r; }
+  r.live=Math.abs(V[m.red]-V[m.black])>0.2||V[m.red]>0.2||V[m.black]>0.2;
+  if(r.live){ r.text='– – –'; r.warn='That part is live. Ohms and continuity only work with the power off: switch off, pull the fuse or open the breaker first.'; return r; }
+  const dead=els.filter(e=>e[3]!=='bat').map(e=>[e[0],e[1],e[2]]); const R=solve(dead,CIR.N,{[m.black]:0},[m.red,1])[m.red];
+  r.val=R>4e7?Infinity:R; r.text=R>4e7?'OL':R<10?fmt(R,1):R<1000?fmt(R,0):(R/1000).toFixed(1)+'k'; r.beep=d==='cont'&&R<2; return r; }
+const measure=()=>read(cs,st.fault,st);
+
+/* ======================= what do the readings prove? =======================
+   Every reading taken on a job is kept. The same reading is worked out for each fault that would give the same
+   job card, so the lab knows which parts still fit, and whether the student has really proved the fault. */
+const same=(a,b,unit)=>{ if(a==null||b==null) return true; if(a===Infinity||b===Infinity) return a===b; const d=Math.abs(a-b); return unit==='Ω'?d<=Math.max(0.35,0.2*Math.max(a,b)):d<0.4; };
+function signature(f){ return [['auto',true],['auto',false],['man',true]].map(([s2,water])=>{ const c=BOAT.init(); c.s2=s2; c.water=water;
+  const I=read(c,f,{dial:'off',redJack:'v',red:null,black:null,mFuse:true}).I, lev=(i,full)=>{ const p=(i*i)/(full*full); return p<0.05?0:p<0.72?1:2; }; return [lev(I.l1,0.86),lev(I.l2,0.86),I.m1>7.5?9:lev(I.m1,3.9)].join(''); }).join('|'); }
+let SIG=null;
+function fits(k,log){ if(!SIG){ SIG={}; Object.keys(BOAT_FAULTS).forEach(f=>SIG[f]=signature(f)); }
+  return Object.keys(BOAT_FAULTS).filter(f=>SIG[f]===SIG[k]&&log.every(e=>same(read(e.c,f,e.m).val,e.val,e.unit))); }
+const partsOf=ks=>[...new Set(ks.map(f=>BOAT_FAULTS[f].part))];
+const odd=e=>!same(read(e.c,null,e.m).val,e.val,e.unit);   // not what a healthy boat would read
+// full volts on a lamp or pump that does nothing is proof too, even though the reading itself is normal
+const key2=(e,d)=>e.unit!=='A⎓'&&((e.m.red===d.r&&e.m.black===d.b)||(e.m.red===d.b&&e.m.black===d.r));
+function proof(j){ const left=partsOf(fits(j.k,j.log)), d=BOAT_FAULTS[j.k].demo, seen=j.evt||j.log.some(e=>odd(e)||key2(e,d)); return {ok:seen&&left.length===1,seen,left}; }
 
 /* ======================= drawing ======================= */
-const svg=$('rig'); let drawC=null, MY=0;
-svg.innerHTML='<defs><radialGradient id="glg"><stop offset="0" stop-color="#fff7c2"/><stop offset=".35" stop-color="#ffd84d" stop-opacity=".85"/><stop offset="1" stop-color="#ffb400" stop-opacity="0"/></radialGradient></defs>';
-const CG=S('g',{},svg), TPG=S('g',{},svg), M=S('g',{},svg), LEADS=S('g',{},svg);
-S('rect',{x:34,y:0,width:292,height:150,rx:20,class:'mbody'},M); S('rect',{x:42,y:8,width:276,height:134,rx:14,class:'mface'},M);
-S('rect',{x:54,y:18,width:146,height:54,rx:7,class:'lcd'},M); const lcdT=T(M,166,58,'','lcdt','end'), lcdU=T(M,194,58,'','lcdu','end'), lcdB=T(M,62,32,'','lcds','start'), lcdW=T(M,62,66,'','lcds','start');
-const DIAL=[['off','OFF',-118],['vdc','V⎓',-66],['vac','V~',-24],['ohm','Ω',24],['cont','•)))',66],['adc','A⎓',118]], DC={x:262,y:78};
-S('circle',{cx:DC.x,cy:DC.y,r:40,class:'dial'},M); const knob=S('g',{},M); S('circle',{cx:0,cy:0,r:29,class:'knob'},knob); S('path',{d:'M0 -27V-10',class:'ptr'},knob);
-DIAL.forEach(([k,lab,a])=>{ const rad=a*Math.PI/180, x=DC.x+54*Math.sin(rad), y=DC.y-54*Math.cos(rad);
-  const g=S('g',{class:'dpos',tabindex:0,role:'button','aria-label':'Dial: '+({off:'off',vdc:'DC volts',vac:'AC volts',ohm:'ohms',cont:'continuity',adc:'DC amps'}[k])},M); g.dataset.k=k;
-  S('circle',{cx:x,cy:y,r:15,class:'dhit'},g); T(g,x,y+4.5,lab,'dlab'); S('path',{d:`M${DC.x+42*Math.sin(rad)} ${DC.y-42*Math.cos(rad)}L${DC.x+46*Math.sin(rad)} ${DC.y-46*Math.cos(rad)}`,class:'tick'},M);
+const svg=$('rig'), STRIP=24, MH=150; let drawC=null, MY=0;
+svg.innerHTML=`<defs><radialGradient id="glg"><stop offset="0" stop-color="#fff7c2"/><stop offset=".35" stop-color="#ffd84d" stop-opacity=".85"/><stop offset="1" stop-color="#ffb400" stop-opacity="0"/></radialGradient>
+<linearGradient id="gBody" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3b8fc4"/><stop offset=".12" stop-color="#1f6b9c"/><stop offset=".75" stop-color="#12496f"/><stop offset="1" stop-color="#0a2f4b"/></linearGradient>
+<linearGradient id="gFace" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#3a4249"/><stop offset=".5" stop-color="#262c31"/><stop offset="1" stop-color="#181d21"/></linearGradient>
+<linearGradient id="gLcd" x1="0" y1="0" x2="0.3" y2="1"><stop offset="0" stop-color="#dbe8cf"/><stop offset="1" stop-color="#b3c4a5"/></linearGradient>
+<linearGradient id="gLcdOff" x1="0" y1="0" x2="0.3" y2="1"><stop offset="0" stop-color="#8e998a"/><stop offset="1" stop-color="#737e70"/></linearGradient>
+<linearGradient id="gGlass" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".34"/><stop offset=".42" stop-color="#fff" stop-opacity=".06"/><stop offset=".43" stop-color="#fff" stop-opacity="0"/></linearGradient>
+<radialGradient id="gKnob" cx=".38" cy=".28" r=".85"><stop offset="0" stop-color="#6d7880"/><stop offset=".55" stop-color="#3a4349"/><stop offset="1" stop-color="#1c2226"/></radialGradient>
+<linearGradient id="gBar" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#23292d"/><stop offset=".35" stop-color="#707b83"/><stop offset=".65" stop-color="#4a545b"/><stop offset="1" stop-color="#1a1f23"/></linearGradient>
+<radialGradient id="gMetal" cx=".4" cy=".35" r=".7"><stop offset="0" stop-color="#f6efe0"/><stop offset=".5" stop-color="#b9a87f"/><stop offset="1" stop-color="#5f5437"/></radialGradient>
+<linearGradient id="gTip" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#8a949b"/><stop offset=".4" stop-color="#f4f7f8"/><stop offset="1" stop-color="#7c868d"/></linearGradient>
+<linearGradient id="gRed" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#8f1710"/><stop offset=".38" stop-color="#f0564b"/><stop offset=".6" stop-color="#d42a1e"/><stop offset="1" stop-color="#86150f"/></linearGradient>
+<linearGradient id="gBlk" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#0c0f11"/><stop offset=".38" stop-color="#626d75"/><stop offset=".6" stop-color="#2b3237"/><stop offset="1" stop-color="#0b0e10"/></linearGradient>
+<radialGradient id="gSh"><stop offset="0" stop-color="#000" stop-opacity=".34"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient></defs>`;
+const CG=S('g',{},svg), HLG=S('g',{},svg), TPG=S('g',{},svg), M=S('g',{class:'dark'},svg), LEADS=S('g',{class:'leads'},svg);
+/* a DC symbol drawn, not typed: a line over three dashes */
+const dcSym=(p,x,y,cls)=>S('path',{d:`M${x} ${y}h9M${x} ${y+3}h2.2m1.2 0h2.2m1.2 0h2.2`,class:cls},p);
+// body and face
+S('ellipse',{cx:180,cy:MH-2,rx:176,ry:12,fill:'url(#gSh)'},M);
+S('rect',{x:18,y:0,width:324,height:MH,rx:27,fill:'url(#gBody)',stroke:'#072338','stroke-width':1},M);
+S('rect',{x:19.6,y:1.6,width:320.8,height:MH-3.2,rx:25.5,fill:'none',stroke:'#fff','stroke-opacity':.22,'stroke-width':1},M);
+[56,66,76,86,96].forEach(y=>[20,333].forEach(x=>S('rect',{x,y,width:7,height:4,rx:2,fill:'#082c47',opacity:.75},M)));
+S('rect',{x:29,y:8,width:302,height:MH-16,rx:18,fill:'url(#gFace)',stroke:'#0b0e10','stroke-width':1.2},M);
+S('path',{d:'M46 9.200H314',stroke:'#fff','stroke-opacity':.16,'stroke-width':1,'stroke-linecap':'round'},M);
+// display
+S('rect',{x:37,y:15,width:162,height:66,rx:10,fill:'#0a0d0f',stroke:'#4a545b','stroke-width':.8},M);
+const LCD=S('rect',{x:42,y:19.500,width:152,height:49,rx:5,class:'lcd',fill:'url(#gLcdOff)'},M);
+T(M,118,77.300,'MARINE WORKSHOP','brand');
+const LC=S('g',{class:'lc'},M), an=(x,t,a)=>T(LC,x,28.500,t,'ann',a||'start'), aAuto=an(47,'AUTO'), aDC=an(72,'DC'), aHz=an(72,'AC'), aBeep=an(92,'•)))'), aFuse=an(118,'FUSE!');
+const batI=S('path',{class:'annp',d:'M176 23.500h11v5h-11zM187 25h1.500v2H187zM177.500 25h6v2h-6z'},LC);
+// four seven-segment digits
+const DW=16.5, DH=29, DT=4.1, SEGP=(()=>{ const t=DT, w=DW, h=DH, m=h/2, g=.55, H=y=>`M${t/2+g} ${y}l${t/2} ${-t/2}h${w-2*t-2*g}l${t/2} ${t/2}l${-t/2} ${t/2}h${-(w-2*t-2*g)}z`, Vv=(x,y0,y1)=>`M${x} ${y0+g}l${t/2} ${t/2}v${y1-y0-t-2*g}l${-t/2} ${t/2}l${-t/2} ${-t/2}v${-(y1-y0-t-2*g)}z`;
+  return {a:H(t/2),g:H(m),d:H(h-t/2),f:Vv(t/2,t/2,m),b:Vv(w-t/2,t/2,m),e:Vv(t/2,m,h-t/2),c:Vv(w-t/2,m,h-t/2)}; })();
+const SEGC={0:'abcdef',1:'bc',2:'abged',3:'abgcd',4:'fgbc',5:'afgcd',6:'afgedc',7:'abc',8:'abcdefg',9:'abcdfg',O:'abcdef',L:'fed','–':'g','-':'g'};
+const CELLS=[0,1,2,3].map(i=>{ const g=S('g',{transform:`translate(${70+i*23.5} 33) skewX(-5)`},LC), o={}; Object.entries(SEGP).forEach(([k,d])=>o[k]=S('path',{d,class:'sg'},g)); o.p=S('circle',{cx:DW+3.2,cy:DH-1.8,r:1.9,class:'sg'},g); return o; });
+const minus=S('rect',{x:54,y:46,width:10,height:3.8,rx:1,class:'sg'},LC), unitT=T(LC,189,60,'','lcdu','end');
+const BARS=[...Array(34)].map((_,i)=>S('rect',{x:47+i*4.15,y:64.300-(i%5?0:1),width:2.3,height:i%5?2.8:3.8,class:'sg'},LC));
+S('path',{d:'M47 19.500H189Q194 19.500 194 24.500V32L42 60V24.500Q42 19.500 47 19.500Z',fill:'url(#gGlass)','pointer-events':'none'},M);
+function lcd(text,unit){ let neg=false, t=String(text||''); if(/k$/.test(t)){ t=t.slice(0,-1); unit='kΩ'; } if(t[0]==='-'){ neg=true; t=t.slice(1); } t=t.replace(/\s/g,'');
+  const cells=[]; for(const ch of t){ if(ch==='.') cells[cells.length-1].p=true; else cells.push({ch,p:false}); } while(cells.length<4) cells.unshift(null); const sh=cells.slice(-4);
+  CELLS.forEach((c,i)=>{ const v=sh[i], on=v?SEGC[v.ch]||'':''; 'abcdefg'.split('').forEach(k=>c[k].classList.toggle('on',on.includes(k))); c.p.classList.toggle('on',!!(v&&v.p)); });
+  minus.classList.toggle('on',neg); unitT.textContent=unit.replace('⎓','').replace('~',''); }
+// dial
+const DIAL=[['off','OFF',-118],['vdc','V⎓',-66],['vac','V~',-24],['ohm','Ω',24],['cont','•)))',66],['adc','A⎓',118]], DC={x:268,y:74}, NAMES={off:'off',vdc:'DC volts',vac:'AC volts',ohm:'ohms',cont:'continuity',adc:'DC amps'};
+const pt=(r,a)=>[DC.x+r*Math.sin(a*Math.PI/180),DC.y-r*Math.cos(a*Math.PI/180)].map(v=>+v.toFixed(2)), arc=(r,a,b,cls)=>{ const [x1,y1]=pt(r,a),[x2,y2]=pt(r,b); return S('path',{d:`M${x1} ${y1}A${r} ${r} 0 0 1 ${x2} ${y2}`,class:cls},M); };
+arc(35.5,-82,-10,'arcV'); arc(35.5,10,82,'arcO'); arc(35.5,102,134,'arcA'); arc(35.5,-134,-102,'arcN');
+S('circle',{cx:DC.x,cy:DC.y+2.5,r:32,fill:'#000',opacity:.35},M); S('circle',{cx:DC.x,cy:DC.y,r:31.5,fill:'#14181b',stroke:'#59636a','stroke-width':.8},M);
+const knob=S('g',{class:'knobg'},M); { let d=''; for(let a=0;a<360;a+=12){ const q=a*Math.PI/180; d+=`M${(26.5*Math.sin(q)).toFixed(2)} ${(-26.5*Math.cos(q)).toFixed(2)}L${(30*Math.sin(q)).toFixed(2)} ${(-30*Math.cos(q)).toFixed(2)}`; } S('path',{d,class:'knurl'},knob); }
+S('circle',{cx:0,cy:0,r:26,fill:'url(#gKnob)',stroke:'#0c0f11','stroke-width':1},knob); S('rect',{x:-7.500,y:-28,width:15,height:54,rx:7.5,fill:'url(#gBar)',stroke:'#0e1214','stroke-width':.8},knob); S('path',{d:'M0 -24.500V-9',class:'ptr'},knob);
+const kh=S('circle',{cx:DC.x,cy:DC.y,r:27,class:'khit'},M); kh.addEventListener('click',()=>{ const i=DIAL.findIndex(d=>d[0]===st.dial); st.dial=DIAL[(i+1)%DIAL.length][0]; upd(); });
+DIAL.forEach(([k,lab,a])=>{ const [x,y]=pt(49.5,a), g=S('g',{class:'dpos',tabindex:0,role:'button','aria-label':'Dial: '+NAMES[k]},M); g.dataset.k=k; const [t1,t2]=[pt(38,a),pt(41,a)]; S('path',{d:`M${t1}L${t2}`,class:'tick'},M);
+  S('rect',{x:x-(k==='off'?14:13),y:y-9.500,width:k==='off'?28:26,height:19,rx:9.500,class:'dpill'},g); S('circle',{cx:x,cy:y,r:18,class:'dhit'},g);
+  if(k==='vdc'||k==='adc'){ T(g,x-4.5,y+4.5,lab[0],'dlab'); dcSym(g,x+1.2,y-1.6,'dsym'); }
+  else if(k==='cont'){ S('circle',{cx:x-6.500,cy:y,r:2,class:'dfill'},g); S('path',{d:`M${x-2} ${y-4}q2.600 4 0 8M${x+2} ${y-5.500}q3.600 5.500 0 11M${x+6} ${y-7}q4.600 7 0 14`,class:'dsym'},g); }
+  else T(g,x,y+4.5,lab,'dlab');
   const go=()=>{ st.dial=k; upd(); }; g.addEventListener('click',go); g.addEventListener('keydown',e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); go(); } }); });
-const JK={a:{x:76,lab:'10A'},com:{x:126,lab:'COM'},v:{x:176,lab:'VΩ'}}, JY=112;
+T(M,268,136,'10 A MAX · FUSED','brand');
+// jacks and the plugs that sit in them
+const JK={a:{x:60,lab:'10A'},com:{x:114,lab:'COM'},v:{x:168,lab:'VΩ'}}, JY=115;
 Object.entries(JK).forEach(([k,j])=>{ const g=S('g',{class:'jack'+(k==='com'?' com':''),tabindex:k==='com'?-1:0,role:k==='com'?'img':'button','aria-label':k==='com'?'COM jack (black lead)':'Put the red lead in the '+j.lab+' jack'},M); g.dataset.k=k;
-  S('circle',{cx:j.x,cy:JY,r:10,class:'jring'},g); S('circle',{cx:j.x,cy:JY,r:4.5,class:'jhole'},g); T(g,j.x,JY-15,j.lab,'jlab');
+  S('rect',{x:j.x-25,y:86,width:50,height:58,rx:10,class:'jhit'},g); S('circle',{cx:j.x,cy:JY,r:11,class:'jring'},g); S('circle',{cx:j.x,cy:JY,r:7,fill:'url(#gMetal)'},g); S('circle',{cx:j.x,cy:JY,r:3.6,fill:'#050607'},g); T(g,j.x,98,j.lab,'jlab');
   if(k!=='com'){ const go=()=>{ st.redJack=k; upd(); }; g.addEventListener('click',go); g.addEventListener('keydown',e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); go(); } }); } });
-T(M,76,136,'fused','lbl xs mlbl');
-const leadR=S('path',{class:'lead red'},LEADS), leadB=S('path',{class:'lead black'},LEADS);
-const probe=k=>{ const g=S('g',{class:'probe '+k,tabindex:0,role:'button','aria-label':(k==='red'?'Red':'Black')+' probe'},svg); S('path',{d:'M0 0L-3 -10H3Z',class:'ptip'},g); S('rect',{x:-4.5,y:-34,width:9,height:24,rx:3,class:'pgrip'},g); S('circle',{cx:0,cy:0,r:20,class:'phit'},g); return g; };
-const PR={red:probe('red'),black:probe('black')};
-const home=k=>({x:k==='red'?344:16,y:MY+70});
-const pos=k=>{ const n=st[k]; if(n==null) return home(k); const N=CIR.nodes[n]; return {x:N.x,y:N.y}; };
+const plug=c=>{ const g=S('g',{class:'plug'},M); S('rect',{x:-8.500,y:-9,width:17,height:25,rx:6,fill:`url(#${c})`,stroke:'#000','stroke-opacity':.45,'stroke-width':.7},g); [0,4,8].forEach(y=>S('path',{d:`M-5.500 ${y}h11`,stroke:'#000','stroke-opacity':.32,'stroke-width':1.2,'stroke-linecap':'round'},g)); S('rect',{x:-4,y:15,width:8,height:9,rx:2.5,fill:`url(#${c})`},g); return g; };
+const plR=plug('gRed'), plB=plug('gBlk'); plB.style.transform=`translate(${JK.com.x}px,${JY}px)`;
+// leads: a rubber cable with a highlight
+const lead=c=>['ls','lb','lh'].map(k=>S('path',{class:'lead '+k+' '+c},LEADS)), leadB=lead('black'), leadR=lead('red');
+const parkT=T(svg,180,0,'Drag a probe, or tap a test point','park');
+const probe=k=>{ const c=k==='red'?'gRed':'gBlk', g=S('g',{class:'probe '+k,tabindex:0,role:'button','aria-label':(k==='red'?'Red':'Black')+' probe'},svg);
+  S('path',{d:'M0 0L-1.500 -4V-12H1.500V-4Z',fill:'url(#gTip)',stroke:'#4c565d','stroke-width':.5},g); S('rect',{x:-3,y:-16,width:6,height:5,rx:1.5,fill:`url(#${c})`},g); S('rect',{x:-7,y:-19,width:14,height:4,rx:2,class:'pgrip',fill:`url(#${c})`},g);
+  S('path',{d:'M-4.800 -18.500L-4 -40Q0 -43 4 -40L4.800 -18.500Z',class:'pgrip',fill:`url(#${c})`},g); [-24,-28,-32].forEach(y=>S('path',{d:`M-3.400 ${y}h6.800`,stroke:'#000','stroke-opacity':.3,'stroke-width':1.3,'stroke-linecap':'round'},g));
+  S('path',{d:'M-9 2V-44H9V2Z',class:'phit'},g); S('circle',{cx:0,cy:0,r:15,class:'phit'},g); return g; };
+const PR={red:probe('red'),black:probe('black')}, PL=41;
+// each lead runs up the side of the drawing nearest its probe, so it does not cross the circuit
+const DEF={red:1,black:-1}, sideAt=x=>x<180?-1:1;
+const pos=k=>{ const n=st[k], s=DEF[k]; if(n==null) return {x:180+s*106,y:MY-12,a:90*s,s}; const N=CIR.nodes[n], q=st.red===st.black?s:sideAt(N.x); return {x:N.x,y:N.y,a:(N.y<62?52:28)*q,s:q}; };
 let drag=null;
 const svgPt=e=>{ const p=svg.createSVGPoint(); p.x=e.clientX; p.y=e.clientY; return p.matrixTransform(svg.getScreenCTM().inverse()); };
 ['red','black'].forEach(k=>{ const g=PR[k];
-  g.addEventListener('pointerdown',e=>{ e.preventDefault(); drag={k,moved:false,start:svgPt(e)}; g.setPointerCapture(e.pointerId); st.active=k; syncActive(); });
-  g.addEventListener('pointermove',e=>{ if(!drag||drag.k!==k) return; const p=svgPt(e); if(Math.hypot(p.x-drag.start.x,p.y-drag.start.y)>4) drag.moved=true; if(drag.moved){ drag.p=p; drawProbes(); } });
-  g.addEventListener('pointerup',e=>{ if(!drag||drag.k!==k) return; const p=svgPt(e), d=drag; drag=null;
-    if(d.moved){ let best=null,bd=30; CIR.nodes.forEach((n,i)=>{ if(!n) return; const dd=Math.hypot(n.x-p.x,n.y-p.y); if(dd<bd){ bd=dd; best=i; } }); if(best!=null) placeK(k,best); else { st[k]=null; upd(); } }
-    else { st.active=k; syncActive(); } });
+  // only the probes hold the finger; everywhere else on the drawing the page scrolls as normal
+  g.addEventListener('touchstart',e=>{ if(e.cancelable) e.preventDefault(); },{passive:false});
+  g.addEventListener('pointerdown',e=>{ e.preventDefault(); drag={k,moved:false,start:svgPt(e)}; try{ g.setPointerCapture(e.pointerId); }catch(x){} st.active=k; syncActive(); });
+  g.addEventListener('pointermove',e=>{ if(!drag||drag.k!==k) return; const p=svgPt(e); if(Math.hypot(p.x-drag.start.x,p.y-drag.start.y)>4) drag.moved=true; if(drag.moved){ drag.p=p; const nr=near(p); TPG.querySelectorAll('.tp').forEach(t=>t.classList.toggle('near',+t.dataset.n===nr)); drawProbes(); } });
+  g.addEventListener('pointercancel',()=>{ drag=null; upd(); });
+  g.addEventListener('pointerup',e=>{ if(!drag||drag.k!==k) return; const p=svgPt(e), d=drag; drag=null; TPG.querySelectorAll('.near').forEach(t=>t.classList.remove('near'));
+    if(d.moved){ const n=near(p); if(n!=null) placeK(k,n); else { st[k]=null; upd(); } } else { st.active=k; syncActive(); } });
   g.addEventListener('keydown',e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); st.active=k; syncActive(); } }); });
-function drawProbes(){ ['red','black'].forEach(k=>{ let p=pos(k); if(drag&&drag.k===k&&drag.p) p=drag.p; const off=k==='red'&&st.red!=null&&st.red===st.black?6:0, x=p.x+off, y=p.y;
-  const ang=k==='red'?26:-26; PR[k].setAttribute('transform',`translate(${x} ${y}) rotate(${ang})`);
-  const gx=x+Math.sin(ang*Math.PI/180)*34, gy=y-Math.cos(ang*Math.PI/180)*34;
-  const jx=k==='red'?JK[st.redJack].x:JK.com.x, sx=k==='red'?352:8, bot=MY+156, top=Math.max(3,Math.min(gy-14,10)), r=9, dir=k==='red'?-1:1;
-  let d=`M${jx} ${MY+JY+9}V${bot-r}Q${jx} ${bot} ${jx-dir*r} ${bot}H${sx+dir*r}Q${sx} ${bot} ${sx} ${bot-r}`;
-  const nearSide=k==='red'?gx>296:gx<64;
-  if(nearSide&&gy>30) d+=`V${gy+16}Q${sx} ${gy} ${gx} ${gy}`; else d+=`V${top+r}Q${sx} ${top} ${sx+dir*r} ${top}H${gx-dir*r}Q${gx} ${top} ${gx} ${top+r}V${gy}`;
-  (k==='red'?leadR:leadB).setAttribute('d',d); }); }
-function buildCircuit(cir){ CIR=cir; cs=cir.init(); st.red=st.black=null;
-  CG.innerHTML=''; TPG.innerHTML=''; drawC=cir.draw(CG,cs); MY=cir.H+4; M.setAttribute('transform',`translate(0 ${MY})`); svg.setAttribute('viewBox',`0 0 360 ${MY+162}`);
-  svg.style.aspectRatio=`360/${MY+162}`;
+function near(p){ let best=null,bd=30; CIR.nodes.forEach((n,i)=>{ if(!n) return; const d=Math.hypot(n.x-p.x,n.y-p.y); if(d<bd){ bd=d; best=i; } }); return best; }
+function drawProbes(){ ['red','black'].forEach(k=>{ let p=pos(k); if(drag&&drag.k===k&&drag.p){ const q=sideAt(drag.p.x); p={x:drag.p.x,y:drag.p.y,a:28*q,s:q}; } const s=p.s; const x=p.x+(k==='red'&&st.red!=null&&st.red===st.black?6:0), y=p.y, q=p.a*Math.PI/180, ax=Math.sin(q), ay=-Math.cos(q), gx=x+ax*PL, gy=y+ay*PL;
+  PR[k].setAttribute('transform',`translate(${x.toFixed(2)} ${y.toFixed(2)}) rotate(${p.a})`);
+  const jx=k==='red'?JK[st.redJack].x:JK.com.x, sx=s>0?(k==='red'?354.5:348.5):(k==='red'?11.5:5.5), bot=MY+MH+(k==='red'?9:5), r=13, parked=st[k]==null&&!(drag&&drag.k===k&&drag.p);
+  let d=`M${jx} ${MY+JY+22}V${bot-6}Q${jx} ${bot} ${jx+s*7} ${bot}H${sx-s*r}Q${sx} ${bot} ${sx} ${bot-r}`;
+  if(parked) d+=`V${gy+11}Q${sx} ${gy} ${sx-s*9} ${gy}H${gx.toFixed(1)}`;
+  else { const far=Math.abs(sx-gx), cy=Math.max(6,Math.min(gy-far*0.10,gy)-8), up=Math.min(MY-6,gy+30+far*0.22); d+=`V${up.toFixed(1)}C${sx} ${cy.toFixed(1)} ${(gx+ax*(16+far*0.32)).toFixed(1)} ${Math.max(4,gy+ay*(14+far*0.12)).toFixed(1)} ${gx.toFixed(1)} ${gy.toFixed(1)}`; }
+  (k==='red'?leadR:leadB).forEach(e=>e.setAttribute('d',d)); });
+  parkT.style.opacity=st.red==null||st.black==null?1:0; }
+function buildCircuit(cir,keep){ CIR=cir; cs=keep||cir.init(); if(!keep) st.red=st.black=null;
+  CG.innerHTML=''; TPG.innerHTML=''; HLG.innerHTML=''; drawC=cir.draw(CG,cs); MY=cir.H+STRIP; M.setAttribute('transform',`translate(0 ${MY})`); parkT.setAttribute('y',MY-8.5); const H=MY+MH+13; svg.setAttribute('viewBox',`0 0 360 ${H}`); svg.style.aspectRatio=`360/${H}`;
   cir.nodes.forEach((n,i)=>{ if(!n) return; const g=S('g',{class:'tp',tabindex:0,role:'button','aria-label':'Test point '+n.name},TPG); g.dataset.n=i;
-    S('circle',{cx:n.x,cy:n.y,r:13,class:'tphit'},g); S('circle',{cx:n.x,cy:n.y,r:5,class:'tpdot'},g);
-    const right=n.x>=300, left=n.x<=40, lx=n.lx!=null?n.lx:left?n.x+10:right?n.x-10:n.x, ly=n.ly!=null?n.ly:(n.y<=52&&!left&&!right)?n.y+17:n.y+4;
+    S('circle',{cx:n.x,cy:n.y,r:9,class:'tpring'},g); S('circle',{cx:n.x,cy:n.y,r:15,class:'tphit'},g); S('circle',{cx:n.x,cy:n.y,r:5,class:'tpdot'},g); S('circle',{cx:n.x,cy:n.y,r:1.6,class:'tpin'},g);
+    const right=n.x>=300, left=n.x<=40, lx=n.lx!=null?n.lx:left?n.x+11:right?n.x-11:n.x, ly=n.ly!=null?n.ly:(n.y<=52&&!left&&!right)?n.y+18:n.y+4;
     T(g,lx,ly,n.lab,'tpl',n.a||(n.lx!=null?'middle':left?'start':right?'end':'middle'));
     g.addEventListener('click',()=>place(i)); g.addEventListener('keydown',e=>{ if(e.key==='Enter'||e.key===' '){ e.preventDefault(); place(i); } }); });
   dock.innerHTML=''; ctrls=cir.controls(dock,cs); }
+/* ring a part on the drawing */
+function ring(k,cls){ HLG.innerHTML=''; const p=BOAT_PARTS.find(x=>x[0]===k); if(!p||CIR!==BOAT) return; const [x,y,w,h]=p[2]; S('rect',{x,y,width:w,height:h,rx:10,class:'hl '+(cls||'')},HLG); }
 
 /* ======================= controls docked under the drawing ======================= */
 const dock=$('dock'); let ctrls=[];
-function tog(box,label,on,fn){ const b=document.createElement('button'); b.type='button'; b.onclick=()=>{ fn(); upd(); }; box.append(b); return {sync(){ b.textContent=label(); b.setAttribute('aria-pressed',String(!!on())); }}; }
+function tog(box,label,on,fn,key){ const b=document.createElement('button'); b.type='button'; b.className=on?'tg':'tg act'; if(key) b.dataset.key=key; b.onclick=()=>{ fn(); upd(); }; box.append(b);
+  return {key,el:b,sync(){ const [n,v]=label(); b.innerHTML=(on?'<i class="led"></i>':'')+'<span>'+n+'</span>'+(v?'<b>'+v+'</b>':''); if(on) b.setAttribute('aria-pressed',String(!!on())); }}; }
 const pdock=$('pdock');
 const actSeg=(()=>{ const w=document.createElement('div'); w.className='seg'; w.setAttribute('role','group'); w.setAttribute('aria-label','Which probe to place'); const bs={};
   [['red','<i class="dotc r"></i>Red'],['black','<i class="dotc k"></i>Black']].forEach(([k,t])=>{ const b=document.createElement('button'); b.type='button'; b.innerHTML=t; b.onclick=()=>{ st.active=k; syncActive(); }; bs[k]=b; w.append(b); });
   pdock.append(w); return {set:k=>Object.entries(bs).forEach(([kk,b])=>b.setAttribute('aria-pressed',String(kk===k)))}; })();
-const offB=document.createElement('button'); offB.type='button'; offB.className='ghost'; offB.textContent='Probes off'; offB.onclick=()=>{ st.red=st.black=null; st.active='red'; syncActive(); upd(); }; pdock.append(offB);
+const offB=document.createElement('button'); offB.type='button'; offB.className='tg act'; offB.textContent='Probes off'; offB.onclick=()=>{ st.red=st.black=null; st.active='red'; syncActive(); upd(); }; pdock.append(offB);
 const bMF=document.createElement('button'); bMF.type='button'; bMF.className='warnb'; bMF.textContent='Replace meter fuse'; bMF.onclick=()=>{ st.mFuse=true; upd(); }; pdock.append(bMF);
 function syncActive(){ PR.red.classList.toggle('act',st.active==='red'); PR.black.classList.toggle('act',st.active==='black'); actSeg.set(st.active); }
 function place(n){ placeK(st.active,n); const o=st.active==='red'?'black':'red'; if(st[o]==null){ st.active=o; syncActive(); } }
-let reading=0; function placeK(k,n){ st[k]=n; reading++; upd(); }
+function placeK(k,n){ st[k]=n; upd(); }
 const where=$('where'), msg=$('msg'), task=$('task');
 
 /* ======================= beep ======================= */
@@ -422,88 +611,150 @@ function beep(on){ if(!$('snd')||!$('snd').checked) on=false; try{ if(on&&!beepi
 
 /* ======================= update ======================= */
 let last=null, onUpd=[], flashT=0, depth=0;
-function flash(t){ msg.textContent=t; msg.classList.add('w'); clearTimeout(flashT); flashT=setTimeout(()=>{ flashT=0; upd(); },6500); }
+function flash(t,ok,ms){ msg.textContent=t; msg.className=ok?'g':'w'; clearTimeout(flashT); flashT=setTimeout(()=>{ flashT=0; upd(); },ms||6500); }
+function noFlash(){ clearTimeout(flashT); flashT=0; }
 function upd(){ const r=measure();
   if(depth<4){
-    if(Math.abs(r.iShunt)>10&&st.mFuse){ st.mFuse=false; depth++; flash('The meter’s fuse blew! With the red lead in the 10 A jack the meter is almost a short circuit: '+Math.round(Math.abs(r.iShunt))+' A tried to flow. Never put an ammeter across a voltage.'); upd(); depth--; return; }
-    for(const e of r.els){ if(e[4]&&r.I[e[3]]>e[4]){ const m=CIR.blow(cs,e[3]); if(m){ depth++; flash(m+(st.fault==='pumpSeized'&&e[3]==='f2'?' It went as soon as the pump started.':'')); upd(); depth--; return; } } } }
+    if(Math.abs(r.iShunt)>10&&st.mFuse){ st.mFuse=false; depth++; risk('blew the meter’s fuse'); flash('The meter’s fuse blew! With the red lead in the 10 A jack the meter is almost a short circuit: '+Math.round(Math.abs(r.iShunt))+' A tried to flow. Never put an ammeter across a voltage.'); upd(); depth--; return; }
+    for(const e of r.els){ if(e[4]&&r.I[e[3]]>e[4]){ const m=CIR.blow(cs,e[3]); if(m){ depth++; const own=st.fault==='pumpSeized'&&e[3]==='f2'; if(own){ if(job&&job.phase===0){ job.evt=true; drawLog(); } } else risk('blew a circuit fuse with the probes'); flash(m+(own?' It went as soon as the pump started.':'')); upd(); depth--; return; } } } }
   last=r; drawC(r);
-  knob.setAttribute('transform',`translate(${DC.x} ${DC.y}) rotate(${DIAL.find(d=>d[0]===st.dial)[2]})`);
+  knob.style.transform=`translate(${DC.x}px,${DC.y}px) rotate(${DIAL.find(d=>d[0]===st.dial)[2]}deg)`; plR.style.transform=`translate(${JK[st.redJack].x}px,${JY}px)`;
   M.querySelectorAll('.dpos').forEach(g=>g.classList.toggle('on',g.dataset.k===st.dial)); M.querySelectorAll('.jack').forEach(g=>g.classList.toggle('on',g.dataset.k===st.redJack));
-  lcdT.textContent=r.text; lcdU.textContent=st.dial==='off'?'':r.unit; lcdB.textContent=r.beep?'•))) beep':''; lcdW.textContent=st.dial!=='off'&&!st.mFuse?'FUSE':'';
-  M.querySelector('.lcd').classList.toggle('off',st.dial==='off');
+  const on=st.dial!=='off'; LCD.setAttribute('fill',on?'url(#gLcd)':'url(#gLcdOff)'); LC.style.display=on?'':'none';
+  if(on){ lcd(r.text,r.unit); aDC.style.display=st.dial==='vdc'||st.dial==='adc'?'':'none'; aHz.style.display=st.dial==='vac'?'':'none'; aBeep.style.display=st.dial==='cont'?'':'none'; aBeep.style.opacity=r.beep?1:.3; aFuse.style.display=st.mFuse?'none':''; aAuto.style.display='';
+    const v=r.val==null||r.val===Infinity?0:Math.abs(r.val), n=Math.round(34*Math.min(1,v/(r.unit==='Ω'?40:r.unit==='A⎓'?10:20))); BARS.forEach((b,i)=>b.classList.toggle('on',i<n)); }
   TPG.querySelectorAll('.tp').forEach(g=>{ const n=+g.dataset.n; g.classList.toggle('r',st.red===n); g.classList.toggle('k',st.black===n); });
   drawProbes(); beep(r.beep); ctrls.forEach(c=>c.sync()); bMF.hidden=st.mFuse;
   where.innerHTML='<span class="pr r">'+(st.red==null?'Red: not placed':esc(CIR.nodes[st.red].name))+'</span><span class="pr k">'+(st.black==null?'Black: not placed':esc(CIR.nodes[st.black].name))+'</span>';
-  if(!flashT){ msg.textContent=r.warn||''; msg.classList.toggle('w',!!r.warn); }
-  onUpd.forEach(f=>f(r)); }
-setInterval(()=>{ if(document.hidden) return; jitter=(Math.random()-0.5)*0.02; if(last&&st.dial!=='off'&&/^-?[0-9.]+$/.test(last.text)) upd(); },700);
+  if(!flashT){ msg.textContent=r.warn||''; msg.className=r.warn?'w':''; }
+  onUpd.forEach(f=>f(r)); hints(); }
+setInterval(()=>{ if(document.hidden||drag) return; jitter=(Math.random()-0.5)*0.02; if(last&&st.dial!=='off'&&/^-?[0-9.]+$/.test(last.text)) upd(); },700);
 
 /* ======================= Learn (simple circuit) ======================= */
+let mode='learn', job=null;
 const pair=(a,b)=>(st.red===a&&st.black===b)||(st.red===b&&st.black===a);
+// text, why it matters, when it is done, and what to point at on the drawing
 const STEPS=[
- ['Turn the dial to <b>V⎓</b> (DC volts).','A boat’s battery system is DC, so you use V⎓, not V~.',()=>st.dial==='vdc'],
- ['Put the <b>black</b> probe on <b>B−</b> and the <b>red</b> probe on <b>B+</b>.','A healthy, charged 12 V battery reads about 12.6 V. Black always goes to the negative side.',()=>st.dial==='vdc'&&st.red===1&&st.black===0&&st.redJack==='v'],
- ['With both switches ON, measure across the lamp: red on <b>L+</b>, black on <b>L−</b>.','Nearly all the battery voltage appears across the lamp: that is where the energy is used.',()=>st.dial==='vdc'&&st.red===5&&st.black===6&&cs.iso&&cs.sw],
- ['Measure across the closed panel switch: red on <b>2</b>, black on <b>3</b>.','A good closed switch has almost 0 V across it. Volts across a closed switch mean it is burnt or corroded.',()=>st.dial==='vdc'&&pair(3,4)&&cs.sw&&cs.iso],
- ['Now turn the <b>panel switch OFF</b> and measure across it again.','The full 12.6 V now appears across the open contacts. An open part in a series circuit has all the voltage across it: this is how you find breaks.',()=>st.dial==='vdc'&&pair(3,4)&&!cs.sw&&cs.iso],
- ['Turn the <b>battery switch OFF</b>, set the dial to <b>Ω</b> and measure the lamp (L+ and L−).','Never measure ohms on a live circuit. A good lamp reads a few ohms; OL means open (broken).',()=>st.dial==='ohm'&&pair(5,6)&&!cs.iso],
- ['Set the dial to <b>•)))</b> (continuity) and test the fuse: one probe on <b>1</b>, one on <b>2</b>.','A beep means a complete path: the fuse is good. No beep and OL means it is blown.',()=>st.dial==='cont'&&pair(2,3)&&!cs.iso&&cs.fuseIn],
- ['Measure the current. Battery switch ON, panel switch ON, <b>pull the fuse</b>, move the red lead to the <b>10A</b> jack, dial to <b>A⎓</b>, then put the probes on <b>1</b> and <b>2</b>.','The current now flows through the meter, so it reads the lamp’s current: about 2.1 A. An ammeter always goes in series, never across a voltage.',()=>st.dial==='adc'&&st.redJack==='a'&&!cs.fuseIn&&cs.iso&&cs.sw&&pair(2,3)&&last&&Math.abs(last.iShunt)>1]
+ ['Turn the dial to <b>V⎓</b> (DC volts).','A boat’s battery system is DC, so you use V⎓, not V~.',()=>st.dial==='vdc',{dial:'vdc'}],
+ ['Put the <b>black</b> probe on <b>B−</b> and the <b>red</b> probe on <b>B+</b>.','A healthy, charged 12 V battery reads about 12.6 V. Black always goes to the negative side.',()=>st.dial==='vdc'&&st.red===1&&st.black===0&&st.redJack==='v',{jack:'v',dial:'vdc',r:1,b:0}],
+ ['With both switches ON, measure across the lamp: red on <b>L+</b>, black on <b>L−</b>.','Nearly all the battery voltage appears across the lamp: that is where the energy is used.',()=>st.dial==='vdc'&&st.red===5&&st.black===6&&cs.iso&&cs.sw,{c:{iso:true,sw:true},dial:'vdc',r:5,b:6}],
+ ['Measure across the closed panel switch: red on <b>2</b>, black on <b>3</b>.','A good closed switch has almost 0 V across it. Volts across a closed switch mean it is burnt or corroded.',()=>st.dial==='vdc'&&pair(3,4)&&cs.sw&&cs.iso,{c:{iso:true,sw:true},dial:'vdc',r:3,b:4}],
+ ['Now turn the <b>panel switch OFF</b> and measure across it again.','The full 12.6 V now appears across the open contacts. An open part in a series circuit has all the voltage across it: this is how you find breaks.',()=>st.dial==='vdc'&&pair(3,4)&&!cs.sw&&cs.iso,{c:{iso:true,sw:false},dial:'vdc',r:3,b:4}],
+ ['Turn the <b>battery switch OFF</b>, set the dial to <b>Ω</b> and measure the lamp (L+ and L−).','Never measure ohms on a live circuit. A good lamp reads a few ohms; OL means open (broken).',()=>st.dial==='ohm'&&pair(5,6)&&!cs.iso,{c:{iso:false},dial:'ohm',r:5,b:6}],
+ ['Set the dial to <b>•)))</b> (continuity) and test the fuse: one probe on <b>1</b>, one on <b>2</b>.','A beep means a complete path: the fuse is good. No beep and OL means it is blown.',()=>st.dial==='cont'&&pair(2,3)&&!cs.iso&&cs.fuseIn,{c:{iso:false,fuseIn:true},dial:'cont',r:2,b:3}],
+ ['Measure the current. Battery switch ON, panel switch ON, <b>pull the fuse</b>, move the red lead to the <b>10A</b> jack, dial to <b>A⎓</b>, then put the probes on <b>1</b> and <b>2</b>.','The current now flows through the meter, so it reads the lamp’s current: about 2.1 A. An ammeter always goes in series, never across a voltage.',()=>st.dial==='adc'&&st.redJack==='a'&&!cs.fuseIn&&cs.iso&&cs.sw&&pair(2,3)&&last&&Math.abs(last.iShunt)>1,{c:{fuseIn:false,iso:true,sw:true},jack:'a',dial:'adc',r:2,b:3}]
 ];
 let step=0; const L=$('learnBox');
-function drawLearn(){ L.innerHTML='<h2>Learn: eight steps</h2>'; task.innerHTML=step<STEPS.length?'<b>Step '+(step+1)+' of '+STEPS.length+'.</b> '+STEPS[step][0]:'<b>All steps done.</b> Now try Find the fault on a real boat circuit.';
+/* point at the next thing to touch: a switch first, then the lead, the dial and the probes */
+function hints(){ svg.querySelectorAll('.want').forEach(e=>e.classList.remove('want')); dock.querySelectorAll('.want').forEach(e=>e.classList.remove('want')); if(mode!=='learn'||step>=STEPS.length) return; const t=STEPS[step][3];
+  const bad=Object.entries(t.c||{}).filter(([k,v])=>cs[k]!==v).map(([k])=>k==='fuseIn'?'fuse':k); if(bad.length){ bad.forEach(k=>{ const c=ctrls.find(x=>x.key===k); if(c) c.el.classList.add('want'); }); return; }
+  if(t.jack&&st.redJack!==t.jack){ const j=M.querySelector('.jack[data-k="'+t.jack+'"]'); j.classList.add('want'); return; }
+  if(st.dial!==t.dial){ M.querySelector('.dpos[data-k="'+t.dial+'"]').classList.add('want'); return; }
+  if(t.r==null) return; const tp=n=>TPG.querySelector('.tp[data-n="'+n+'"]'); if(st.black!==t.b) tp(t.b).classList.add('want'); if(st.red!==t.r) tp(t.r).classList.add('want'); }
+const bar=(i,n)=>'<i class="pb"><i style="width:'+Math.round(i/n*100)+'%"></i></i>';
+function drawLearn(){ L.innerHTML='<h2>Learn: eight steps</h2>'; task.innerHTML=(step<STEPS.length?'<b>Step '+(step+1)+' of '+STEPS.length+'.</b> '+STEPS[step][0]:'<b>All steps done.</b> Now try Find the fault on a real boat circuit.')+bar(step,STEPS.length);
   const ol=document.createElement('ol'); ol.className='steps';
   STEPS.forEach(([t,why],i)=>{ const li=document.createElement('li'); li.className=i<step?'done':i===step?'cur':''; li.innerHTML=`<p>${t}</p>`+(i<step?`<small>${why}</small>`:''); ol.append(li); });
   L.append(ol);
   if(step>=STEPS.length){ const d=document.createElement('p'); d.className='well'; d.innerHTML='<b>All eight done.</b> You can measure volts, ohms, continuity and amps. Next: <a href="#practice">Find the fault</a> on a real boat circuit.'; L.append(d); }
-  const r=document.createElement('div'); r.className='crow'; const b=document.createElement('button'); b.type='button'; b.className='ghost'; b.textContent='Start again'; b.onclick=()=>{ step=0; resetMeter(); buildCircuit(SIMPLE); upd(); drawLearn(); }; r.append(b); L.append(r); }
-onUpd.push(()=>{ if(mode!=='learn'||step>=STEPS.length) return; if(STEPS[step][2]()){ step++; if(window.MW) MW.visit('meter:step'+step); drawLearn(); const c=L.querySelector('li.done:last-of-type'); if(c) c.classList.add('pop'); } });
+  const r=document.createElement('div'); r.className='crow'; const b=document.createElement('button'); b.type='button'; b.className='ghost'; b.textContent='Start again'; b.onclick=()=>{ step=0; noFlash(); resetMeter(); buildCircuit(SIMPLE); upd(); drawLearn(); }; r.append(b); L.append(r); }
+onUpd.push(()=>{ if(mode!=='learn'||step>=STEPS.length) return; if(STEPS[step][2]()){ const why=STEPS[step][1]; step++; if(window.MW) MW.visit('meter:step'+step); drawLearn(); flash('✓ '+why,true,11000); const c=L.querySelectorAll('li.done'); if(c.length) c[c.length-1].classList.add('pop'); } });
 
 /* ======================= Find the fault and the Fault test (boat schematic) ======================= */
-const F=$('faultBox'); let mode='learn', fk=null, answered=false, tq=0, tscore=0, tlist=[], tmiss=[], startReading=0, tOn=false, tDone=-1;
+const F=$('faultBox'), NF=5, MARKS=5; let tq=0, tlist=[], tres=[], tOn=false, lastK=null;
 function resetMeter(){ Object.assign(st,{dial:'off',redJack:'v',red:null,black:null,mFuse:true,active:'red',fault:null}); syncActive(); }
-function newFault(k){ resetMeter(); buildCircuit(BOAT); const keys=Object.keys(BOAT_FAULTS); fk=k||keys[Math.floor(Math.random()*keys.length)]; st.fault=fk; if(BOAT_FAULTS[fk].start) BOAT_FAULTS[fk].start(cs); answered=false; startReading=reading; upd(); }
-function drawFault(test){ F.innerHTML='';
-  if(test&&tq>=5){ tOn=false; task.innerHTML='<b>Test finished.</b> Your score is below.'; const pass=tscore>=4;
-    F.innerHTML=`<div class="score ${pass?'pass':'nopass'}" tabindex="-1"><b>${tscore} / 5</b><span>${tscore*20}% · ${pass?'Passed':'Not passed yet (70% needed)'}</span></div>`+(tmiss.length?'<h3>Look again at</h3><ul>'+tmiss.map(m=>'<li>'+esc(m)+'</li>').join('')+'</ul>':'<p>Every fault found. Well done.</p>');
-    const b=document.createElement('button'); b.type='button'; b.className='pri'; b.textContent='Try another five faults'; b.onclick=startTest; F.append(b);
-    if(window.MW){ MW.record('meter-test',tscore,5); F.append(MW.slipBox('meter-test',tscore,5,['Faults found on the boat schematic: '+tscore+' of 5'])); }
-    F.querySelector('.score').focus(); return; }
-  const f=BOAT_FAULTS[fk]; task.innerHTML=(test?'<b>Fault '+(tq+1)+' of 5.</b> ':'<b>Job card:</b> ')+esc(f.sym);
-  const h=document.createElement('div'); h.className='job'; h.innerHTML=(test?`<div class="tnum">Fault ${tq+1} of 5</div>`:'<h2>Find the fault</h2>')+`<p class="sym"><b>Job card:</b> ${esc(f.sym)}</p><p class="mute">Work it like a real job: use the switches, the fuse and the bilge water level, measure with the meter, then pick the faulty part.</p>`; F.append(h);
-  const g=document.createElement('div'); g.className='ans'; BOAT_PARTS.forEach(([k,t])=>{ const b=document.createElement('button'); b.type='button'; b.textContent=t; b.dataset.k=k; b.onclick=()=>answer(k,b,test); g.append(b); }); F.append(g);
-  const fb=document.createElement('div'); fb.className='fb'; fb.hidden=true; fb.setAttribute('role','status'); F.append(fb); }
-function answer(k,b,test){ if(answered) return; answered=true; const f=BOAT_FAULTS[fk], ok=k===f.part, n=reading-startReading, nm=BOAT_PARTS.find(p=>p[0]===f.part)[1];
-  F.querySelectorAll('.ans button').forEach(x=>{ x.disabled=true; if(x.dataset.k===f.part) x.classList.add('right'); }); if(!ok) b.classList.add('wrong');
-  const fb=F.querySelector('.fb'); fb.hidden=false; fb.className='fb '+(ok?'good':'bad');
-  fb.innerHTML=(ok?'<b>Found it.</b> ':'<b>Not this time.</b> It was '+esc(nm)+'. ')+esc(f.how)+(n?` <span class="mute">(${n} probe placements)</span>`:'');
-  if(test){ tDone=tq; if(ok) tscore++; else tmiss.push(nm+': '+f.sym); }
-  if(test&&window.MW&&MW.review){ const q='Job card: '+f.sym+' Which part is faulty?';
-    if(ok) MW.review.got('meter-test',q); else { const wrongs=[k].concat(BOAT_PARTS.map(p=>p[0]).filter(x=>x!==f.part&&x!==k).sort(()=>Math.random()-0.5).slice(0,2));
-      MW.review.miss('meter-test',{q,o:[nm].concat(wrongs.map(w=>BOAT_PARTS.find(p=>p[0]===w)[1])),a:0,why:f.how,u:'meter.html#practice'}); } }
-  const nx=document.createElement('button'); nx.type='button'; nx.className='pri'; nx.textContent=test?(tq===4?'See my score':'Next fault'):'Another fault';
-  nx.onclick=()=>{ if(test){ tq++; if(tq<5) newFault(tlist[tq]); drawFault(true); } else { newFault(); drawFault(false); } window.scrollTo({top:0,behavior:'smooth'}); };
-  fb.append(nx); nx.focus({preventScroll:true}); }
-function startTest(){ tOn=true; tDone=-1; tq=0; tscore=0; tmiss=[]; const ks=Object.keys(BOAT_FAULTS).sort(()=>Math.random()-0.5), parts={}; tlist=[];
-  ks.forEach(k=>{ const p=BOAT_FAULTS[k].part; if(tlist.length<5&&!parts[p]){ parts[p]=1; tlist.push(k); } });
-  newFault(tlist[0]); drawFault(true); }
+function newFault(k){ noFlash(); resetMeter(); buildCircuit(BOAT); if(!k){ const ks=Object.keys(BOAT_FAULTS).filter(x=>x!==lastK); k=ks[Math.floor(Math.random()*ks.length)]; } lastK=k; st.fault=k; if(BOAT_FAULTS[k].start) BOAT_FAULTS[k].start(cs);
+  const o=[0,1,2].sort(()=>Math.random()-0.5); job={k,phase:0,log:[],evt:false,unsafe:[],sel:null,order:o,check:false}; upd(); }
+const risk=t=>{ if(job&&job.phase===0&&!job.unsafe.includes(t)) job.unsafe.push(t); };
+/* keep every steady reading, and notice ohms on a live circuit */
+let logT=0, liveT=0;
+function takeReading(){ logT=0; if(!job||job.phase||mode==='learn'||drag) return; const r=read(cs,st.fault,st); if(st.red==null||st.black==null||st.red===st.black||r.warn||r.val==null) return;
+  const m={dial:st.dial,redJack:st.redJack,red:st.red,black:st.black,mFuse:st.mFuse}, key=JSON.stringify([m,cs]); if(job.log.length&&job.log[job.log.length-1].key===key) return;
+  const old=job.log.findIndex(e=>e.key===key); if(old>=0) job.log.splice(old,1); job.log.push({key,m,c:Object.assign({},cs),val:r.val,text:last&&last.text||r.text,unit:r.unit}); if(job.log.length>30) job.log.shift(); drawLog(); }
+onUpd.push(r=>{ if(!job||job.phase||mode==='learn') return; clearTimeout(logT); logT=setTimeout(takeReading,420);
+  if(r.live&&st.red!=null&&st.black!=null){ if(!liveT) liveT=setTimeout(()=>{ risk('measured ohms on a live circuit'); },2600); } else { clearTimeout(liveT); liveT=0; } });
+const nd=n=>CIR.nodes[n]?CIR.nodes[n].lab:'';
+function drawLog(){ const ul=F.querySelector('.log'); if(!ul||!job) return; const rows=job.log.slice(-6).reverse();
+  ul.innerHTML=(job.evt?'<li class="ev"><span class="tt">New F2 blew as soon as the pump started</span></li>':'')+rows.map(e=>{ const u=e.unit.replace('⎓','').replace('~',''), k=/k$/.test(e.text), o=job.check&&odd(e);
+    return '<li'+(o?' class="odd"':'')+'><span class="tt">'+esc(nd(e.m.red))+' <i>to</i> '+esc(nd(e.m.black))+'<small>S2 '+e.c.s2.toUpperCase()+' · water '+(e.c.water?'high':'low')+(e.c.s1?'':' · S1 off')+(e.c.cb1&&!e.c.cbTrip?'':' · CB1 off')+(e.c.f2In&&!e.c.f2Blown?'':' · F2 out')+'</small></span>'+(job.check?'<em>'+(o?'not normal':'normal')+'</em>':'')+'<b>'+esc(k?e.text.slice(0,-1):e.text)+(e.text==='OL'?'':' '+(k?'k':'')+u)+'</b></li>'; }).join('')||'<li class="none">None yet. Turn the dial, then put both probes on the drawing.</li>';
+  const c=F.querySelector('.ckt'); if(c){ if(!job.check) c.textContent=''; else { const p=proof(job); c.textContent=!job.log.length?'Take a reading first.':p.left.length===1&&p.seen?'Your readings point to one part. Which is it?':(p.seen?'':'Every reading so far is normal, so look somewhere else. ')+p.left.length+' parts could still cause this job card.'; } } }
+/* bring the drawing and the meter on screen together, clear of the top bar and the bottom bar */
+function goRig(){ const r=svg.getBoundingClientRect(), w=document.querySelector('.rigwrap').getBoundingClientRect(), D=document.documentElement, wh=document.getElementById('mwWhere'), top=((wh&&wh.offsetHeight)||44)+8;
+  const fit=w.height<innerHeight-top, y=fit||innerWidth>860?w.top+scrollY-top:Math.min(r.top+scrollY-top,Math.max(w.top+scrollY-top,r.bottom+scrollY-innerHeight+14)); scrollTo({top:Math.max(0,y),behavior:'smooth'});
+  if(innerWidth<=760) setTimeout(()=>{ const t=document.getElementById('tabbar'); if(t&&mode!=='learn') t.classList.add('away'); },750); }
+const btn=(t,c,fn)=>{ const b=document.createElement('button'); b.type='button'; b.className=c; b.textContent=t; b.onclick=fn; return b; };
+const el=(t,c,h)=>{ const e=document.createElement(t); if(c) e.className=c; if(h!=null) e.innerHTML=h; return e; };
+
+function drawFault(){ noTold(); const test=mode==='test', f=BOAT_FAULTS[job.k]; F.innerHTML=''; ring(null);
+  task.innerHTML=(test?'<b>Fault '+(tq+1)+' of '+NF+'.</b> ':'<b>Job card:</b> ')+esc(f.sym)+(test?bar(tq,NF):'');
+  F.append(el('div','job',(test?`<div class="tnum">Fault ${tq+1} of ${NF}</div>`:'<h2>Find the fault</h2>')+`<p class="sym"><b>Job card:</b> ${esc(f.sym)}</p>`));
+  if(job.phase<2){ const lg=el('div','lgw','<h3>Your readings</h3><ul class="log"></ul>'); if(!test){ const c=btn(job.check?'Hide the check':'Check my readings','ghost sm',()=>{ job.check=!job.check; c.textContent=job.check?'Hide the check':'Check my readings'; drawLog(); }); lg.append(c); lg.append(el('p','ckt mute')); } F.append(lg); drawLog(); }
+  if(job.phase===0) pickPart(test); else if(job.phase===1) pickFix(test); else result(test); }
+
+function pickPart(test){ const box=el('div','pick','<h3>Which part is faulty?</h3>');
+  BOAT_GROUPS.forEach(([n,ks])=>{ const g=el('div','grp','<span>'+n+'</span>'), a=el('div','ans'); ks.forEach(k=>{ const b=btn(partName(k),job.sel===k?'sel':'',()=>{ job.sel=k; box.querySelectorAll('.ans button').forEach(x=>x.classList.toggle('sel',x===b)); ring(k); conf.hidden=false; conf.textContent='Confirm: '+partName(k); }); b.dataset.k=k; a.append(b); }); g.append(a); box.append(g); });
+  const conf=btn('Confirm','pri conf',()=>{ takeReading(); clearTimeout(logT); clearTimeout(liveT); liveT=0; job.proof=proof(job); job.pickOk=job.sel===f().part; job.phase=1;
+    if(test&&window.MW&&MW.review){ const q='Job card: '+f().sym+' Which part is faulty?', nm=partName(f().part);
+      if(job.pickOk) MW.review.got('meter-test',q); else { const wr=[job.sel].concat(BOAT_PARTS.map(p=>p[0]).filter(x=>x!==f().part&&x!==job.sel).sort(()=>Math.random()-0.5).slice(0,2)); MW.review.miss('meter-test',{q,o:[nm].concat(wr.map(partName)),a:0,why:f().how,u:'meter.html#practice'}); } }
+    drawFault(); ring(f().part,'bad'); show1(F.querySelector('.fix')); });
+  conf.hidden=job.sel==null; if(job.sel) conf.textContent='Confirm: '+partName(job.sel); box.append(conf); F.append(box); }
+const f=()=>BOAT_FAULTS[job.k];
+function show1(e){ if(!e) return; e.tabIndex=-1; e.focus({preventScroll:true}); const r=e.getBoundingClientRect(); if(r.top<90||r.bottom>innerHeight-90) scrollTo({top:Math.max(0,r.top+scrollY-110),behavior:'smooth'}); }
+
+function pickFix(test){ const box=el('div','fix',`<p class="ver ${job.pickOk?'good':'bad'}"><b>${job.pickOk?'Right part.':'Not that one.'}</b> It is the ${esc(partName(f().part))}.</p><h3>How do you repair it?</h3>`), a=el('div','ans one');
+  job.order.forEach(i=>{ const b=btn(f().fix[i],'',()=>{ job.fixOk=i===0; job.fixSel=i; job.phase=2;
+    if(test&&window.MW&&MW.review){ const q='The '+partName(f().part)+' has failed. '+f().sym+' What is the right repair?'; if(job.fixOk) MW.review.got('meter-test',q); else MW.review.miss('meter-test',{q,o:f().fix.slice(),a:0,why:f().how,u:'meter.html#practice'}); }
+    if(test) tres[tq]=mark(); drawFault(); ring(f().part,'bad'); show1(F.querySelector('.fb')); }); b.dataset.i=i; a.append(b); });
+  box.append(a); F.append(box); }
+
+function mark(){ const p=job.proof, m={k:job.k,part:job.pickOk?2:0,proof:p.ok?1:0,fix:job.fixOk?1:0,safe:job.unsafe.length?0:1}; m.sum=m.part+m.proof+m.fix+m.safe; return m; }
+const chips=m=>[['Part',m.part,2],['Proof',m.proof,1],['Repair',m.fix,1],['Safe',m.safe,1]].map(([n,v,x])=>`<span class="mk ${v===x?'y':'n'}">${v===x?'✓':'✗'} ${n}<b>${v}/${x}</b></span>`).join('');
+function result(test){ const m=test?tres[tq]:mark(), p=job.proof, left=p.left.filter(k=>k!==f().part).map(partName);
+  const fb=el('div','fb '+(m.sum>=4?'good':'bad')); fb.setAttribute('role','status');
+  fb.innerHTML=`<div class="tot"><b>${m.sum}</b><span>/ ${MARKS}</span><div class="mks">${chips(m)}</div></div><p><b>${esc(partName(f().part))}.</b> ${esc(f().how)}</p>`
+   +(job.fixOk?'':`<p><b>The right repair:</b> ${esc(f().fix[0])}.</p>`)
+   +(p.ok?'':`<p><b>Proof:</b> ${!p.seen?'none of your readings showed the fault, so this was a guess. Measure until one reading is not what a healthy boat would give.':'your readings also fitted '+esc(left.slice(0,3).join(', '))+'. One more reading would have told them apart.'}</p>`)
+   +(job.unsafe.length?`<p><b>Safe working:</b> you ${esc(job.unsafe.join(' and '))}.</p>`:'');
+  const r=el('div','crow'); r.append(btn('See the reading that proves it','sm',demo),btn('See it repaired','sm',repaired)); fb.append(r);
+  fb.append(btn(!test?'Another fault':tq===NF-1?'See my score':'Next fault','pri nx',()=>{ if(test){ tq++; if(tq<NF){ newFault(tlist[tq]); drawFault(); } else score(); } else { newFault(); drawFault(); } if(!test||tq<NF) goRig(); }));
+  F.append(fb); }
+const back=$('back'); back.onclick=()=>show1(F.querySelector('.fb'));
+function told(h,t){ task.innerHTML='<b>'+h+'</b> '+esc(t); back.hidden=false; task.dataset.to='.fb'; task.dataset.go='Back to my result'; requestAnimationFrame(goRig); }
+function noTold(){ back.hidden=true; delete task.dataset.go; delete task.dataset.to; }
+function demo(){ const d=f().demo; st.fault=job.k; Object.assign(cs,BOAT.init(),d.c); Object.assign(st,{dial:d.d,redJack:'v',mFuse:true,red:d.r,black:d.b}); noFlash(); upd(); ring(f().part,'bad'); told('The proof.',d.say); }
+function repaired(){ st.fault=null; Object.assign(cs,BOAT.init()); Object.assign(st,{dial:'off',redJack:'v',mFuse:true,red:null,black:null}); noFlash(); upd(); ring(f().part,'ok'); told('Repaired.','Both nav lights are bright and the pump runs on AUTO. Try the switches.'); }
+
+function startTest(){ tOn=true; tq=0; tres=[]; const ks=Object.keys(BOAT_FAULTS).sort(()=>Math.random()-0.5), parts={}; tlist=[];
+  ks.forEach(k=>{ const p=BOAT_FAULTS[k].part; if(tlist.length<NF&&!parts[p]){ parts[p]=1; tlist.push(k); } });
+  newFault(tlist[0]); drawFault(); goRig(); }
+function score(){ noTold(); tOn=false; job=null; const max=NF*MARKS, sum=tres.reduce((a,m)=>a+m.sum,0), pct=Math.round(sum/max*100), pass=pct>=70; resetMeter(); buildCircuit(BOAT); upd();
+  task.innerHTML='<b>Test finished.</b> Your score is below.'; F.innerHTML='';
+  F.append(el('div','score '+(pass?'pass':'nopass'),`<b>${sum} / ${max}</b><span>${pct}% · ${pass?'Passed':'Not passed yet (70% needed)'}</span>`)); F.firstChild.tabIndex=-1;
+  F.append(el('ol','tbl',tres.map(m=>`<li><div><b>${esc(partName(BOAT_FAULTS[m.k].part))}</b><small>${esc(BOAT_FAULTS[m.k].sym)}</small></div><strong>${m.sum}/${MARKS}</strong><div class="mks">${chips(m)}</div></li>`).join('')));
+  const weak=[['part','finding the part',2],['proof','proving it with a reading',1],['fix','choosing the repair',1],['safe','safe working',1]].map(([k,n,x])=>[n,tres.reduce((a,m)=>a+m[k],0)/(x*NF)]).sort((a,b)=>a[1]-b[1])[0];
+  F.append(el('p','mute',weak[1]<1?'Work on next: <b>'+weak[0]+'</b>.':'Full marks. Every fault found, proved and repaired safely.'));
+  F.append(btn('Try another five faults','pri',startTest));
+  if(window.MW){ MW.record('meter-test',sum,max); F.append(MW.slipBox('meter-test',sum,max,tres.map((m,i)=>(i+1)+'. '+partName(BOAT_FAULTS[m.k].part)+': '+m.sum+'/'+MARKS+(m.sum===MARKS?'':' (lost: '+[['part',2,'part'],['proof',1,'proof'],['fix',1,'repair'],['safe',1,'safety']].filter(([k,x])=>m[k]<x).map(x=>x[2]).join(', ')+')')))); }
+  show1(F.firstChild); }
 
 /* ======================= tabs ======================= */
-function show(m){ mode=m; L.hidden=m!=='learn'; F.hidden=m==='learn'; $('tIntro').hidden=true;
+let keepT=null;   // the test job under way, kept while the student looks at another tab
+function show(m){ if(mode==='test'&&tOn&&job) keepT={job,cs}; clearTimeout(logT); clearTimeout(liveT); liveT=0; noFlash(); mode=m; job=null; noTold(); L.hidden=m!=='learn'; F.hidden=m==='learn'; $('tIntro').hidden=true; F.innerHTML='';
   document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.t===m)));
   if(m==='learn'){ resetMeter(); buildCircuit(SIMPLE); upd(); drawLearn(); }
-  else if(m==='practice'){ newFault(); drawFault(false); }
-  else if(tOn){ // a test is under way: carry on from the same fault (an answered one moves to the next)
-    if(tDone===tq) tq++; if(tq<5) newFault(tlist[tq]); drawFault(true);
-    if(tq<5){ const w=document.createElement('p'); w.className='ok resumed'; w.textContent='Welcome back: carrying on with fault '+(tq+1)+' of 5.'; F.prepend(w); } }
+  else if(m==='practice'){ newFault(); drawFault(); }
+  else if(tOn&&keepT){ // carry on from the same fault (a finished one moves to the next)
+    if(keepT.job.phase===2) tq++;
+    if(tq>=NF){ job=null; score(); return; }
+    if(keepT.job.phase===2) newFault(tlist[tq]); else { resetMeter(); buildCircuit(BOAT,keepT.cs); job=keepT.job; st.fault=job.k; upd(); }
+    drawFault(); if(job.phase===1) ring(f().part,'bad'); F.prepend(el('p','ok resumed','Welcome back: carrying on with fault '+(tq+1)+' of '+NF+'.')); }
   else { if(window.MW) MW.visit('battery:metertest'); resetMeter(); buildCircuit(BOAT); upd(); F.hidden=true; $('tIntro').hidden=false; task.innerHTML='<b>Fault test.</b> Five real faults on this boat circuit. Press Start the test when you are ready.'; } }
 $('tStart').onclick=()=>{ $('tIntro').hidden=true; F.hidden=false; startTest(); };
 document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{ try{ history.replaceState(null,'','#'+b.dataset.t); }catch(e){} show(b.dataset.t); });
 function route(){ const h=location.hash.slice(1); show(['learn','practice','test'].includes(h)?h:'learn'); }
 addEventListener('hashchange',route);
 syncActive(); route(); if(window.MW) MW.visit('battery:meter');
-window.MeterLab={st,get cs(){ return cs; },measure,upd,BOAT_FAULTS,newFault,get nodes(){ return CIR.nodes; },show};
+window.MeterLab={st,get cs(){ return cs; },get job(){ return job; },measure,read,proof,fits,upd,takeReading,BOAT,BOAT_FAULTS,BOAT_PARTS,newFault(k){ newFault(k); drawFault(); },get nodes(){ return CIR.nodes; },show};
 })();
 
 </script>

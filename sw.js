@@ -3,7 +3,7 @@
    3D models, vendor libraries, images and fonts: cache first, fetched once then kept.
    "Save for offline" (home page) keeps a full copy in the mw-offline cache, listed in offline.json with a
    fingerprint per file, so later updates download only the files that changed. That cache survives updates. */
-const VERSION='mw-2026-12-21b', OFF='mw-offline';
+const VERSION='mw-2026-12-21c', OFF='mw-offline';
 const CORE=['./','index.html','engines.html','battery.html','generator.html','glossary.html','symbols.html','meter.html','review.html','loto.html','badges.html','instructor.html','daily.js','visits.js','nav.js','news.js','labbar.js','where.js','hub.js',
   'img/battery.webp','img/diesel.webp','img/four.webp','img/genset.webp','img/outboard.webp','img/outboard_full.webp','img/two.webp',
   'progress.js','board-config.js','manifest.webmanifest','icon-180.png','icon-192.png','icon-512.png',

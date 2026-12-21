@@ -240,6 +240,7 @@ ol.proc li.done{color:var(--good)}ol.proc li.done::after{content:' ✓';font-wei
 /* ship's power: the live switchboard takes the 3D view's place */
 #mimicHost{position:absolute;inset:0;z-index:6;background:var(--panel);display:flex;align-items:center;justify-content:center;padding:8px 6px 4px}
 #mimicHost[hidden]{display:none}
+#view.mimicOn{touch-action:pan-y pinch-zoom}
 #mimicHost .mimic{width:100%;height:100%;margin:0;padding:0;border:0;border-radius:0;background:none;display:flex;overflow:hidden}
 #mimicHost .mimic svg{width:100%;height:100%;display:block}
 #view.mimicOn>canvas,#view.mimicOn .labs,#view.mimicOn #hint,#view.mimicOn #fsBtn,#view.mimicOn #arBtn,#view.mimicOn #xrbar{visibility:hidden!important}

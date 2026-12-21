@@ -1,5 +1,5 @@
 /* Shared on every lab page:
-   - the floating Liquid Glass nav pill on phones (Home · Technician · Engineer · Generator · Badges)
+   - the floating liquid glass nav pill on phones (Home · Technician · Engineer · Generator · Badges)
    - "Loading 3D model…" in a 3D view until its picture appears
    - bigger tap targets for the small chips on touch screens */
 (function(){
@@ -8,33 +8,49 @@
   css.textContent=
    ':root{--head:"Inter Tight",Inter,-apple-system,system-ui,sans-serif;--body:Inter,-apple-system,system-ui,sans-serif}'+
    '@view-transition{navigation:auto}'+
+   /* Liquid glass, shared by the bar, the "you are here" bar and the round buttons.
+      --gl-fx softens and evens out what is behind, so labels stay readable while colour and shape still show through */
+   ':root{--gl-fx:blur(5px) saturate(190%) contrast(.72) brightness(1.1);--gl-in:inset 0 1px 1px rgba(255,255,255,.75),inset 0 -1px 1px rgba(255,255,255,.35),inset 0 10px 18px -12px rgba(255,255,255,.7),inset 0 -12px 18px -14px rgba(20,40,70,.22);'+
+    '--gl-rim:conic-gradient(from 215deg at 50% 50%,rgba(255,255,255,.35),#fff 12%,rgba(255,255,255,.95) 24%,rgba(120,140,165,.30) 42%,rgba(255,255,255,.55) 58%,#fff 68%,rgba(120,140,165,.35) 86%,rgba(255,255,255,.35));--gl-bg:rgba(255,255,255,.26);--gl-line:rgba(20,40,70,.10)}'+
+   '@media (prefers-color-scheme:dark){:root{--gl-fx:blur(5px) saturate(190%) contrast(.85) brightness(.82);--gl-in:inset 0 1px 1px rgba(255,255,255,.28),inset 0 -1px 1px rgba(255,255,255,.10),inset 0 10px 18px -12px rgba(255,255,255,.25),inset 0 -12px 18px -14px rgba(0,0,0,.5);'+
+    '--gl-rim:conic-gradient(from 215deg at 50% 50%,rgba(255,255,255,.12),rgba(255,255,255,.75) 12%,rgba(255,255,255,.5) 24%,rgba(255,255,255,.08) 42%,rgba(255,255,255,.25) 58%,rgba(255,255,255,.6) 68%,rgba(255,255,255,.1) 86%,rgba(255,255,255,.12));--gl-bg:rgba(60,70,80,.30);--gl-line:rgba(255,255,255,.08)}}'+
+   '#tabbar::after,#mwWhere .wi::after,html body header a.home::after,html body header .back::after,html body #mwBell.mwdock::after,html body #view>#fsBtn::after,html body #view>#arBtn::after{content:"";position:absolute;inset:0;border-radius:inherit;padding:1.1px;background:var(--gl-rim);pointer-events:none;'+
+    '-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}'+
+   'html body header a.home,html body #mwBell.mwdock,html body #view>#fsBtn,html body #view>#arBtn{background:var(--gl-bg);border-color:transparent;-webkit-backdrop-filter:var(--gl-fx);backdrop-filter:var(--gl-fx);box-shadow:var(--gl-in),0 0 0 .5px var(--gl-line),0 6px 18px -6px rgba(10,25,45,.28)}'+
+   'html body header a.home{position:relative}'+
+   /* soft colour behind the page, so the glass has something to bend */
+   'body::before{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:radial-gradient(70vmax 46vmax at 4% 2%,rgba(56,150,220,.17),transparent 70%),radial-gradient(60vmax 44vmax at 104% 34%,rgba(242,183,5,.13),transparent 70%),radial-gradient(70vmax 50vmax at 12% 104%,rgba(38,166,154,.15),transparent 70%)}'+
+   '@media (prefers-color-scheme:dark){body::before{background:radial-gradient(70vmax 46vmax at 4% 2%,rgba(56,150,220,.20),transparent 70%),radial-gradient(60vmax 44vmax at 104% 34%,rgba(242,183,5,.09),transparent 70%),radial-gradient(70vmax 50vmax at 12% 104%,rgba(38,166,154,.16),transparent 70%)}}'+
+   '@media print{body::before{display:none}}'+
+   /* people who ask their phone for less transparency or more contrast get solid surfaces */
+   '@media (prefers-reduced-transparency:reduce),(prefers-contrast:more){:root{--gl-fx:none;--gl-bg:#fff}#tabbar::before{background:#fff!important}#tabbar .lens{display:none!important}#mwWhere .wi{background:#fff!important}}'+
+   '@media (prefers-color-scheme:dark) and (prefers-reduced-transparency:reduce),(prefers-color-scheme:dark) and (prefers-contrast:more){:root{--gl-bg:#1c2127}#tabbar::before{background:#1c2127!important}#mwWhere .wi{background:#1c2127!important}}'+
    '#tabbar{display:none}'+
    '@media (max-width:760px){'+
     /* Liquid Glass: a nearly clear lens. Light blur, a bright rim and a soft bevel; on Android
        Chrome the rim also bends what is behind it (SVG displacement, see refract() below) */
     'html body>#tabbar#tabbar{display:block!important;position:fixed;z-index:90;left:max(12px,env(safe-area-inset-left,0px));right:max(12px,env(safe-area-inset-right,0px));'+
      'bottom:max(12px,calc(env(safe-area-inset-bottom,0px) - 8px));height:64px;padding:5px;border-radius:32px;isolation:isolate;'+
-     /* frosted */'background:linear-gradient(180deg,rgba(255,255,255,.66),rgba(255,255,255,.52));'+
-     '-webkit-backdrop-filter:blur(16px) saturate(190%);backdrop-filter:blur(16px) saturate(190%);'+
-     'box-shadow:inset 0 1px 0 rgba(255,255,255,.7),inset 0 -1px 0 rgba(255,255,255,.2),inset 0 0 0 .5px rgba(255,255,255,.3),'+
-      'inset 0 12px 16px -14px rgba(255,255,255,.55),inset 0 -10px 16px -14px rgba(0,0,0,.14),inset 0 0 18px rgba(255,255,255,.05),'+
-      '0 0 0 .5px rgba(0,0,0,.1),0 10px 28px rgba(0,0,0,.18),0 1px 3px rgba(0,0,0,.12);'+
+     'background:none;'+
+     'box-shadow:0 12px 34px -6px rgba(10,25,45,.26),0 2px 8px rgba(10,25,45,.10);'+
      'transition:height .3s cubic-bezier(.3,1.3,.6,1),bottom .3s ease,left .3s cubic-bezier(.3,1.3,.6,1),right .3s cubic-bezier(.3,1.3,.6,1),transform .3s ease,opacity .25s ease}'+
-    /* the rim: a thin band round the edge that sees the page brighter and more saturated */
+    /* two layers of real glass: the middle softens what is behind, the rim shows it sharper and brighter, like the edge of a lens */
     '#tabbar::before{content:"";position:absolute;inset:0;border-radius:inherit;z-index:-1;pointer-events:none;'+
-     '-webkit-backdrop-filter:saturate(150%) brightness(1.15);backdrop-filter:saturate(150%) brightness(1.15);'+
-     '-webkit-mask:linear-gradient(180deg,#000 0,#000 2px,transparent 11px,transparent calc(100% - 11px),#000 calc(100% - 2px)),linear-gradient(90deg,#000 0,#000 2px,transparent 16px,transparent calc(100% - 16px),#000 calc(100% - 2px));'+
-     '-webkit-mask-composite:source-over;mask:linear-gradient(180deg,#000 0,#000 2px,transparent 11px,transparent calc(100% - 11px),#000 calc(100% - 2px)),linear-gradient(90deg,#000 0,#000 2px,transparent 16px,transparent calc(100% - 16px),#000 calc(100% - 2px));mask-composite:add}'+
-    'html.mwRefract body>#tabbar#tabbar{-webkit-backdrop-filter:blur(14px) saturate(190%) url(#mwPill);backdrop-filter:blur(14px) saturate(190%) url(#mwPill)}'+
+     'background:linear-gradient(180deg,rgba(255,255,255,.30),rgba(255,255,255,.12) 45%,rgba(255,255,255,.20));'+
+     '-webkit-backdrop-filter:var(--gl-fx);backdrop-filter:var(--gl-fx);box-shadow:var(--gl-in)}'+
+    '#tabbar .lens{position:absolute;inset:0;border-radius:32px;z-index:-1;pointer-events:none;-webkit-backdrop-filter:blur(.6px) saturate(240%) brightness(1.12);backdrop-filter:blur(.6px) saturate(240%) brightness(1.12);'+
+     'padding:5px;-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}'+
+    '#tabbar::after{border-radius:32px}'+
+    'html.mwRefract #tabbar::before{-webkit-backdrop-filter:blur(4px) saturate(185%) contrast(.8) url(#mwPill);backdrop-filter:blur(4px) saturate(185%) contrast(.8) url(#mwPill)}'+
     '#tabbar .tb{position:relative;display:flex;height:100%;gap:2px}'+
     /* the drop of glass under the open tab */
     '#tabbar .drop{position:absolute;top:0;bottom:0;left:0;width:20%;border-radius:27px;'+
-     'background:linear-gradient(180deg,rgba(255,255,255,.26),rgba(255,255,255,.06));'+
-     'box-shadow:inset 0 1px 0 rgba(255,255,255,.85),inset 0 -1px 0 rgba(255,255,255,.25),inset 0 0 0 .5px rgba(255,255,255,.4),0 2px 8px rgba(0,0,0,.08);'+
+     'background:linear-gradient(180deg,rgba(120,135,150,.20),rgba(120,135,150,.10));'+
+     'box-shadow:inset 0 1px 1px rgba(255,255,255,.9),inset 0 -1px 1px rgba(255,255,255,.55),inset 0 0 0 .5px rgba(255,255,255,.5),0 2px 10px rgba(10,25,45,.10);'+
      'transition:transform .42s cubic-bezier(.3,1.35,.6,1),width .42s cubic-bezier(.3,1.35,.6,1),opacity .2s ease;pointer-events:none}'+
     '#tabbar a{position:relative;z-index:1;flex:1 1 0;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;border-radius:27px;color:#1d1d1f;text-decoration:none;'+
-     'font:600 10.5px/1.05 Inter,-apple-system,system-ui,sans-serif;letter-spacing:-.01em;-webkit-tap-highlight-color:transparent;transition:color .25s ease,transform .2s ease;'+
-     'text-shadow:0 0 6px rgba(255,255,255,.95),0 0 2px rgba(255,255,255,.9)}'+
+     'font:700 10.5px/1.05 Inter,-apple-system,system-ui,sans-serif;letter-spacing:-.01em;-webkit-tap-highlight-color:transparent;transition:color .25s ease,transform .2s ease;'+
+     'text-shadow:0 0 8px rgba(255,255,255,.95),0 0 3px rgba(255,255,255,.95)}'+
     '#tabbar a svg{filter:drop-shadow(0 0 3px rgba(255,255,255,.9))}'+
     '#tabbar a:active{transform:scale(.94)}'+
     '#tabbar a span{max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;transition:opacity .2s ease,max-height .3s ease;max-height:14px}'+
@@ -47,15 +63,14 @@
     'html body>#tabbar#tabbar.mini{height:52px;left:max(34px,env(safe-area-inset-left,0px));right:max(34px,env(safe-area-inset-right,0px))}'+
     '#tabbar.mini a span{opacity:0;max-height:0}#tabbar.mini a{gap:0}'+
     '#tabbar.onDark a{color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.6),0 0 10px rgba(0,0,0,.35)}#tabbar.onDark a svg{filter:drop-shadow(0 1px 2px rgba(0,0,0,.55))}#tabbar.onDark a.on{color:#FFD27A}'+
-    'html body>#tabbar#tabbar.onDark{background:linear-gradient(180deg,rgba(28,34,40,.62),rgba(18,22,27,.56))}'+
+    '#tabbar.onDark::before{background:linear-gradient(180deg,rgba(20,28,36,.34),rgba(14,20,27,.26))}'+
     '#tabbar.onDark .drop{background:linear-gradient(180deg,rgba(255,255,255,.2),rgba(255,255,255,.06));box-shadow:inset 0 1px 0 rgba(255,255,255,.45),inset 0 0 0 .5px rgba(255,255,255,.22)}'+
     'body.hasTabs{padding-bottom:calc(92px + env(safe-area-inset-bottom,0px))!important}'+
     'html.fsOn body>#tabbar#tabbar,html.arOn body>#tabbar#tabbar,html.kbOn body>#tabbar#tabbar{display:none!important}'+
    '}'+
    '@media (max-width:760px) and (prefers-color-scheme:dark){'+
-    'html body>#tabbar#tabbar{background:linear-gradient(180deg,rgba(40,44,50,.66),rgba(24,27,31,.60));'+
-     'box-shadow:inset 0 1px 0 rgba(255,255,255,.45),inset 0 -1px 0 rgba(255,255,255,.1),inset 0 0 0 .5px rgba(255,255,255,.18),'+
-      'inset 0 12px 16px -14px rgba(255,255,255,.35),inset 0 -10px 16px -14px rgba(0,0,0,.3),0 10px 28px rgba(0,0,0,.4)}'+
+    'html body>#tabbar#tabbar{box-shadow:0 12px 34px -6px rgba(0,0,0,.6),0 2px 8px rgba(0,0,0,.35)}'+
+    '#tabbar::before{background:linear-gradient(180deg,rgba(70,82,94,.34),rgba(28,34,40,.26) 50%,rgba(48,56,64,.30))}'+
     '#tabbar a{color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.6),0 0 10px rgba(0,0,0,.35)}#tabbar a svg{filter:drop-shadow(0 1px 2px rgba(0,0,0,.55))}'+
     '#tabbar a.on{color:#FFD27A}'+
     '#tabbar .drop{background:linear-gradient(180deg,rgba(255,255,255,.18),rgba(255,255,255,.06));box-shadow:inset 0 1px 0 rgba(255,255,255,.4),inset 0 0 0 .5px rgba(255,255,255,.2)}'+
@@ -83,6 +98,7 @@
    badges:'<circle cx="12" cy="9" r="6"/><path d="m8.5 13.8-1.8 7.2 5.3-2.7 5.3 2.7-1.8-7.2"/><path d="m12 6 1 2 2.2.3-1.6 1.5.4 2.2-2-1-2 1 .4-2.2L8.8 8.3 11 8z"/>'
   };
   var TABS=[['index','Home','home'],['battery','Technician','battery'],['engines','Engineer','engines'],['generator','Generator','generator'],['badges','Badges','badges']];
+  var SECT={meter:'battery',symbols:'battery',loto:'generator'};   // labs that live inside a section
   function svg(p){ return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+p+'</svg>'; }
   function refract(){
     var ua=navigator.userAgent||'', webkit=/iPhone|iPad|iPod/.test(ua)||(/Safari\//.test(ua)&&!/Chrome\/|Chromium\//.test(ua));
@@ -104,10 +120,10 @@
   function build(){
     if(document.getElementById('tabbar')) return;
     var nav=document.createElement('nav'); nav.id='tabbar'; nav.setAttribute('aria-label','Labs');
-    var row=document.createElement('div'); row.className='tb'; var drop=document.createElement('i'); drop.className='drop'; drop.setAttribute('aria-hidden','true'); row.appendChild(drop);
+    var lens=document.createElement('i'); lens.className='lens'; lens.setAttribute('aria-hidden','true'); nav.appendChild(lens); var row=document.createElement('div'); row.className='tb'; var drop=document.createElement('i'); drop.className='drop'; drop.setAttribute('aria-hidden','true'); row.appendChild(drop);
     var cur=null;
     TABS.forEach(function(t){ var a=document.createElement('a'); a.href=t[0]==='index'?'index.html':t[0]+'.html'; a.innerHTML=svg(I[t[2]])+'<span>'+t[1]+'</span>';
-      if(t[0]===page){ a.setAttribute('aria-current','page'); a.className='on'; cur=a; }
+      if(t[0]===page||SECT[page]===t[0]){ a.setAttribute('aria-current',t[0]===page?'page':'true'); a.className='on'; cur=a; }
       if(t[0]==='badges'&&window.MW&&MW.streak){ try{ if(!MW.streak().doneToday){ var d=document.createElement('i'); d.className='dot'; a.appendChild(d); a.setAttribute('aria-label','Badges, today’s questions are ready'); } }catch(e){} }
       a.addEventListener('click',function(e){ if(a===cur||e.metaKey||e.ctrlKey||e.shiftKey) return;   // let the glass slide over first
         if(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches) return;
@@ -121,14 +137,14 @@
     var dark=window.matchMedia?matchMedia('(prefers-color-scheme: dark)'):null;
     function lum(c){ var m=/rgba?\(([\d.]+),\s*([\d.]+),\s*([\d.]+)(?:,\s*([\d.]+))?/.exec(c||''); if(!m||(m[4]!=null&&+m[4]<.5)) return null; return (.2126*m[1]+.7152*m[2]+.0722*m[3])/255; }
     function under(x,y){ var l=document.elementsFromPoint?document.elementsFromPoint(x,y):[]; for(var i=0;i<l.length;i++){ var e=l[i]; if(nav.contains(e)) continue;
-      for(var n=e;n&&n.nodeType===1;n=n.parentElement){ if(n.classList.contains('dark')) return 0.1; if(n.tagName==='CANVAS') return 0.9; var cs=getComputedStyle(n), v=lum(cs.backgroundColor); if(v!=null) return v; } } return 1; }
+      for(var n=e;n&&n.nodeType===1;n=n.parentElement){ if(n.classList.contains('dark')) return 0.1; if(n.tagName==='CANVAS') return 0.9; var cs=getComputedStyle(n), v=lum(cs.backgroundColor); if(v==null&&/gradient/.test(cs.backgroundImage)&&n!==document.body){ var g=(cs.backgroundImage.match(/rgba?\([^)]*\)/g)||[]).map(lum).filter(function(q){ return q!=null; }); if(g.length) v=g.reduce(function(a,b){ return a+b; },0)/g.length; } if(v!=null) return v; } } return 1; }
     function tone(){ if(dark&&dark.matches){ nav.classList.remove('onDark'); return; } var r=nav.getBoundingClientRect(), n=0;
-      [.2,.5,.8].forEach(function(f){ [.22,.5,.78].forEach(function(g){ if(under(r.left+r.width*f,r.top+r.height*g)<.42) n++; }); }); nav.classList.toggle('onDark',n>=4); }
+      [.2,.5,.8].forEach(function(f){ [.22,.5,.78].forEach(function(g){ if(under(r.left+r.width*f,r.top+r.height*g)<.42) n++; }); }); nav.classList.toggle('onDark',n>=(nav.classList.contains('onDark')?4:5)); }
     // slimmer while scrolling down, full size again when scrolling up or near the top
     var last=window.scrollY||0, tick=false;
     window.addEventListener('scroll',function(){ if(tick) return; tick=true; requestAnimationFrame(function(){ tick=false; var y=window.scrollY||0;
       var pin=document.querySelector('main>.stage.mwpin')||document.body.classList.contains('navAway'); if(y>last+6&&y>(pin?24:120)) nav.classList.add(pin?'away':'mini'); else if(y<last-6||y<(pin?8:60)){ nav.classList.remove('mini'); nav.classList.remove('away'); } last=y; tone(); }); },{passive:true});
-    setTimeout(tone,300); setTimeout(tone,1500); window.addEventListener('resize',tone);
+    setTimeout(tone,300); setTimeout(tone,1500); window.addEventListener('resize',tone); document.addEventListener('click',function(){ setTimeout(tone,160); setTimeout(tone,900); },true);
     // the on-screen keyboard would push the bar over the form
     document.addEventListener('focusin',function(e){ if(/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)&&!/^(button|checkbox|radio|range|submit)$/.test(e.target.type||'')) document.documentElement.classList.add('kbOn'); });
     document.addEventListener('focusout',function(){ setTimeout(function(){ var a=document.activeElement; if(!a||!/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) document.documentElement.classList.remove('kbOn'); },50); });

@@ -31,7 +31,7 @@ Opening `battery.html` or `engines.html` with no `#` in the address shows a menu
 
 ## Moving around (phones)
 
-`nav.js` (on every lab page) adds a floating frosted nav pill on phones, so its labels stay readable over any page: Home · Technician · Engineer · Generator · Badges. A glass drop sits under the open lab and slides to the one you tap; the pill slims to icons while you scroll down and comes back when you scroll up; a dot on Badges means today's questions are waiting. It hides in full screen, in the AR viewer and while typing, and also shows on the lab menus. Inside a lab, the top-left button names the lab menu it goes back to ("← Technician", "← Engineer", "← Generator"). 3D views show "Loading 3D model…" until the picture appears, and say so if it fails to load. Chips are at least 40 px tall on touch screens.
+`nav.js` (on every lab page) adds a floating liquid glass nav pill on phones (clear in the middle, bright at the rim; what is behind it is softened so the labels stay readable, and they turn white over dark content; solid when the phone asks for less transparency or more contrast): Home · Technician · Engineer · Generator · Badges. A glass drop sits under the open lab and slides to the one you tap; the pill slims to icons while you scroll down and comes back when you scroll up; a dot on Badges means today's questions are waiting. It hides in full screen, in the AR viewer and while typing, and also shows on the lab menus. Inside a lab, the top-left button names the lab menu it goes back to ("← Technician", "← Engineer", "← Generator"). 3D views show "Loading 3D model…" until the picture appears, and say so if it fails to load. Chips are at least 40 px tall on touch screens.
 
 ## Results straight to the instructor
 
@@ -92,10 +92,12 @@ The ship’s generator set of the **Damen Stan Patrol 4207**. Damen’s product 
 
 ## Multimeter lab (meter.html)
 
-- In the Technician menu: **Multimeter** (learn and practice) and **Meter fault test**.
-- A 12 V nav-light circuit (battery, battery switch, 10 A fuse, panel switch, lamp) with seven test points, and a meter with a dial (OFF, V⎓, V~, Ω, continuity, A⎓), COM / VΩ / 10A jacks and two probes (tap a point or drag the probe).
-- Readings come from a real circuit calculation, including meter mistakes: ohms on a live circuit, amps with the lead in the wrong jack, and the meter’s fuse blowing if it is put across the battery in the 10 A jack.
-- Learn: eight guided steps on the simple circuit. Find the fault and the Fault test use a real 12 V boat schematic (S1 battery switch, F1 main fuse, CB1 nav breaker with masthead and stern lights, F2 bilge fuse fed direct from the battery, S2 OFF/AUTO/MAN, S3 float switch, M1 bilge pump, negative bus; ABYC wire colours) with 12 real faults. The test gives five faults on five different parts, 70% to pass, recorded as “Multimeter fault test”, Fault finder badge.
+- **Learn**: eight guided steps on a simple 12 V nav-light circuit. The drawing points at the next thing to touch and shows the current moving.
+- **Find the fault** and **Fault test**: a real boat schematic (nav lights and bilge pump) with 16 faults. The meter readings are worked out from the circuit, so any two points can be measured.
+- **Marks**: 5 faults, 5 marks each: part 2, proof 1, repair 1, safe working 1. Pass is 70% of 25.
+- **Proof**: every steady reading is kept. For each fault that would give the same job card, the lab works out what the same reading would be. The mark is given when the readings leave only one part and at least one shows the fault. **Safe** is lost by blowing a fuse with the probes or leaving the meter on ohms on a live circuit.
+- To add a fault, add it to `BOAT_FAULTS` with its `part`, `sym` (job card), `how`, `fix` (right repair first) and `demo` (the reading that proves it), and use its key in `BOAT.elements`.
+- The page scrolls when you swipe on the drawing; only the two probes hold the finger (`touch-action`).
 - Source: `lab/meter` (`meter.js`, `meter.css`); `python3 build.py` writes meter.html.
 
 ## Sharing test results
