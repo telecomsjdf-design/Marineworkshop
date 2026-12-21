@@ -67,12 +67,13 @@
   'html body .stage .hintline{display:none!important}'+
   /* phones: keep the model pinned at the top while the info scrolls */
   '@media (max-width:820px) and (min-height:560px){'+
-    'html body main>.stage.mwpin:not(.fs){position:sticky!important;top:0;z-index:20;background:var(--bg,#eef2f4);margin-top:-8px;padding:max(8px,env(safe-area-inset-top,0px)) 0 8px;gap:6px!important;'+
+    'html body main>.stage.mwpin:not(.fs){position:sticky!important;top:var(--mwWhereH,0px);z-index:20;transition:top .28s cubic-bezier(.2,.9,.3,1);background:var(--bg,#eef2f4);margin-top:-8px;padding:max(8px,env(safe-area-inset-top,0px)) 0 8px;gap:6px!important;'+
       'box-shadow:0 12px 14px -14px rgba(0,0,0,.45)}'+
     'html body main>.stage.mwpin:not(.fs)>#view,html body main>.stage.mwpin:not(.fs)>#view.tall,html body main>.stage.mwpin:not(.fs)>#view.narrow{height:clamp(220px,40vh,400px)!important;height:clamp(220px,40svh,400px)!important}'+
     'html body main>.stage.mwpin:not(.fs) #strokeCap{max-height:22svh;overflow:auto;font-size:14px}'+
     'html body main>.stage.mwpin:not(.fs)~#panel{scroll-margin-top:calc(var(--mwpinH,0px) + 8px)}'+
     'html body main>.stage.mwpin:not(.fs)~#panel *{scroll-margin-top:calc(var(--mwpinH,0px) + 12px)}'+
+    'html.mwWhereOn body main>.stage.mwpin:not(.fs){padding-top:6px}'+
   '}'+
   'html body main>.stage.mwpin.fs{position:fixed!important;margin:0;box-shadow:none}';
   Object.keys(IC).forEach(function(k){ css+='.mwbar [data-ic="'+k+'"]{--mwic:'+SV(IC[k])+'}'; });

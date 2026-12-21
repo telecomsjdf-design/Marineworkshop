@@ -99,6 +99,27 @@
     dailyPick:function(n,ds){ var x=2654435761>>>0, idx=[], i; var rnd=function(){ x^=x<<13; x>>>=0; x^=x>>>17; x^=x<<5; x>>>=0; return x/4294967296; };
       for(i=0;i<n;i++) idx.push(i); for(i=n-1;i>0;i--){ var j=Math.floor(rnd()*(i+1)), t=idx[i]; idx[i]=idx[j]; idx[j]=t; }
       var start=(MW.dayNum(ds)*3)%n, out=[]; for(i=0;i<3;i++) out.push(idx[(start+i)%n]); return out; },
+    // ---- review my mistakes: every wrong answer in any test comes back until it is right twice ----
+    review:(function(){ var RK='mw-review';
+      function ld(){ var d=lsGet(RK,null); if(!d||!d.items) d={items:[],done:0}; return d; }
+      function sv(d){ lsSet(RK,d); try{ window.dispatchEvent(new CustomEvent('mw-review',{detail:d.items.length})); }catch(e){} }
+      function key(test,q){ return code([test,String(q).replace(/<[^>]*>/g,'')]); }
+      return {
+        // it: {q, o:[options], a: index of the right one, why, img (svg html), imgc, oimg:[svg html], u (page to practise it)}
+        miss:function(test,it){ if(!it||!it.o||it.a==null||!TESTS[test]) return; var d=ld(), k=key(test,it.q), f=null;
+          for(var i=0;i<d.items.length;i++) if(d.items[i].k===k){ f=d.items.splice(i,1)[0]; break; }
+          var x={k:k,t:test,q:it.q,o:it.o.slice(0,6),a:it.a,why:it.why||'',img:it.img||'',imgc:it.imgc||'',oimg:it.oimg||null,u:it.u||TESTS[test].page,n:0,m:(f?f.m:0)+1,d:today()};
+          d.items.push(x); if(d.items.length>150) d.items=d.items.slice(-150); sv(d); },
+        // answered right in the test itself: counts as one of the two
+        got:function(test,q){ var d=ld(), k=key(test,q); for(var i=0;i<d.items.length;i++) if(d.items[i].k===k){ MW.review.answer(k,true); return; } },
+        answer:function(k,ok){ var d=ld(); for(var i=0;i<d.items.length;i++){ var x=d.items[i]; if(x.k!==k) continue;
+            if(ok){ x.n=(x.n||0)+1; if(x.n>=2){ d.items.splice(i,1); d.done=(d.done||0)+1; sv(d); return 'cleared'; } }
+            else { x.n=0; x.m=(x.m||1)+1; }
+            x.seen=today(); sv(d); return ok?'once':'again'; } return null; },
+        list:function(){ return ld().items.slice(); },
+        count:function(){ return ld().items.length; },
+        done:function(){ return ld().done||0; }
+      }; })(),
     // ---- badges ----
     badges:function(){ var S=MW.status(), st=MW.streak(), v=S.visits, T=S.tests, sv=function(k){ return !!v[k]; };
       var anyVisit=Object.keys(v).length>0;
