@@ -3,6 +3,8 @@
 (function(){
   // newest first; u = where "Open" goes (leave out for changes that are everywhere)
   var NEWS=[
+    {id:'boatfaults',d:'2026-12-20',tag:'Technician',t:'Fault test on a real boat schematic',x:'Find the fault and the Meter fault test now use a real 12 V boat wiring diagram: battery switch, main fuse, a breaker for the masthead and stern lights, and a bilge pump fed straight from the battery through its own fuse, with an OFF/AUTO/MAN switch and a float switch. Wires use the boat colour code (red +, yellow −, grey nav lights, brown pumps). The faults are real ones: stuck float switch, corroded pump crimp, seized pump blowing its fuse, a bad negative cable and more. The meter is now shorter and wider, with its reading right under the circuit.',u:'meter.html#practice'},
+    {id:'newsui',d:'2026-12-20',tag:'Look',t:'A better What\'s new',x:'This list has a new look: the latest update up top, filters by section, a timeline with icons, and Read more for long notes. It now reads clearly in dark mode too.'},
     {id:'meter',d:'2026-12-20',tag:'Technician',t:'Multimeter lab',x:'Learn to use a multimeter on a 12 V nav-light circuit: turn the dial, put the red and black probes on the test points and read DC volts, ohms, continuity (with a beep) and amps. Eight guided steps, then hunt hidden faults: blown fuse, bad switch, broken or corroded wires, a blown lamp, a bad earth or a flat battery. The Meter fault test goes to your instructor and earns the Fault finder badge.',u:'meter.html'},
     {id:'symbols',d:'2026-12-19',tag:'Technician',t:'Circuit symbols, animated',x:'New in the Technician section: 28 circuit symbols (conductor, insulator, resistor, switch, fuse, breaker, relay, diode, LED, transistor, capacitor, coil, transformer, meters and more). Each one explains what the part is and does, how to read its symbol and where you find it on the boat, with a live circuit you can work. Then take the Circuit symbols test for your instructor and the Symbol reader badge.',u:'symbols.html'},
     {id:'csq',d:'2026-12-19',tag:'Generator',t:'LED synchroscope like the one on board',x:'When you parallel a generator, an LED synchroscope like the DEIF CSQ-3 on the ship appears on the switchboard: the red light runs clockwise when the incoming set is too fast and anticlockwise when it is too slow, φOK goes yellow in the phase window, and the U GEN lamps show the voltage too high or too low. Like a real check synchroniser, the breaker only closes when SYNC is green.',u:'generator.html#power'},
@@ -62,25 +64,52 @@
    '@media (max-width:760px){html body.hasTabs>#mwBell#mwBell{bottom:calc(max(12px,calc(env(safe-area-inset-bottom,0px) - 8px)) + 76px)}}'+
    'html.fsOn body>#mwBell#mwBell,html.arOn body>#mwBell#mwBell,html.kbOn body>#mwBell#mwBell,html.newsOn body>#mwBell#mwBell{display:none!important}'+
    /* the list */
-   'html body>#mwNewsBack#mwNewsBack{display:block!important;position:fixed;inset:0;z-index:130;background:rgba(8,12,16,.45);opacity:0;transition:opacity .2s ease}'+
+   /* What's new panel: its own colours, so it reads well on every page in light and dark */
+   'html body>#mwNewsBack#mwNewsBack{display:block!important;position:fixed;inset:0;z-index:130;background:rgba(6,10,14,.5);-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px);opacity:0;transition:opacity .28s ease}'+
    'html body>#mwNewsBack#mwNewsBack[hidden],html body>#mwNews#mwNews[hidden]{display:none!important}'+
-   'html body>#mwNews#mwNews{display:flex!important;flex-direction:column;position:fixed;z-index:131;left:0;right:0;bottom:0;max-height:84vh;max-height:84dvh;box-sizing:border-box;'+
-    'background:var(--panel,#fff);color:var(--ink,#152127);border-radius:22px 22px 0 0;box-shadow:0 -10px 40px rgba(0,0,0,.25);'+
-    'padding:0 0 env(safe-area-inset-bottom,0px);transform:translateY(24px);opacity:0;transition:transform .25s cubic-bezier(.2,.9,.3,1),opacity .2s ease;font-family:Inter,system-ui,-apple-system,sans-serif}'+
-   'html.newsOn body>#mwNewsBack#mwNewsBack{opacity:1}html.newsOn body>#mwNews#mwNews{transform:none;opacity:1}'+
-   '@media (min-width:761px){html body>#mwNews#mwNews{left:auto;right:20px;bottom:20px;width:410px;max-height:min(680px,80vh);border-radius:20px;box-shadow:0 18px 50px rgba(0,0,0,.28)}}'+
-   '#mwNews .nh{display:flex;align-items:center;gap:12px;padding:16px 16px 10px 20px;border-bottom:1px solid var(--line,#dfe5e8)}'+
-   '#mwNews .nh h2{margin:0;font:800 21px/1.15 var(--head,Inter,system-ui,sans-serif);flex:1}#mwNews .nh p{margin:2px 0 0;font-size:13px;color:var(--mute,#56676f)}'+
-   '#mwNews .nx{flex:none;width:40px;height:40px;border-radius:50%;border:1px solid var(--line,#dfe5e8);background:transparent;color:inherit;font:400 24px/1 system-ui;cursor:pointer;display:flex;align-items:center;justify-content:center}'+
-   '#mwNews .nx:focus-visible,#mwNews .mwgo:focus-visible{outline:3px solid var(--accent,#f2b705);outline-offset:2px}'+
-   '#mwNews .nb{overflow-y:auto;-webkit-overflow-scrolling:touch;padding:4px 16px 18px;overscroll-behavior:contain}'+
-   '#mwNews h3{margin:16px 4px 8px;font:700 12px/1 system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--mute,#56676f)}'+
-   '#mwNews .it{position:relative;padding:12px 14px 12px 16px;margin:0 0 8px;border:1px solid var(--line,#dfe5e8);border-radius:14px;background:var(--bg,#f4f7f8)}'+
-   '#mwNews .it.new{border-color:#e8590c;box-shadow:inset 4px 0 0 #e8590c}'+
-   '#mwNews .tg{display:inline-flex;gap:6px;align-items:center;margin:0 0 5px;font:700 11px/1 system-ui,sans-serif;letter-spacing:.04em;text-transform:uppercase;color:var(--mute,#56676f)}'+
-   '#mwNews .tg i{font-style:normal;background:#e8590c;color:#fff;border-radius:6px;padding:3px 6px}'+
-   '#mwNews .it strong{display:block;font-size:16px;line-height:1.3}#mwNews .it p{margin:4px 0 0;font-size:14px;line-height:1.45;color:var(--ink,#152127);opacity:.86}'+
-   '#mwNews .mwgo{display:inline-flex!important;width:auto;white-space:nowrap;align-items:center;gap:4px;margin-top:9px;padding:7px 13px;border-radius:9px;background:var(--accent,#f2b705);color:var(--on,#1b1500);font:700 14px/1 system-ui,sans-serif;text-decoration:none}'+
+   '#mwNews{--nw-bg:#f4f6f8;--nw-card:#fff;--nw-fg:#0f1418;--nw-mute:#5b676e;--nw-line:rgba(15,20,24,.09);--nw-chip:#e9edf0;--nw-acc:#f2b705;--nw-on:#1b1500;color-scheme:light}'+
+   '@media (prefers-color-scheme:dark){#mwNews{--nw-bg:#0d1114;--nw-card:#171d22;--nw-fg:#eef2f4;--nw-mute:#97a3aa;--nw-line:rgba(255,255,255,.08);--nw-chip:#222a30;color-scheme:dark}}'+
+   'html body>#mwNews#mwNews{display:flex!important;flex-direction:column;position:fixed;z-index:131;left:0;right:0;bottom:0;max-height:88vh;max-height:88dvh;box-sizing:border-box;margin:0;'+
+    'background:var(--nw-bg);color:var(--nw-fg);border-radius:26px 26px 0 0;box-shadow:0 -12px 40px rgba(0,0,0,.28);font:400 15px/1.45 Inter,-apple-system,system-ui,sans-serif;-webkit-font-smoothing:antialiased;'+
+    'padding-bottom:env(safe-area-inset-bottom,0px);transform:translateY(105%);transition:transform .42s cubic-bezier(.2,.9,.25,1)}'+
+   'html.newsOn body>#mwNewsBack#mwNewsBack{opacity:1}html.newsOn body>#mwNews#mwNews{transform:none}'+
+   '@media (min-width:761px){html body>#mwNews#mwNews{left:auto;right:22px;bottom:22px;top:auto;width:430px;max-height:min(720px,84vh);border-radius:24px;box-shadow:0 30px 80px rgba(0,0,0,.35),0 0 0 1px var(--nw-line);transform:translateY(24px) scale(.98);opacity:0;transition:transform .35s cubic-bezier(.2,.9,.25,1),opacity .25s ease}html.newsOn body>#mwNews#mwNews{opacity:1}}'+
+   '#mwNews *{box-sizing:border-box}'+
+   '#mwNews .grab{display:block;width:40px;height:5px;border-radius:3px;background:var(--nw-line);margin:9px auto 0;flex:none;cursor:grab;touch-action:none}'+
+   '@media (min-width:761px){#mwNews .grab{display:none}}'+
+   '#mwNews .nh{display:flex;align-items:center;gap:12px;padding:12px 16px 12px 18px;flex:none}'+
+   '#mwNews .ni{flex:none;width:44px;height:44px;border-radius:13px;display:grid;place-items:center;color:#fff;background:linear-gradient(135deg,#0e2a47,#16618f 60%,#1aa1a8);box-shadow:0 6px 16px rgba(14,42,71,.35)}#mwNews .ni svg{width:22px;height:22px}'+
+   '#mwNews .nh h2{margin:0;font:800 22px/1.1 "Inter Tight",Inter,system-ui,sans-serif;letter-spacing:-.02em;color:var(--nw-fg)}#mwNews .nh p{margin:3px 0 0;font-size:13px;color:var(--nw-mute)}'+
+   '#mwNews .nx{flex:none;margin-left:auto;width:38px;height:38px;border-radius:50%;border:0;background:var(--nw-chip);color:var(--nw-fg);font:500 20px/1 system-ui;cursor:pointer;display:grid;place-items:center;padding:0;min-height:0}'+
+   '#mwNews .nf{display:flex;gap:6px;overflow-x:auto;padding:0 16px 12px;flex:none;scrollbar-width:none}#mwNews .nf::-webkit-scrollbar{display:none}'+
+   '#mwNews .nf button{flex:none;border:0;border-radius:999px;padding:7px 13px;min-height:34px;background:var(--nw-chip);color:var(--nw-fg);font:600 13.5px Inter,system-ui,sans-serif;cursor:pointer;white-space:nowrap}'+
+   '#mwNews .nf button[aria-pressed="true"]{background:var(--nw-fg);color:var(--nw-bg)}'+
+   '#mwNews .nb{overflow-y:auto;-webkit-overflow-scrolling:touch;padding:0 16px 20px;overscroll-behavior:contain;border-top:1px solid var(--nw-line)}'+
+   '#mwNews .hero{position:relative;overflow:hidden;margin:14px 0 6px;padding:18px 18px 16px;border-radius:20px;color:#fff;background:radial-gradient(120% 140% at 100% 0%,#1aa1a8 0%,rgba(26,161,168,0) 55%),linear-gradient(140deg,#0b2340 0%,#0e3a63 55%,#135b86 100%);box-shadow:0 14px 30px rgba(11,35,64,.35);animation:mwIn .5s cubic-bezier(.2,.9,.25,1) both}'+
+   '#mwNews .hero::after{content:"";position:absolute;right:-30px;top:-30px;width:150px;height:150px;border-radius:50%;border:22px solid rgba(255,255,255,.06)}'+
+   '#mwNews .hero .ht{display:flex;align-items:center;gap:8px;font:700 11.5px/1 Inter,system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:rgba(255,255,255,.78)}'+
+   '#mwNews .hero .ht i{font-style:normal;padding:4px 8px;border-radius:999px;background:#f2b705;color:#1b1500;letter-spacing:.06em}'+
+   '#mwNews .hero strong{display:block;margin:9px 0 6px;font:800 21px/1.18 "Inter Tight",Inter,system-ui,sans-serif;letter-spacing:-.01em}'+
+   '#mwNews .hero p{margin:0;font-size:14.5px;line-height:1.5;color:rgba(255,255,255,.86)}'+
+   '#mwNews .hero .mwgo{margin-top:14px;background:#fff;color:#0b2340}'+
+   '#mwNews h3{position:sticky;top:0;z-index:1;margin:0 -16px;padding:14px 20px 8px;font:700 12px/1 Inter,system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--nw-mute);background:linear-gradient(var(--nw-bg) 70%,transparent)}'+
+   '#mwNews .tl{position:relative;margin:0 0 4px;padding:0;list-style:none}#mwNews .tl::before{content:"";position:absolute;left:19px;top:8px;bottom:8px;width:2px;border-radius:1px;background:var(--nw-line)}'+
+   '#mwNews .it{position:relative;display:flex;gap:12px;padding:0 0 10px;animation:mwIn .45s cubic-bezier(.2,.9,.25,1) both;animation-delay:calc(var(--i,0)*35ms)}'+
+   '#mwNews .ic{position:relative;z-index:1;flex:none;width:40px;height:40px;border-radius:12px;display:grid;place-items:center;color:#fff;background:var(--c,#5b676e);box-shadow:0 0 0 4px var(--nw-bg)}#mwNews .ic svg{width:20px;height:20px}'+
+   '#mwNews .bd{flex:1;min-width:0;background:var(--nw-card);border:1px solid var(--nw-line);border-radius:16px;padding:11px 13px 12px;box-shadow:0 1px 2px rgba(0,0,0,.04)}'+
+   '#mwNews .it.new .bd{border-color:color-mix(in srgb,var(--c) 45%,var(--nw-line));box-shadow:0 0 0 3px color-mix(in srgb,var(--c) 14%,transparent)}'+
+   '#mwNews .tg{display:flex;align-items:center;gap:7px;margin:0 0 4px;font:700 11px/1 Inter,system-ui,sans-serif;letter-spacing:.07em;text-transform:uppercase;color:var(--c,#5b676e)}'+
+   '#mwNews .tg i{font-style:normal;display:inline-flex;align-items:center;gap:4px;color:var(--nw-mute)}#mwNews .tg i::before{content:"";width:7px;height:7px;border-radius:50%;background:#e8590c;box-shadow:0 0 0 3px rgba(232,89,12,.18)}'+
+   '#mwNews .bd strong{display:block;font:700 16px/1.3 Inter,system-ui,sans-serif;color:var(--nw-fg)}'+
+   '#mwNews .bd p{margin:4px 0 0;font-size:14px;line-height:1.5;color:var(--nw-mute);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}'+
+   '#mwNews .bd.open p{-webkit-line-clamp:unset;display:block}'+
+   '#mwNews .row{display:flex;align-items:center;gap:8px;margin-top:8px}'+
+   '#mwNews .more{border:0;background:none;padding:4px 0;min-height:0;font:600 13.5px Inter,system-ui,sans-serif;color:var(--nw-mute);cursor:pointer}'+
+   '#mwNews .bd .mwgo{margin-left:auto}'+
+   '@keyframes mwIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}'+
+   '@media (prefers-reduced-motion:reduce){#mwNews .it,#mwNews .hero{animation:none}html body>#mwNews#mwNews{transition:none}}'+
+   '#mwNews .mwgo{display:inline-flex!important;width:auto;white-space:nowrap;align-items:center;gap:6px;padding:8px 14px;border-radius:999px;background:var(--nw-fg);color:var(--nw-bg);font:700 13.5px/1 Inter,system-ui,sans-serif;text-decoration:none;min-height:34px}'+
+   '#mwNews .nx:focus-visible,#mwNews .mwgo:focus-visible,#mwNews .nf button:focus-visible,#mwNews .more:focus-visible{outline:3px solid var(--nw-acc);outline-offset:2px}'+
    /* docked in the page's top bar instead of floating over the lab */
    'html body #mwBell.mwdock{position:relative;display:inline-flex!important;flex:none;align-items:center;justify-content:center;width:42px;height:42px;min-width:0;padding:0!important;margin:0 0 0 auto!important;border-radius:50%!important;'+
     'border:1px solid var(--line,#cdd6da)!important;background:var(--panel,#fff)!important;color:var(--ink,#152127)!important;box-shadow:none!important;cursor:pointer;font:inherit}'+
@@ -91,6 +120,12 @@
   document.head.appendChild(css);
 
   var BELL='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg>';
+  var TAGS={Technician:['#c98a00','<path d="M4 12h4l2-6 4 12 2-6h4"/>'],Generator:['#1f8a4c','<path d="M13 2L4 14h7l-1 8 9-12h-7z"/>'],Engines:['#2563eb','<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M4.2 4.2l2.1 2.1M17.7 17.7l2.1 2.1M2 12h3M19 12h3M4.2 19.8l2.1-2.1M17.7 6.3l2.1-2.1"/>'],
+    Outboard:['#0e7490','<path d="M10 3h6v9h-6zM13 12v6M9 18h8M13 18v3"/>'],Look:['#7c3aed','<path d="M12 3a9 9 0 1 0 9 9c0-1.7-1.3-2-2.5-2H16a2 2 0 0 1-2-2V6.5C14 5 13.6 3 12 3z"/><circle cx="7.5" cy="11" r="1"/><circle cx="10" cy="7" r="1"/>'],
+    Fix:['#dc2626','<path d="M14.7 6.3a4 4 0 0 0-5.4 5.4L3 18l3 3 6.3-6.3a4 4 0 0 0 5.4-5.4l-2.4 2.4-2.6-.6-.6-2.6z"/>'],Tests:['#db2777','<path d="M9 11l3 3 8-8"/><path d="M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9"/>'],
+    AR:['#0891b2','<path d="M12 2l9 5v10l-9 5-9-5V7z"/><path d="M3 7l9 5 9-5M12 12v10"/>'],App:['#475569','<rect x="6" y="2" width="12" height="20" rx="3"/><path d="M11 18h2"/>']};
+  var ICO=function(tag){ var t=TAGS[tag]||['#5b676e','<circle cx="12" cy="12" r="4"/>']; return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+t[1]+'</svg>'; };
+  var COL=function(tag){ return (TAGS[tag]||['#5b676e'])[0]; };
   var MON=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'], DAY=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
   function dayLabel(d){ var p=d.split('-'), dt=new Date(+p[0],+p[1]-1,+p[2]), now=new Date(), t0=new Date(now.getFullYear(),now.getMonth(),now.getDate()), diff=Math.round((t0-dt)/864e5);
     var s=DAY[dt.getDay()]+' '+dt.getDate()+' '+MON[dt.getMonth()]; return diff===0?'Today · '+s:diff===1?'Yesterday · '+s:s; }
@@ -113,17 +148,29 @@
     if(!dock()){ var mo=new MutationObserver(function(){ if(dock()) mo.disconnect(); }); mo.observe(document.body,{childList:true,subtree:true}); setTimeout(function(){ mo.disconnect(); },6000); }
     var back=document.createElement('div'); back.id='mwNewsBack'; back.hidden=true; document.body.appendChild(back);
     var box=document.createElement('div'); box.id='mwNews'; box.hidden=true; box.setAttribute('role','dialog'); box.setAttribute('aria-modal','true'); box.setAttribute('aria-labelledby','mwNewsT');
-    box.innerHTML='<div class="nh"><div style="flex:1"><h2 id="mwNewsT">What\'s new</h2><p>Every update to the Marine Workshop lab</p></div><button type="button" class="nx" aria-label="Close">×</button></div><div class="nb"></div>';
+    box.innerHTML='<span class="grab" aria-hidden="true"></span><div class="nh"><span class="ni">'+BELL+'</span><div style="min-width:0"><h2 id="mwNewsT">What\'s new</h2><p class="nsub"></p></div><button type="button" class="nx" aria-label="Close">×</button></div><div class="nf" role="group" aria-label="Show updates for"></div><div class="nb"></div>';
     document.body.appendChild(box);
     var list=box.querySelector('.nb'), closeBtn=box.querySelector('.nx'), last=null;
     function badge(){ var n=unreadCount(), b=bell.querySelector('b'); b.hidden=!n; b.textContent=n>9?'9+':String(n);
       bell.setAttribute('aria-label',n?"What's new: "+n+(n===1?' new update':' new updates'):"What's new"); bell.title="What's new"; bell.classList.toggle('ring',n>0); }
-    function render(){ var n=unreadCount(), html='', day='';
-      NEWS.forEach(function(it,i){ if(it.d!==day){ day=it.d; html+='<h3>'+esc(dayLabel(day))+'</h3>'; }
-        var isNew=i<n, go=it.u&&it.u!==here;
-        html+='<div class="it'+(isNew?' new':'')+'"><span class="tg">'+(isNew?'<i>New</i>':'')+esc(it.tag)+'</span><strong>'+esc(it.t)+'</strong><p>'+esc(it.x)+'</p>'+
-          (go?'<a class="mwgo" href="'+esc(it.u)+'">Open <span aria-hidden="true">›</span></a>':'')+'</div>'; });
+    var filt='All', filters=box.querySelector('.nf'), sub=box.querySelector('.nsub');
+    (function(){ var seen={}, tags=['All']; NEWS.forEach(function(it){ if(!seen[it.tag]){ seen[it.tag]=1; tags.push(it.tag); } });
+      filters.innerHTML=tags.map(function(t){ return '<button type="button" data-t="'+esc(t)+'" aria-pressed="'+(t==='All')+'">'+esc(t)+'</button>'; }).join('');
+      filters.addEventListener('click',function(e){ var b=e.target.closest('button'); if(!b) return; filt=b.dataset.t; [].forEach.call(filters.children,function(x){ x.setAttribute('aria-pressed',String(x===b)); }); render(); list.scrollTop=0; }); })();
+    function render(){ var n=unreadCount(), html='', day='', k=0, items=NEWS.map(function(it,i){ return {it:it,isNew:i<n}; }).filter(function(o){ return filt==='All'||o.it.tag===filt; });
+      sub.textContent=NEWS.length+' updates'+(n?' · '+n+' new':'')+' · newest first';
+      items.forEach(function(o,idx){ var it=o.it, go=it.u&&it.u!==here, c=COL(it.tag);
+        if(idx===0&&filt==='All'){ html+='<div class="hero"><div class="ht">'+(o.isNew?'<i>New</i>':'Latest')+' · '+esc(it.tag)+'</div><strong>'+esc(it.t)+'</strong><p>'+esc(it.x)+'</p>'+(go?'<a class="mwgo" href="'+esc(it.u)+'">Open <span aria-hidden="true">→</span></a>':'')+'</div>'; return; }
+        if(it.d!==day){ if(day) html+='</ul>'; day=it.d; html+='<h3>'+esc(dayLabel(day))+'</h3><ul class="tl">'; }
+        html+='<li class="it'+(o.isNew?' new':'')+'" style="--c:'+c+';--i:'+(k++)+'"><span class="ic">'+ICO(it.tag)+'</span><div class="bd"><span class="tg">'+esc(it.tag)+(o.isNew?'<i>New</i>':'')+'</span><strong>'+esc(it.t)+'</strong><p>'+esc(it.x)+'</p>'+
+          '<div class="row">'+(it.x.length>150?'<button type="button" class="more">Read more</button>':'')+(go?'<a class="mwgo" href="'+esc(it.u)+'">Open <span aria-hidden="true">→</span></a>':'')+'</div></div></li>'; });
+      if(day) html+='</ul>';
       list.innerHTML=html; }
+    list.addEventListener('click',function(e){ var m=e.target.closest&&e.target.closest('.more'); if(!m) return; var bd=m.closest('.bd'); bd.classList.toggle('open'); m.textContent=bd.classList.contains('open')?'Show less':'Read more'; });
+    // drag the grabber down to close (phones)
+    (function(){ var g=box.querySelector('.grab'), y0=null; g.addEventListener('pointerdown',function(e){ y0=e.clientY; g.setPointerCapture(e.pointerId); box.style.transition='none'; });
+      g.addEventListener('pointermove',function(e){ if(y0==null) return; var dy=Math.max(0,e.clientY-y0); box.style.transform='translateY('+dy+'px)'; });
+      g.addEventListener('pointerup',function(e){ if(y0==null) return; var dy=e.clientY-y0; y0=null; box.style.transition=''; box.style.transform=''; if(dy>90) close(); }); })();
     function open(){ last=document.activeElement; render(); list.scrollTop=0; back.hidden=box.hidden=false; bell.setAttribute('aria-expanded','true');
       requestAnimationFrame(function(){ document.documentElement.classList.add('newsOn'); }); set(NEWS[0].id); badge(); setTimeout(function(){ closeBtn.focus(); },60); }
     function close(){ document.documentElement.classList.remove('newsOn'); bell.setAttribute('aria-expanded','false');

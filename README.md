@@ -86,7 +86,7 @@ The ship’s generator set of the **Damen Stan Patrol 4207**. Damen’s product 
 - In the Technician menu: **Multimeter** (learn and practice) and **Meter fault test**.
 - A 12 V nav-light circuit (battery, battery switch, 10 A fuse, panel switch, lamp) with seven test points, and a meter with a dial (OFF, V⎓, V~, Ω, continuity, A⎓), COM / VΩ / 10A jacks and two probes (tap a point or drag the probe).
 - Readings come from a real circuit calculation, including meter mistakes: ohms on a live circuit, amps with the lead in the wrong jack, and the meter’s fuse blowing if it is put across the battery in the 10 A jack.
-- Learn: eight guided steps. Find the fault: eight hidden faults (blown fuse, bad switch, broken or corroded positive wire, blown lamp, bad or broken earth, flat battery). Fault test: five faults, 70% to pass, recorded as “Multimeter fault test”, Fault finder badge.
+- Learn: eight guided steps on the simple circuit. Find the fault and the Fault test use a real 12 V boat schematic (S1 battery switch, F1 main fuse, CB1 nav breaker with masthead and stern lights, F2 bilge fuse fed direct from the battery, S2 OFF/AUTO/MAN, S3 float switch, M1 bilge pump, negative bus; ABYC wire colours) with 12 real faults. The test gives five faults on five different parts, 70% to pass, recorded as “Multimeter fault test”, Fault finder badge.
 - Source: `lab/meter` (`meter.js`, `meter.css`); `python3 build.py` writes meter.html.
 
 ## Sharing test results
