@@ -1708,6 +1708,12 @@ function assemblyPanel(){
     };
     sched(next,500);
   }
+  function reviewStep(j,s,i){ if(!window.MW||!MW.review) return;
+    const last=s.done.length?j.steps[s.done[s.done.length-1]][0]:null, need=j.steps.map((_,k)=>k).filter(k=>!s.done.includes(k)&&canTake(j,s,k));
+    const q=`${j.title}. ${last?'You have just done: “'+last+'”.':'You are about to start.'} Which step comes next?`;
+    if(need.includes(i)){ MW.review.got('service',q); return; }
+    const others=shuffle(s.order.filter(k=>!s.done.includes(k)&&!need.includes(k)&&k!==i)).slice(0,2);
+    MW.review.miss('service',{q,o:[j.steps[need[0]][0],j.steps[i][0]].concat(others.map(k=>j.steps[k][0])),a:0,why:j.steps[need[0]][2],u:'engines.html#service'}); }
   function testStep(){
     if(asm.i>=asm.list.length) return result();
     const j=JOBS[asm.list[asm.i]]; asm.cur=asm.cur||fresh(j);
@@ -1726,6 +1732,7 @@ function assemblyPanel(){
       P.append(el('h3','Steps left'));
       const box=el('div',null,'opts');
       s.order.filter(i=>!s.done.includes(i)).forEach(i=>box.append(button(j.steps[i][0],()=>{
+        if(graded) reviewStep(j,s,i);
         if(canTake(j,s,i)){ s.done.push(i); s.msg=''; s.hint=''; (j.steps[i][3]||[]).forEach(a=>doAct(a,false)); redraw(); pick(j.steps[i][1]); focusOn(j.steps[i][1]); }
         else { s.bad++; const need=j.steps.map((_,k)=>k).filter(k=>!s.done.includes(k)&&canTake(j,s,k)); s.mist.push([j.steps[i][0],need.map(k=>j.steps[k][0]).join(' / ')]); s.hint=''; s.msg=graded?'Not that one. Something must be done before it. -2 marks.':'Not yet. Something must be done before that step. -2 marks.'; redraw(); }
       })));
@@ -1834,6 +1841,10 @@ function faultPanel(){
     t.cur=t.cur||fresh(f);
     run(f,t.cur,true,()=>{ const c=t.cur; t.scores.push([f.title,marks(c),c.cause===0,c.fix===0,c.done.length,c.evidence]); t.i++; t.cur=null; testStep(); });
   }
+  function reviewFault(f,key,i){ if(!window.MW||!MW.review) return;
+    const ev=f.checks.filter(c=>c[3]).map(c=>c[0]+': '+c[1]).join(' ');
+    const q=key==='cause'?`${f.title}. ${f.symptom} The checks found: ${ev} What is the cause?`:`${f.title}. The cause is: ${f.cause[0].toLowerCase()}. What is the right repair?`;
+    if(i===0) MW.review.got('fault',q); else MW.review.miss('fault',{q,o:key==='cause'?f.cause:f.fix,a:0,why:key==='cause'?'The checks point to it. Repair: '+f.fix[0]+'.':'The repair, in order: '+f.steps.join(' '),u:'engines.html#fault'}); }
   function run(f,s,graded,next){
     P.innerHTML='';
     P.append(el('p',graded?`Test fault ${faultTest.i+1} of ${TEST_SIZE}`:'Practice','mute'), el('h2',f.title), el('p',f.symptom));
@@ -1851,7 +1862,7 @@ function faultPanel(){
       P.append(el('h3',heading));
       const box=el('div',null,'opts');
       order.forEach(i=>{
-        const b=button(list[i],()=>{ if(key==='cause') s.evidence=s.done.some(k=>f.checks[k][3]); s[key]=i; redraw(); });
+        const b=button(list[i],()=>{ if(key==='cause') s.evidence=s.done.some(k=>f.checks[k][3]); s[key]=i; if(graded) reviewFault(f,key,i); redraw(); });
         if(s[key]!==null){ b.disabled=true; if(s[key]===i) b.setAttribute('aria-pressed','true'); if(!graded||answered){ if(i===0) b.className='right'; else if(s[key]===i) b.className='wrong'; } }
         box.append(b);
       });
@@ -2052,6 +2063,7 @@ function quizPanel(){
       [...box.children].forEach((c,j)=>{ c.disabled=true; if(j===right) c.className='right'; });
       if(k===right) score++; else b.className='wrong';
       ans.push({q,topic,ok:k===right,mine:opts[k],answer:opts[right],why});
+      if(window.MW&&MW.review){ if(k===right) MW.review.got('quiz',q); else MW.review.miss('quiz',{q,o:opts,a:right,why,u:'engines.html#quiz'}); }
       fb.textContent=(k===right?'Correct. ':'Not correct. ')+why; fb.className=k===right?'ok':'no'; next.hidden=false; }; box.append(b); });
     if(i===0&&beat) P.append(el('p',`Challenge: beat ${beat.who||'this score'} (${beat.s}/${N}).`,'ok'));
     if(i===0){ const lb=boardBtn(); lb.style.marginBottom='8px'; P.append(lb); }

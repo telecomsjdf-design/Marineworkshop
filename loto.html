@@ -1,0 +1,374 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Lock-out / tag-out</title>
+<meta name="description" content="Make equipment safe before you work on it: isolate it, lock it, tag it and prove it dead. Practise on DG2 and the bilge pump, then take the test.">
+<meta name="theme-color" content="#0e2a47"><link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20viewBox%3D%220%200%20120%20120%22%3E%3Crect%20x%3D%2256%22%20y%3D%224%22%20width%3D%228%22%20height%3D%2212%22%20rx%3D%222%22%20fill%3D%22%230e2a47%22%20transform%3D%22rotate%280%2060%2060%29%22/%3E%3Crect%20x%3D%2256%22%20y%3D%224%22%20width%3D%228%22%20height%3D%2212%22%20rx%3D%222%22%20fill%3D%22%230e2a47%22%20transform%3D%22rotate%2830%2060%2060%29%22/%3E%3Crect%20x%3D%2256%22%20y%3D%224%22%20width%3D%228%22%20height%3D%2212%22%20rx%3D%222%22%20fill%3D%22%230e2a47%22%20transform%3D%22rotate%2860%2060%2060%29%22/%3E%3Crect%20x%3D%2256%22%20y%3D%224%22%20width%3D%228%22%20height%3D%2212%22%20rx%3D%222%22%20fill%3D%22%230e2a47%22%20transform%3D%22rotate%2890%2060%2060%29%22/%3E%3Crect%20x%3D%2256%22%20y%3D%224%22%20width%3D%228%22%20height%3D%2212%22%20rx%3D%222%22%20fill%3D%22%230e2a47%22%20transform%3D%22rotate%28120%2060%2060%29%22/%3E%3Crect%20x%3D%2256%22%20y%3D%224%22%20width%3D%228%22%20height%3D%2212%22%20rx%3D%222%22%20fill%3D%22%230e2a47%22%20transform%3D%22rotate%28150%2060%2060%29%22/%3E%3Crect%20x%3D%2256%22%20y%3D%224%22%20width%3D%228%22%20height%3D%2212%22%20rx%3D%222%22%20fill%3D%22%230e2a47%22%20transform%3D%22rotate%28180%2060%2060%29%22/%3E%3Crect%20x%3D%2256%22%20y%3D%224%22%20width%3D%228%22%20height%3D%2212%22%20rx%3D%222%22%20fill%3D%22%230e2a47%22%20transform%3D%22rotate%28210%2060%2060%29%22/%3E%3Crect%20x%3D%2256%22%20y%3D%224%22%20width%3D%228%22%20height%3D%2212%22%20rx%3D%222%22%20fill%3D%22%230e2a47%22%20transform%3D%22rotate%28240%2060%2060%29%22/%3E%3Crect%20x%3D%2256%22%20y%3D%224%22%20width%3D%228%22%20height%3D%2212%22%20rx%3D%222%22%20fill%3D%22%230e2a47%22%20transform%3D%22rotate%28270%2060%2060%29%22/%3E%3Crect%20x%3D%2256%22%20y%3D%224%22%20width%3D%228%22%20height%3D%2212%22%20rx%3D%222%22%20fill%3D%22%230e2a47%22%20transform%3D%22rotate%28300%2060%2060%29%22/%3E%3Crect%20x%3D%2256%22%20y%3D%224%22%20width%3D%228%22%20height%3D%2212%22%20rx%3D%222%22%20fill%3D%22%230e2a47%22%20transform%3D%22rotate%28330%2060%2060%29%22/%3E%3Ccircle%20cx%3D%2260%22%20cy%3D%2260%22%20r%3D%2246%22%20fill%3D%22%230e2a47%22%20stroke%3D%22%234d7ea8%22%20stroke-width%3D%222%22/%3E%3Ccircle%20cx%3D%2260%22%20cy%3D%2260%22%20r%3D%2238%22%20fill%3D%22none%22%20stroke%3D%22%231aa6b7%22%20stroke-width%3D%223%22/%3E%3Cpath%20d%3D%22M60%2060%20C50%2044%2052%2028%2060%2022%20C68%2028%2070%2044%2060%2060Z%22%20fill%3D%22%23ffffff%22%20transform%3D%22rotate%280%2060%2060%29%22/%3E%3Cpath%20d%3D%22M60%2060%20C50%2044%2052%2028%2060%2022%20C68%2028%2070%2044%2060%2060Z%22%20fill%3D%22%23ffffff%22%20transform%3D%22rotate%28120%2060%2060%29%22/%3E%3Cpath%20d%3D%22M60%2060%20C50%2044%2052%2028%2060%2022%20C68%2028%2070%2044%2060%2060Z%22%20fill%3D%22%23ffffff%22%20transform%3D%22rotate%28240%2060%2060%29%22/%3E%3Ccircle%20cx%3D%2260%22%20cy%3D%2260%22%20r%3D%227%22%20fill%3D%22%23f5a623%22/%3E%3C/svg%3E">
+<link rel="manifest" href="manifest.webmanifest"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Marine Lab">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700;800&family=Inter:wght@400;500;600;700;800&display=swap">
+<script src="progress.js"></script>
+<style>
+:root{--bg:#f5f5f7;--fg:#1d1d1f;--mute:#6e6e73;--card:#fff;--line:#e3e3e8;--accent:#0e2a47;--gold:#f2b705;--ok:#1c7a46;--no:#b3261e;--soft:#eef3f7;--demo:#fbfcfd;--symc:#1d1d1f;
+  --tech:#b07800;--eng:#2563eb;--gen:#1f8a4c;--ring:#e9e9ee}
+@media (prefers-color-scheme:dark){:root{--bg:#000;--fg:#f5f5f7;--mute:#a1a1a6;--card:#1c1c1e;--line:#2c2c2e;--accent:#9cc0ff;--ok:#5fd08f;--no:#ff8a80;--soft:#16202b;--demo:#121417;--symc:#f2f4f6;
+  --tech:#ffc94d;--eng:#8fb4ff;--gen:#6fd49a;--ring:#2c2c2e}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font-family:Inter,-apple-system,system-ui,sans-serif;-webkit-font-smoothing:antialiased;line-height:1.45}
+.wrap{max-width:760px;margin:0 auto;padding:0 max(16px,env(safe-area-inset-right,0px)) 120px max(16px,env(safe-area-inset-left,0px))}
+header{display:flex;align-items:center;gap:10px;padding:14px 0}
+header a.home{display:inline-flex;align-items:center;gap:6px;font:600 15px Inter,system-ui,sans-serif;color:var(--fg);text-decoration:none;border:1px solid var(--line);background:var(--card);border-radius:999px;padding:8px 14px;margin-left:auto;min-height:40px}
+h1{font-family:'Inter Tight',Inter,system-ui,sans-serif;letter-spacing:-.02em;font-size:clamp(30px,5vw,42px);line-height:1.05;margin:6px 0 8px;text-wrap:balance}
+.lead{color:var(--mute);font-size:17px;margin:0 0 18px;max-width:60ch}
+button{font:600 15px Inter,system-ui,sans-serif;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--fg);padding:10px 16px;cursor:pointer;min-height:44px;-webkit-tap-highlight-color:transparent}
+button:focus-visible,a:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+button.pri{background:var(--accent);color:#fff;border-color:var(--accent);font-weight:700;padding:12px 22px}
+@media (prefers-color-scheme:dark){button.pri{color:#0b1520}}
+button:disabled{opacity:.45;cursor:default}
+.card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:18px}
+
+.tabs{display:inline-flex;gap:4px;padding:4px;border-radius:14px;background:var(--card);border:1px solid var(--line);margin:0 0 14px}
+.tabs button{border:0;min-height:40px;padding:8px 18px;border-radius:10px;background:transparent}
+.tabs button[aria-selected="true"]{background:var(--accent);color:#fff}
+@media (prefers-color-scheme:dark){.tabs button[aria-selected="true"]{color:#0b1520}}
+.mute{color:var(--mute)}
+/* learn */
+.rules{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px;margin:0 0 18px;padding:0;list-style:none;counter-reset:r}
+.rules li{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px 16px;counter-increment:r;position:relative}
+.rules li::before{content:counter(r);position:absolute;top:12px;right:14px;font:800 13px Inter,sans-serif;color:var(--mute)}
+.rules .ic{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;margin-bottom:8px;background:var(--soft);color:var(--fg)}
+.rules .ic svg{width:24px;height:24px}
+.rules b{display:block;font-size:16px;margin-bottom:2px}.rules span{color:var(--mute);font-size:14.5px}
+.note{font-size:14px;color:var(--mute);border-left:3px solid var(--gold);padding:4px 0 4px 12px;margin:0 0 18px;max-width:70ch}
+.jobs{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.jobs button{display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:left;padding:16px;border-radius:18px;min-height:0}
+.jobs button b{font-size:17px}.jobs button span{color:var(--mute);font-weight:500;font-size:14px}
+.jobs button .chip{color:var(--fg)}
+@media(max-width:560px){.jobs{grid-template-columns:1fr}}
+h2.sec{font:800 21px/1.2 'Inter Tight',Inter,sans-serif;margin:22px 0 10px}
+/* job */
+.seg{display:flex;gap:6px;margin:0 0 12px;overflow-x:auto}
+.seg button{flex:none;min-height:38px;padding:7px 14px;border-radius:999px;font-size:14.5px}
+.seg button[aria-pressed="true"]{background:var(--fg);color:var(--bg);border-color:var(--fg)}
+.tline{margin:0 0 10px;font-weight:700}
+.grid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:14px;align-items:start}
+@media(max-width:860px){.grid{grid-template-columns:1fr}}
+.scene{min-width:0}
+.jt{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:8px}.jt h2{margin:0;font:800 19px/1.2 'Inter Tight',Inter,sans-serif}
+.chip{font-size:12px;font-weight:800;padding:3px 9px;border-radius:999px;background:var(--soft);letter-spacing:.02em}
+.pic{border-radius:14px;background:var(--demo);border:1px solid var(--line);overflow:hidden}
+.pic svg{display:block;width:100%;height:auto}
+.brief{margin-top:10px}.brief summary{cursor:pointer;font-weight:700;font-size:14.5px}.brief p{margin:6px 0 0;font-size:15px}
+@media(min-width:861px){.scene{position:sticky;top:calc(var(--mwWhereH,0px) + 12px)}}
+@media(max-width:860px){.grid{display:block}.scene{position:sticky;top:var(--mwWhereH,0px);z-index:5;background:var(--bg);padding:6px 0 8px;margin:0 0 4px;transition:top .28s cubic-bezier(.2,.9,.3,1)}
+ .pic svg{height:min(34svh,280px);width:auto;max-width:100%;margin:0 auto}}
+.jt{margin:2px 0 6px}.brief{margin:0 0 10px}.dh{font-size:14px;margin:14px 0 8px;color:var(--mute);text-transform:uppercase;letter-spacing:.06em}
+.prog{margin-bottom:10px}.prog b{font-size:14px}.pbar{height:6px;border-radius:3px;background:var(--line);overflow:hidden;margin-top:6px}.pbar i{display:block;height:100%;background:var(--ok);transition:width .4s}
+ol.done{margin:0;padding:0;list-style:none;display:grid;gap:6px;counter-reset:d}
+ol.done li{counter-increment:d;display:grid;grid-template-columns:24px 1fr;gap:0 10px;font-size:14.5px;animation:mwUp .3s ease}
+ol.done li::before{content:'✓';grid-row:1/3;width:22px;height:22px;border-radius:50%;background:color-mix(in srgb,var(--ok) 18%,var(--card));color:var(--ok);font-weight:900;font-size:12px;display:grid;place-items:center}
+ol.done li span{grid-column:2;color:var(--mute);font-size:13.5px}
+.ask{font:700 17px/1.3 'Inter Tight',Inter,sans-serif;margin:4px 0 10px;outline:none}
+.opts{display:grid;gap:8px}
+.opts button{text-align:left;min-height:52px;padding:12px 14px;font-size:15px;line-height:1.35}
+.opts button:active{transform:scale(.985)}
+.hint{margin-top:10px;background:none;border:1px dashed var(--line);color:var(--mute)}
+.hintx{margin:10px 0 0;font-size:14.5px;color:var(--mute)}
+.ok{margin-top:10px;padding:10px 12px;border-radius:12px;font-size:14.5px;background:color-mix(in srgb,var(--ok) 8%,var(--card));border:1px solid color-mix(in srgb,var(--ok) 50%,var(--line));animation:mwUp .3s ease}
+.fail,.win{padding:14px;border-radius:14px;animation:mwUp .3s ease;margin-bottom:10px}
+.fail{background:color-mix(in srgb,var(--no) 9%,var(--card));border:1px solid var(--no)}.fail>b{color:var(--no);font-size:17px}
+.win{background:color-mix(in srgb,var(--ok) 10%,var(--card));border:1px solid var(--ok)}.win>b{color:var(--ok);font-size:17px}
+.fail p,.win p{margin:6px 0 0;font-size:15px}
+.wide{width:100%;margin-top:8px}
+.tintro{max-width:640px}.tintro h2{margin:0 0 6px;font:800 21px 'Inter Tight',Inter,sans-serif}
+.score{display:flex;flex-direction:column;gap:2px;padding:14px 16px;border-radius:14px;margin-bottom:10px}.score b{font:800 34px 'Inter Tight',Inter,sans-serif}
+.score.pass{background:color-mix(in srgb,var(--ok) 15%,var(--card))}.score.nopass{background:color-mix(in srgb,var(--gold) 18%,var(--card))}
+.res{list-style:none;margin:0 0 8px;padding:0;display:grid;gap:8px}.res li{padding:10px 12px;border-radius:12px;border:1px solid var(--line);display:flex;flex-direction:column;gap:2px;font-size:14.5px}
+.res li.y{border-color:var(--ok)}.res li.n{border-color:var(--no)}.res span{color:var(--mute)}
+@keyframes mwUp{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+/* scene drawing */
+.pic{--wire:#5b6770;--live:#e8590c;--dc:#d6336c;--gold2:#e0a000}
+@media (prefers-color-scheme:dark){.pic{--wire:#8a969e;--live:#ff8a3d;--dc:#ff6b9a;--gold2:#ffc93a}}
+.pic text{fill:var(--fg);font-family:Inter,system-ui,sans-serif}
+.pic .panel{fill:none;stroke:var(--line);stroke-width:1.5}.pic .panel.dash{stroke-dasharray:5 4}
+.pic .ttl{font-size:11px;font-weight:800;letter-spacing:.06em;fill:var(--mute)}
+.pic .sm{font-size:10.5px;font-weight:600;fill:var(--mute)}
+.pic .des{font-size:11.5px;font-weight:800}
+.pic .bus{stroke:var(--wire);stroke-width:7;stroke-linecap:round}.pic .bus.live{stroke:var(--gold2)}
+.pic .w{fill:none;stroke:var(--wire);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;transition:stroke .3s}
+.pic .w.live{stroke:var(--live)}.pic .w.liveDC{stroke:var(--dc)}.pic .w.neg{stroke:#c9a227}
+.pic .arr{fill:none;stroke:var(--wire);stroke-width:2}
+.pic .kw{fill:#14211a;stroke:#33463a}.pic .kwt{fill:#7dfcb4!important;font:700 11.5px ui-monospace,Menlo,monospace!important}
+.pic .bk{fill:none;stroke:var(--fg);stroke-width:2.6;stroke-linecap:round}.pic .bk.live{stroke:var(--live)}
+.pic .bt{fill:var(--card);stroke:var(--fg);stroke-width:2}
+.pic .gen rect{fill:var(--card);stroke:var(--line);stroke-width:1.5}.pic .gen.run rect{stroke:var(--ok)}
+.pic .gt{font:800 14px 'Inter Tight',Inter,sans-serif}.pic .gs{font-size:11px;fill:var(--mute)}
+.pic .lamp{fill:var(--line)}.pic .gen.run .lamp{fill:#2fd16b;filter:drop-shadow(0 0 4px #2fd16b)}
+.pic .knob{fill:#2b3136;stroke:#151a1d;stroke-width:2}.pic .kp{stroke:#f2b705;stroke-width:3;stroke-linecap:round}
+.pic .batt rect{fill:#2b3136}.pic .batt rect+text{fill:#fff}
+.pic .iso{fill:#d62d20;stroke:#7a120b;stroke-width:1.5}.pic .iso.off{fill:#8a2a22}.pic .isok{stroke:#fff;stroke-width:3;stroke-linecap:round}
+.pic .hull{stroke:var(--wire);stroke-width:3}
+.pic .pipe{fill:none;stroke:#2f9bff;stroke-width:5;stroke-linecap:round;opacity:.45}.pic .pipe.flow{opacity:1;stroke-dasharray:8 6;animation:flow 1s linear infinite}
+@keyframes flow{to{stroke-dashoffset:-14}}
+.pic .valve{stroke:var(--fg);stroke-width:2.5}.pic .vh{fill:none;stroke:var(--fg);stroke-width:2.5;stroke-linecap:round}.pic .vh.shut{stroke:#d62d20;transform:rotate(90deg)}
+.pic .tester.hide{display:none}.pic .tb{fill:#f2b705}.pic .tl{fill:#c9d4bf}.pic .tlt{fill:#1b2a1f!important;font:800 13px ui-monospace,Menlo,monospace!important}
+.pic .tester .sm{fill:#3d2f00!important}
+.pic .probe{font-size:11px;font-weight:800;fill:var(--live)!important}
+.pic .ptw rect{fill:color-mix(in srgb,var(--ok) 16%,var(--card));stroke:var(--ok)}.pic .ptw text{font-size:11px;font-weight:800;fill:var(--ok)}
+.pic .bo{fill:rgba(0,0,0,.78);animation:boIn .5s ease}.pic .bot{fill:#ffcf3a!important;font:900 34px 'Inter Tight',Inter,sans-serif!important;letter-spacing:.08em}.pic .bos{fill:#fff!important;font-size:13px}
+@keyframes boIn{from{opacity:0}to{opacity:1}}
+.pic .lk .shackle{fill:none;stroke:#9aa3a9;stroke-width:2.4}.pic .lk .body{fill:#d62d20;stroke:#7a120b}.pic .lk .key{fill:#3a0a06}
+.pic .lk .tagline{stroke:#9aa3a9;stroke-width:1}.pic .lk .tag{fill:#ffcf3a;stroke:#9a6a00}
+.pic .lk{animation:lkIn .45s cubic-bezier(.3,1.5,.6,1)}@keyframes lkIn{from{opacity:0;transform-box:fill-box;transform:scale(.4)}}
+.pic .pl{stroke:var(--fg);stroke-width:3}
+.pic .fuse{fill:var(--card);stroke:var(--fg);stroke-width:2}.pic .fuse.gone{stroke-dasharray:3 3;fill:none;opacity:.6}
+.pic .load{fill:var(--card);stroke:var(--line)}
+.pic .well{fill:color-mix(in srgb,#2f9bff 6%,var(--card));stroke:var(--line)}.pic .water{stroke:#2f9bff;stroke-width:2.5}
+.pic .jn{fill:var(--fg)}.pic .flt{fill:#f2b705;stroke:var(--fg);stroke-width:1.5}
+.pic .motor{fill:var(--card);stroke:var(--fg);stroke-width:2.4}.pic .mt{font:800 12px Inter,sans-serif}
+@media (prefers-reduced-motion:reduce){.pic *{animation:none!important}}
+</style>
+<script src="board-config.js"></script><script src="visits.js" defer></script><script src="nav.js"></script><script src="where.js" defer></script><script src="news.js" defer></script>
+</head>
+<body>
+<div class="wrap" style="max-width:1080px">
+<header><svg width="40" height="40" viewBox="0 0 120 120" aria-hidden="true"><rect x="56" y="4" width="8" height="12" rx="2" fill="#0e2a47" transform="rotate(0 60 60)"/><rect x="56" y="4" width="8" height="12" rx="2" fill="#0e2a47" transform="rotate(30 60 60)"/><rect x="56" y="4" width="8" height="12" rx="2" fill="#0e2a47" transform="rotate(60 60 60)"/><rect x="56" y="4" width="8" height="12" rx="2" fill="#0e2a47" transform="rotate(90 60 60)"/><rect x="56" y="4" width="8" height="12" rx="2" fill="#0e2a47" transform="rotate(120 60 60)"/><rect x="56" y="4" width="8" height="12" rx="2" fill="#0e2a47" transform="rotate(150 60 60)"/><rect x="56" y="4" width="8" height="12" rx="2" fill="#0e2a47" transform="rotate(180 60 60)"/><rect x="56" y="4" width="8" height="12" rx="2" fill="#0e2a47" transform="rotate(210 60 60)"/><rect x="56" y="4" width="8" height="12" rx="2" fill="#0e2a47" transform="rotate(240 60 60)"/><rect x="56" y="4" width="8" height="12" rx="2" fill="#0e2a47" transform="rotate(270 60 60)"/><rect x="56" y="4" width="8" height="12" rx="2" fill="#0e2a47" transform="rotate(300 60 60)"/><rect x="56" y="4" width="8" height="12" rx="2" fill="#0e2a47" transform="rotate(330 60 60)"/><circle cx="60" cy="60" r="46" fill="#0e2a47" stroke="#4d7ea8" stroke-width="2"/><circle cx="60" cy="60" r="38" fill="none" stroke="#1aa6b7" stroke-width="3"/><path d="M60 60 C50 44 52 28 60 22 C68 28 70 44 60 60Z" fill="#ffffff" transform="rotate(0 60 60)"/><path d="M60 60 C50 44 52 28 60 22 C68 28 70 44 60 60Z" fill="#ffffff" transform="rotate(120 60 60)"/><path d="M60 60 C50 44 52 28 60 22 C68 28 70 44 60 60Z" fill="#ffffff" transform="rotate(240 60 60)"/><circle cx="60" cy="60" r="7" fill="#f5a623"/></svg><a class="home" href="generator.html#menu"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg>Generator</a></header>
+<h1>Lock-out / tag-out</h1>
+<p class="lead">Before you work on a machine, make sure nobody and nothing can start it: isolate it, lock it, tag it and prove it dead.</p>
+<div class="tabs" role="tablist" aria-label="Lab mode"><button type="button" role="tab" data-t="learn" aria-selected="true">Learn</button><button type="button" role="tab" data-t="practice" aria-selected="false">Practice</button><button type="button" role="tab" data-t="test" aria-selected="false">Test</button></div>
+<section id="learn">
+<ol class="rules"><li><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 4h16v12H8l-4 4z"/><path d="M8 9h8M8 12h5"/></svg></span><b>Plan and tell</b><span>Get the permit to work. Tell the bridge, the chief and anyone who uses it.</span></li><li><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="16" height="16" rx="3"/><path d="M10 9v6M14 9v6"/></svg></span><b>Stop it safely</b><span>Move its load elsewhere, take it off the board, then stop it in the normal way.</span></li><li><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12h5M15 12h5"/><path d="M9 12l5-5"/><circle cx="9" cy="12" r="1.6"/><circle cx="15" cy="12" r="1.6"/></svg></span><b>Isolate every source</b><span>Electric supply, start battery, auto-start, fuel, sea water, air: anything that could move it or bite you.</span></li><li><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="11" width="12" height="9" rx="2"/><path d="M8.5 11V8a3.5 3.5 0 0 1 7 0v3"/></svg></span><b>Lock and tag</b><span>Your own padlock on every isolation point, and a DANGER tag with your name. Your key stays with you.</span></li><li><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M13 3L5 14h6l-1 7 8-11h-6z"/></svg></span><b>Prove it dead</b><span>Test, prove, test: check the tester on a live source, measure, check the tester again. Try a start: nothing.</span></li><li><span class="ic"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 6.5a4 4 0 0 0 4.8 4.8L9 21.5a2.1 2.1 0 0 1-3-3z"/></svg></span><b>Work, then undo in reverse</b><span>Only now start work. When done: remove tools, refit guards, remove your locks, hand back the permit.</span></li></ol>
+<p class="note">Your ship’s own permit-to-work and isolation procedure always comes first. This lab teaches the order and the reasons; follow the procedure and the people in charge on board.</p>
+<h2 class="sec">Practise a job</h2>
+<div class="jobs"><button type="button" data-job="dg2"><span class="chip">Generator · 400 V</span><b>Change the impeller on DG2</b><span>Take DG2 off the board without a blackout, then lock out the breaker, the start battery and the sea cock.</span></button>
+<button type="button" data-job="bilge"><span class="chip">Technician · 12 V DC</span><b>Change the bilge pump</b><span>Read the boat schematic to find what really feeds the pump, then lock it out and prove it dead with the meter.</span></button></div>
+</section>
+<section id="work" hidden></section>
+</div>
+<script>
+/* Lock-out / tag-out jobs. Each action has the actions that must come before it, and what goes wrong if they don't. */
+const JOBS={
+ dg2:{title:'Change the impeller on DG2',short:'DG2 sea water pump',where:'Generator',
+  intro:'DG2 is on the board carrying the ship’s load (52 kW). DG1 is stopped on standby in AUTO. You must change DG2’s sea water pump impeller. Make DG2 safe to work on.',
+  steps:{
+   inform:{t:'Tell the bridge and the chief engineer, and get the permit to work',d:'Everyone who could start it or needs its power must know first.'},
+   dg1:{t:'Start DG1, synchronise it and close its breaker',pre:['inform'],d:'Two generators on the board, so the load can move across.'},
+   unload:{t:'Move the load across to DG1 until DG2 carries about 0 kW',pre:['dg1'],d:'Lower DG2’s governor (or use load transfer) until DG1 has the load.',
+     why:{dg1:'DG2 is the only generator on the board. Taking its load off with nothing else running would black out the ship.'}},
+   open2:{t:'Open DG2’s main breaker',pre:['dg1','unload'],d:'DG2 is now off the board.',
+     why:{dg1:'BLACKOUT. DG2 was the only generator on the board. Opening its breaker cut all the ship’s power: steering, lights, pumps and radios.',
+          unload:'DG2 was still carrying 52 kW. Opening its breaker on load throws all of it onto DG1 in one step, which can trip DG1 as well (blackout), and draws an arc at the breaker. Move the load first.'}},
+   stop2:{t:'Let DG2 run off load for a few minutes, then stop it',pre:['open2'],d:'The cool-down protects the turbo, then the engine stops.',
+     why:{open2:'DG2 was still connected to the board. Stop its engine there and DG1 drives it as a motor; the reverse power relay trips it, and with a bad relay it can take DG1 down too. Always open the breaker before stopping.'}},
+   mode:{t:'Turn DG2’s mode switch from AUTO to OFF',pre:['open2'],d:'In AUTO it would start by itself if DG1 tripped. OFF stops that.',
+     why:{open2:'DG2 is still on the board carrying load. Switching it to OFF here stops it on load: blackout risk. Get it off the board first.'}},
+   batt:{t:'Open DG2’s start battery isolator',pre:['stop2'],d:'With no battery the starter cannot turn, whatever anyone presses.',
+     why:{stop2:'DG2 is still running. Opening the battery isolator on a running engine can wreck the charging alternator and the engine controller. Stop it first.'}},
+   seacock:{t:'Close DG2’s sea water inlet valve (sea cock)',pre:['stop2'],d:'Otherwise sea water floods out when you open the pump.',
+     why:{stop2:'DG2 is still running. With the sea cock shut it overheats within a minute and the hot exhaust burns through its rubber hose.'}},
+   lock:{t:'Fit your padlock and DANGER tag on the breaker, the battery isolator and the sea cock',pre:['open2','stop2','mode','batt','seacock'],d:'Your lock, your key. Nobody else can undo it.'},
+   trystart:{t:'Try to start DG2 at its local panel: it must not crank',pre:['lock'],d:'Proves the start system is really isolated. Put the switch back to OFF after.'},
+   proveA:{t:'Check your voltage tester on the proving unit',pre:['lock'],d:'Test: the tester shows it works (it reads the proving unit’s voltage).'},
+   proveB:{t:'Measure at DG2’s terminals: L1–L2, L2–L3, L1–L3 and each to earth',pre:['proveA'],d:'Prove: 0 V everywhere, so it is dead.',
+     why:{proveA:'Prove the tester works first. A broken tester reads 0 V on a live circuit too.'}},
+   proveC:{t:'Check the tester on the proving unit again',pre:['proveB'],d:'Test again: the tester still works, so the 0 V you read was real.'},
+   work:{t:'Start the work: change the impeller',pre:['trystart','proveC'],d:'Safe to work. When you finish, remove the locks in the reverse order and hand back the permit.',
+     why:{trystart:'You have not tried a start. A start that cranks would turn the pump with your hand in it.',proveC:'You have not proved it dead yet: test the tester, measure, then test the tester again.'}}
+  },
+  wrong:{
+   tagonly:{t:'Hang a DANGER tag on DG2’s breaker, no lock needed',why:'A tag is only a warning. Someone who doesn’t read it, or thinks it is old, can still close the breaker. Lock it, then tag it.'},
+   mate:{t:'Ask the duty electrician to keep an eye on the breaker',why:'People get called away. Only your own lock, with your key in your pocket, keeps it off.'},
+   estop:{t:'Press DG2’s emergency stop and start the work',why:'An emergency stop is for emergencies. It can be reset by anyone, and it doesn’t isolate the breaker, the battery or the sea water.'}
+  },
+  order:['inform','dg1','unload','open2','stop2','mode','batt','seacock','lock','trystart','proveA','proveB','proveC','work']},
+ bilge:{title:'Change the bilge pump',short:'Bilge pump M1',where:'Technician',
+  intro:'The bilge pump M1 on the boat’s 12 V system has seized and must be changed. S2 is on AUTO. Look at the schematic: the pump is fed straight from the battery through F2, not through the battery switch S1. Make it safe to work on.',
+  steps:{
+   inform:{t:'Tell the skipper the bilge pump will be off, and keep a bilge watch with a portable pump ready',d:'With no bilge pump, someone must watch the water level.'},
+   s2off:{t:'Set the bilge switch S2 to OFF',pre:['inform'],d:'Stops the pump from being switched on while you pull the fuse.'},
+   f2:{t:'Pull fuse F2 (bilge pump)',pre:['s2off'],d:'F2 is the only thing that isolates the pump: it is wired before S1.',
+     why:{s2off:'S2 was still on AUTO. If the float lifts while you pull the fuse it arcs at the holder. Switch S2 OFF first.'}},
+   lock:{t:'Keep F2 in your pocket, fit a fuse lock-out and a DANGER tag on the panel',pre:['f2'],d:'Nobody can put a fuse back in while it is in your pocket.'},
+   proveA:{t:'Check the meter on the battery: B+ to B− reads 12.7 V',pre:['lock'],d:'Test: the meter works.'},
+   proveB:{t:'Measure at the pump: M1+ to M1−, and M1+ to the negative bus',pre:['proveA'],d:'Prove: 0 V, the pump circuit is dead.',
+     why:{proveA:'Check the meter on a known live source first. A meter on the wrong range, or with a broken lead, reads 0 V on a live circuit too.'}},
+   proveC:{t:'Check the meter on the battery again',pre:['proveB'],d:'Test again: the meter still works, so the 0 V was real.'},
+   work:{t:'Disconnect the pump and change it',pre:['proveC'],d:'Safe to work. When finished: fit the new pump, remove your lock, refit F2, set S2 to AUTO and test it.',
+     why:{proveC:'You have not proved it dead yet: test the meter, measure, then test the meter again.'}}
+  },
+  wrong:{
+   s1:{t:'Turn the battery switch S1 OFF',why:'On this boat S1 does not feed the bilge pump: the pump is wired straight to the battery through F2, so it stays live (and the nav lights go dark). Read the schematic and isolate F2.'},
+   float:{t:'Tie the float switch down so the pump can’t start',why:'A float switch is a control, not an isolator. The tie can slip, and the pump wire is still live at 12 V with 40 A behind it.'},
+   touch:{t:'Check the wires are dead by flicking them together',why:'Never use sparks or your hands to test. On a live circuit that is a short across the battery: burns and fire. Use a meter: test, prove, test.'}
+  },
+  order:['inform','s2off','f2','lock','proveA','proveB','proveC','work']}
+};
+/* the reason given when a step is taken too early */
+function tooEarly(J,id,done){ const s=J.steps[id]; if(id!=='inform'&&!done.includes('inform')) return 'Tell '+(J===JOBS.dg2?'the bridge and the chief engineer':'the skipper')+' first. Changing the plant without telling anyone, or without a permit, is how accidents start: someone else may be relying on it, or may switch it back on.';
+  const miss=(s.pre||[]).filter(p=>!done.includes(p)); if(!miss.length) return null;
+  if(id==='lock') return 'You can only lock what is already isolated. Still to do: '+miss.map(m=>J.steps[m].t.charAt(0).toLowerCase()+J.steps[m].t.slice(1)).join('; ')+'.';
+  for(const m of miss) if(s.why&&s.why[m]) return s.why[m];
+  return 'Not yet: first '+J.steps[miss[0]].t.charAt(0).toLowerCase()+J.steps[miss[0]].t.slice(1)+'.'; }
+
+/* The pictures: DG2 on the main switchboard, and the boat's bilge pump circuit. Drawn again on every change. */
+const lockIcon=(x,y)=>`<g class="lk" transform="translate(${x} ${y})"><path d="M-5 -2v-4a5 5 0 0 1 10 0v4" class="shackle"/><rect x="-7.5" y="-2" width="15" height="12" rx="2.5" class="body"/><circle cx="0" cy="3.5" r="1.6" class="key"/><path d="M7.5 6l9 9" class="tagline"/><rect x="12" y="11" width="16" height="11" rx="2" class="tag" transform="rotate(35 20 16)"/></g>`;
+function sceneDG2(st){
+  const live2=st.running2, on1=st.dg1, br1=st.dg1, br2=!st.open2, kw1=!on1?0:st.unload||st.open2?52:26, kw2=st.open2?0:st.unload?0:on1?26:52;
+  const sw=(x,closed,cls)=>closed?`<path class="bk ${cls}" d="M${x} 72v10M${x} 82v22M${x} 104v10"/><circle class="bt" cx="${x}" cy="82" r="3"/><circle class="bt" cx="${x}" cy="104" r="3"/>`
+    :`<path class="bk ${cls}" d="M${x} 72v10M${x} 104v10"/><path class="bk off" d="M${x} 104L${x+16} 86"/><circle class="bt" cx="${x}" cy="82" r="3"/><circle class="bt" cx="${x}" cy="104" r="3"/>`;
+  const busLive=!st.blackout;
+  return `<svg viewBox="0 0 360 290" role="img" aria-label="Main switchboard with DG1 and DG2, DG2's local panel, start battery and sea cock">
+  <rect class="panel" x="8" y="8" width="344" height="122" rx="10"/><text class="ttl" x="20" y="25">MAIN SWITCHBOARD · 400 V 50 Hz</text>
+  <path class="bus ${busLive?'live':''}" d="M30 70H330"/><text class="sm" x="330" y="88" text-anchor="end">${st.blackout?'0 V':'400 V'}</text>
+  <path class="w ${busLive?'live':''}" d="M330 70V40"/><path class="arr" d="M325 46l5-8 5 8"/><text class="sm" x="322" y="46" text-anchor="end">load 52 kW</text>
+  <rect class="kw" x="40" y="34" width="56" height="20" rx="4"/><text class="kwt" x="68" y="48" text-anchor="middle">${kw1} kW</text>
+  <rect class="kw" x="194" y="34" width="56" height="20" rx="4"/><text class="kwt" x="222" y="48" text-anchor="middle">${kw2} kW</text>
+  ${sw(90,br1,on1?'live':'')}<text class="des" x="80" y="97" text-anchor="end">Q1</text>
+  ${sw(244,br2,live2&&br2?'live':'')}<text class="des" x="234" y="97" text-anchor="end">Q2</text>
+  ${st.inform?`<g class="ptw"><rect x="132" y="94" width="62" height="22" rx="6"/><text x="163" y="109" text-anchor="middle">✓ Permit</text></g>`:''}
+  ${st.locked?lockIcon(262,110):''}
+  <path class="w ${on1?'live':''}" d="M90 114V146"/><path class="w ${live2?'live':''}" d="M244 114V146"/>
+  <g class="gen ${on1?'run':''}"><rect x="18" y="146" width="144" height="64" rx="10"/><text class="gt" x="32" y="170">DG1</text><text class="gs" x="32" y="190">${on1?'Running · 1500 rpm':'Stopped · on AUTO'}</text><circle class="lamp" cx="146" cy="162" r="5"/></g>
+  <g class="gen ${live2?'run':''}"><rect x="178" y="146" width="164" height="64" rx="10"/><text class="gt" x="192" y="170">DG2</text><text class="gs" x="192" y="190">${live2?'Running · 1500 rpm':'Stopped'}</text><circle class="lamp" cx="326" cy="162" r="5"/>
+   <g transform="translate(306 184)"><circle class="knob" r="10"/><path class="kp" d="M0 0L${st.mode?'-7 -7':'7 -7'}"/></g><text class="sm" x="306" y="206" text-anchor="middle">${st.mode?'OFF':'AUTO'}</text>
+   ${st.term?`<text class="probe" x="192" y="204">◉ tester on L1–L3</text>`:''}</g>
+  <g class="tester ${st.tester?'':'hide'}" transform="translate(18 224)"><rect class="tb" width="150" height="44" rx="8"/><rect class="tl" x="8" y="7" width="64" height="30" rx="4"/><text class="tlt" x="40" y="28" text-anchor="middle">${st.tester||''}</text><text class="sm" x="80" y="26">${st.testerAt||''}</text></g>
+  <g class="batt"><rect x="182" y="228" width="40" height="24" rx="4"/><text class="sm" x="202" y="244" text-anchor="middle">24 V</text>
+   <path class="w ${st.batt?'':'liveDC'}" d="M222 240h14"/><g transform="translate(244 240)"><circle class="iso ${st.batt?'off':''}" r="8"/><path class="isok" d="M${st.batt?'-5 0h10':'0 -5v10'}"/></g><path class="w ${st.batt?'':'liveDC'}" d="M252 240h8V210"/><text class="sm" x="182" y="268">battery isolator</text>${st.locked?lockIcon(226,220):''}</g>
+  <g class="sea"><path class="hull" d="M290 286H352"/><path class="pipe ${st.seacock?'':'flow'}" d="M326 286V256H316V210"/><g transform="translate(326 270)"><path class="valve" d="M-8 -6L8 6M-8 6L8 -6"/><path class="vh ${st.seacock?'shut':''}" d="M0 0V-12M-6 -12h12"/></g><text class="sm" x="306" y="254" text-anchor="end">sea cock</text>${st.locked?lockIcon(302,274):''}</g>
+  ${st.blackout?`<rect class="bo" x="0" y="0" width="360" height="290"/><text class="bot" x="180" y="140" text-anchor="middle">BLACKOUT</text><text class="bos" x="180" y="164" text-anchor="middle">No power on the board</text>`:''}
+ </svg>`; }
+function sceneBilge(st){
+  const f2=!st.f2, live=f2&&!st.blackout, s2=st.s2off?'off':'auto';
+  const lever={off:'M160 140L186 112',auto:'M160 140L194 126',man:'M160 140L194 154'}[s2];
+  return `<svg viewBox="0 0 360 262" role="img" aria-label="Boat 12 V circuit: battery, battery switch S1, nav lights, fuse F2, bilge switch S2, float switch S3 and bilge pump M1">
+  <rect class="panel dash" x="98" y="16" width="148" height="190" rx="10"/><text class="sm" x="108" y="198">DC PANEL</text>
+  <g class="bat"><path class="pl" d="M30 104h24M34 112h16M30 120h24M34 128h16"/><text class="des" x="14" y="98">B1</text><text class="sm" x="26" y="146" text-anchor="end">12 V</text></g>
+  <path class="w live" d="M42 104V40H70"/><g transform="translate(70 40)"><circle class="bt" r="3"/><path class="bk ${st.s1?'off':''}" d="${st.s1?'M0 0L14 -12':'M0 0H22'}"/><circle class="bt" cx="24" r="3"/></g><text class="des" x="70" y="28">S1</text>
+  <path class="w ${st.s1?'':'live'}" d="M94 40H210V60"/><rect class="load" x="182" y="60" width="56" height="26" rx="6"/><text class="sm" x="210" y="77" text-anchor="middle">nav lights</text>
+  <path class="w live" d="M42 104H70V140H112"/>
+  <rect class="fuse ${st.f2?'gone':''}" x="112" y="134" width="30" height="12" rx="2"/><text class="des" x="110" y="126">F2 7.5A</text>${st.locked?lockIcon(127,156):''}
+  <path class="w ${live?'live':''}" d="M142 140H157"/><circle class="bt" cx="160" cy="140" r="3"/><path class="bk" d="${lever}"/>
+  <circle class="bt" cx="196" cy="126" r="3"/><circle class="bt" cx="196" cy="154" r="3"/><text class="des" x="150" y="112" text-anchor="end">S2</text>
+  <text class="sm" x="180" y="106">OFF</text><text class="sm" x="204" y="120">AUTO</text><text class="sm" x="204" y="170">MAN</text>
+  <path class="w ${live&&s2==='auto'?'live':''}" d="M199 126H270V150"/><path class="w" d="M199 154H236V176H288"/>
+  <rect class="well" x="252" y="146" width="100" height="104" rx="6"/><path class="water" d="M254 224H350"/><text class="sm" x="302" y="244" text-anchor="middle">bilge well</text>
+  <g transform="translate(270 150)"><path class="bk" d="M0 0V12L14 20"/><circle class="flt" cx="18" cy="24" r="5"/></g><text class="des" x="262" y="140" text-anchor="end">S3</text>
+  <path class="w" d="M284 170H300V190M288 176"/><circle class="jn" cx="300" cy="176" r="2.5"/>
+  <g transform="translate(300 202)"><circle class="motor" r="12"/><text class="mt" y="4" text-anchor="middle">M</text></g><text class="des" x="318" y="198">M1</text>
+  <path class="w neg" d="M300 214V232H42V128"/><text class="sm" x="120" y="226">− bus</text>
+  ${st.term?`<text class="probe" x="284" y="220" text-anchor="end">◉ meter</text>`:''}
+  <g class="tester ${st.tester?'':'hide'}" transform="translate(110 210)"><rect class="tb" width="136" height="36" rx="8"/><rect class="tl" x="6" y="6" width="62" height="24" rx="4"/><text class="tlt" x="37" y="24" text-anchor="middle">${st.tester||''}</text><text class="sm" x="74" y="22">${st.testerAt||''}</text></g>
+  ${st.inform?`<g class="ptw"><rect x="262" y="8" width="90" height="22" rx="6"/><text x="307" y="23" text-anchor="middle">✓ Bilge watch</text></g>`:''}
+ </svg>`; }
+/* what the done steps mean for the picture */
+function stateOf(job,done,extra){ const d=k=>done.includes(k), st={inform:d('inform'),locked:d('lock'),blackout:extra&&extra.blackout};
+  if(job==='dg2'){ Object.assign(st,{dg1:d('dg1'),unload:d('unload'),open2:d('open2'),running2:!d('stop2'),mode:d('mode'),batt:d('batt'),seacock:d('seacock')});
+    if(d('proveA')&&!d('proveB')){ st.tester='400 V'; st.testerAt='proving unit'; }
+    if(d('proveB')&&!d('proveC')){ st.tester='0 V'; st.testerAt='DG2 L1–L3'; st.term=true; }
+    if(d('proveC')){ st.tester='400 V ✓'; st.testerAt='proving unit'; } }
+  else { Object.assign(st,{s2off:d('s2off'),f2:d('f2'),s1:extra&&extra.s1});
+    if(d('proveA')&&!d('proveB')){ st.tester='12.7 V'; st.testerAt='B+ to B−'; }
+    if(d('proveB')&&!d('proveC')){ st.tester='0.00 V'; st.testerAt='at M1'; st.term=true; }
+    if(d('proveC')){ st.tester='12.7 V ✓'; st.testerAt='B+ to B−'; } }
+  return st; }
+
+(function(){
+'use strict';
+const $=id=>document.getElementById(id), esc=s=>String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;');
+const shuf=a=>{ a=a.slice(); for(let i=a.length-1;i>0;i--){ const j=Math.floor(Math.random()*(i+1)); [a[i],a[j]]=[a[j],a[i]]; } return a; };
+const lc=s=>s.charAt(0).toLowerCase()+s.slice(1);
+let tab='learn', job='dg2', run=null, test=null;
+
+/* ---------- tabs ---------- */
+function showTab(t,push){ tab=t; document.querySelectorAll('.tabs [role=tab]').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.t===t)));
+  $('learn').hidden=t!=='learn'; $('work').hidden=t==='learn';
+  if(push!==false) try{ history.replaceState(null,'','#'+(t==='practice'?job:t)); }catch(e){}
+  if(t==='learn') learn(); else if(t==='practice'){ test=null; begin(job,false); } else testIntro(); }
+document.querySelectorAll('.tabs [role=tab]').forEach(b=>b.onclick=()=>showTab(b.dataset.t));
+
+/* ---------- learn ---------- */
+function learn(){ if(window.MW) MW.visit('loto:learn'); }
+document.querySelectorAll('[data-job]').forEach(b=>b.onclick=()=>{ job=b.dataset.job; showTab('practice'); window.scrollTo({top:0}); });
+
+/* ---------- a job ---------- */
+function begin(j,graded){ job=j; run={job:j,done:[],graded,fail:null,wrongs:0,msg:null,extra:{}}; if(window.MW&&!graded) MW.visit('loto:'+j); draw(); }
+function valid(J,done){ return J.order.filter(id=>!done.includes(id)&&!tooEarly(J,id,done)); }
+function choices(J,done){
+  const ok=shuf(valid(J,done)).slice(0,2), early=shuf(J.order.filter(id=>!done.includes(id)&&!ok.includes(id)&&tooEarly(J,id,done))).slice(0,ok.length>1?2:3);
+  const bad=shuf(Object.keys(J.wrong)).slice(0,1).map(k=>'x:'+k);
+  return shuf(ok.concat(early,bad)); }
+function draw(){
+  const J=JOBS[run.job], W=$('work'), done=run.done, N=J.order.length, fin=done.includes('work');
+  const st=stateOf(run.job,done,run.extra);
+  if(!run.opts||run.optsAt!==done.length) { run.opts=choices(J,done); run.optsAt=done.length; }
+  const seg=run.graded?`<p class="mute tline">Test job ${test.i+1} of ${test.list.length}</p>`:`<div class="seg" role="group" aria-label="Choose a job">${Object.keys(JOBS).map(k=>`<button type="button" data-j="${k}" aria-pressed="${k===run.job}">${esc(JOBS[k].short)}</button>`).join('')}</div>`;
+  W.innerHTML=`${seg}<div class="jt"><span class="chip">${esc(J.where)}</span><h2>${esc(J.title)}</h2></div>
+    <details class="brief"${done.length?'':' open'}><summary>The job</summary><p>${esc(J.intro)}</p></details>
+   <div class="grid"><div class="scene"><div class="pic">${run.job==='dg2'?sceneDG2(st):sceneBilge(st)}</div></div>
+   <div class="side"><div class="card">
+     <div class="prog"><b>${done.length} of ${N} steps</b><div class="pbar"><i style="width:${done.length/N*100}%"></i></div></div>
+     <div id="now"></div>
+     ${done.length?`<h3 class="dh">Done so far</h3><ol class="done">${done.map(id=>`<li><b>${esc(J.steps[id].t)}</b>${run.graded?'':`<span>${esc(J.steps[id].d)}</span>`}</li>`).join('')}</ol>`:''}</div></div></div>`;
+  W.querySelectorAll('.seg button').forEach(b=>b.onclick=()=>{ job=b.dataset.j; try{ history.replaceState(null,'','#'+job); }catch(e){} begin(job,false); });
+  const now=$('now');
+  if(run.fail){ now.innerHTML=`<div class="fail" role="alert"><b>${run.fail.blackout?'⚡ Blackout':'✕ Not safe'}</b><p>${esc(run.fail.why)}</p>${run.graded?`<p class="mute">The right next step was: <b>${esc(run.fail.right)}</b>.</p>`:''}</div>`;
+    const b=document.createElement('button'); b.type='button'; b.className='pri wide';
+    if(run.graded){ b.textContent=test.i+1<test.list.length?'Next job':'See my result'; b.onclick=()=>nextTestJob(); }
+    else { b.textContent='Try again from here'; b.onclick=()=>{ run.fail=null; run.extra={}; run.opts=null; draw(); }; }
+    now.append(b); b.focus({preventScroll:true}); return; }
+  if(fin){ now.innerHTML=`<div class="win"><b>✓ Safe to work</b><p>${esc(J.steps.work.d)}</p>${run.graded?'':`<p class="mute">${run.wrongs?`You chose ${run.wrongs} wrong step${run.wrongs>1?'s':''} on the way. Try it again until it is clean, then take the test.`:'A clean job: every step in a safe order.'}</p>`}</div>`;
+    const b=document.createElement('button'); b.type='button'; b.className='pri wide';
+    if(run.graded){ b.textContent=test.i+1<test.list.length?'Next job':'See my result'; b.onclick=()=>nextTestJob(); }
+    else { const other=Object.keys(JOBS).find(k=>k!==run.job); b.textContent='Now: '+JOBS[other].short; b.onclick=()=>{ job=other; try{ history.replaceState(null,'','#'+job); }catch(e){} begin(job,false); window.scrollTo({top:0,behavior:'smooth'}); };
+      const t=document.createElement('button'); t.type='button'; t.className='wide'; t.textContent='Take the test'; t.onclick=()=>showTab('test'); now.append(b,t); return; }
+    now.append(b); return; }
+  now.innerHTML=`<p class="ask" data-where-task>${run.graded?'':esc(J.short)+' · '}Step ${done.length+1} of ${N}: what do you do next?</p><div class="opts" id="opts"></div>${run.msg?`<div class="ok" role="status">${run.msg}</div>`:''}`;
+  const O=$('opts');
+  run.opts.forEach(o=>{ const b=document.createElement('button'); b.type='button'; const x=o.startsWith('x:'); b.textContent=x?J.wrong[o.slice(2)].t:J.steps[o].t; b.onclick=()=>pick(o); O.append(b); });
+  if(!run.graded){ const h=document.createElement('button'); h.type='button'; h.className='hint'; h.textContent='Hint'; h.onclick=()=>{ const v=valid(J,done)[0]; h.outerHTML=`<p class="hintx">Think about this: ${esc(J.steps[v].d)}</p>`; }; now.append(h); }
+}
+function pick(o){
+  const J=JOBS[run.job], done=run.done; let why=null;
+  if(o.startsWith('x:')) why=J.wrong[o.slice(2)].why; else why=tooEarly(J,o,done);
+  const right=valid(J,done).map(v=>J.steps[v].t);
+  if(window.MW&&MW.review&&run.graded) reviewIt(J,done,o,!why);
+  if(why){ run.wrongs++; run.fail={why,right:right.join(' — or — '),blackout:/^BLACKOUT/.test(why)}; if(run.fail.blackout) run.extra.blackout=true; if(o==='x:s1') run.extra.s1=true;
+    if(run.graded) test.res.push({job:run.job,ok:false,at:done.length,why});
+    draw(); const f=document.querySelector('.fail'); if(f) f.scrollIntoView({block:'center',behavior:'smooth'}); return; }
+  done.push(o); run.msg=run.graded?null:'✓ '+esc(J.steps[o].d); run.opts=null;
+  if(o==='work'&&run.graded) test.res.push({job:run.job,ok:true});
+  draw(); if(o==='work'){ const w=document.querySelector('.win'); if(w) w.scrollIntoView({block:'center',behavior:'smooth'}); }
+}
+function reviewIt(J,done,o,ok){ const last=done.length?J.steps[done[done.length-1]].t:null;
+  const q=`${J.title}. ${last?'You have just done: “'+last+'”.':'You are about to start.'} What do you do next?`;
+  if(ok){ MW.review.got('loto-test',q); return; }
+  const v=valid(J,done)[0], wrongT=o.startsWith('x:')?J.wrong[o.slice(2)].t:J.steps[o].t;
+  const other=shuf(J.order.filter(id=>!done.includes(id)&&id!==v&&id!==o&&tooEarly(J,id,done))).slice(0,2).map(id=>J.steps[id].t);
+  MW.review.miss('loto-test',{q,o:[J.steps[v].t,wrongT].concat(other),a:0,why:(o.startsWith('x:')?J.wrong[o.slice(2)].why:tooEarly(J,o,done))+' Next: '+lc(J.steps[v].t)+'.',u:'loto.html#'+(run.job)}); }
+
+/* ---------- test ---------- */
+function testIntro(){ const W=$('work'); test=null; run=null;
+  W.innerHTML=`<div class="card tintro"><h2>Lock-out / tag-out test</h2><p>Two jobs: DG2 and the bilge pump, in random order. Choose each step in a safe order. One unsafe step ends that job, as it would at work. Both jobs must be done safely to pass, and your result goes to your instructor.</p><button type="button" class="pri" id="tGo">Start the test</button></div>`;
+  $('tGo').onclick=()=>{ test={list:shuf(Object.keys(JOBS)),i:0,res:[]}; begin(test.list[0],true); window.scrollTo({top:0}); }; }
+function nextTestJob(){ test.i++; if(test.i<test.list.length){ begin(test.list[test.i],true); window.scrollTo({top:0,behavior:'smooth'}); return; } result(); }
+function result(){ const W=$('work'), ok=test.res.filter(r=>r.ok).length, n=test.list.length, pass=ok===n;
+  W.innerHTML=`<div class="card"><div class="score ${pass?'pass':'nopass'}"><b>${ok} / ${n}</b><span>${Math.round(ok/n*100)}% · ${pass?'Passed':'Not passed yet: both jobs must be safe'}</span></div>
+   <ul class="res">${test.res.map(r=>`<li class="${r.ok?'y':'n'}"><b>${esc(JOBS[r.job].title)}</b>${r.ok?'<span>Done safely, every step in order.</span>':`<span>Stopped at step ${r.at+1}: ${esc(r.why)}</span>`}</li>`).join('')}</ul>
+   <button type="button" class="wide" id="tAgain">Try the test again</button></div>`;
+  $('tAgain').onclick=testIntro;
+  if(window.MW){ MW.record('loto-test',ok,n); W.firstElementChild.append(MW.slipBox('loto-test',ok,n,test.res.map(r=>JOBS[r.job].title+': '+(r.ok?'safe':'unsafe step '+(r.at+1))))); }
+  window.scrollTo({top:0,behavior:'smooth'}); }
+
+/* ---------- start ---------- */
+function route(){ const h=location.hash.slice(1); if(h==='dg2'||h==='bilge'){ job=h; showTab('practice',false); } else if(h==='test') showTab('test',false); else if(h==='practice') showTab('practice',false); else showTab('learn',false); }
+window.addEventListener('hashchange',()=>{ if(!test) route(); });
+route();
+window.LOTO={JOBS,get run(){ return run; },get test(){ return test; },pick,begin,valid};
+})();
+
+</script>
+</body>
+</html>

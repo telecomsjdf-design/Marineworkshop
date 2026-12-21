@@ -478,6 +478,9 @@ function answer(k,b,test){ if(answered) return; answered=true; const f=BOAT_FAUL
   const fb=F.querySelector('.fb'); fb.hidden=false; fb.className='fb '+(ok?'good':'bad');
   fb.innerHTML=(ok?'<b>Found it.</b> ':'<b>Not this time.</b> It was '+esc(nm)+'. ')+esc(f.how)+(n?` <span class="mute">(${n} probe placements)</span>`:'');
   if(test){ if(ok) tscore++; else tmiss.push(nm+': '+f.sym); }
+  if(test&&window.MW&&MW.review){ const q='Job card: '+f.sym+' Which part is faulty?';
+    if(ok) MW.review.got('meter-test',q); else { const wrongs=[k].concat(BOAT_PARTS.map(p=>p[0]).filter(x=>x!==f.part&&x!==k).sort(()=>Math.random()-0.5).slice(0,2));
+      MW.review.miss('meter-test',{q,o:[nm].concat(wrongs.map(w=>BOAT_PARTS.find(p=>p[0]===w)[1])),a:0,why:f.how,u:'meter.html#practice'}); } }
   const nx=document.createElement('button'); nx.type='button'; nx.className='pri'; nx.textContent=test?(tq===4?'See my score':'Next fault'):'Another fault';
   nx.onclick=()=>{ if(test){ tq++; if(tq<5) newFault(tlist[tq]); drawFault(true); } else { newFault(); drawFault(false); } window.scrollTo({top:0,behavior:'smooth'}); };
   fb.append(nx); nx.focus({preventScroll:true}); }

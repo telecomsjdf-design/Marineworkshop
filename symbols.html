@@ -928,6 +928,14 @@ function build(){ const pool=shuf(ITEMS.filter(x=>x.id!=='insulator'));
   const b=pool.slice(N_SYM,N_SYM+N_PICK).map(it=>({k:'pick',it,opts:shuf([it.id].concat(wrongs(it.id,3)))}));
   const c=shuf(CONCEPT).slice(0,N_CON).map(q=>{ const o=q[1].map((t,i)=>({t,ok:i===q[2]})); return {k:'con',q:q[0],opts:shuf(o),why:q[3]}; });
   return shuf(a.concat(b)).concat(c); }
+function reviewSym(q,ok){ if(!window.MW||!MW.review) return; let it;
+  if(q.k==='con') it={q:q.q,o:q.opts.map(o=>o.t),a:q.opts.findIndex(o=>o.ok),why:q.why};
+  else if(q.k==='sym') it={q:'What is this symbol?',img:symSvg(q.it.sym,'symq'),imgc:'symw',o:q.opts.map(id=>BYID[id].name),a:q.opts.indexOf(q.it.id),why:'It is a '+q.it.name.toLowerCase()+'. '+q.it.read};
+  else it={q:'Which symbol is a '+q.it.name.replace(/ \(.*\)/,'')+'?',o:q.opts.map(id=>BYID[id].name),oimg:q.opts.map(id=>symSvg(BYID[id].sym,'symo')),a:q.opts.indexOf(q.it.id),why:'That is the '+q.it.name.toLowerCase()+'. '+q.it.read};
+  it.u='symbols.html#test';
+  // the symbol questions are keyed by the part, so the same symbol asked again counts
+  const key=q.k==='con'?it.q:it.q+(q.k==='sym'?' '+q.it.id:'');
+  if(ok) MW.review.got('sym-test',key); else MW.review.miss('sym-test',Object.assign(it,{key})); }
 function startTest(){ Q=build(); qi=0; score=0; missed=[]; missSym=0; missCon=0; $('tIntro').hidden=true; $('tEnd').hidden=true; $('tQ').hidden=false; showQ(); }
 function showQ(){ const q=Q[qi]; answered=false; $('tNum').textContent='Question '+(qi+1)+' of '+TOTAL; $('tBar').style.width=(qi/TOTAL*100)+'%';
   const P=$('tPrompt'), O=$('tOpts'), F=$('tFb'); O.innerHTML=''; F.hidden=true; F.className='fb'; $('tNext').hidden=true;
@@ -940,6 +948,7 @@ function showQ(){ const q=Q[qi]; answered=false; $('tNum').textContent='Question
   P.querySelector('p').setAttribute('tabindex','-1'); P.querySelector('p').focus({preventScroll:true}); }
 function answer(btn,ok){ if(answered) return; answered=true; const q=Q[qi], O=$('tOpts'), F=$('tFb');
   [...O.children].forEach(b=>{ b.disabled=true; const right=q.k==='con'?b.dataset.ok==='1':(q.k==='pick'?b.dataset.id===q.it.id:b.textContent===q.it.name); if(right) b.classList.add('right'); });
+  reviewSym(q,ok);
   if(!ok) btn.classList.add('wrong'); if(ok) score++; else { missed.push(q.k==='con'?q.q:q.it.name); if(q.k==='con') missCon++; else missSym++; }
   F.hidden=false; F.classList.add(ok?'good':'bad');
   F.innerHTML=(ok?'<b>Correct.</b> ':'<b>Not quite.</b> ')+(q.k==='con'?esc(q.why):(q.k==='pick'?'That is the '+esc(q.it.name.toLowerCase())+'. ':'It is a '+esc(q.it.name.toLowerCase())+'. ')+esc(q.it.read));

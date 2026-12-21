@@ -118,3 +118,17 @@ The engine quiz, the battery test and the battery fault-finding test each have a
 - Labels on moving parts (piston, rings, wrist pin, connecting rod, crank pin, counterweight, valves, tappets, diesel combustion bowl) are pinned to the part, so they ride up and down with it.
 - Label positions, groups and explanations are saved as `models/*.labels.json` when the models are exported. iPhone AR Quick Look can't show labels, so students should look at them in the 3D view first.
 - On the 4-stroke, 2-stroke and diesel, **Explain slowly** runs the engine at low speed. It pauses at each stroke with a caption explaining what is happening. **🔊 Voice** reads each caption aloud using the phone's built-in voice, and the engine waits until it has finished. The choice is remembered on the device.
+
+## Review my mistakes (review.html)
+- Every wrong answer in any of the ten tests is saved on the device (progress.js, `MW.review`, localStorage `mw-review`) with the right answer, the reason and a link to practise it.
+- Each item comes back until it is answered right twice (a right answer in the test itself counts as one). Rounds of up to 8, most-missed first; wrong ones are asked again at the end of the round.
+- Shows symbols (Circuit symbols test) and drawings (Schematic reading test). Home shows a "Review my mistakes" card with the count; every test result links to it. Badge: Second look (clear 10).
+
+## Lock-out / tag-out (loto.html, built from lab/loto)
+- Learn: the six steps (plan and tell, stop, isolate every source, lock and tag, prove dead, work and undo in reverse).
+- Practice: two jobs. DG2 impeller change (move the load to DG1, open Q2, cool down and stop, mode OFF, start battery isolator, sea cock, lock and tag, try a start, test-prove-test). Bilge pump change on the boat 12 V system (S2 OFF, pull F2 because the pump is fed before S1, lock, prove with the meter).
+- Each step is checked against the steps that must come first; a wrong order explains what would happen (blackout, reverse power, overheating, live pump). The picture changes with every step.
+- Test: both jobs, one unsafe step ends a job, both must be safe to pass. Recorded as "Lock-out / tag-out test", badge Locked out.
+
+## "You are here" bar (where.js)
+- On every lab page: when the page title scrolls away, a bar shows Section › Page › Mode and the current step, question or job card. Tap the task to jump back to it.

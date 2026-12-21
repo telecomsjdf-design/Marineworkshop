@@ -10,10 +10,11 @@
     'gen-quiz': {name:'Generator quiz',          page:'generator.html#quiz', pass:70},
     'gen-schem':{name:'Schematic reading test',  page:'generator.html#schem',pass:70},
     'sym-test': {name:'Circuit symbols test',    page:'symbols.html#test',   pass:70},
-    'meter-test':{name:'Multimeter fault test',  page:'meter.html#test',     pass:70}
+    'meter-test':{name:'Multimeter fault test',  page:'meter.html#test',     pass:70},
+    'loto-test':{name:'Lock-out / tag-out test', page:'loto.html#test',      pass:70}
   };
   // which menu card belongs to which test
-  var CARD={'engines:quiz':'quiz','engines:fault':'fault','engines:service':'service','battery:test':'bat-test','battery:faults':'bat-fault','generator:quiz':'gen-quiz','generator:schem':'gen-schem','battery:symtest':'sym-test','battery:metertest':'meter-test'};
+  var CARD={'engines:quiz':'quiz','engines:fault':'fault','engines:service':'service','battery:test':'bat-test','battery:faults':'bat-fault','generator:quiz':'gen-quiz','generator:schem':'gen-schem','battery:symtest':'sym-test','battery:metertest':'meter-test','generator:loto':'loto-test','battery:loto':'loto-test'};
   function load(){ try{ return JSON.parse(localStorage.getItem(K))||{}; }catch(e){ return {}; } }
   function save(d){ try{ localStorage.setItem(K,JSON.stringify(d)); }catch(e){} }
   function today(){ var d=new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
@@ -83,6 +84,7 @@
       wrap.querySelector('.mw-copy').onclick=function(){ var t=text(); if(!t) return; var fail=function(){ var r=document.createRange(); r.selectNodeContents(pre); var s=getSelection(); s.removeAllRanges(); s.addRange(r); msg.textContent='Selected. Copy it and paste it to your instructor.'; };
         if(navigator.clipboard) navigator.clipboard.writeText(t).then(function(){ msg.textContent='Copied. Paste it into a message to your instructor.'; },fail); else fail(); };
       wrap.querySelector('.mw-send').onclick=function(){ var t=text(); if(!t) return; if(navigator.share) navigator.share({title:'Marine Workshop result',text:t}).catch(function(){}); else wrap.querySelector('.mw-copy').click(); };
+      var rc=MW.review.count(); if(rc){ var rv=document.createElement('a'); rv.className='mwrev'; rv.href='review.html'; rv.innerHTML='<b>Review my mistakes</b><span>'+rc+' answer'+(rc===1?'':'s')+' to put right. Get each one right twice to clear it.</span><i aria-hidden="true">→</i>'; wrap.appendChild(rv); }
       return wrap; },
     sendResult:sendResult, flush:flush, className:getClass, setClass:setClass,
     // ---- daily streak: answer the day's 3 short questions to keep it going ----
@@ -106,7 +108,7 @@
       function key(test,q){ return code([test,String(q).replace(/<[^>]*>/g,'')]); }
       return {
         // it: {q, o:[options], a: index of the right one, why, img (svg html), imgc, oimg:[svg html], u (page to practise it)}
-        miss:function(test,it){ if(!it||!it.o||it.a==null||!TESTS[test]) return; var d=ld(), k=key(test,it.q), f=null;
+        miss:function(test,it){ if(!it||!it.o||it.a==null||!TESTS[test]) return; var d=ld(), k=key(test,it.key||it.q), f=null;
           for(var i=0;i<d.items.length;i++) if(d.items[i].k===k){ f=d.items.splice(i,1)[0]; break; }
           var x={k:k,t:test,q:it.q,o:it.o.slice(0,6),a:it.a,why:it.why||'',img:it.img||'',imgc:it.imgc||'',oimg:it.oimg||null,u:it.u||TESTS[test].page,n:0,m:(f?f.m:0)+1,d:today()};
           d.items.push(x); if(d.items.length>150) d.items=d.items.slice(-150); sv(d); },
@@ -141,7 +143,9 @@
         ['gen-schem','📐','Drawing reader','Pass the schematic reading test.',T['gen-schem'].passed],
         ['sym-test','🔌','Symbol reader','Pass the circuit symbols test.',T['sym-test'].passed],
         ['meter-test','🔧','Fault finder','Pass the multimeter fault test.',T['meter-test'].passed],
-        ['chief','⭐','Chief engineer','Pass all nine tests.',Object.keys(TESTS).every(function(k){ return T[k].passed; })]
+        ['loto-test','🔒','Locked out','Pass the lock-out / tag-out test.',T['loto-test'].passed],
+        ['review','🔁','Second look','Clear 10 mistakes in Review my mistakes.',MW.review.done()>=10],
+        ['chief','⭐','Chief engineer','Pass all ten tests.',Object.keys(TESTS).every(function(k){ return T[k].passed; })]
       ];
       return L.map(function(b){ return {id:b[0],icon:b[1],name:b[2],how:b[3],earned:!!b[4]}; }); },
     // badges on menu cards
@@ -151,7 +155,7 @@
   };
   window.MW=MW;
   var css=document.createElement('style');
-  css.textContent='.mwslip{margin-top:14px;padding:12px;border:1px solid var(--line,#cdd6da);border-radius:12px}.mwslip h3{margin:0 0 8px}.mwslip input{width:100%;box-sizing:border-box;font:inherit;padding:10px 12px;border-radius:10px;border:1px solid var(--line,#cdd6da);background:var(--panel,#fff);color:inherit;margin-bottom:8px}.mwslip .mwin{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));column-gap:8px}.mwslip .mw-go{background:var(--accent,#f2b705);color:var(--on,#10202e);border-color:var(--accent,#f2b705);font-weight:700}.mwslip .mw-go.done{background:#1c7a46;border-color:#1c7a46;color:#fff}.mwslip .row{display:flex;gap:8px;flex-wrap:wrap}.mwslip pre{white-space:pre-wrap;font-size:13px}'
+  css.textContent='.mwrev{display:grid;grid-template-columns:1fr auto;gap:2px 12px;align-items:center;margin-top:12px;padding:12px 14px;border-radius:12px;background:rgba(242,183,5,.14);border:1px solid rgba(242,183,5,.55);color:inherit;text-decoration:none}.mwrev b{font-size:15.5px}.mwrev span{grid-column:1;font-size:14px;opacity:.8}.mwrev i{grid-row:1/3;grid-column:2;font-style:normal;font-weight:800;font-size:18px}'+'.mwslip{margin-top:14px;padding:12px;border:1px solid var(--line,#cdd6da);border-radius:12px}.mwslip h3{margin:0 0 8px}.mwslip input{width:100%;box-sizing:border-box;font:inherit;padding:10px 12px;border-radius:10px;border:1px solid var(--line,#cdd6da);background:var(--panel,#fff);color:inherit;margin-bottom:8px}.mwslip .mwin{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));column-gap:8px}.mwslip .mw-go{background:var(--accent,#f2b705);color:var(--on,#10202e);border-color:var(--accent,#f2b705);font-weight:700}.mwslip .mw-go.done{background:#1c7a46;border-color:#1c7a46;color:#fff}.mwslip .row{display:flex;gap:8px;flex-wrap:wrap}.mwslip pre{white-space:pre-wrap;font-size:13px}'
     +'#hub .card .pg{position:relative;z-index:1;align-self:flex-start;font:700 12.5px/1 var(--body,inherit);padding:6px 10px;border-radius:999px;background:rgba(255,255,255,.75);color:#1d4a2c;margin-top:-10px}#hub .card .pg.no{color:#6b4b00}#hub .tone-dk .pg{background:rgba(255,255,255,.14);color:#d6f5e1}';
   (document.head||document.documentElement).appendChild(css);
   if('serviceWorker' in navigator && (location.protocol==='https:'||location.hostname==='localhost')) window.addEventListener('load',function(){ navigator.serviceWorker.register('sw.js').catch(function(){}); });

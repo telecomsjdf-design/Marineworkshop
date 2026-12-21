@@ -104,7 +104,7 @@
     else window.addEventListener('scroll',function(){ on(ref.getBoundingClientRect().bottom<0); },{passive:true});
     var q=false, again=function(){ if(q) return; q=true; requestAnimationFrame(function(){ q=false; if(shown) paint(); }); };
     if('MutationObserver' in window){ var mo=new MutationObserver(again);
-      ['#panel','#task','#tQ','#tEnd','#topTitle','.tabs','[data-where-task]'].forEach(function(s){ var e=$(s); if(e) mo.observe(e,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:['hidden','aria-selected']}); }); }
+      ['#panel','#task','#tQ','#tEnd','#topTitle','.tabs','#q','[data-where-task]'].forEach(function(s){ var e=$(s); if(e) mo.observe(e,{subtree:true,childList:true,characterData:true,attributes:true,attributeFilter:['hidden','aria-selected']}); }); }
     window.addEventListener('hashchange',again); window.addEventListener('scroll',function(){ if(shown) goVis(); },{passive:true}); D.addEventListener('click',function(){ setTimeout(again,60); },true);
     if('ResizeObserver' in window) new ResizeObserver(setH).observe(bar);
   }
