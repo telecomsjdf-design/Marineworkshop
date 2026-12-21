@@ -292,6 +292,8 @@ html body .stage.mimicMode .mwbar{display:none!important}
 .mimic svg .csqU{fill:#7a2a24;opacity:.35}.mimic svg .csqU.on{fill:#ff2a1a;opacity:1}
 .mimic svg .csqA{fill:none;stroke:#2a2f33;stroke-width:2.6}.mimic svg .csqAh{fill:#2a2f33}
 
+#panel button.back{display:flex;align-items:center;gap:6px;width:100%;justify-content:center;margin:0 0 12px;background:var(--gold,#f2b705);color:#1d1d1f;border-color:transparent;font-weight:800}
+
 </style>
 <script src="board-config.js"></script><script src="visits.js" defer></script><script src="nav.js"></script><script src="where.js" defer></script><script src="news.js" defer></script><script src="labbar.js" defer></script>
 </head>
@@ -1726,7 +1728,8 @@ const FAULTS={
 const P=$('panel');
 const MODES=['learn','run','power','schem','parts','quiz'];
 let partsOpen=false;
-function setMode(m){ mode=m; { const slot=$('sysRow'); if(slot) slot.innerHTML=''; } if(typeof pwStage==='function') pwStage(false); MODES.forEach(k=>{ const b=$('m'+k[0].toUpperCase()+k.slice(1)); if(b) b.setAttribute('aria-pressed',String(k===m)); });
+let backTo=null;   // where a 'see it in the schematic' link came from, so the student can go straight back
+function setMode(m,keep){ if(!keep) backTo=null; mode=m; { const slot=$('sysRow'); if(slot) slot.innerHTML=''; } if(typeof pwStage==='function') pwStage(false); MODES.forEach(k=>{ const b=$('m'+k[0].toUpperCase()+k.slice(1)); if(b) b.setAttribute('aria-pressed',String(k===m)); });
   onSelect=null; if(m!=='run'&&SIM.s.phase!=='off'&&SIM.s.phase!=='shutdown'){ /* keep running quietly */ }
   ({learn:learnView,run:runView,power:powerView,schem:schemView,parts:partsView,quiz:quizView})[m](); needs=true; }
 MODES.forEach(k=>{ const b=$('m'+k[0].toUpperCase()+k.slice(1)); if(b) b.onclick=()=>setMode(k); });
@@ -1748,7 +1751,7 @@ function partCard(id,opts){ const p=M.parts[id]; const w=el('div',null,'pcard');
   if(i[1]){ const c=el('p',null,'tip'); c.textContent=i[1]; w.append(c); }
   const sch=Object.keys(SCHEM.D).filter(k=>Object.values(SCHEM.D[k].cmp).some(c=>c[2]===id));
   const row=el('div',null,'row');
-  if(!(opts&&opts.noSchem)) sch.forEach(k=>row.append(btn('See it in the '+SCHEM.D[k].short.toLowerCase()+' schematic',()=>{ setMode('schem'); openDiagram(k,id); },'ghost')));
+  if(!(opts&&opts.noSchem)) sch.forEach(k=>row.append(btn('See it in the '+SCHEM.D[k].short.toLowerCase()+' schematic',()=>{ const from=mode; backTo={label:'Back to the '+(M.parts[id]&&M.parts[id].name?M.parts[id].name.toLowerCase():'part'),go:()=>{ setMode(from); select(id,true); }}; setMode('schem',true); openDiagram(k,id); },'ghost')));
   if(mode!=='power'&&['msb','acb','shorebox','gencable'].includes(id)) row.append(btn('Work the switchboard',()=>{ pwTab='board'; setMode('power'); },'ghost'));
   if(row.children.length) w.append(row);
   return w; }
@@ -1794,7 +1797,7 @@ function runView(){ P.innerHTML=''; sysSel='all'; applyView();
     pr.append(el('h3','Fault finding'),el('p','Run the set, then pick the cause.','mute'));
     if(practice.ans==null){ Object.keys(FAULTS).forEach(k=>pr.append(btn(FAULTS[k].name,()=>{ practice.ans=k; drawPrac(); },'opt'))); }
     else { const ok=practice.ans===practice.f, F=FAULTS[practice.f]; pr.append(el('p',(ok?'<b class="ok">Right.</b> ':'<b class="no">Not this time.</b> ')+'It was: <b>'+F.name+'</b>.'),el('p',F.why));
-      const r=el('div',null,'row'); r.append(btn('Show on the genset',()=>select(F.part,true),'ghost'),btn('Open the schematic',()=>{ setMode('schem'); openDiagram(F.schem,F.part); },'ghost'),btn('Clear the fault',()=>{ practice=null; SIM.s.fault=null; SIM.s.alarms=[]; drawPrac(); }));
+      const r=el('div',null,'row'); r.append(btn('Show on the genset',()=>select(F.part,true),'ghost'),btn('Open the schematic',()=>{ backTo={label:'Back to fault finding',go:()=>setMode('run')}; setMode('schem',true); openDiagram(F.schem,F.part); },'ghost'),btn('Clear the fault',()=>{ practice=null; SIM.s.fault=null; SIM.s.alarms=[]; drawPrac(); }));
       pr.append(r); } }
   drawPrac();
   const G=[['rpm','Engine','rpm'],['Hz','Frequency','Hz'],['V','Voltage','V'],['A','Current','A'],['kW','Power','kW'],['oilP','Oil pressure','bar'],['coolT','Coolant','°C'],['batV','Battery','V'],['hours','Hours','h']];
@@ -1816,6 +1819,7 @@ function runView(){ P.innerHTML=''; sysSel='all'; applyView();
 let diag='dc', trace=null, tStep=0, schemQ=null;
 function openDiagram(k,partId){ diag=k; trace=null; schemView(); if(partId){ const c=Object.keys(SCHEM.D[k].cmp).find(c=>SCHEM.D[k].cmp[c][2]===partId); if(c) setTimeout(()=>tapCmp(c),60); } }
 function schemView(){ P.innerHTML=''; SIM.onLog=null;
+  if(backTo){ const bk=btn('← '+backTo.label,()=>{ const g=backTo.go; backTo=null; g(); },'back'); P.append(bk); }
   P.append(el('h2','Read the schematics'));
   const tabs=el('div',null,'chips'); Object.keys(SCHEM.D).forEach(k=>{ const b=btn(SCHEM.D[k].short,()=>{ diag=k; trace=null; schemView(); }); b.setAttribute('aria-pressed',String(k===diag)); tabs.append(b); });
   const lg=btn('How to read them',()=>{ diag='legend'; schemView(); }); lg.setAttribute('aria-pressed',String(diag==='legend')); tabs.append(lg);

@@ -1990,7 +1990,11 @@ function quizPanel(){
   const P=$('panel'); live=null; $('badge').textContent='Quiz';
   // each attempt draws 3 questions from every topic, in random order, with the answers shuffled
   const draw=()=>shuffle(QUIZ_TOPICS.flatMap(tp=>shuffle(QUIZ.filter(x=>x[4]===tp)).slice(0,3))).slice(0,QUIZ_N).map(([q,o,r,why,topic])=>{ const ord=shuffle(o.map((_,k)=>k)); return {q,opts:ord.map(k=>o[k]),right:ord.indexOf(r),why,topic}; });
-  let i=0, score=0, t0=Date.now(), secs=0, me=null, set=draw(), ans=[], recorded=false;
+  let i=0, score=0, t0=Date.now(), secs=0, me=null, set=null, ans=[], recorded=false;
+  // leaving the quiz to look at a model and coming back carries on where you were
+  const sv=window.__mwQuiz; let resumed=false;
+  if(sv&&sv.i>0&&sv.i<QUIZ_N){ ({i,score,t0,set,ans}=sv); resumed=true; } else set=draw();
+  const keep=()=>{ window.__mwQuiz=i<QUIZ_N?{i,score,t0,set,ans}:null; };
   const N=QUIZ_N, qs=new URLSearchParams(location.search);
   const beat=(()=>{ const b=Math.round(+qs.get('beat')); return qs.has('beat')&&b>=0&&b<=N?{s:b,who:Board.clean(qs.get('from'))}:null; })();
   const ls=(k,v)=>{ try{ if(v===undefined) return localStorage.getItem(k)||''; localStorage.setItem(k,v); }catch(e){ return ''; } };
@@ -2047,7 +2051,7 @@ function quizPanel(){
         P.append(el('h3','Add your score'),nm,chips,save,msg);
       }
       const sh=el('button','Share this quiz'); sh.onclick=share;
-      const again=el('button','Try again (new questions)'); again.onclick=()=>{ i=0; score=0; t0=Date.now(); me=null; set=draw(); ans=[]; recorded=false; show(); };
+      const again=el('button','Try again (new questions)'); again.onclick=()=>{ i=0; score=0; t0=Date.now(); me=null; set=draw(); ans=[]; recorded=false; window.__mwQuiz=null; show(); };
       P.append(el('div',null,'row')); P.lastChild.append(sh,again,boardBtn()); P.append(note,box);
       if(me) renderBoards(box,me);
       if(window.MW) P.append(MW.slipBox('quiz',score,N,QUIZ_TOPICS.map(tp=>{ const a=ans.filter(x=>x.topic===tp); return a.length?`${tp}: ${a.filter(x=>x.ok).length}/${a.length}`:''; }).filter(Boolean)));
@@ -2058,15 +2062,17 @@ function quizPanel(){
       return;
     }
     const {q,opts,right,why,topic}=set[i], box=el('div',null,'opts'), fb=el('p'), next=el('button',i+1<N?'Next question':'See score');
-    next.hidden=true; next.onclick=()=>{i++;show();};
+    next.hidden=true; next.onclick=()=>{i++;keep();show();};
     opts.forEach((o,k)=>{ const b=el('button',o); b.onclick=()=>{
       [...box.children].forEach((c,j)=>{ c.disabled=true; if(j===right) c.className='right'; });
       if(k===right) score++; else b.className='wrong';
+      window.__mwQuiz=i+1<QUIZ_N?{i:i+1,score,t0,set,ans:ans.concat([{q,topic,ok:k===right,mine:opts[k],answer:opts[right],why}])}:null;
       ans.push({q,topic,ok:k===right,mine:opts[k],answer:opts[right],why});
       if(window.MW&&MW.review){ if(k===right) MW.review.got('quiz',q); else MW.review.miss('quiz',{q,o:opts,a:right,why,u:'engines.html#quiz'}); }
       fb.textContent=(k===right?'Correct. ':'Not correct. ')+why; fb.className=k===right?'ok':'no'; next.hidden=false; }; box.append(b); });
     if(i===0&&beat) P.append(el('p',`Challenge: beat ${beat.who||'this score'} (${beat.s}/${N}).`,'ok'));
     if(i===0){ const lb=boardBtn(); lb.style.marginBottom='8px'; P.append(lb); }
+    if(resumed){ resumed=false; P.append(el('p',`Welcome back: carrying on from question ${i+1}.`,'ok')); }
     P.append(el('p',`Question ${i+1} of ${N} · ${topic}`,'mute'), el('h2',q), box, fb, next);
   };
   show();

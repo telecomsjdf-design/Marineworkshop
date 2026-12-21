@@ -196,7 +196,9 @@ function answer(x,i,b){
   const pips=document.querySelector('.pips'); if(pips){ pips.innerHTML=`<i class="${ok||r==='cleared'?'on':''}"></i><i class="${r==='cleared'?'on':''}"></i>`; }
   const st=r==='cleared'?'✓ Cleared. That one is fixed.':ok?'✓ Right. Once more and it is cleared.':'Not yet. It will come back.';
   const F=$('fb'); F.className='fb '+(ok?'good':'bad');
-  F.innerHTML=`<span class="st">${st}</span>${ok?'':'Answer: <b>'+esc(x.o[x.a])+'</b>. '}${esc(x.why||'')}${x.u?`<br><a href="${esc(x.u)}">Practise it in the lab →</a>`:''}`;
+  F.innerHTML=`<span class="st">${st}</span>${ok?'':'Answer: <b>'+esc(x.o[x.a])+'</b>. '}${esc(x.why||'')}${x.u?`<br><a href="${esc(x.u)}" id="labLink">See it in the lab →</a>`:''}`;
+  const L=$('labLink'); if(L) L.onclick=()=>{ try{ sessionStorage.setItem('mw-return',JSON.stringify({url:'review.html',label:'Back to Review my mistakes',t:Date.now()}));
+      sessionStorage.setItem('mw-review-round',JSON.stringify(Object.assign({},round,{i:round.i+1,filter,t:Date.now()}))); }catch(e){} };
   const nx=document.createElement('button'); nx.type='button'; nx.className='pri next'; nx.textContent='Next';
   nx.onclick=()=>{ round.i++; ask(); }; F.after(nx); nx.focus({preventScroll:true});
   F.scrollIntoView({block:'center',behavior:'smooth'});
@@ -211,7 +213,10 @@ function end(){
 }
 window.addEventListener('mw-review',()=>{ if(!round) home(); });
 window.MWReview={home,start};
-home();
+// back from the lab in the middle of a round: carry on with the next question
+(function(){ let R=null; try{ R=JSON.parse(sessionStorage.getItem('mw-review-round')||'null'); sessionStorage.removeItem('mw-review-round'); }catch(e){}
+  if(R&&R.list&&Date.now()-(R.t||0)<3*3600e3){ filter=R.filter||'all'; round={list:R.list,i:R.i,right:R.right,cleared:R.cleared,again:R.again||[],asked:R.asked}; $('home').hidden=true; $('q').hidden=false; ask(); }
+  else home(); })();
 })();
 
 </script>

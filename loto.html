@@ -286,7 +286,11 @@ let tab='learn', job='dg2', run=null, test=null;
 function showTab(t,push){ tab=t; document.querySelectorAll('.tabs [role=tab]').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.t===t)));
   $('learn').hidden=t!=='learn'; $('work').hidden=t==='learn';
   if(push!==false) try{ history.replaceState(null,'','#'+(t==='practice'?job:t)); }catch(e){}
-  if(t==='learn') learn(); else if(t==='practice'){ test=null; begin(job,false); } else testIntro(); }
+  if(run&&run.graded&&test) test.run=run;
+  if(t==='learn') learn();
+  else if(t==='practice'){ begin(job,false); }
+  else if(test&&test.i<test.list.length&&test.run){ run=test.run; run.msg=null; draw(); const w=document.createElement('p'); w.className='ok'; w.textContent='Welcome back: carrying on with test job '+(test.i+1)+' of '+test.list.length+'.'; $('work').prepend(w); }
+  else testIntro(); }
 document.querySelectorAll('.tabs [role=tab]').forEach(b=>b.onclick=()=>showTab(b.dataset.t));
 
 /* ---------- learn ---------- */
@@ -294,7 +298,7 @@ function learn(){ if(window.MW) MW.visit('loto:learn'); }
 document.querySelectorAll('[data-job]').forEach(b=>b.onclick=()=>{ job=b.dataset.job; showTab('practice'); window.scrollTo({top:0}); });
 
 /* ---------- a job ---------- */
-function begin(j,graded){ job=j; run={job:j,done:[],graded,fail:null,wrongs:0,msg:null,extra:{}}; if(window.MW&&!graded) MW.visit('loto:'+j); draw(); }
+function begin(j,graded){ job=j; run={job:j,done:[],graded,fail:null,wrongs:0,msg:null,extra:{}}; if(graded&&test) test.run=run; if(window.MW&&!graded) MW.visit('loto:'+j); draw(); }
 function valid(J,done){ return J.order.filter(id=>!done.includes(id)&&!tooEarly(J,id,done)); }
 function choices(J,done){
   const ok=shuf(valid(J,done)).slice(0,2), early=shuf(J.order.filter(id=>!done.includes(id)&&!ok.includes(id)&&tooEarly(J,id,done))).slice(0,ok.length>1?2:3);
@@ -353,7 +357,7 @@ function reviewIt(J,done,o,ok){ const last=done.length?J.steps[done[done.length-
 function testIntro(){ const W=$('work'); test=null; run=null;
   W.innerHTML=`<div class="card tintro"><h2>Lock-out / tag-out test</h2><p>Two jobs: DG2 and the bilge pump, in random order. Choose each step in a safe order. One unsafe step ends that job, as it would at work. Both jobs must be done safely to pass, and your result goes to your instructor.</p><button type="button" class="pri" id="tGo">Start the test</button></div>`;
   $('tGo').onclick=()=>{ test={list:shuf(Object.keys(JOBS)),i:0,res:[]}; begin(test.list[0],true); window.scrollTo({top:0}); }; }
-function nextTestJob(){ test.i++; if(test.i<test.list.length){ begin(test.list[test.i],true); window.scrollTo({top:0,behavior:'smooth'}); return; } result(); }
+function nextTestJob(){ test.i++; test.run=null; if(test.i<test.list.length){ begin(test.list[test.i],true); window.scrollTo({top:0,behavior:'smooth'}); return; } result(); }
 function result(){ const W=$('work'), ok=test.res.filter(r=>r.ok).length, n=test.list.length, pass=ok===n;
   W.innerHTML=`<div class="card"><div class="score ${pass?'pass':'nopass'}"><b>${ok} / ${n}</b><span>${Math.round(ok/n*100)}% · ${pass?'Passed':'Not passed yet: both jobs must be safe'}</span></div>
    <ul class="res">${test.res.map(r=>`<li class="${r.ok?'y':'n'}"><b>${esc(JOBS[r.job].title)}</b>${r.ok?'<span>Done safely, every step in order.</span>':`<span>Stopped at step ${r.at+1}: ${esc(r.why)}</span>`}</li>`).join('')}</ul>
@@ -364,7 +368,7 @@ function result(){ const W=$('work'), ok=test.res.filter(r=>r.ok).length, n=test
 
 /* ---------- start ---------- */
 function route(){ const h=location.hash.slice(1); if(h==='dg2'||h==='bilge'){ job=h; showTab('practice',false); } else if(h==='test') showTab('test',false); else if(h==='practice') showTab('practice',false); else showTab('learn',false); }
-window.addEventListener('hashchange',()=>{ if(!test) route(); });
+window.addEventListener('hashchange',()=>route());
 route();
 window.LOTO={JOBS,get run(){ return run; },get test(){ return test; },pick,begin,valid};
 })();

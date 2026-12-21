@@ -145,6 +145,11 @@ html.shOn body>#tabbar#tabbar,html.shOn #mwBell{display:none!important}
 .keyd>summary::-webkit-details-marker{display:none}.keyd>summary::after{content:'▾';margin-left:auto;color:var(--mute)}.keyd[open]>summary::after{content:'▴'}
 .keyd .keys{margin-top:8px}
 .shAlt figure{display:flex;flex-direction:column;align-items:center;margin:0;gap:2px}.shAlt figcaption{font-size:12.5px}
+.shFrom{display:flex;align-items:center;gap:10px;justify-content:space-between;margin:0 0 10px;padding:8px 10px 8px 14px;border-radius:14px;background:color-mix(in srgb,var(--gold) 16%,var(--card));border:1px solid color-mix(in srgb,var(--gold) 55%,var(--line));font-size:13.5px;font-weight:700}
+.shFrom button{min-height:36px;padding:6px 12px;font-size:14px;font-weight:700;border-radius:10px}
+.shRet{margin:14px 14px 0}.shRet button{width:100%;min-height:52px;font-size:16px}
+#sheet.ft .shNav{display:none}
+.shFrom[hidden],.shRet[hidden]{display:none}
 </style>
 <script src="board-config.js"></script><script src="visits.js" defer></script><script src="nav.js"></script><script src="where.js" defer></script><script src="news.js" defer></script>
 </head>
@@ -176,9 +181,11 @@ html.shOn body>#tabbar#tabbar,html.shOn #mwBell{display:none!important}
 
 <div id="sheetBack" hidden></div>
 <section id="sheet" hidden role="dialog" aria-modal="true" aria-labelledby="shName">
+ <div class="shFrom" id="shFrom" hidden><span>From the test</span><button type="button" id="shBackTop">← Back to question <b class="qn"></b></button></div>
  <div class="shHead"><div id="shSym"></div><div><h2 id="shName"></h2><small id="shGroup"></small></div><button type="button" id="shClose" aria-label="Close">×</button></div>
  <div class="stage2"><svg id="demo" viewBox="0 0 340 212" role="img" aria-label="Animated circuit"></svg><div class="ctrls" id="ctrls"></div></div>
  <div class="shText" id="shText"></div>
+ <div class="shRet" id="shRet" hidden><button type="button" class="pri" id="shBackT">← Back to question <b class="qn"></b> of the test</button></div>
  <div class="shNav"><button type="button" id="shPrev">← Previous<small id="shPrevN"></small></button><button type="button" id="shNext">Next →<small id="shNextN"></small></button></div>
 </section>
 <script>
@@ -881,8 +888,11 @@ GROUPS.forEach(([g,title])=>{ const sec=document.createElement('section'); sec.c
   grid.append(sec); });
 
 /* detail sheet */
-const sheet=$('sheet'), back=$('sheetBack'); let cur=null, raf=0, tick=null, last=0, t0=0, opener=null;
-function openItem(id,noFocus){ const it=BYID[id]; if(!it) return; cur=it; opener=opener||document.activeElement;
+const sheet=$('sheet'), back=$('sheetBack'); let cur=null, raf=0, tick=null, last=0, t0=0, opener=null, fromTest=null;
+function openItem(id,noFocus,ft){ const it=BYID[id]; if(!it) return; cur=it; opener=opener||document.activeElement;
+  // opened from a test answer: show only this part, with a way straight back to the question
+  fromTest=ft||null; sheet.classList.toggle('ft',!!fromTest); $('shFrom').hidden=$('shRet').hidden=!fromTest;
+  if(fromTest) sheet.querySelectorAll('.qn').forEach(e=>e.textContent=fromTest.n);
   const i=ITEMS.indexOf(it);
   $('shSym').innerHTML=symSvg(it.sym,'symb');
   $('shName').textContent=it.name; $('shGroup').textContent=GROUPS.find(g=>g[0]===it.g)[1];
@@ -896,14 +906,15 @@ function openItem(id,noFocus){ const it=BYID[id]; if(!it) return; cur=it; opener
   try{ tick=DEMOS[it.demo](svg,box); }catch(e){ console.error(e); tick=null; }
   sheet.hidden=false; back.hidden=false; document.documentElement.classList.add('shOn'); sheet.scrollTop=0;
   last=performance.now(); t0=last; raf=requestAnimationFrame(loopFn);
-  try{ history.replaceState(null,'','#'+id); }catch(e){}
+  if(!fromTest) try{ history.replaceState(null,'','#'+id); }catch(e){}
   if(window.MW){ MW.visit('symbols:'+id); MW.visit('battery:symbols'); }
   if(!noFocus) $('shClose').focus({preventScroll:true});
 }
 function loopFn(now){ if(sheet.hidden) return; const dt=Math.min(0.05,(now-last)/1000); last=now; if(tick&&!document.hidden) tick(dt,(now-t0)/1000); raf=requestAnimationFrame(loopFn); }
 function closeSheet(){ cancelAnimationFrame(raf); sheet.hidden=true; back.hidden=true; document.documentElement.classList.remove('shOn'); $('demo').innerHTML=''; $('ctrls').innerHTML=''; tick=null;
-  try{ history.replaceState(null,'','#learn'); }catch(e){} const o=opener||grid.querySelector(`[data-id="${cur&&cur.id}"]`); opener=null; if(o&&o.focus) o.focus({preventScroll:true}); }
-$('shClose').onclick=closeSheet; back.onclick=closeSheet;
+  const wasTest=!!fromTest; fromTest=null; sheet.classList.remove('ft');
+  try{ history.replaceState(null,'','#'+(wasTest?'test':'learn')); }catch(e){} const o=opener||grid.querySelector(`[data-id="${cur&&cur.id}"]`); opener=null; if(o&&o.focus) o.focus({preventScroll:true}); }
+$('shClose').onclick=closeSheet; back.onclick=closeSheet; $('shBackT').onclick=closeSheet; $('shBackTop').onclick=closeSheet;
 $('shPrev').onclick=()=>{ const id=$('shPrev').dataset.id; if(id) openItem(id,true); };
 $('shNext').onclick=()=>{ const id=$('shNext').dataset.id; if(id) openItem(id,true); };
 document.addEventListener('keydown',e=>{ if(sheet.hidden) return; if(e.key==='Escape') closeSheet();
@@ -911,7 +922,7 @@ document.addEventListener('keydown',e=>{ if(sheet.hidden) return; if(e.key==='Es
     if(e.shiftKey&&document.activeElement===a){ e.preventDefault(); z.focus(); } else if(!e.shiftKey&&document.activeElement===z){ e.preventDefault(); a.focus(); } } });
 // swipe left/right on the text to move between parts
 (function(){ let x0=null,y0=0; sheet.addEventListener('touchstart',e=>{ if(e.target.closest('#demo,input,.ctrls')) return; x0=e.touches[0].clientX; y0=e.touches[0].clientY; },{passive:true});
-  sheet.addEventListener('touchend',e=>{ if(x0==null) return; const dx=e.changedTouches[0].clientX-x0, dy=e.changedTouches[0].clientY-y0; x0=null; if(Math.abs(dx)>70&&Math.abs(dx)>Math.abs(dy)*1.5){ (dx<0?$('shNext'):$('shPrev')).click(); } },{passive:true}); })();
+  sheet.addEventListener('touchend',e=>{ if(x0==null) return; const dx=e.changedTouches[0].clientX-x0, dy=e.changedTouches[0].clientY-y0; x0=null; if(!fromTest&&Math.abs(dx)>70&&Math.abs(dx)>Math.abs(dy)*1.5){ (dx<0?$('shNext'):$('shPrev')).click(); } },{passive:true}); })();
 
 /* ---------- test ---------- */
 const N_SYM=8, N_PICK=3, N_CON=4, TOTAL=N_SYM+N_PICK+N_CON;
@@ -932,7 +943,7 @@ function reviewSym(q,ok){ if(!window.MW||!MW.review) return; let it;
   if(q.k==='con') it={q:q.q,o:q.opts.map(o=>o.t),a:q.opts.findIndex(o=>o.ok),why:q.why};
   else if(q.k==='sym') it={q:'What is this symbol?',img:symSvg(q.it.sym,'symq'),imgc:'symw',o:q.opts.map(id=>BYID[id].name),a:q.opts.indexOf(q.it.id),why:'It is a '+q.it.name.toLowerCase()+'. '+q.it.read};
   else it={q:'Which symbol is a '+q.it.name.replace(/ \(.*\)/,'')+'?',o:q.opts.map(id=>BYID[id].name),oimg:q.opts.map(id=>symSvg(BYID[id].sym,'symo')),a:q.opts.indexOf(q.it.id),why:'That is the '+q.it.name.toLowerCase()+'. '+q.it.read};
-  it.u='symbols.html#test';
+  it.u=q.k==='con'?'symbols.html#learn':'symbols.html#'+q.it.id;
   // the symbol questions are keyed by the part, so the same symbol asked again counts
   const key=q.k==='con'?it.q:it.q+(q.k==='sym'?' '+q.it.id:'');
   if(ok) MW.review.got('sym-test',key); else MW.review.miss('sym-test',Object.assign(it,{key})); }
@@ -952,7 +963,7 @@ function answer(btn,ok){ if(answered) return; answered=true; const q=Q[qi], O=$(
   if(!ok) btn.classList.add('wrong'); if(ok) score++; else { missed.push(q.k==='con'?q.q:q.it.name); if(q.k==='con') missCon++; else missSym++; }
   F.hidden=false; F.classList.add(ok?'good':'bad');
   F.innerHTML=(ok?'<b>Correct.</b> ':'<b>Not quite.</b> ')+(q.k==='con'?esc(q.why):(q.k==='pick'?'That is the '+esc(q.it.name.toLowerCase())+'. ':'It is a '+esc(q.it.name.toLowerCase())+'. ')+esc(q.it.read));
-  if(q.k!=='con'){ const a=document.createElement('button'); a.type='button'; a.className='linkish'; a.textContent='See it working →'; a.onclick=()=>{ showTab('learn'); openItem(q.it.id); }; F.append(' ',a); }
+  if(q.k!=='con'){ const a=document.createElement('button'); a.type='button'; a.className='linkish'; a.textContent='See it working →'; a.onclick=()=>{ opener=a; openItem(q.it.id,false,{n:qi+1}); }; F.append(' ',a); }
   $('tNext').hidden=false; $('tNext').textContent=qi===TOTAL-1?'See my score':'Next question'; $('tNext').focus({preventScroll:true}); }
 $('tNext').onclick=()=>{ qi++; if(qi<TOTAL) showQ(); else finish(); };
 function finish(){ $('tQ').hidden=true; const E=$('tEnd'); E.hidden=false; $('tBar').style.width='100%'; const pct=Math.round(score/TOTAL*100), pass=pct>=70;

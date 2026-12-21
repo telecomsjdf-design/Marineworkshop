@@ -5,11 +5,22 @@
 (function(){
   'use strict';
   var page=(location.pathname.split('/').pop()||'index.html').replace(/\.html$/,'')||'index';
+  var D=document;
+  /* "Back to ..." chip: a page that sends the student somewhere to look something up
+     (Review my mistakes → a lab) leaves a note, and the lab shows a way straight back. */
+  (function(){ var R=null; try{ R=JSON.parse(sessionStorage.getItem('mw-return')||'null'); }catch(e){}
+    var here=(location.pathname.split('/').pop()||'index.html');
+    if(!R||!R.url) return; if(R.url.split('#')[0]===here){ try{ sessionStorage.removeItem('mw-return'); }catch(e){} return; }
+    if(Date.now()-(R.t||0)>3*3600e3){ try{ sessionStorage.removeItem('mw-return'); }catch(e){} return; }
+    var st=D.createElement('style'); st.textContent='#mwReturn{position:fixed;z-index:86;left:50%;transform:translateX(-50%);bottom:calc(env(safe-area-inset-bottom,0px) + 92px);display:inline-flex;align-items:center;gap:8px;padding:11px 18px;border-radius:999px;background:#f2b705;color:#1d1d1f;font:800 15px Inter,-apple-system,system-ui,sans-serif;text-decoration:none;box-shadow:0 10px 28px -8px rgba(0,0,0,.45);white-space:nowrap;max-width:calc(100vw - 32px);overflow:hidden;text-overflow:ellipsis;animation:mwRetIn .35s cubic-bezier(.2,.9,.3,1)}@keyframes mwRetIn{from{opacity:0;transform:translate(-50%,12px)}}html.fsOn #mwReturn,html.arOn #mwReturn,html.newsOn #mwReturn{display:none}@media(min-width:900px){#mwReturn{bottom:24px}}html.shOn #mwReturn{bottom:calc(env(safe-area-inset-bottom,0px) + 16px)}html.mwRet #sheet{padding-bottom:90px}';
+    D.head.appendChild(st);
+    var go=function(){ var a=D.createElement('a'); a.id='mwReturn'; a.href=R.url; a.textContent='← '+(R.label||'Go back'); a.onclick=function(){ try{ sessionStorage.removeItem('mw-return'); }catch(e){} }; D.body.appendChild(a); D.documentElement.classList.add('mwRet'); };
+    if(D.readyState==='loading') D.addEventListener('DOMContentLoaded',go); else go(); })();
   if(page==='index'||page==='certificate'||page==='instructor') return;
   var SEC={battery:['Technician','battery.html#menu'],meter:['Technician','battery.html#menu'],symbols:['Technician','battery.html#menu'],
     engines:['Engineer','engines.html#menu'],generator:['Generator','generator.html#menu'],loto:['Generator','generator.html#menu']};
   var sec=SEC[page]||['Home','index.html'], hub=page==='battery'||page==='engines'||page==='generator';
-  var D=document, $=function(s,r){ return (r||D).querySelector(s); }, txt=function(e){ return e?(e.textContent||'').replace(/\s+/g,' ').trim():''; };
+  var $=function(s,r){ return (r||D).querySelector(s); }, txt=function(e){ return e?(e.textContent||'').replace(/\s+/g,' ').trim():''; };
 
   var css=D.createElement('style');
   css.textContent=''+

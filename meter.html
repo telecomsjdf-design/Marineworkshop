@@ -121,6 +121,7 @@ button:disabled{opacity:.5;cursor:default}
 #rig .mlbl{fill:#9aa4ab}
 @media(max-width:860px){.lead{font-size:16px}}
 @media(min-width:861px){.dockwrap .crow{flex-wrap:wrap;overflow:visible;margin:0;padding:0}}
+.resumed{margin:0 0 10px;padding:8px 12px;border-radius:10px;background:color-mix(in srgb,#1c7a46 10%,transparent);font-weight:700;font-size:14.5px}
 </style>
 <script src="board-config.js"></script><script src="visits.js" defer></script><script src="nav.js"></script><script src="where.js" defer></script><script src="news.js" defer></script>
 </head>
@@ -460,11 +461,11 @@ function drawLearn(){ L.innerHTML='<h2>Learn: eight steps</h2>'; task.innerHTML=
 onUpd.push(()=>{ if(mode!=='learn'||step>=STEPS.length) return; if(STEPS[step][2]()){ step++; if(window.MW) MW.visit('meter:step'+step); drawLearn(); const c=L.querySelector('li.done:last-of-type'); if(c) c.classList.add('pop'); } });
 
 /* ======================= Find the fault and the Fault test (boat schematic) ======================= */
-const F=$('faultBox'); let mode='learn', fk=null, answered=false, tq=0, tscore=0, tlist=[], tmiss=[], startReading=0;
+const F=$('faultBox'); let mode='learn', fk=null, answered=false, tq=0, tscore=0, tlist=[], tmiss=[], startReading=0, tOn=false, tDone=-1;
 function resetMeter(){ Object.assign(st,{dial:'off',redJack:'v',red:null,black:null,mFuse:true,active:'red',fault:null}); syncActive(); }
 function newFault(k){ resetMeter(); buildCircuit(BOAT); const keys=Object.keys(BOAT_FAULTS); fk=k||keys[Math.floor(Math.random()*keys.length)]; st.fault=fk; if(BOAT_FAULTS[fk].start) BOAT_FAULTS[fk].start(cs); answered=false; startReading=reading; upd(); }
 function drawFault(test){ F.innerHTML='';
-  if(test&&tq>=5){ task.innerHTML='<b>Test finished.</b> Your score is below.'; const pass=tscore>=4;
+  if(test&&tq>=5){ tOn=false; task.innerHTML='<b>Test finished.</b> Your score is below.'; const pass=tscore>=4;
     F.innerHTML=`<div class="score ${pass?'pass':'nopass'}" tabindex="-1"><b>${tscore} / 5</b><span>${tscore*20}% · ${pass?'Passed':'Not passed yet (70% needed)'}</span></div>`+(tmiss.length?'<h3>Look again at</h3><ul>'+tmiss.map(m=>'<li>'+esc(m)+'</li>').join('')+'</ul>':'<p>Every fault found. Well done.</p>');
     const b=document.createElement('button'); b.type='button'; b.className='pri'; b.textContent='Try another five faults'; b.onclick=startTest; F.append(b);
     if(window.MW){ MW.record('meter-test',tscore,5); F.append(MW.slipBox('meter-test',tscore,5,['Faults found on the boat schematic: '+tscore+' of 5'])); }
@@ -477,14 +478,14 @@ function answer(k,b,test){ if(answered) return; answered=true; const f=BOAT_FAUL
   F.querySelectorAll('.ans button').forEach(x=>{ x.disabled=true; if(x.dataset.k===f.part) x.classList.add('right'); }); if(!ok) b.classList.add('wrong');
   const fb=F.querySelector('.fb'); fb.hidden=false; fb.className='fb '+(ok?'good':'bad');
   fb.innerHTML=(ok?'<b>Found it.</b> ':'<b>Not this time.</b> It was '+esc(nm)+'. ')+esc(f.how)+(n?` <span class="mute">(${n} probe placements)</span>`:'');
-  if(test){ if(ok) tscore++; else tmiss.push(nm+': '+f.sym); }
+  if(test){ tDone=tq; if(ok) tscore++; else tmiss.push(nm+': '+f.sym); }
   if(test&&window.MW&&MW.review){ const q='Job card: '+f.sym+' Which part is faulty?';
     if(ok) MW.review.got('meter-test',q); else { const wrongs=[k].concat(BOAT_PARTS.map(p=>p[0]).filter(x=>x!==f.part&&x!==k).sort(()=>Math.random()-0.5).slice(0,2));
       MW.review.miss('meter-test',{q,o:[nm].concat(wrongs.map(w=>BOAT_PARTS.find(p=>p[0]===w)[1])),a:0,why:f.how,u:'meter.html#practice'}); } }
   const nx=document.createElement('button'); nx.type='button'; nx.className='pri'; nx.textContent=test?(tq===4?'See my score':'Next fault'):'Another fault';
   nx.onclick=()=>{ if(test){ tq++; if(tq<5) newFault(tlist[tq]); drawFault(true); } else { newFault(); drawFault(false); } window.scrollTo({top:0,behavior:'smooth'}); };
   fb.append(nx); nx.focus({preventScroll:true}); }
-function startTest(){ tq=0; tscore=0; tmiss=[]; const ks=Object.keys(BOAT_FAULTS).sort(()=>Math.random()-0.5), parts={}; tlist=[];
+function startTest(){ tOn=true; tDone=-1; tq=0; tscore=0; tmiss=[]; const ks=Object.keys(BOAT_FAULTS).sort(()=>Math.random()-0.5), parts={}; tlist=[];
   ks.forEach(k=>{ const p=BOAT_FAULTS[k].part; if(tlist.length<5&&!parts[p]){ parts[p]=1; tlist.push(k); } });
   newFault(tlist[0]); drawFault(true); }
 
@@ -493,6 +494,9 @@ function show(m){ mode=m; L.hidden=m!=='learn'; F.hidden=m==='learn'; $('tIntro'
   document.querySelectorAll('.tabs button').forEach(b=>b.setAttribute('aria-selected',String(b.dataset.t===m)));
   if(m==='learn'){ resetMeter(); buildCircuit(SIMPLE); upd(); drawLearn(); }
   else if(m==='practice'){ newFault(); drawFault(false); }
+  else if(tOn){ // a test is under way: carry on from the same fault (an answered one moves to the next)
+    if(tDone===tq) tq++; if(tq<5) newFault(tlist[tq]); drawFault(true);
+    if(tq<5){ const w=document.createElement('p'); w.className='ok resumed'; w.textContent='Welcome back: carrying on with fault '+(tq+1)+' of 5.'; F.prepend(w); } }
   else { if(window.MW) MW.visit('battery:metertest'); resetMeter(); buildCircuit(BOAT); upd(); F.hidden=true; $('tIntro').hidden=false; task.innerHTML='<b>Fault test.</b> Five real faults on this boat circuit. Press Start the test when you are ready.'; } }
 $('tStart').onclick=()=>{ $('tIntro').hidden=true; F.hidden=false; startTest(); };
 document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{ try{ history.replaceState(null,'','#'+b.dataset.t); }catch(e){} show(b.dataset.t); });
