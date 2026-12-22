@@ -10,11 +10,11 @@
    '@view-transition{navigation:auto}'+
    /* Liquid glass, shared by the bar, the "you are here" bar and the round buttons.
       --gl-fx softens and evens out what is behind, so labels stay readable while colour and shape still show through */
-   ':root{--gl-fx:blur(2.6px) saturate(185%) contrast(.62) brightness(1.18);--ga:0deg;--gl-in:inset 0 1px 1px rgba(255,255,255,.75),inset 0 -1px 1px rgba(255,255,255,.35),inset 0 10px 18px -12px rgba(255,255,255,.7),inset 0 -12px 18px -14px rgba(20,40,70,.22);'+
-    '--gl-rim:linear-gradient(calc(128deg + var(--ga)),#fff,rgba(255,255,255,.95) 14%,rgba(214,232,255,.55) 30%,rgba(150,170,195,.30) 46%,rgba(150,170,195,.30) 56%,rgba(255,232,206,.55) 72%,rgba(255,255,255,.95) 88%,#fff);--gl-bg:rgba(255,255,255,.30);--gl-line:rgba(20,40,70,.10)}'+
+   ':root{--gl-fx:blur(2.6px) saturate(185%) contrast(.62) brightness(1.18);--gl-in:inset 0 1px 1px rgba(255,255,255,.75),inset 0 -1px 1px rgba(255,255,255,.35),inset 0 10px 18px -12px rgba(255,255,255,.7),inset 0 -12px 18px -14px rgba(20,40,70,.22);'+
+    '--rs:#fff,rgba(255,255,255,.95) 14%,rgba(214,232,255,.55) 30%,rgba(150,170,195,.30) 46%,rgba(150,170,195,.30) 56%,rgba(255,232,206,.55) 72%,rgba(255,255,255,.95) 88%,#fff;--gl-rim:linear-gradient(128deg,var(--rs));--gl-bg:rgba(255,255,255,.30);--gl-line:rgba(20,40,70,.10)}'+
    '@media (prefers-color-scheme:dark){:root{--gl-fx:blur(2.6px) saturate(200%) contrast(.8) brightness(.62);--gl-in:inset 0 1px 1px rgba(255,255,255,.28),inset 0 -1px 1px rgba(255,255,255,.10),inset 0 10px 18px -12px rgba(255,255,255,.25),inset 0 -12px 18px -14px rgba(0,0,0,.5);'+
-    '--gl-rim:linear-gradient(calc(128deg + var(--ga)),rgba(255,255,255,.85),rgba(255,255,255,.6) 14%,rgba(190,215,255,.28) 30%,rgba(255,255,255,.10) 46%,rgba(255,255,255,.10) 56%,rgba(255,220,180,.28) 72%,rgba(255,255,255,.55) 88%,rgba(255,255,255,.8));--gl-bg:rgba(60,70,80,.30);--gl-line:rgba(255,255,255,.08)}}'+
-   '#tabbar::after,#mwWhere .wi::after,html body header a.home::after,html body #topbar #backBtn::after,html body #topbar #homeBtn::after,html body header .back::after,html body #mwBell.mwdock::after,html body #view>#fsBtn::after,html body #view>#arBtn::after{content:"";position:absolute;inset:0;border-radius:inherit;padding:1.1px;background:var(--gl-rim);pointer-events:none;'+
+    '--rs:rgba(255,255,255,.85),rgba(255,255,255,.6) 14%,rgba(190,215,255,.28) 30%,rgba(255,255,255,.10) 46%,rgba(255,255,255,.10) 56%,rgba(255,220,180,.28) 72%,rgba(255,255,255,.55) 88%,rgba(255,255,255,.8);--gl-rim:linear-gradient(128deg,var(--rs));--gl-bg:rgba(60,70,80,.30);--gl-line:rgba(255,255,255,.08)}}'+
+   '#tabbar .rim,#mwWhere .wi::after,html body header a.home::after,html body #topbar #backBtn::after,html body #topbar #homeBtn::after,html body header .back::after,html body #mwBell.mwdock::after,html body #view>#fsBtn::after,html body #view>#arBtn::after{content:"";position:absolute;inset:0;border-radius:inherit;padding:1.1px;background:var(--gl-rim);pointer-events:none;'+
     '-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box exclude,linear-gradient(#000 0 0)}'+
    'html body header a.home,html body #topbar #backBtn,html body #topbar #homeBtn,html body #mwBell.mwdock,html body #view>#fsBtn,html body #view>#arBtn{background:var(--gl-bg);border-color:transparent;-webkit-backdrop-filter:var(--gl-fx);backdrop-filter:var(--gl-fx);box-shadow:var(--gl-in),0 0 0 .5px var(--gl-line),0 6px 18px -6px rgba(10,25,45,.28)}'+
    'html body header a.home,html body #topbar #backBtn,html body #topbar #homeBtn{position:relative;border-radius:999px;font:600 15px var(--body);padding:8px 14px;min-height:42px;flex:none}html body #topbar #topTitle{font-size:21px}'+
@@ -33,12 +33,12 @@
      'bottom:max(12px,calc(env(safe-area-inset-bottom,0px) - 8px));height:64px;padding:5px;border-radius:32px;isolation:isolate;'+
      'background:none;'+
      'box-shadow:0 12px 34px -6px rgba(10,25,45,.26),0 2px 8px rgba(10,25,45,.10);'+
-     'transition:height .3s cubic-bezier(.3,1.3,.6,1),bottom .3s ease,left .3s cubic-bezier(.3,1.3,.6,1),right .3s cubic-bezier(.3,1.3,.6,1),transform .3s ease,opacity .25s ease}'+
+     'transition:height .26s cubic-bezier(.25,.7,.25,1),bottom .26s ease,left .26s cubic-bezier(.25,.7,.25,1),right .26s cubic-bezier(.25,.7,.25,1),transform .3s ease,opacity .25s ease}'+
     /* clear glass. .mwGl (from glass.js) is the bent picture. .wash keeps the labels readable: an even veil in the middle that stops short of the bright, bent rim */
     '#tabbar::before{content:"";position:absolute;inset:0;border-radius:inherit;z-index:-1;pointer-events:none;-webkit-backdrop-filter:var(--gl-fx);backdrop-filter:var(--gl-fx);box-shadow:var(--gl-in)}'+
     '#tabbar.glCopy::before{-webkit-backdrop-filter:none;backdrop-filter:none}#tabbar.glBack::before{-webkit-backdrop-filter:var(--gl-lens);backdrop-filter:var(--gl-lens)}'+
-    '#tabbar .wash{display:none;position:absolute;inset:10px 13px 8px;border-radius:22px;z-index:-1;pointer-events:none;background:var(--gw);box-shadow:0 0 6px 4px var(--gw)}#tabbar.glCopy .wash,#tabbar.glBack .wash{display:block}#tabbar{--gw:rgba(255,255,255,.81)}#tabbar.onDark{--gw:rgba(12,17,23,.26)}'+
-    '#tabbar::after{border-radius:32px}'+
+    '#tabbar .wash{display:none;position:absolute;inset:10px 13px 8px;border-radius:22px;z-index:-1;pointer-events:none;background:var(--gw);box-shadow:0 0 6px 4px var(--gw);transition:background-color .24s ease,box-shadow .24s ease}#tabbar.glCopy .wash,#tabbar.glBack .wash{display:block}#tabbar{--gw:rgba(255,255,255,.81)}#tabbar.onDark{--gw:rgba(12,17,23,.26)}'+
+    '#tabbar .rim{border-radius:32px;background:linear-gradient(calc(128deg + var(--ga,0deg)),var(--rs))}'+
     '#tabbar .tb{position:relative;display:flex;height:100%;gap:2px}'+
     /* the drop of glass under the open tab */
     '#tabbar .drop{position:absolute;top:0;bottom:0;left:0;width:20%;border-radius:27px;'+
@@ -120,7 +120,7 @@
   var glass=null; function flow(ms){ if(window.MWGlass&&MWGlass.kick) MWGlass.kick(ms); }
   function build(){
     if(document.getElementById('tabbar')) return;
-    var nav=document.createElement('nav'); nav.id='tabbar'; nav.setAttribute('aria-label','Labs'); var wash=document.createElement('i'); wash.className='wash'; wash.setAttribute('aria-hidden','true'); nav.appendChild(wash);
+    var nav=document.createElement('nav'); nav.id='tabbar'; nav.setAttribute('aria-label','Labs'); var wash=document.createElement('i'); wash.className='wash'; wash.setAttribute('aria-hidden','true'); nav.appendChild(wash); var rim=document.createElement('i'), ga=0; rim.className='rim'; rim.setAttribute('aria-hidden','true');
     var row=document.createElement('div'); row.className='tb'; var drop=document.createElement('i'); drop.className='drop'; drop.setAttribute('aria-hidden','true'); row.appendChild(drop);
     var cur=null;
     TABS.forEach(function(t){ var a=document.createElement('a'); a.draggable=false; a.href=t[0]==='index'?'index.html':t[0]+'.html'; a.innerHTML=svg(I[t[2]])+'<span>'+t[1]+'</span>';
@@ -140,20 +140,21 @@
       var end=function(e){ if(id!==e.pointerId) return; id=null; if(!on) return; on=false; nav.classList.remove('lq'); var a=L().filter(function(q){ return q.classList.contains('on'); })[0]; eat=true; setTimeout(function(){ eat=false; },60);
         if(e.type==='pointerup'&&a&&a!==cur){ cur=a; place(); setTimeout(function(){ location.href=a.href; },170); } else { L().forEach(function(q){ q.classList.toggle('on',q===cur); }); place(); } };
       row.addEventListener('pointerup',end); row.addEventListener('pointercancel',end); row.addEventListener('click',function(e){ if(eat){ e.preventDefault(); e.stopPropagation(); } },true); })();
-    nav.appendChild(row); document.body.appendChild(nav); document.body.classList.add('hasTabs'); refract(nav,drop);
+    nav.appendChild(row); nav.appendChild(rim); document.body.appendChild(nav); document.body.classList.add('hasTabs'); refract(nav,drop);
     drop.style.transition='none'; place(); requestAnimationFrame(function(){ drop.style.transition=''; });
     // like iOS, the labels turn white when the pill floats over something dark (light mode only)
     var dark=window.matchMedia?matchMedia('(prefers-color-scheme: dark)'):null;
     function lum(c){ var m=/rgba?\(([\d.]+),\s*([\d.]+),\s*([\d.]+)(?:,\s*([\d.]+))?/.exec(c||''); if(!m||(m[4]!=null&&+m[4]<.5)) return null; return (.2126*m[1]+.7152*m[2]+.0722*m[3])/255; }
     function under(x,y){ var l=document.elementsFromPoint?document.elementsFromPoint(x,y):[]; for(var i=0;i<l.length;i++){ var e=l[i]; if(nav.contains(e)) continue;
       for(var n=e;n&&n.nodeType===1;n=n.parentElement){ if(n.classList.contains('dark')) return 0.1; if(n.tagName==='CANVAS') return 0.9; var cs=getComputedStyle(n), v=lum(cs.backgroundColor); if(v==null&&/gradient/.test(cs.backgroundImage)&&n!==document.body){ var g=(cs.backgroundImage.match(/rgba?\([^)]*\)/g)||[]).map(lum).filter(function(q){ return q!=null; }); if(g.length) v=g.reduce(function(a,b){ return a+b; },0)/g.length; } if(v!=null) return v; } } return 1; }
-    function tone(){ if(dark&&dark.matches){ nav.classList.remove('onDark'); return; } var r=nav.getBoundingClientRect(), n=0;
-      [.2,.5,.8].forEach(function(f){ [.22,.5,.78].forEach(function(g){ if(under(r.left+r.width*f,r.top+r.height*g)<.42) n++; }); }); nav.classList.toggle('onDark',n>=(nav.classList.contains('onDark')?4:5)); }
+    var turned=0, tt=0; function later(){ if(!tt) tt=setTimeout(function(){ tt=0; tone(); },50); }   // 20 checks a second is plenty; never two changes within a third of a second
+    function tone(at_once){ at_once=at_once===true; if(dark&&dark.matches){ nav.classList.remove('onDark'); return; } var r=nav.getBoundingClientRect(), n=0;
+      [.2,.5,.8].forEach(function(f){ [.22,.5,.78].forEach(function(g){ if(under(r.left+r.width*f,r.top+r.height*g)<.42) n++; }); }); var was=nav.classList.contains('onDark'), now=n>=(was?4:5); if(now===was) return; var t=performance.now(); if(!at_once&&t-turned<350){ later(); return; } turned=t; nav.classList.toggle('onDark',now); }
     // slimmer while scrolling down, full size again when scrolling up or near the top
-    var last=window.scrollY||0, tick=false;
+    var last=window.scrollY||0, turn=last, tick=false;   // turn: where the finger last changed direction
     window.addEventListener('scroll',function(){ if(tick) return; tick=true; requestAnimationFrame(function(){ tick=false; var y=window.scrollY||0;
-      var pin=document.querySelector('main>.stage.mwpin')||document.body.classList.contains('navAway'); if(y>last+6&&y>(pin?24:120)) nav.classList.add(pin?'away':'mini'); else if(y<last-6||y<(pin?8:60)){ nav.classList.remove('mini'); nav.classList.remove('away'); } if(y!==last) flow(500); last=y; document.documentElement.style.setProperty('--ga',(y*.22%360).toFixed(1)+'deg'); tone(); }); },{passive:true});
-    setTimeout(tone,300); setTimeout(tone,1500); window.addEventListener('resize',tone); document.addEventListener('click',function(){ setTimeout(tone,160); setTimeout(tone,900); },true);
+      var pin=document.querySelector('main>.stage.mwpin')||document.body.classList.contains('navAway'); if((y-last)*(last-turn)<0) turn=last; var run=y-turn; if(run>(pin?10:34)&&y>(pin?24:120)) nav.classList.add(pin?'away':'mini'); else if(run<-34||y<(pin?8:60)){ nav.classList.remove('mini'); nav.classList.remove('away'); } if(y!==last) flow(500); last=y; var q=Math.round(y*.22/5)*5; if(q!==ga){ ga=q; rim.style.setProperty('--ga',q%360+'deg'); } later(); }); },{passive:true});
+    tone(true); setTimeout(function(){ tone(true); },300); setTimeout(tone,1500); window.addEventListener('resize',function(){ later(); }); document.addEventListener('click',function(){ setTimeout(tone,160); setTimeout(tone,900); },true);
     // the on-screen keyboard would push the bar over the form
     document.addEventListener('focusin',function(e){ if(/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)&&!/^(button|checkbox|radio|range|submit)$/.test(e.target.type||'')) document.documentElement.classList.add('kbOn'); });
     document.addEventListener('focusout',function(){ setTimeout(function(){ var a=document.activeElement; if(!a||!/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)) document.documentElement.classList.remove('kbOn'); },50); });

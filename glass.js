@@ -47,7 +47,8 @@
     if(o.drop){ dw=o.drop.w; dh=o.drop.h; eD=im(mapImage(dw,dh,sc,(function(b){ return function(x,y){ var cx=Math.min(Math.max(x,dh/2),dw-dh/2), l=Math.sqrt((x-cx)*(x-cx)+(y-dh/2)*(y-dh/2)); return l>dh/2?null:b(x,y); }; })(rbox(dw,dh,dh/2)),o.drop.band,o.drop.pull,o.drop.zoom),'d'); }
     var mg=svgEl('feMerge',{result:'map'}); ['n','m','l','r'].concat(eD?['d']:[]).forEach(function(k){ mg.appendChild(svgEl('feMergeNode',{'in':k})); }); f.appendChild(mg);
     f.appendChild(svgEl('feDisplacementMap',{'in':'SourceGraphic',in2:'map',scale:sc,xChannelSelector:'R',yChannelSelector:'G',result:'bent'}));
-    f.appendChild(svgEl('feGaussianBlur',{'in':'bent',stdDeviation:.38}));      // smooths the stair-steps of the bend, no more
+    var fine=svgEl('feGaussianBlur',{'in':'bent',stdDeviation:.38}), isFine=true; f.appendChild(fine);      // smooths the stair-steps of the bend, no more
+    this.fine=function(on){ if(on!==isFine){ isFine=on; fine.setAttribute('stdDeviation',on?.38:0); } };   // nearly half the cost: off while the page moves
     sheet().appendChild(f);
     var was='';
     function put(e,x,y,w,h){ e.setAttribute('x',x.toFixed(2)); e.setAttribute('y',y.toFixed(2)); e.setAttribute('width',Math.max(.01,w).toFixed(2)); e.setAttribute('height',Math.max(.01,h).toFixed(2)); }
@@ -66,10 +67,9 @@
     for(i=0;i<l.length;i++) t+=l[i].textContent.replace(/@import[^;]+;|@view-transition\s*\{[^}]*\}/g,'')+'\n'; css=t+FIX; return css; }
   var SKIP={SCRIPT:1,STYLE:1,LINK:1,NOSCRIPT:1,TEMPLATE:1,IFRAME:1,DIALOG:1,'MODEL-VIEWER':1};
   function shell(n){ var r=n.getBoundingClientRect(), e=D.createElement('div'); e.style.cssText='display:block;flex:none;width:'+r.width+'px;height:'+r.height+'px'; return e; }
-  // pictures: only those near the glass, and drawn in one go. A picture that decodes late repaints just its own patch, and WebKit cannot bend a patch
-  var near=null;
-  function picture(n){ var r=n.getBoundingClientRect(), hit=near&&r.bottom>near[0]&&r.top<near[1], c=D.createElement(hit?'img':'span'), a=n.attributes; for(var i=0;i<a.length;i++) if(hit||a[i].name==='class'||a[i].name==='style') if(!/^(src|srcset|loading|decoding)$/.test(a[i].name)) c.setAttribute(a[i].name,a[i].value);
-    if(hit){ c.setAttribute('decoding','sync'); c.src=n.currentSrc||n.src; } else c.style.display='inline-block'; c.style.width=n.offsetWidth+'px'; c.style.height=n.offsetHeight+'px'; return c; }
+  // pictures are drawn in one go: one that decodes late repaints just its own patch, and WebKit cannot bend a patch
+  function picture(n){ var c=D.createElement('img'), a=n.attributes; for(var i=0;i<a.length;i++) if(!/^(src|srcset|loading|decoding)$/.test(a[i].name)) c.setAttribute(a[i].name,a[i].value);
+    c.setAttribute('decoding','sync'); c.src=n.currentSrc||n.src; c.style.width=n.offsetWidth+'px'; c.style.height=n.offsetHeight+'px'; return c; }
   function stand(n){ var e=n.cloneNode(false); e.removeAttribute('autofocus'); e.style.setProperty('display','none','important'); return e; }
   function copy(n,depth){
     if(n.nodeType===3) return n.cloneNode(false);
@@ -94,14 +94,14 @@
     box.className='mwGl'; box.setAttribute('aria-hidden','true'); box.setAttribute('data-glass',''); box.inert=true; pane.className='mwGlP'; win.className='mwGlW'; ground.className='mwGlG'; host.className='mwGlH';
     win.appendChild(ground); win.appendChild(host); pane.appendChild(win); box.appendChild(pane);   // clip to the glass first (win), then bend (pane): WebKit sizes the filter by everything inside, so it must never see the whole page
      el.insertBefore(box,el.firstChild);
-    var sh=host.attachShadow({mode:KEEP?'open':'closed'}), st=D.createElement('style'), html=null; sh.appendChild(st); this.pane=pane; var last='', at=0; this.far=function(){ return Math.abs((W.scrollY||0)-at)>260; };   // scrolled on: time for the next pictures
+    var sh=host.attachShadow({mode:KEEP?'open':'closed'}), st=D.createElement('style'), html=null; sh.appendChild(st); this.pane=pane; var last='';
    
-    this.fill=function(r){ near=[r.top-420,r.bottom+420]; at=W.scrollY||0; var t=styles(); if(st.textContent.length!==t.length) st.textContent=t;
+    this.fill=function(){ var t=styles(); if(st.textContent.length!==t.length) st.textContent=t;
       var h=D.createElement('html'), b=copy(D.body,0); h.className=rootEl.className; if(rootEl.dataset.theme) h.dataset.theme=rootEl.dataset.theme; h.appendChild(b);
       if(html) sh.replaceChild(h,html); else sh.appendChild(h); html=h;
       win.style.backgroundColor=getComputedStyle(D.body).backgroundColor; var w=rootEl.clientWidth; host.style.width=w+'px'; b.style.setProperty('min-height',D.body.offsetHeight+'px','important');
       Array.prototype.forEach.call(h.querySelectorAll('*'),function(e){ if(e._s){ e.scrollLeft=e._s[0]; e.scrollTop=e._s[1]; } if(e._v!=null) e.selectedIndex=e._v; }); last=''; };
-    this.line=function(r){ var y=W.scrollY||0, k=[r.left,r.top,y,W.innerHeight].join(); if(k===last) return; last=k;
+    this.line=function(r){ var y=ahead(), k=[r.left,r.top,y,W.innerHeight].join(); if(k===last) return; last=k;
       host.style.left=-r.left+'px'; host.style.top=(-r.top-y)+'px';   // not a transform: WebKit clips filtered content that is moved by one
       ground.style.cssText='left:'+(-r.left)+'px;top:'+(-r.top)+'px;width:'+rootEl.clientWidth+'px;height:'+W.innerHeight+'px'; };
   }
@@ -109,6 +109,16 @@
   var look=D.createElement('style'); look.textContent='.mwGl{position:absolute;inset:0;border-radius:inherit;overflow:hidden;z-index:-1;pointer-events:none;-webkit-user-select:none;user-select:none}.mwGl{transform:translateZ(0)}.mwGlP{position:absolute;inset:0}.mwGlW{position:absolute;inset:0;overflow:hidden;contain:strict;background:var(--bg,#f5f5f7)}.mwGlG,.mwGlH{position:absolute;left:0;top:0}'+
     '.mwGlG{background:radial-gradient(70vmax 46vmax at 4% 2%,rgba(56,150,220,.17),transparent 70%),radial-gradient(60vmax 44vmax at 104% 34%,rgba(242,183,5,.13),transparent 70%),radial-gradient(70vmax 50vmax at 12% 104%,rgba(38,166,154,.15),transparent 70%)}'+
     '@media print{.mwGl{display:none}}'; D.head.appendChild(look);
+
+  /* The phone scrolls the page by itself and tells us afterwards: measured on an iPhone, a bent frame lands about two
+     frames (35 ms) late, up to 40 px behind at speed. So draw where the page will be by then, from its present speed. */
+  var LEAD=34, pY=null, pT=0, vel=0, moved=0;
+  function busy(){ return performance.now()-moved<140; }
+  function ahead(){ var y=W.scrollY||0, t=performance.now();
+    if(pY===null){ pY=y; pT=t; return y; }
+    var dt=t-pT; if(dt>=4){ var v=(y-pY)/dt; if(dt>120) vel=0; else if(y===pY) vel=dt>24?0:vel*.3; else vel=vel*v<0?v*.5:vel*.45+v*.55; if(y!==pY) moved=t; pY=y; pT=t; }
+    var top=0, end=Math.max(0,rootEl.scrollHeight-W.innerHeight), l=Math.max(-56,Math.min(56,vel*LEAD));
+    return y<top||y>end?y:Math.max(top,Math.min(end,y+l)); }
 
   /* ---------- one piece of glass ---------- */
   // o: {h,r,band,pull, drop:{el,w,h,band,pull,zoom}}
@@ -120,23 +130,26 @@
   function draw(g){
     var r=g.el.getBoundingClientRect(); if(!r.width) return; if(r.bottom<0||r.top>W.innerHeight) return;
     var w=g.el.offsetWidth, h=g.el.offsetHeight, dr=null; if(g.o.drop&&g.o.drop.el){ var q=g.o.drop.el.getBoundingClientRect(); if(q.width&&getComputedStyle(g.o.drop.el).opacity>.1) dr=[q.left-r.left,q.top-r.top,q.width,q.height]; }
-    g.lens.size(w,h,dr);
-    if(g.copy){ if(g.dirty||g.copy.far()){ g.dirty=false; stats.fills++; g.copy.fill(r); } g.copy.line(r); } }
+    g.lens.size(w,h,dr); if(mode==='copy') g.lens.fine(!busy());
+    if(g.copy){ if(g.dirty&&!busy()){ g.dirty=false; stats.fills++; g.copy.fill(); } g.copy.line(r); } }
 
   /* Draw only while something moves: scrolling, a change on the page, a slide of the drop. */
   var stats={fills:0,frames:0}, until=0, on=false, slow=0, n=0, prev=0;
   function tick(t){ on=false; if(D.hidden) return; stats.frames++;
     var a=performance.now(); for(var i=0;i<all.length;i++) draw(all[i]); var cost=performance.now()-a;
     slow+=(cost-slow)*.04; if(mode==='copy'&&slow>12&&!KEEP){ off(); return; }        // running average over 12 ms a frame: too much for this phone, go back to plain clear glass
-    if(performance.now()<until) go(); }
+    if(performance.now()<until||busy()) go(); }
   function go(){ if(!on){ on=true; requestAnimationFrame(tick); } }
   function kick(ms){ until=Math.max(until,performance.now()+(ms||0)); go(); }
   function off(){ all.forEach(function(g){ if(g.copy){ g.el.classList.remove('glCopy'); g.copy.pane.parentNode.remove(); } }); all=[]; W.MWGlass.mode='none'; }
-  W.addEventListener('scroll',function(){ kick(160); },{passive:true}); W.addEventListener('resize',function(){ stale(0); kick(400); });
+  W.addEventListener('scroll',function(){ kick(260); },{passive:true});
+  // the browser's own bars sliding in and out also count as a resize: only a new width needs a new copy
+  var wide=rootEl.clientWidth; W.addEventListener('resize',function(){ if(rootEl.clientWidth!==wide){ wide=rootEl.clientWidth; stale(0); } kick(400); });
   if(W.visualViewport) visualViewport.addEventListener('resize',function(){ kick(400); });
   D.addEventListener('visibilitychange',function(){ if(!D.hidden) kick(200); });
   var tm=0, lastFill=0;
-  function stale(d){ if(mode!=='copy'||tm) return; var w=Math.max(d==null?60:d,140-(performance.now()-lastFill)); tm=setTimeout(function(){ tm=0; lastFill=performance.now(); all.forEach(function(g){ g.dirty=true; }); kick(60); },w); }
+  function stale(d){ if(mode!=='copy'||tm) return; var w=Math.max(d==null?60:d,140-(performance.now()-lastFill)); tm=setTimeout(function wait(){ if(busy()){ tm=setTimeout(wait,120); return; } tm=0; lastFill=performance.now();   // never rebuild in the middle of a scroll
+     all.forEach(function(g){ g.dirty=true; }); kick(60); },w); }
   if(mode==='copy'){
     new MutationObserver(function(l){ for(var i=0;i<l.length;i++){ var t=l[i].target; t=t.nodeType===1?t:t.parentElement; if(t&&!t.closest('.stage,#tabbar,#mwWhere,[data-glass]')){ stale(); return; } } }).observe(D.body,{subtree:true,childList:true,attributes:true,characterData:true});
     D.addEventListener('scroll',function(e){ if(e.target!==D) stale(0); },{passive:true,capture:true}); D.addEventListener('input',function(){ stale(0); },true); D.addEventListener('load',function(){ stale(0); },true); D.addEventListener('toggle',function(){ stale(0); },true);
