@@ -98,8 +98,8 @@
   'html body .stage.fs #fsPlay{display:none!important}'+
   '@media(min-height:600px){html body main .stage.fs>#view~.mwsys:has(button){display:flex!important;align-self:center;max-width:100%;margin-top:8px}}'+
   '@media(max-height:520px){html body main .stage.fs>#view~.mwbar button{min-height:38px;font-size:0!important;gap:0}}'+
-  /* the buttons on the model: frosted, and smaller on phones so they cover less */
-  'html body #view>#fsBtn,html body #view>#arBtn{background:color-mix(in srgb,var(--panel,#fff) 80%,transparent);-webkit-backdrop-filter:blur(12px) saturate(170%);backdrop-filter:blur(12px) saturate(170%);border:1px solid color-mix(in srgb,var(--ink,#152127) 12%,transparent);box-shadow:0 4px 14px -6px rgba(10,25,40,.4);font-family:var(--body,Inter,system-ui,sans-serif)}'+
+  /* the buttons on the model: clear glass, and smaller on phones so they cover less */
+  'html body #view>#fsBtn,html body #view>#arBtn{background:color-mix(in srgb,var(--panel,#fff) 46%,transparent);-webkit-backdrop-filter:blur(3.5px) saturate(190%);backdrop-filter:blur(3.5px) saturate(190%);border:0;box-shadow:var(--gl-in),0 0 0 .5px var(--gl-line),0 5px 16px -6px rgba(10,25,40,.42);font-family:var(--body,Inter,system-ui,sans-serif)}'+
   '@media(max-width:820px){html body #view>#fsBtn{width:40px;height:40px;border-radius:20px}html body #view>#arBtn{height:40px;right:54px;padding:0 13px 0 11px;border-radius:20px;font-size:12.5px;gap:5px}html body #view>#arBtn svg{width:18px;height:18px}html body #view>#fsBtn svg{width:19px;height:19px}html body #view>#arBtn span{font-size:0}html body #view>#arBtn span::after{content:"AR";font-size:13px}}'+
   'html body #view #badge{border-radius:999px;padding:6px 13px;background:color-mix(in srgb,var(--panel,#fff) 84%,transparent);-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}html body #view #badge:empty{display:none}'+
   'html body #labels button{border-radius:7px;box-shadow:0 1px 4px rgba(10,25,40,.16)}';
