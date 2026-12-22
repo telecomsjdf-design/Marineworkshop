@@ -434,6 +434,7 @@ function engine(two,diesel){
     const fw=new THREE.Group(); fw.position.z=-1.27; crank.add(fw); add(fw,gearGeo(1.24,1.185,84,0.075),steel); add(fw,crease(lathe([[0.2,0.09],[0.5,0.06],[0.92,0.06],[0.98,0.085],[1.17,0.085],[1.17,-0.07],[0,-0.07]],72),30),forged).rotation.x=Z; for(let i=0;i<8;i++){ const a=i/8*Math.PI*2; const o=add(fw,cyl(0.075,0.02,24),black,Math.cos(a)*0.72,Math.sin(a)*0.72,0.055); o.rotation.x=Z; } [0,1,2,3,4,5].forEach(i=>{ const a=i/6*Math.PI*2+0.2; const o=add(fw,new THREE.CylinderGeometry(0.035,0.035,0.05,6),dark,Math.cos(a)*0.27,Math.sin(a)*0.27,0.09); o.rotation.x=Z; }); }
   const gasMat=new THREE.MeshBasicMaterial({color:0x4aa8ff,transparent:true,opacity:0.3,depthWrite:false});
   const gas=keep(add(g,cyl(0.585,1),gasMat));
+  const gq={};
   const e={g,anchors,piston,rod,crank,spark,flash,gas,gasMat,spray,fire,diesel:!!diesel};
   const lv=V(0,0,0), turn=(x,y,z)=>{ const a=crank.rotation.z; return lv.set(x*Math.cos(a)-y*Math.sin(a),x*Math.sin(a)+y*Math.cos(a),z); }, mid=pinY(90);
   if(two) A('Plug cap and HT lead',0.6,H+0.98,-0.24);
@@ -517,7 +518,7 @@ function engine(two,diesel){
       const finM=new THREE.MeshStandardMaterial({map:finT,roughness:0.45,metalness:0.6}); for(let k=0;k<8;k++){ const f=new THREE.BoxGeometry(0.58,0.082,0.26); const u=f.attributes.uv; for(let i=0;i<u.count;i++) u.setXY(i,u.getX(i)*4,u.getY(i)); add(g,f,finM,IX,IY-0.40+k*0.114,-0.1); lump(0.60,0.030,0.28,alu,IX,IY-0.457+k*0.114,-0.1,0.012); } lump(0.60,0.030,0.28,alu,IX,IY-0.457+8*0.114,-0.1,0.012); [-0.31,0.31].forEach(x=>lump(0.035,0.98,0.30,alu,IX+x,IY,-0.1,0.01));
       [1,-1].forEach(s=>{ lump(0.70,0.15,0.34,alu,IX,IY+s*0.555,-0.1,0.055); }); rod3(0.105,0.10,alu,IX,IY+0.66,-0.1,'',28); lump(1.30,0.07,0.06,dark,-1.62,IY-0.12,-0.42,0.012); lump(0.08,0.07,0.34,dark,IX+0.36,IY-0.12,-0.28,0.012);
       const coolC=new THREE.CatmullRomCurve3([V(IX+0.32,IY-0.555,-0.1),V(-1.99,IY-0.50,-0.06),V(-1.86,IY-0.15,-0.02),V(-1.90,H+0.20,0),V(-1.80,H+0.40,0),V(-1.70,H+0.40,0)]); add(g,new THREE.TubeGeometry(coolC,50,0.105,18),gl('#5ab4ff',0.36)); cuff(coolC,0.02,0.13,0.122,'#1f5fa8'); 
-      e.chFlow=flowIn(g,hotC,0xff8a2a,16); e.coFlow=flowIn(g,coolC,0x2f8fff,12);
+      gq.hot=hotP.map(p=>p.slice()); gq.cool=coolC.points.map(p=>[p.x,p.y,p.z]); e.chFlow=flowIn(g,hotC,0xff8a2a,16); e.coFlow=flowIn(g,coolC,0x2f8fff,12);
       A('Turbocharger',TX+0.02,TY+0.1,0.38); A('Intercooler',IX,IY-0.1,0.05); A('Charge-air pipe',-0.7,H+2.06,-0.42);
     }
     A('Intake port',-0.75,H+0.34,-0.1); A('Exhaust port',0.75,H+0.34,-0.1);
@@ -525,7 +526,7 @@ function engine(two,diesel){
     A('Valve spring',0.41,H+0.55,0.05); A('Camshaft',-0.38,H+0.98,0.09); A('Bucket tappet',0.44,H+0.82,0.08,()=>lv.set(0.44,H+0.82+e.vEx.v.position.y,0.08)); A('Valve guide',-0.33,H+0.36,0.0);
   } else {
     /* ---- 2-stroke breathing: exhaust, transfer, reed valve, carburettor ---- */
-    const exY=(P.EXT+P.PB)/2, exQ=[[1.0,exY],[1.3,exY],[1.62,exY-0.12],[1.95,exY-0.42]];
+    const exY=gq.exY=(P.EXT+P.PB)/2, exQ=[[1.0,exY],[1.3,exY],[1.62,exY-0.12],[1.95,exY-0.42]];
     const pm=(Q,r,m)=>{ const o=add(g,halfTube(Q,r),m); o.castShadow=false; return o; };
     pm([[0.60,exY],[0.8,exY],[1.05,exY]],0.166,rustIn); pm(exQ,0.162,rustIn); pm(exQ,0.205,std('#7f6657',0.6,0.4,DS)); face('ex2'); [1,-1].forEach(k=>lump(0.066,0.095,0.24,rust,1.036,exY+k*0.215,-0.12,0.012)); lump(0.066,0.52,0.07,rust,1.036,exY,-0.235,0.012); [-0.21,0.21].forEach(y=>hex(0.032,0.04,1.09,exY+y,-0.12,steel,'x'));
     { const q=[[-0.40,0.50],[-0.66,0.70],[-0.80,0.92],[-0.81,1.2],[-0.80,P.PB+0.04],[-0.62,P.TRT-0.09]]; pm(q,0.074,std('#9aa3a9',0.45,0.6,Object.assign({},SMOOTH,DS))); }
@@ -551,8 +552,193 @@ function engine(two,diesel){
     A('Carburettor',1.72,-0.32,0.0); A('Air filter',2.78,-0.02,0.2); A('Fuel and oil mix tank',2.6,0.85,-0.06);
     A('Exhaust port',1.2,exY,-0.12); A('Transfer port',-0.81,1.12,-0.05); A('Crankcase seal',0.12,0.12,DB+0.07); A('Reed cage',1.2,-0.06,0.0); A('Reed valve',0.97,-0.2,0.0); A('Inlet from carburettor',1.60,-0.16,-0.08);
   }
+  // the gas you can follow. The AR exporter keeps the simple dots and tinted gas; here they make way for it
+  if(!window.__noGas){ e.gas3=gasFx(g,two?'2':diesel?'D':'4',gq); [gas,fire,spray,e.caseGas].forEach(o=>{ if(o){ o.visible=false; o.material.visible=false; } }); ['inFlow','exFlow','reedFlow','chFlow','coFlow'].forEach(k=>{ if(e[k]){ e[k](false,0); e[k]=()=>{}; } }); }
   if(!window.__noMerge) mergeFixed(g);   // (the AR exporter keeps the parts separate)
   return e;
+}
+/* ---- The gas: about 1,500 little balls you can follow through the engine ----
+   Every ball has one life per cycle: queue in the intake pipe, squeeze past the open valve, spread through the cylinder, get
+   crushed, catch fire from the plug outwards, cool as it expands, and leave through the exhaust. Where a ball is depends only
+   on the crank angle, so Pause, Step, Slow and turning the crank by hand all show the true picture. Drawn as lit spheres by a
+   point shader: one draw call, so it stays smooth on a phone. */
+const G3={ hash:(i,k)=>{ const s=Math.sin(i*127.1+k*311.7)*43758.5453; return s-Math.floor(s); }, mix:(a,b,t)=>a+(b-a)*t, sat:t=>t<0?0:t>1?1:t, sm:t=>{ t=t<0?0:t>1?1:t; return t*t*(3-2*t); },
+  rgb:h=>[(h>>16&255)/255,(h>>8&255)/255,(h&255)/255] };
+const GCOL={ air:[0x3d97f5,0x67b6ff,0x9ad3ff].map(G3.rgb), hotAir:[0xff8a3a,0xffa760,0xffc48f].map(G3.rgb), fuel:[0xffb52e,0xffd36b].map(G3.rgb), press:G3.rgb(0x9a7cff), warm:G3.rgb(0xff8d6a), ex:[0xa69fb6,0x8b93a3,0xc0b9cb].map(G3.rgb), exHot:G3.rgb(0xf0764a),
+  burn:[[0,0xfffdf0],[7,0xfff0a8],[20,0xffcf4a],[48,0xff9226],[95,0xf4652c],[150,0xe0664a]].map(([d,h])=>[d,G3.rgb(h)]) };
+function gasPoints(parent,max){
+  const geo=new THREE.BufferGeometry(), pos=new Float32Array(max*3), col=new Float32Array(max*3), dat=new Float32Array(max*2);
+  const at=(n,a,s)=>{ const b=new THREE.BufferAttribute(a,s); b.setUsage(THREE.DynamicDrawUsage); geo.setAttribute(n,b); return b; };
+  const aP=at('position',pos,3), aC=at('gcol',col,3), aD=at('gdat',dat,2), U={px:{value:600}};
+  const VS='attribute vec3 gcol; attribute vec2 gdat; uniform float px; varying vec3 vC; varying float vR,vZ,vH; void main(){ vC=gcol; vH=gdat.y; vec4 m=modelViewMatrix*vec4(position,1.0); vR=gdat.x*length(modelViewMatrix[0].xyz); vZ=m.z; gl_Position=projectionMatrix*m; gl_PointSize=SIZE*2.0*vR*px/-m.z; }';
+  const ball=new THREE.ShaderMaterial({uniforms:U,extensions:{fragDepth:true,derivatives:true},vertexShader:VS.replace('SIZE','1.0'),
+    // a real sphere: its own normal, light from the upper left like the rest of the scene, and its own depth so balls sink into each other and behind valves
+    fragmentShader:'uniform mat4 projectionMatrix; varying vec3 vC; varying float vR,vZ,vH; void main(){ vec2 q=gl_PointCoord*2.0-1.0; q.y=-q.y; float d=dot(q,q), w=fwidth(d); float a=1.0-smoothstep(1.0-w*1.4,1.0+w*0.2,d); if(a<0.04) discard; float z=sqrt(max(0.0,1.0-d)); vec3 n=vec3(q,z);'+
+      'float l=dot(n,normalize(vec3(-0.42,0.72,0.55)))*0.5+0.5; float s=pow(max(0.0,dot(n,normalize(vec3(-0.30,0.52,0.80)))),46.0); vec3 lit=vC*(0.30+0.86*l*l)*mix(0.62,1.0,smoothstep(0.0,0.62,z))+vec3(0.42*s)+vec3(0.10,0.13,0.17)*pow(1.0-z,3.0);'+
+      'vec3 hot=vC*(0.70+0.40*z)+vec3(0.10*z*z); gl_FragColor=vec4(mix(lit,hot,clamp(vH,0.0,1.0)*0.72),a); float vz=vZ+z*vR; float cz=projectionMatrix[2][2]*vz+projectionMatrix[3][2], cw=-vz; gl_FragDepthEXT=clamp(cz/cw*0.5+0.5,0.0,1.0); }'});
+  ball.alphaToCoverage=true;
+  const halo=new THREE.ShaderMaterial({uniforms:U,vertexShader:VS.replace('SIZE','step(0.06,vH)*4.6'),transparent:true,depthWrite:false,blending:THREE.AdditiveBlending,
+    fragmentShader:'varying vec3 vC; varying float vR,vZ,vH; void main(){ vec2 q=gl_PointCoord*2.0-1.0; float d=1.0-dot(q,q); if(d<=0.0) discard; gl_FragColor=vec4(vC*vec3(1.0,0.74,0.45),d*d*0.085*min(1.0,vH)); }'});
+  const mk=(m,o)=>{ const p=new THREE.Points(geo,m); p.frustumCulled=false; p.renderOrder=o; p.raycast=()=>{}; p.userData.keep=1; parent.add(p); return p; };
+  const A=mk(ball,0), B=mk(halo,4), sz=new THREE.Vector2();
+  A.onBeforeRender=(r,s,c)=>{ r.getDrawingBufferSize(sz); U.px.value=sz.y*0.5*c.projectionMatrix.elements[5]; };
+  let n=0; const T={ begin(){ n=0; }, put(x,y,z,r,c,k,h){ if(n>=max||r<=0.001) return; const i=n*3; pos[i]=x; pos[i+1]=y; pos[i+2]=z; col[i]=c[0]*k; col[i+1]=c[1]*k; col[i+2]=c[2]*k; dat[n*2]=r; dat[n*2+1]=h; n++; },
+    end(){ geo.setDrawRange(0,n); [aP,aC,aD].forEach(b=>{ b.updateRange.count=n*b.itemSize; b.needsUpdate=true; }); T.count=n; }, show(v){ A.visible=B.visible=v; }, count:0 }; return T; }
+// a monotone flow curve 0..1 over the cycle, and its inverse (at what crank angle has the q-th part gone through?)
+function gasFlow(f,cyc){ const inv=q=>{ let a=0,b=cyc; for(let i=0;i<22;i++){ const m=(a+b)/2; f(m)<q?a=m:b=m; } return (a+b)/2; }; return {f,inv}; }
+// a pipe: centre line in the cut plane, evenly spaced, with the sideways direction at each step
+function gasPipe(P,rad_,M){ const c=new THREE.CatmullRomCurve3(P.map(p=>V(p[0],p[1],p[2]||0)),false,'centripetal'), K=90, X=[]; for(let i=0;i<=K;i++){ const p=c.getPointAt(i/K), t=c.getTangentAt(i/K), l=Math.hypot(t.x,t.y)||1; X.push([p.x,p.y,p.z,-t.y/l,t.x/l]); }
+  const o=[0,0,0]; return {M,at(s,i,wob){ const u=G3.sat(s)*K, k=Math.min(K-1,Math.floor(u)), f=u-k, A=X[k], B=X[k+1], r=typeof rad_==='function'?rad_(s):rad_, th=G3.hash(i,1)*6.2832+wob*0.5, q=Math.sqrt(G3.hash(i,2))*r, n=Math.cos(th)*q, z=Math.sin(th)*q;
+    o[0]=G3.mix(A[0],B[0],f)+G3.mix(A[3],B[3],f)*n; o[1]=G3.mix(A[1],B[1],f)+G3.mix(A[4],B[4],f)*n; o[2]=G3.mix(A[2],B[2],f)+Math.min(z,r*0.45); return o; }}; }
+const gasPick=(L,i)=>L[Math.floor(G3.hash(i,3)*L.length)%L.length];
+const gc=[0,0,0], gd=[0,0,0]; const gmix=(o,a,b,t)=>{ o[0]=a[0]+(b[0]-a[0])*t; o[1]=a[1]+(b[1]-a[1])*t; o[2]=a[2]+(b[2]-a[2])*t; return o; };
+function gasBurn(o,b,i){ const L=GCOL.burn; b=Math.max(0,b); let k=0; while(k<L.length-2&&b>L[k+1][0]) k++; gmix(o,L[k][1],L[k+1][1],G3.sat((b-L[k][0])/(L[k+1][0]-L[k][0]))); return gmix(o,o,gasPick(GCOL.ex,i),G3.sm((b-120)/170)*0.34); }
+
+/* kind: '4' petrol, 'D' diesel, '2' two-stroke */
+function gasFx(g,kind,q){
+  const {hash,mix,sat,sm}=G3, H=HEAD, two=kind==='2', dsl=kind==='D', cyc=two?360:720, N=two?700:1150, RB=0.0335, ZF=0.15;      // ZF: how far the gas stands in front of the cut, so you look into it and see the flame start
+  const T=gasPoints(g,N*2+1900), PI2=Math.PI*2, FR=gasFire(g,kind);
+  const vol=a=>(pinY(0)-pinY(a))/(2*R);           // 0 with the piston at the top, 1 at the bottom
+  /* flows: how much has passed through each opening by crank angle a */
+  const fin=two?gasFlow(a=>sm((a-121)/120)*0.55+sat((a-121)/120)*0.45,cyc):gasFlow(a=>a<180?vol(a):1,cyc);
+  const fex=two?gasFlow(a=>{ const x=sat((a-100)/135); return 1-(1-x)*(1-x); },cyc):gasFlow(a=>a<540?0:0.72*(1-vol(a))+0.28*(1-Math.exp(-(a-540)/22))/(1-Math.exp(-180/22)),cyc);
+  const frd=two?gasFlow(a=>sm((a-242)/116),cyc):null;
+  /* where each ball lives in the cylinder: evenly scattered, never on a grid */
+  const RC=0.578-RB, S=[]; for(let i=1;S.length<N;i++){ const x=((i*0.8191725134)%1)*2-1, z=((i*0.6710436067)%1)*2-1, u=(0.5+i*0.5497004779)%1; if(x*x+z*z>1||z*RC>ZF) continue; S.push({x:x*RC,z:z*RC,r:Math.hypot(x,z),u,i:S.length}); }
+  const roof=two?r=>H+0.172*Math.sqrt(Math.max(0,1-Math.pow(r/0.50,2)))-0.012:()=>H-0.012;
+  const floor=two?r=>0.047-0.03*r/0.572:dsl?r=>r<0.285?-0.055*(0.4+0.6*Math.min(1,r/0.2))+0.004:0.004:()=>0.004;
+  const vx=0.33, XR=two?null:{in:-vx,ex:vx};
+  // leaving order: whatever is nearest the way out goes first
+  const ang=(x,y)=>Math.atan2(y,x);
+  { const cost=S.map(s=>{ const x=s.x, z=s.z; return two?Math.hypot(x-0.6,z)+Math.abs(s.u-0.05)*1.3+hash(s.i,9)*0.25:Math.hypot(x-vx,z)+(1-s.u)*1.1+hash(s.i,9)*0.45; }); const o=S.map((_,i)=>i).sort((a,b)=>cost[a]-cost[b]); o.forEach((k,r)=>{ S[k].rk=r; }); }
+  if(two){ S.sort((a,b)=>a.rk-b.rk); }            // the 2-stroke fills while it empties: first out must be first in, so no ball is in two places
+  const FU=dsl?0:0.15; S.forEach((s,k)=>{ s.k=k; s.fuel=hash(k,5)<FU; s.ain=fin.inv((k+0.5)/N); s.out=fex.inv((s.rk+0.5)/N); s.stay=((s.out-s.ain)%cyc+cyc)%cyc; s.sz=RB*(0.84+0.34*hash(k,4))*(s.fuel?0.74:1); s.c=s.fuel?gasPick(GCOL.fuel,k):gasPick(GCOL.air,k); s.p1=hash(k,6)*PI2; s.p2=hash(k,7)*PI2; s.ph=hash(k,8)*PI2; });
+  // when does the flame reach it? the front starts at the plug (or, in the diesel, on the sprays) and spreads outwards
+  S.forEach(s=>{ const h0=0.27, x=s.x, z=s.z, y=(1-s.u)*h0; let d; if(dsl){ const w=((Math.atan2(z,x)/(PI2/6))%1+1)%1; d=Math.min(w,1-w)*s.r*1.5+Math.abs(s.r-0.55)*0.35; s.ab=366+d*36+hash(s.k,10)*7; } else { d=Math.hypot(x,z,y*0.8); s.ab=(two?356:355)+d/0.0205+hash(s.k,10)*3; } s.tb=((s.ab-s.ain)%cyc+cyc)%cyc; });
+  /* pipes */
+  const inP=two?null:gasPipe(dsl?[[-1.80,H+0.40],[-1.3,H+0.385],[-1.0,H+0.36],[-0.62,H+0.325],[-0.42,H+0.215],[-0.345,H+0.09],[-vx,H+0.02]]:[[-2.24,H+0.40],[-1.78,H+0.40],[-1.3,H+0.385],[-1.0,H+0.36],[-0.62,H+0.325],[-0.42,H+0.215],[-0.345,H+0.09],[-vx,H+0.02]],0.100,dsl?330:430);
+  const exP=two?gasPipe([[0.56,q.exY],[1.0,q.exY],[1.3,q.exY],[1.62,q.exY-0.12],[1.95,q.exY-0.42],[2.1,q.exY-0.60]],0.126,330):gasPipe(dsl?[[vx,H+0.02],[0.345,H+0.09],[0.42,H+0.215],[0.62,H+0.325],[1.0,H+0.36],[1.3,H+0.385],[1.78,H+0.40],[1.90,H+0.36,-0.12]]:[[vx,H+0.02],[0.345,H+0.09],[0.42,H+0.215],[0.62,H+0.325],[1.0,H+0.36],[1.3,H+0.385],[1.78,H+0.40],[2.06,H+0.41]],0.100,dsl?330:380);
+  const trP=two?gasPipe([[-0.42,0.50,-0.01],[-0.66,0.70,-0.01],[-0.80,0.92,-0.01],[-0.81,1.2,-0.01],[-0.78,1.36,-0.01],[-0.60,1.395,-0.01]],0.043,110):null;
+  const rdP=two?gasPipe([[2.42,-0.15],[1.98,-0.15],[1.4,-0.15],[1.0,-0.17],[0.74,-0.20]],s=>s<0.62?0.085:0.075,210):null;
+  const hotP=dsl?gasPipe(q.hot,0.080,520):null, colP=dsl?gasPipe(q.cool,0.074,150):null;
+  /* 2-stroke crankcase: the space under the piston and round the crank wheel */
+  const CS=[]; if(two){ for(let k=0;k<N;k++){ const s={k,ring:hash(k,21)<0.34,t:hash(k,22)*PI2,r:Math.sqrt(hash(k,23)),u:(0.5+k*0.6180339887)%1,p1:hash(k,24)*PI2}; CS.push(s); }
+    const o=CS.map((_,i)=>i).sort((a,b)=>{ const c=s=>(s.ring?Math.abs(Math.atan2(Math.sin(s.t-2.45),Math.cos(s.t-2.45)))*0.5:0.5+s.u*0.6)+hash(s.k,25)*0.5; return c(CS[a])-c(CS[b]); }); o.forEach((k,r)=>{ CS[k].rk=r; });
+    CS.forEach(s=>{ s.ain=frd.inv((s.k+0.5)/N); s.out=fin.inv((s.rk+0.5)/N)-6; s.stay=((s.out-s.ain)%cyc+cyc)%cyc; s.src=S[s.rk]; }); }
+  /* small bright droplets from the injector */
+  const DR=[...Array(dsl?230:two?0:56)].map((_,j)=>({j,f:hash(j,31),a:hash(j,32)*PI2,b:hash(j,33),c:hash(j,34)}));
+  const EC0=G3.rgb(0xfff3c4), EC1=G3.rgb(0xff7a24), EM=[...Array(74)].map((_,j)=>{ const w=(j%6)*PI2/6; return {a:dsl?-0.2-hash(j,41)*2.75:-0.12-hash(j,41)*2.9,v:0.25+0.75*hash(j,42),d:(dsl?3:1)+hash(j,43)*20,l:16+34*hash(j,44),s:0.0062+0.0074*hash(j,45),f:hash(j,46),x0:dsl?Math.cos(w)*0.26:0,y0:H-(dsl?0.17:0.07)}; });
+  const pt=[0,0,0], pq=[0,0,0];
+  const pipe=(P,F,off,col,o={})=>{ const base=F*N+off; for(let n=Math.ceil(base);n<base+P.M;n++){ const s=1-(n-base)/P.M, k=((n%N)+N)%N, r=S[k]; if(s<0||s>1) continue; const p=P.at(s,k,(s*6+k)*0.6); let sz=o.sz||r.sz; if(o.fade0) sz*=sat(s/o.fade0); if(o.fade1) sz*=sat((1-s)/o.fade1); const h=col(k,s,r); if(h===false) continue; T.put(p[0],p[1],p[2],sz,gc,0.80+0.20*sat((p[2]+0.11)/0.14),h||0); } };
+  const set=(c)=>{ gc[0]=c[0]; gc[1]=c[1]; gc[2]=c[2]; };
+  const bez=(o,A,B,C,t)=>{ const u=1-t; for(let i=0;i<3;i++) o[i]=u*u*A[i]+2*u*t*B[i]+t*t*C[i]; return o; }, A0=[0,0,0], B0=[0,0,0], C0=[0,0,0];
+
+  function update(a){
+    a=((a%cyc)+cyc)%cyc; const pin=pinY(a), top=pin+CROWN, h=H-top, Fi=fin.f(a), Fe=fex.f(a), th=a*Math.PI/180;
+    T.begin();
+    /* fresh air (and fuel) waiting in the intake */
+    if(two){
+      pipe(rdP,frd.f(a),0,(k,s,r)=>{ const src=CS[k].src; if(src.fuel&&s<0.30) return false; set(src.c); return 0; },{fade0:0.05});
+      pipe(trP,Fi,0,(k,s,r)=>{ set(r.c); return 0; });
+    } else {
+      pipe(inP,Fi,0,(k,s,r)=>{ if(r.fuel&&s<0.50) return false; set(r.c); return 0; },{fade0:dsl?0.02:0.07});
+      if(dsl){ pipe(colP,Fi,inP.M,(k,s,r)=>{ gmix(gc,gasPick(GCOL.hotAir,k),r.c,sm(s*2.2)); return 0; }); pipe(hotP,Fi,inP.M+colP.M+60,(k,s,r)=>{ set(gasPick(GCOL.hotAir,k)); return 0.12; }); }
+    }
+    /* burnt gas on its way out: still glowing at the port, cooler further along */
+    { const E=two?(a>=100?Fe:1):(a>=540?Fe:1); pipe(exP,E,-exP.M,(k,s,r)=>{ gmix(gc,GCOL.exHot,gasPick(GCOL.ex,k*7+3),sm(s*1.35+0.18)); const f=a>=(two?100:540)?1:Math.max(0,1-a/90); return 0.55*(1-sm(s*2.4))*f; },{fade1:0.09,sz:RB*1.04}); }
+    /* crankcase of the 2-stroke: sucked in while the piston rises, squeezed while it falls */
+    if(two){ const roofC=pin-0.10, lo=0.66; for(let k=0;k<N;k++){ const s=CS[k], age=((a-s.ain)%cyc+cyc)%cyc; if(age>s.stay) continue; const r=s.src; let x,y,z;
+        const w=sm(age/70); if(s.ring){ const t=s.t+th*0.35+Math.sin(th*2+s.p1)*0.10, rr=0.655+0.050*s.r; x=Math.cos(t)*rr; y=Math.sin(t)*rr; z=-0.06-0.16*s.u; } else { const t=s.t+th*0.5+Math.sin(th+s.p1)*0.2, rr=0.455*s.r; x=Math.cos(t)*rr; z=-0.10-Math.abs(Math.sin(t))*rr*0.85; y=lo+(Math.max(0.10,roofC-lo))*s.u+Math.sin(th*3+s.p1)*0.02; }
+        /* round the rim of the crank wheel, never across its face */
+        if(w<1){ const p=rdP.at(1,k,0), rim=0.665+0.045*s.r, zz=-0.05-0.12*s.u; if(s.ring){ const t0=-0.27, t1=Math.atan2(y,x), dt=((t1-t0)%PI2+PI2)%PI2, q=t0+(dt>Math.PI?dt-PI2:dt)*w, r1=mix(Math.hypot(p[0],p[1]),rim,sat(w*6)); x=Math.cos(q)*r1; y=Math.sin(q)*r1; z=mix(p[2],zz,sat(w*4)); }
+          else if(w<0.5){ const e=w*2, q=mix(-0.27,1.12,e), r1=mix(Math.hypot(p[0],p[1]),rim,sat(e*6)); x=Math.cos(q)*r1; y=Math.sin(q)*r1; z=mix(p[2],zz,sat(e*4)); }
+          else { const e=sm(w*2-1); x=mix(Math.cos(1.12)*rim,x,e); y=mix(Math.sin(1.12)*rim,y,e); z=mix(zz,z,e); } }
+        const lv_=s.stay-age; if(lv_<26){ const e=sm(1-lv_/26), p=trP.at(0,s.rk,0); x=mix(x,p[0],e); y=mix(y,p[1],e); z=mix(z,p[2],e); }
+        set(r.c); T.put(x,y,z,r.sz*0.92,gc,0.70+0.30*sat((z+0.5)/0.45),0); } }
+    /* the cylinder */
+    const closed=two?(a>241?sat((a-241)/90):a<100?1:0):(a>=180&&a<390?sat((a-180)/175):0), pr=closed*closed, sqz=mix(1.06,0.92,sat((1.28-h)/1.0)), amp=0.062*sat(h/0.7), life=two?70:62, liIn=two?0:sat(Math.sin(sat(a/180)*Math.PI)), liEx=two?0:(a>540?Math.sin((a-540)*Math.PI/180):0);
+    for(let k=0;k<N;k++){ const s=S[k], age=((a-s.ain)%cyc+cyc)%cyc; if(age>s.stay) continue;
+      const b=age-s.tb, lit_=b>=0, hot=lit_?Math.exp(-b/(two?34:46)):0, rb=s.sz*sqz*(lit_?mix(1,0,sat(b/5))+1.04*sm((b*(two?1.5:1)-52)/58):1);
+      const wv=amp*(lit_?1.5:1); let x=s.x+Math.sin(th*(two?3:2)+s.p1)*wv, z=s.z+Math.cos(th*(two?2:2.5)+s.p2)*wv*0.7; if(z>ZF) z=2*ZF-z; let rn=Math.hypot(x,z); if(rn>RC){ x*=RC/rn; z*=RC/rn; rn=RC; }
+      const y0=top+floor(rn)+rb*0.8, y1=roof(rn)-rb*0.8; let y=y0+Math.max(0,y1-y0)*s.u+Math.sin(th*(two?4:3)+s.p2)*wv*0.6; y=y<y0?y0:y>y1?Math.max(y0,y1):y;
+      /* coming in: round the valve head (or up from the transfer port in a loop), then spreading out */
+      if(age<life){ if(two){ const p=trP.at(1,k,0); A0[0]=p[0]+0.02;A0[1]=Math.max(p[1],top+rb+0.05);A0[2]=p[2]+(hash(k,11)-0.5)*0.3; B0[0]=-0.42+0.2*s.r;B0[1]=mix(A0[1],H,0.95);B0[2]=z*0.4; C0[0]=x;C0[1]=y;C0[2]=z; bez(pt,A0,B0,C0,sm(age/life)); x=pt[0];y=Math.max(pt[1],y0);z=pt[2]; }
+        else { const e=age/life, rx=-vx+Math.cos(s.ph)*0.205, rz=Math.sin(s.ph)*0.205, ry=H-0.035-0.05*liIn; if(e<0.16){ const p=inP.at(1,k,0), f=e/0.16; x=mix(p[0],rx,f); y=mix(p[1],ry,f); z=mix(p[2],rz,f); } else { A0[0]=rx;A0[1]=ry;A0[2]=rz; B0[0]=-vx+Math.cos(s.ph)*0.30; B0[1]=mix(ry,y,0.75); B0[2]=Math.sin(s.ph)*0.34; const bn=Math.hypot(B0[0],B0[2]); if(bn>RC){ B0[0]*=RC/bn; B0[2]*=RC/bn; } C0[0]=x;C0[1]=y;C0[2]=z; const f=(e-0.16)/0.84; bez(pt,A0,B0,C0,1-(1-f)*(1-f)); x=pt[0];y=Math.max(pt[1],y0);z=pt[2]; } } }
+      /* going out */
+      const lv_=s.stay-age, L2=two?34:40; if(lv_<L2){ const f=1-lv_/L2; if(two){ const p=exP.at(0,s.rk,0), e=f*f; x=mix(x,p[0],e); y=mix(y,Math.max(p[1],y0),e); z=mix(z,p[2],e); } else { const rx=vx+Math.cos(s.ph)*0.205, rz=Math.sin(s.ph)*0.205, ry=H-0.035-0.05*liEx; if(f<0.80){ const e=sm(f/0.80)*(f/0.80); x=mix(x,rx,e); y=mix(y,Math.min(ry,Math.max(ry,y0)),e); z=mix(z,rz,e); } else { const p=exP.at(0,s.rk,0), e=(f-0.80)/0.20; x=mix(rx,p[0],e); y=mix(ry,p[1],e); z=mix(rz,p[2],e); } } }
+      if(lit_) gasBurn(gc,two?b*1.55:b,k); else { gmix(gc,s.c,dsl?GCOL.warm:GCOL.press,pr*(s.fuel?0.25:dsl?0.85:0.62)); if(pr>0.55){ const v=(pr-0.55)*0.35; gc[0]+=v; gc[1]+=v*0.9; gc[2]+=v; } }
+      T.put(x,y,z,rb,gc,0.74+0.26*sat((z+0.55)/0.9),hot); }
+    /* fuel sprays */
+    if(!two&&!dsl){ for(const d of DR){ const fly=26, u=((d.f+a/fly)%1+1)%1, em=a-u*fly; if(em<6||em>118) continue; const p=inP.at(mix(0.52,0.80,u),d.j,0), e=sm(u); A0[0]=-1.235;A0[1]=H+0.488;A0[2]=0; B0[0]=-1.14;B0[1]=H+0.37;B0[2]=0; bez(pt,A0,B0,p,u); const w=0.035*u*(1-u)*4; T.put(pt[0]+Math.cos(d.a)*w,pt[1]+Math.sin(d.a)*w*0.7,pt[2]+(d.b-0.5)*w,0.0125+0.009*d.c,GCOL.fuel[d.j%2],1.05,0.25); } }
+    if(dsl){ for(const d of DR){ const fly=13, u=((d.f+a/fly)%1+1)%1, em=a-u*fly; if(em<352||em>388) continue; const w=(d.j%6)*PI2/6, sp=(d.b-0.5)*0.34*u, l=u*0.46, y=H-0.105-l*0.33+(d.c-0.5)*0.06*u, x=Math.cos(w+sp)*l, z=Math.sin(w+sp)*l, f=sat((em-356)/8)*sm((u-0.35)/0.5); gasBurn(gd,f*16,d.j); gmix(gc,GCOL.fuel[d.j%2],gd,f); T.put(x,Math.max(y,top+floor(l)+0.02),z,(0.011+0.010*d.c)*(1+0.8*u)*(1-0.86*f),gc,1.05,0.35+0.65*f); } }
+    { const a0=two?357:dsl?363:355, x=(two&&a<180?a+360:a)-a0; if(x>0&&x<78) for(const e of EM){ const t=x-e.d; if(t<=0||t>e.l) continue; for(let j=0;j<4;j++){ const tt=t-j*0.75; if(tt<=0) break; const l=e.v*(1-Math.exp(-tt/15)); let ex=e.x0+Math.cos(e.a)*l, ey=e.y0+Math.sin(e.a)*l*0.9-tt*tt*0.00006, ez=ZF+0.052+0.02*e.f;
+        if(Math.abs(ex)>0.55) ex=Math.sign(ex)*(1.10-Math.abs(ex)); if(ey>H-0.03) ey=2*(H-0.03)-ey; if(ey<top+0.05) ey=top+0.05+(top+0.05-ey)*0.3; if(ey>H-0.02||Math.abs(ex)>0.555) continue; const fd=1-t/e.l; gmix(gc,EC1,EC0,fd); T.put(ex,ey,ez,e.s*(1-j*0.2)*(0.35+0.65*fd),gc,1.0-j*0.10,1); } } }
+    T.end(); FR.update(a,top);
+  }
+  return {update,light:FR.light,show:T.show,get count(){ return T.count; }};
+}
+/* ---- The explosion: real volume fire, ray-marched through the space above the piston ----
+   A flame starts at the plug (or, in the diesel, out on the fuel sprays), rolls outwards with a torn, billowing edge, goes
+   white-hot, then thins to orange tongues and smoke as the piston drops and the gas cools. Like the balls, it depends only on
+   the crank angle, so it can be paused, stepped and turned back by hand. */
+let gasNoise=null;
+function gasNoiseTex(){ if(gasNoise) return gasNoise;
+  const n=64, C=4, rnd=(x,y,z,s)=>{ let h=Math.imul((x&3)+(y&3)*4+(z&3)*16+s*64+1,0x9E3779B1); h^=h>>>15; h=Math.imul(h,0x85EBCA77); h^=h>>>13; return h>>>0; };
+  const G=[[1,1,0],[-1,1,0],[1,-1,0],[-1,-1,0],[1,0,1],[-1,0,1],[1,0,-1],[-1,0,-1],[0,1,1],[0,-1,1],[0,1,-1],[0,-1,-1]];
+  const base=s=>{ const L=[]; for(let i=0;i<64;i++) L.push(G[rnd(i&3,i>>2&3,i>>4&3,s)%12]); const o=new Float32Array(n*n*n), f=[],q=[],ce=n/C; for(let i=0;i<ce;i++){ const t=i/ce; f.push(t); q.push(t*t*t*(t*(t*6-15)+10)); }
+    for(let z=0,i=0;z<n;z++) for(let y=0;y<n;y++) for(let x=0;x<n;x++,i++){ const X=x/ce|0,Y=y/ce|0,Z=z/ce|0,a=x%ce,b=y%ce,c=z%ce,u=q[a],v=q[b],w=q[c],p=f[a],r=f[b],t=f[c]; const d=(j,k,l)=>{ const g=L[((X+j)&3)+((Y+k)&3)*4+((Z+l)&3)*16]; return g[0]*(p-j)+g[1]*(r-k)+g[2]*(t-l); };
+      const m=(A,B,T)=>A+(B-A)*T; o[i]=m(m(m(d(0,0,0),d(1,0,0),u),m(d(0,1,0),d(1,1,0),u),v),m(m(d(0,0,1),d(1,0,1),u),m(d(0,1,1),d(1,1,1),u),v),w); } return o; };
+  const A=base(3), B=base(11), D=new Uint8Array(n*n*n*4), at=(F,x,y,z)=>F[(x&63)+(y&63)*64+(z&63)*4096];
+  for(let z=0,i=0;z<n;z++) for(let y=0;y<n;y++) for(let x=0;x<n;x++,i+=4){ const a1=at(A,x,y,z),a2=at(B,2*x+9,2*y+31,2*z+17),a3=at(A,4*x+21,4*y+5,4*z+40), b1=at(B,x,y,z),b2=at(A,2*x+50,2*y+3,2*z+29),b3=at(B,4*x+13,4*y+44,4*z+8);
+    const bil=1-(Math.abs(a1)*1.5+Math.abs(a2)*0.75+Math.abs(a3)*0.42)*1.15, fb=0.5+0.62*(b1+0.5*b2+0.27*b3);
+    D[i]=255*G3.sat(bil); D[i+1]=255*G3.sat(fb); D[i+2]=255*G3.sat(0.5+0.75*a1); D[i+3]=255*G3.sat(0.5+0.75*at(B,x+32,y+16,z+48)); }
+  const t=new THREE.DataTexture3D(D,n,n,n); t.format=THREE.RGBAFormat; t.type=THREE.UnsignedByteType; t.minFilter=t.magFilter=THREE.LinearFilter; t.wrapS=t.wrapT=t.wrapR=THREE.RepeatWrapping; t.unpackAlignment=1; t.needsUpdate=true; return gasNoise=t; }
+
+function gasFire(g,kind){
+  const two=kind==='2', dsl=kind==='D', RW=0.576, ZT=0.19, H=HEAD, {sat,sm}=G3;
+  if(!renderer.capabilities.isWebGL2) return {update(){},light:()=>0};
+  const U={ N:{value:null}, cam:{value:new THREE.Vector3()}, lo:{value:new THREE.Vector3(-RW,0,-RW)}, hi:{value:new THREE.Vector3(RW,1,ZT)}, A:{value:0}, top:{value:0}, cool:{value:0}, grow:{value:1}, thin:{value:0}, gain:{value:1}, S:{value:34} };
+  const m=new THREE.ShaderMaterial({uniforms:U,transparent:true,depthWrite:false,blending:THREE.CustomBlending,blendSrc:THREE.OneFactor,blendDst:THREE.OneMinusSrcAlphaFactor,blendEquation:THREE.AddEquation,
+    vertexShader:'uniform vec3 lo,hi; varying vec3 vP; void main(){ vP=mix(lo,hi,position+0.5); gl_Position=projectionMatrix*modelViewMatrix*vec4(vP,1.0); }',
+    fragmentShader:`precision highp sampler3D; uniform sampler3D N; uniform vec3 cam,lo,hi; uniform float A,top,cool,grow,thin,gain; uniform int S; varying vec3 vP;
+    const float H=${H.toFixed(4)}, R=${RW.toFixed(4)};
+    float lit(vec3 p){ float r=length(p.xz);${dsl?` float w=fract(atan(p.z,p.x)/1.0471976); return 361.0+(min(w,1.0-w)*r*1.5+abs(r-0.40)*0.42+max(0.0,H-0.16-p.y)*0.35)*40.0;`:` return ${two?'357.0':'355.0'}+length(vec3(p.x,(H${two?'+0.10':''}-p.y)*0.8,p.z))/0.0215;`} }
+    float roof(float r){ return ${two?'H+0.172*sqrt(max(0.0,1.0-pow(r/0.50,2.0)))-0.008':'H-0.008'}; }
+    float flr(float r){ return ${two?'0.047-0.03*r/0.572':dsl?'(r<0.285?-0.055*(0.4+0.6*min(1.0,r/0.2)):0.0)':'0.0'}; }
+    void main(){
+      vec3 rd=normalize(vP-cam), iv=1.0/rd, tb=max((lo-vP)*iv,(hi-vP)*iv); float far=min(tb.x,min(tb.y,tb.z));
+      float a=dot(rd.xz,rd.xz), b=dot(vP.xz,rd.xz), c=dot(vP.xz,vP.xz)-R*R, q=b*b-a*c; if(q<=0.0) discard; q=sqrt(q); float t0=max(0.0,(-b-q)/a); far=min(far,(-b+q)/a); if(far<=t0) discard;
+      float dt=(far-t0)/float(S), t=t0+dt*fract(52.9829189*fract(dot(gl_FragCoord.xy,vec2(0.06711056,0.00583715))));
+      vec3 L=vec3(0.0); float T=1.0;
+      for(int i=0;i<S;i++){ vec3 p=vP+rd*t; t+=dt; float r=length(p.xz);
+        float e=smoothstep(0.0,0.035,p.y-top-flr(r))*smoothstep(0.0,0.03,roof(r)-p.y)*smoothstep(0.0,0.03,R-r); if(e<=0.0) continue;
+        float on=A-lit(p); if(on<-9.0) continue;
+        vec3 v=(p-vec3(0.0,H,0.0))/grow; vec4 w=texture(N,v*0.42+vec3(0.0,A*0.0032,0.13));
+        vec3 u=v*0.62+(w.gba-0.5)*0.34+vec3(0.0,A*0.0021,0.0); float n1=texture(N,u).r, n2=texture(N,u*2.7+w.bga*0.25).r, n=n1*0.66+n2*0.34;
+        on+=(w.g-0.5)*17.0+(n-0.55)*9.0; if(on<0.0) continue;                          // a torn, rolling edge, not a neat ball
+        float age=smoothstep(0.0,5.0,on), skin=min(min((hi.z-p.z)*1.15,(R-r)*1.5+0.03),min((p.y-top-flr(r))*1.6+0.02,(roof(r)-p.y)*1.6+0.05))-(1.0-n)*0.30+0.085; float d=smoothstep(0.0,0.035,skin)*smoothstep(thin-0.10,thin+0.24,n)*e*age; if(d<0.003) continue;
+        float nc=smoothstep(0.34,0.88,n), in1=smoothstep(0.0,0.17,skin), heat=(0.03+0.44*nc+0.62*in1)*(1.0-0.42*smoothstep(8.0,100.0,on))*cool+0.10*exp(-on*0.16)*cool;
+        vec3 E=pow(vec3(max(heat,0.0)),vec3(1.9,3.7,7.2))*vec3(3.6,2.5,1.9)*gain;
+        ${dsl?'':'E+=vec3(0.10,0.34,1.25)*exp(-on*0.85)*0.9*cool;'}                      // the thin blue front of a petrol flame
+        E+=vec3(0.060,0.046,0.040)*(1.0-smoothstep(0.10,0.45,heat));                      // smoke catching a little light
+        float sg=d*(${dsl?'15.0':'12.5'}+9.0*(1.0-smoothstep(0.2,0.7,heat))), k=1.0-exp(-sg*dt); L+=T*k*E; T*=1.0-k; if(T<0.015) break; }
+      if(T>0.997) discard; float al=1.0-T;
+      L=L*(2.51*L+0.03)/(L*(2.43*L+0.59)+0.14); L=pow(clamp(L,0.0,1.0),vec3(0.4545));
+      gl_FragColor=vec4(L*mix(1.0,al,0.55),al); }`});
+  const M=new THREE.Mesh(new THREE.BoxGeometry(1,1,1),m); M.frustumCulled=false; M.renderOrder=3; M.raycast=()=>{}; M.userData.keep=1; M.visible=false; g.add(M);
+  const inv=new THREE.Matrix4(); M.onBeforeRender=(r,s,c)=>{ U.cam.value.setFromMatrixPosition(c.matrixWorld).applyMatrix4(inv.copy(M.matrixWorld).invert()); };
+  /* the light it throws: a soft bloom over the cut faces */
+  const cv=document.createElement('canvas'); cv.width=cv.height=128; { const x=cv.getContext('2d'), q=x.createRadialGradient(64,64,0,64,64,64); [[0,1],[0.18,0.62],[0.40,0.24],[0.68,0.06],[1,0]].forEach(([o,k])=>q.addColorStop(o,'rgba(255,255,255,'+k+')')); x.fillStyle=q; x.fillRect(0,0,128,128); }
+  const B=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(cv),color:0xffa040,transparent:true,depthWrite:false,depthTest:false,blending:THREE.AdditiveBlending,toneMapped:false})); B.renderOrder=6; B.raycast=()=>{}; B.userData.keep=1; B.visible=false; g.add(B);
+  const K=two?1.28:dsl?0.92:1, a0=two?357:dsl?362:355, col=new THREE.Color(), c1=new THREE.Color(0xffc87a), c2=new THREE.Color(0xff6a1c); let pw=0, warm=3;
+  return { update(a,top){ const x=(two&&a<180?a+360:a)-a0, k=x*K; pw=0; const on=x>=0&&k<150; M.visible=B.visible=on; U.S.value=PR<PR0?22:34;
+      if(!on){ if(warm>0){ warm--; if(!U.N.value) U.N.value=gasNoiseTex(); U.A.value=-999; U.lo.value.y=H-0.1; U.hi.value.y=H; M.visible=true; } return; }   // build the shader behind the loading card, so the first bang does not stutter
+      if(!U.N.value) U.N.value=gasNoiseTex();
+      const h=H-top; U.A.value=a0+x; U.top.value=top; U.lo.value.y=top-0.06; U.hi.value.y=H+(two?0.17:0); U.grow.value=0.42+0.62*(1-Math.exp(-k/42));
+      U.cool.value=1.04*Math.exp(-Math.max(0,k-14)/150)*(1-0.55*sm((k-85)/65)); U.thin.value=0.16+0.46*sm((k-18)/110)+0.34*sm((k-88)/62); U.gain.value=1+0.25*Math.exp(-Math.pow((k-7)/7,2));
+      const f=0.86+0.14*Math.sin(a*0.9)*Math.sin(a*0.37+1); pw=sat(k/9)*Math.exp(-Math.max(0,k-13)/44)*f; col.copy(c1).lerp(c2,sm((k-8)/60));
+      B.material.color.copy(col).multiplyScalar(0.17*pw); const s=1.5+1.25*sat(k/26)+0.5*sat(h/1.0); B.scale.set(s,s,1); B.position.set(0,H-h*0.45,ZT+0.12); if(pw<0.02) B.visible=false; },
+    light(L){ L.color.copy(col); L.position.set(0,H-0.18,0.62); L.distance=4.2; return 0.55*pw; } };
 }
 /* ---- Outboard: sectioned training model ---- */
 let SECTION=null;
@@ -1303,13 +1489,21 @@ function pose(e,a,two,time){
   e.gasMat.color.setHex(color); e.gasMat.opacity=0.18+0.45*Math.min(1,0.25/h)+0.35*Math.max(0,glow);
   if(e.spray){ const inj=a>=352&&a<395, len=Math.min(0.3,Math.max(0.05,h*0.95)); e.spray.visible=inj; if(inj){ const k=Math.min(1,(a-352)/8); e.spray.scale.set(len*k*(0.9+Math.random()*0.2),len*k,len*k*(0.9+Math.random()*0.2)); } }
   if(e.fire){ const f0=two?0:360, f=(two?a:a-f0)-(e.diesel?4:-4), on=f>=0&&f<72; e.fire.visible=on; if(on){ const k=f/72, q=Math.min(0.57,0.10+0.62*Math.sqrt(k)); e.fire.scale.set(q,Math.max(0.03,Math.min(h-0.02,q)),q); e.fire.material.opacity=Math.round((1-k)*6)/8; e.fire.material.color.setHex(k<0.25?0xffd257:0xff8a1f); } }
+  if(e.gas3) e.gas3.update(a);
   e.spark.visible=spark; if(spark) e.spark.scale.setScalar(0.7+Math.random()*0.7);
-  e.flash.intensity=spark?2.5:2*Math.max(0,glow);
+  e.flash.intensity=e.gas3?e.gas3.light(e.flash)+(spark?0.45:0):spark?2.5:2*Math.max(0,glow);
 }
 /* ---- Camera framing ---- */
 const VIEWS={'4':{x:-0.22,y:1.47,h:5.55,w:3.9,t:0.2},'2':{x:0.95,y:1.17,h:5.1,w:4.7,t:0.2},'D':{x:0.05,y:1.7,h:6.3,w:5.9,t:0.2}};
 const SYS={all:{x:-0.31,y:1.38,h:5.2,w:3.4},P:{x:0.2,y:2.76,h:2.4,w:2.3},F:{x:-0.35,y:2.35,h:2.9,w:3.4},C:{x:0.35,y:1.5,h:3.9,w:2.4},D:{x:-0.3,y:0.65,h:3.9,w:3.5}};
 const KEY=new Set(['Cowling','Flywheel','Timing belt','Cylinder block','Pistons','Crankshaft','Fuel filter','Water pump','Driveshaft','Gears and clutch','Gearcase','Propeller','Power trim and tilt','Clamp brackets','Steering cylinder','Fuel hose and primer bulb']);
+/* Close-up: fly in to the cylinder to watch the gas, with a key to the colours */
+let closeUp=false;
+const CUSET=new Set(['Spark plug','Injector','Glow plug','Intake valve','Exhaust valve','Intake port','Exhaust port','Transfer port','Piston','Piston rings','Cylinder']);
+const CUVIEW={'4':{x:0,y:2.24,h:2.05,w:1.7},'D':{x:0,y:2.24,h:2.05,w:1.7},'2':{x:0.06,y:1.98,h:2.0,w:1.7}};
+const gasKeyHTML=()=>[['#4fa3fa','Air'],['#ffbe3c',mode==='2'?'Fuel + oil':'Fuel'],mode==='D'?['#ff8d6a','Squeezed, hot']:['#9a7cff','Squeezed'],['#ff9a2a','Burning'],['#a69fb6','Burnt','#e0664a']].map(([c,t,h])=>'<span><i style="--b:'+c+'"'+(h?' class="two"':'')+'></i>'+t+'</span>').join('');
+function setCloseUp(on){ on=!!on&&!!CUVIEW[mode]; if(on===closeUp) return; closeUp=on; focus=on?CUVIEW[mode]:null; PAN.x=PAN.y=PAN.z=0; cam.p=on?1.45:1.42; cam.t=on?0.12:target().t||0.2; vc.moving=true; lastSig=''; fit(true); paintCloseUp(); }
+let paintCloseUp=()=>{};
 let lgroup='key'; const KEYP=new Set(['Piston','Cylinder','Cylinder head','Connecting rod','Crankshaft','Spark plug','Injector','Glow plug','Intake valve','Exhaust valve','Camshaft','Timing chain','Turbocharger','Intercooler','Exhaust port','Transfer port','Reed valve','Carburettor','Fuel injection pump']); const groupOf=k=>/spark|inject|glow|fuel|leak|carb/i.test(k)?'fuel':/tappet|chain|sprocket|air filter|throttle|port|valve|spring|cam|turbo|intercool|charge|reed|transfer|intake|exhaust/i.test(k)?'air':'eng';
 let sys='all', look='cut', labelsOn=true, picked=[], onPick=null, labelSet=[];
 const isOut=()=>mode==='O'||mode==='F'||mode==='A';
@@ -1337,7 +1531,7 @@ function fit(keep){
   if(!camera) return; if(!keep){ Object.assign(vc,target(),{ok:1,moving:false}); }
   const el_=$('view'), W=el_.clientWidth, H=el_.clientHeight; if(!W||!H) return;
   const narrow=W<520; el_.classList.toggle('narrow',narrow); labelSet.forEach(it=>it.w=0);
-  const col=labelsOn&&!(mode==='A'||(mode==='F'&&narrow))?(narrow?84:128):0;
+  const col=labelsOn&&!(closeUp&&narrow)&&!(mode==='A'||(mode==='F'&&narrow))?(narrow?84:128):0;
   const v=viewBox(), t=Math.tan(rad(camera.fov/2));
   cam.base=Math.max(v.h/(2*t), (narrow&&isOut()?v.w*0.86:v.w)*H/(2*t*(W-2*col)))+0.4; cam.r=cam.base; if(!keep){ cam.t=isOut()?0.26:v.t; cam.p=1.42; PAN.x=PAN.y=PAN.z=0; } place();
 }
@@ -1378,7 +1572,7 @@ function drawLabels(){
   const screen=p=>{ proj.copy(p).project(camera); return [(proj.x+1)/2*W,(1-proj.y)/2*H]; };
   labelSet.forEach(it=>{
     const a=it.a;
-    const show=!!(labelsOn && (isOut()||lgroup==='all'||(lgroup==='key'?KEYP.has(a.key):groupOf(a.key)===lgroup)) && (!isOut() || ((sys==='all'||a.sys.includes(sys)) && (look!=='full'||a.ext))) && !((mode==='A'||(mode==='F'&&narrow))&&!picked.includes(a.key)) && !((mode==='O'||mode==='F')&&sys==='all'&&look!=='full'&&!KEY.has(a.key)&&!picked.includes(a.key)));
+    const show=!!(labelsOn && !(closeUp&&(narrow||!CUSET.has(a.key))) && (isOut()||lgroup==='all'||(lgroup==='key'?KEYP.has(a.key):groupOf(a.key)===lgroup)) && (!isOut() || ((sys==='all'||a.sys.includes(sys)) && (look!=='full'||a.ext))) && !((mode==='A'||(mode==='F'&&narrow))&&!picked.includes(a.key)) && !((mode==='O'||mode==='F')&&sys==='all'&&look!=='full'&&!KEY.has(a.key)&&!picked.includes(a.key)));
     if(it.btn.hidden===show){ it.btn.hidden=!show; it.g.style.display=show?'':'none'; }
     if(!show) return;
     if(!it.w){ it.w=it.btn.offsetWidth; it.h=it.btn.offsetHeight; it.key=''; }
@@ -1468,7 +1662,7 @@ function init(){
   BUILD['4']=()=>{ eng4=engine(false); tiny(eng4.g); }; BUILD['2']=()=>{ eng2=engine(true); tiny(eng2.g); }; BUILD.D=()=>{ engD=engine(false,true); tiny(engD.g); };
   BUILD.O=BUILD.F=BUILD.A=()=>{ out=outboard(); tiny(out.g); window.__merge=out.mergeStatic(); };
   applyPR=()=>{ renderer.setPixelRatio(PR); const W=view.clientWidth,H=view.clientHeight; if(W&&H) renderer.setSize(W,H); };
-  const resize=()=>{ const W=view.clientWidth,H=view.clientHeight; if(!W||!H) return; renderer.setSize(W,H); camera.aspect=W/H; camera.updateProjectionMatrix(); fit(); };
+  const resize=()=>{ const W=view.clientWidth,H=view.clientHeight; if(!W||!H) return; renderer.setSize(W,H); camera.aspect=W/H; camera.updateProjectionMatrix(); fit(); if(scene&&!fresh&&mode!=='Q'&&modelOf(mode)) renderer.render(scene,camera); };
   new ResizeObserver(resize).observe(view); resize();
   const pts=new Map(); let pinch=0; const dom=renderer.domElement;
   const span=()=>{ const [a,b]=[...pts.values()]; return Math.hypot(a.x-b.x,a.y-b.y); };
@@ -1497,7 +1691,7 @@ function enginePanel(two,dsl){
   const P=$('panel'); P.innerHTML='';
   const name=el('h3'), text=el('p'), states=el('div');
   P.append(el('h2',two?'2-stroke cycle':dsl?'Diesel cycle':'4-stroke cycle'),
-    name,text,states,
+    name,text,(()=>{ const k=el('div'); k.className='gkey'; k.innerHTML=gasKeyHTML(); return k; })(),states,
     el('p',two?'One power stroke every <b>1 turn</b> of the crankshaft. Ports in the cylinder wall do the job of valves.':dsl?'There is <b>no spark plug</b>. The engine squeezes air until it is hot enough to light the fuel by itself. One power stroke every <b>2 turns</b>. A <b>turbocharger</b> uses the exhaust to spin a compressor that packs more air in, and the <b>intercooler</b> cools that air so more fits.':'One power stroke every <b>2 turns</b> of the crankshaft. Valves control what goes in and out. A <b>timing chain</b> turns the camshafts at half crank speed (the cam sprockets have twice the teeth), so each valve opens once every 2 turns.'),
     );
   const MORE=document.createElement('details'); MORE.className='grp'; MORE.innerHTML='<summary><span>More</span><small>on the boat, compared with others</small></summary>'; P.append(MORE);
@@ -2114,7 +2308,7 @@ $('lab').onclick=()=>{ labelsOn=!labelsOn; $('lab').textContent=labelsOn?'Hide l
 $('t4').onclick=()=>go('4'); $('t2').onclick=()=>go('2'); $('tO').onclick=()=>go('O'); $('tQ').onclick=()=>go('Q'); $('tF').onclick=()=>go('F'); $('tA').onclick=()=>go('A'); $('tD').onclick=()=>go('D');
 const setPlay=v=>{ playing=v; $('play').textContent=v?'Pause':'Play'; };
 $('play').onclick=()=>setPlay(!playing);
-$('step').onclick=()=>{ setPlay(false); angle=((Math.floor(angle/180)+1)*180+90)%(mode==='2'?360:720); };
+$('step').onclick=()=>{ setPlay(false); angle=((Math.floor(angle/180)+1)*180)%(mode==='2'?360:720); angle+=angle===(mode==='2'?0:360)?38:90; };
 $('cam').onclick=()=>fit();
 $('angle').oninput=e=>{ setPlay(false); angle=+e.target.value; };
 try{ if(!window.THREE) throw 0; init(); }
@@ -2127,6 +2321,26 @@ function tune(dt){
   if(fAvg>26&&PR>1){ PR=Math.max(1,PR-0.25); applyPR(); fN=15; okRun=0; quietUntil=t+800; }
   else if(fAvg<19&&PR<PR0){ if(++okRun>240){ PR=Math.min(PR0,PR+0.25); applyPR(); okRun=0; quietUntil=t+4000; fAvg=18; } } else okRun=0;
 }
+(function(){
+  const css=document.createElement('style'); css.textContent='#cuBtn{position:absolute;left:8px;bottom:8px;z-index:6;height:40px;padding:0 14px 0 11px;display:inline-flex;align-items:center;gap:7px;border:0;border-radius:20px;color:var(--ink,#152127);background:color-mix(in srgb,var(--panel,#fff) 62%,transparent);-webkit-backdrop-filter:blur(3.5px) saturate(190%);backdrop-filter:blur(3.5px) saturate(190%);box-shadow:var(--gl-in),0 0 0 .5px var(--gl-line,rgba(20,40,70,.1)),0 5px 16px -6px rgba(10,25,40,.42);font:700 13px/1 var(--body,Inter,system-ui,sans-serif);cursor:pointer;-webkit-tap-highlight-color:transparent}#cuBtn[hidden]{display:none}#cuBtn svg{width:19px;height:19px;flex:none}#cuBtn:focus-visible{outline:3px solid var(--accent,#f2b705);outline-offset:2px}'+
+    '#cuBtn[aria-pressed="true"]{background:var(--accent,#f2b705);color:var(--on,#1b1500)}'+
+    '.gkey{display:flex;flex-wrap:wrap;gap:5px 15px;font:650 13.5px/1.25 var(--body,Inter,system-ui,sans-serif);color:var(--ink,#152127)}.gkey[hidden]{display:none!important}.gkey span{display:inline-flex;align-items:center;gap:6px;white-space:nowrap}.gkey i{flex:none;width:13px;height:13px;border-radius:50%;background:radial-gradient(circle at 34% 28%,#fff 0,color-mix(in srgb,var(--b) 70%,#fff) 22%,var(--b) 55%,color-mix(in srgb,var(--b) 62%,#000) 100%)}.gkey i.two{box-shadow:-7px 0 0 -1.5px #e0664a;margin-left:7px}'+
+    '#view>.gkey{position:absolute;left:8px;bottom:56px;z-index:5;flex-direction:column;gap:4px;font-size:12.5px;padding:8px 12px 8px 9px;border-radius:14px;background:color-mix(in srgb,var(--panel,#fff) 72%,transparent);-webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px);pointer-events:none}'+
+    '#panel .gkey{margin:14px 0 6px}'+
+    /* phones: the key takes the place of the label groups under the model, so it never covers the cylinder */
+    '.stage.cuP #grp,.stage.cuP #mwLab{display:none!important}html body .mwsys .gkey{flex:none;align-items:center;min-height:38px;gap:0 11px;padding:0 4px;font-size:12.5px}html body .mwsys .gkey span{gap:5px}';
+  document.head.appendChild(css);
+  const v=$('view'), b=document.createElement('button'), k=document.createElement('div'); b.id='cuBtn'; b.type='button'; b.setAttribute('aria-pressed','false'); k.className='gkey'; k.hidden=true; v.append(k,b);
+  const IN='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" aria-hidden="true"><circle cx="10.500" cy="10.500" r="6.500"/><path d="M15.500 15.500L20.500 20.500M10.500 7.800v5.400M7.800 10.500h5.400"/></svg>', OUT=IN.replace('M10.500 7.800v5.400','');
+  paintCloseUp=()=>{ b.innerHTML=(closeUp?OUT:IN)+'<span>'+(closeUp?'Whole engine':'Close-up')+'</span>'; b.setAttribute('aria-pressed',String(closeUp)); k.innerHTML=gasKeyHTML(); k.hidden=!closeUp;
+    const ph=closeUp&&v.clientWidth<520, row=document.querySelector('.stage .mwsys'), home=ph&&row?row:v; if(k.parentNode!==home) home.append(k); v.closest('.stage').classList.toggle('cuP',!!(ph&&row)); };
+  addEventListener('resize',()=>{ if(closeUp) paintCloseUp(); });
+  ['pointerdown','touchstart'].forEach(t=>b.addEventListener(t,e=>e.stopPropagation(),{passive:true}));
+  b.onclick=e=>{ e.stopPropagation(); setCloseUp(!closeUp); };
+  $('cam').addEventListener('click',()=>{ if(closeUp){ closeUp=false; focus=null; paintCloseUp(); fit(); } });
+  let was=''; setInterval(()=>{ if(mode!==was){ if(closeUp){ closeUp=false; focus=null; fit(); } was=mode; b.hidden=!CUVIEW[mode]; paintCloseUp(); } },250);
+  paintCloseUp(); b.hidden=true;
+})();
 requestAnimationFrame(function loop(now){
   requestAnimationFrame(loop);
   const raw=(now-prev)/1000, dt=Math.min(0.05,raw)||0; prev=now;
@@ -2140,6 +2354,7 @@ requestAnimationFrame(function loop(now){
   else out.update(spin,time);
   if(sea){ sea.visible=mode==='O'; if(sea.visible){ const {rt,back}=sea.userData; if(playing) rt.offset.set(-time*0.05,Math.sin(time*0.6)*0.01); back.rotation.y=cam.t; back.position.x=0.1-Math.sin(cam.t)*2.7; back.position.z=-Math.cos(cam.t)*2.7; } if(window.__blob) __blob.visible=!sea.visible; }
   stepView();
+  tune(raw);
   if(shadowTick++%(playing?2:3)===0) renderer.shadowMap.needsUpdate=true;
   renderer.render(scene,camera); if(fresh&&--fresh===0){ loadCard(false); quietUntil=performance.now()+2500; fN=0; fAvg=16; }
   drawLabels(); drawRing(); tune(raw);

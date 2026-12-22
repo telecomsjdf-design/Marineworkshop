@@ -1652,7 +1652,8 @@ function init3D(){
   requestAnimationFrame(loop);
 }
 function themeBg(){ if(xr){ S.background=new THREE.Color('#06121c'); S.fog=new THREE.Fog(S.background,6,12); if(floor) floor.visible=false; needs=true; return; } if(floor) floor.visible=true; const dark=getComputedStyle(document.documentElement).colorScheme==='dark'||document.documentElement.dataset.theme==='dark'||(!document.documentElement.dataset.theme&&matchMedia('(prefers-color-scheme: dark)').matches); S.background=new THREE.Color(dark?'#1d272c':'#dfe6e9'); S.fog=new THREE.Fog(S.background,5,11); needs=true; }
-function resize(){ const w=view.clientWidth,h=view.clientHeight; if(!w||!h) return; R.setSize(w,h); C.aspect=w/h; C.updateProjectionMatrix(); themeBg(); needs=true; }
+let rz=0;
+function resize(){ const w=view.clientWidth,h=view.clientHeight; if(!w||!h) return; R.setSize(w,h); C.aspect=w/h; C.updateProjectionMatrix(); themeBg(); needs=true; if(rz++&&!view.classList.contains('mimicOn')){ placeCam(); R.render(S,C); placeLabels(); needs=false; } }
 function placeCam(){ const t=cam.t, r=cam.r*(C.aspect<0.8?1.35:1); C.position.set(t.x+r*Math.cos(cam.el)*Math.sin(cam.az),t.y+r*Math.sin(cam.el),t.z+r*Math.cos(cam.el)*Math.cos(cam.az)); C.lookAt(t); }
 const VIEWAZ={msb:[-1.72,0.2,3.6],acb:[-1.75,0.14],shorebox:[-1.2,0.22]};
 function flyTo(id){ const c=M.centre(id); if(!c) return; const sz=Math.max(0.45,Math.min(1.6,M.size(id)*2.6)); goal.t=c; goal.r=sz+0.6; const v=VIEWAZ[id]; if(v){ goal.az=v[0]; goal.el=v[1]; if(v[2]) goal.r=v[2]; } }

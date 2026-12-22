@@ -51,6 +51,8 @@ The home page has **Use it with no signal → Save for offline**. It downloads e
 ## 3D models: how they are built
 
 - The 4-stroke, 2-stroke and diesel are workshop cutaways: castings cut at the front face with red cut surfaces, drawn from cross-sections in `lab/eng/sections.py`. All three come from one function, `engine(two, diesel)`, in `lab/eng/engine.js`.
+- The gas is in `lab/eng/gas.js`: about 1,150 balls (700 in the 2-stroke), each with one life per cycle, drawn as lit spheres by a point shader. The explosion is in `lab/eng/gasfire.js`: fire ray-marched through the space above the piston, using one 64³ noise texture made in the browser. Everything depends only on the crank angle, so Pause, Next and turning the crank by hand always show the true picture. `gasui0.js` and `gasui.js` are the Close-up button and colour key. The AR models are exported with `window.__noGas=1` and keep the simpler gas, because AR viewers cannot run these shaders.
+- Resizing a WebGL canvas wipes it. Change the resolution before drawing, or draw again straight after a resize, or the model blinks off for a frame.
 - Only the engine that is opened is built (`modelOf(m)`), behind a "Loading the 3D model" card, so the page starts sooner on phones.
 - Do not edit `engines.html` or `battery.html` by hand for model or toolbar changes: `lab/eng/make.sh` writes them from the `*.before.html` files plus `splice.py`, `battery_patch.py` and `ui_patch.py`. The generator is `lab/gen/patch_models.py`, then `lab/gen/build_gen.py`.
 - After a model change: export the AR files again (`lab/v2/build_models3.sh`), render the pictures again, rebuild `offline.json` and raise `VERSION` in `sw.js`.
