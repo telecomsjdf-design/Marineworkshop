@@ -29,9 +29,11 @@
    'font-family:Inter,-apple-system,system-ui,sans-serif;color:var(--wf);pointer-events:none;'+
    'transform:translateY(-105%);transition:transform .28s cubic-bezier(.2,.9,.3,1);will-change:transform}'+
   '#mwWhere.on{transform:none}'+
+  /* text fades out as it reaches the bar instead of being cut off round its edges */
+  '#mwWhere::before{content:"";position:absolute;z-index:-1;left:0;right:0;top:0;bottom:-10px;pointer-events:none;background:linear-gradient(var(--bg,#f5f5f7) 30%,color-mix(in srgb,var(--bg,#f5f5f7) 72%,transparent) 62%,transparent)}'+
   '@media (prefers-color-scheme:dark){#mwWhere{--wb:rgba(24,29,34,.56);--wf:#f2f4f6;--wm:#9aa6ae;--wl:rgba(255,255,255,.1);--wa:#ffcb52;--wt:rgba(255,203,82,.12)}}'+
   '#mwWhere .wi{position:relative;max-width:1100px;margin:0 auto;display:flex;flex-direction:column;gap:3px;padding:8px 15px 9px;border-radius:23px;pointer-events:auto;background:var(--wb);'+
-   '-webkit-backdrop-filter:blur(13px) saturate(200%) contrast(.85) brightness(1.06);backdrop-filter:blur(13px) saturate(200%) contrast(.85) brightness(1.06);box-shadow:var(--gl-in),0 0 0 .5px var(--gl-line),0 10px 28px -10px rgba(10,25,45,.35)}'+
+   '-webkit-backdrop-filter:blur(7px) saturate(190%) contrast(.85) brightness(1.05);backdrop-filter:blur(7px) saturate(190%) contrast(.85) brightness(1.05);box-shadow:var(--gl-in),0 0 0 .5px var(--gl-line),0 10px 28px -10px rgba(10,25,45,.35)}'+
   '#mwWhere .cr{display:flex;align-items:center;gap:6px;min-width:0;font-size:13px;font-weight:600;color:var(--wm);white-space:nowrap}'+
   '#mwWhere .cr a{display:inline-flex;align-items:center;gap:3px;color:var(--wa);text-decoration:none;font-weight:700;padding:3px 0;flex:none}'+
   '#mwWhere .cr a svg{width:15px;height:15px}'+
@@ -71,7 +73,7 @@
         var qh=P.querySelector('.qh'); if(qh&&h&&h.tagName!=='P'&&txt(h).length<30) h=qh;   // generator quizzes: the question is in .qh
         var ht=txt(h); if(ht&&ht.toLowerCase()===md.toLowerCase()) ht='';
         if(prog) task=txt(prog).replace(/\s*for\s.*$/,'')+(ht?'. '+ht:'');
-        else task=ht;
+        else if(h&&h===qh) task=ht;   // a plain page title is not a task: the mode name already says it
         tgt=prog||h; } }
     return {pg:pg,md:md,task:task.replace(/\.\.+/g,'.'),tgt:tgt,go:goL};
   }
@@ -90,7 +92,7 @@
   /* the multimeter lab prints the task above its drawing: do not say it twice while that line is on screen */
   function seen(){ var t=page==='meter'&&$('#task'); if(!t) return false; var r=t.getBoundingClientRect(); return r.top>=30&&r.top<innerHeight-120; }
   function goVis(){ var g=tk&&tk.querySelector('.go'); if(!g) return; var v=false; if(page==='meter') tk.hidden=!cur||seen();
-    if(target&&target.getClientRects().length){ var r=target.getBoundingClientRect(), top=(bar?bar.offsetHeight:0)+pinH(); v=!(r.top>=top-4&&r.top<innerHeight-60); }
+    if(target&&target.getClientRects().length){ var r=target.getBoundingClientRect(), top=(bar?bar.offsetHeight:0)+pinH(); v=!(r.top>=top-4&&r.top<innerHeight-60); var up=r.top<top-4, w=g.textContent.replace(/ [↑↓]$/,'')+(up?' ↑':' ↓'); if(g.textContent!==w) g.textContent=w; }
     g.hidden=!v; }
   function pinH(){ var s=$('main>.stage.mwpin'); return s&&getComputedStyle(s).position==='sticky'?s.offsetHeight:0; }
 
@@ -104,7 +106,7 @@
     var t=I.task;
     if(t){ var m=/^((?:Step|Question|Task|Fault|Test fault|Test job|Job card|Practice)[^.:]*[.:])\s*(.*)$/.exec(t);
       var html=m?'<b>'+esc(m[1])+'</b> '+esc(m[2]):esc(t); if(html!==cur){ cur=html; tx.innerHTML=html; } }
-    if(!t) cur=''; var gl=tk.querySelector('.go'); if(gl&&gl.textContent!==I.go+' ↓') gl.textContent=I.go+' ↓'; tk.hidden=!t; goVis();
+    if(!t) cur=''; var gl=tk.querySelector('.go'); if(gl&&gl.textContent.replace(/ [↑↓]$/,'')!==I.go) gl.textContent=I.go+' ↓'; tk.hidden=!t; goVis();
     setH(); }
 
   /* show the bar once the page's own title has scrolled away */

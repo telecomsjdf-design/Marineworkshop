@@ -70,14 +70,27 @@
   'html body .stage .hintline{display:none!important}'+
   /* phones: keep the model pinned at the top while the info scrolls */
   '@media (max-width:820px) and (min-height:560px){'+
-    'html body main>.stage.mwpin:not(.fs){position:sticky!important;top:var(--mwWhereH,0px);z-index:20;transition:top .28s cubic-bezier(.2,.9,.3,1);background:var(--bg,#eef2f4);margin-top:-8px;padding:max(8px,env(safe-area-inset-top,0px)) 0 8px;gap:6px!important;'+
-      'box-shadow:0 12px 14px -14px rgba(0,0,0,.45)}'+
+    'html body main>.stage.mwpin:not(.fs){position:sticky!important;top:var(--mwWhereH,0px);z-index:20;transition:top .28s cubic-bezier(.2,.9,.3,1);background:none!important;margin-top:-8px;padding:max(8px,env(safe-area-inset-top,0px)) 0 8px;gap:6px!important;'+
+      'box-shadow:none}'+
+    /* the shelf: solid from edge to edge and up behind the top bar, so nothing shows round the model; text fades out under it */
+    'html.mwWhereOn body main>.stage.mwpin:not(.fs):not(.mwmini)::before{content:"";position:absolute;z-index:-1;left:calc(50% - 50vw);right:calc(50% - 50vw);top:calc(-1*var(--mwWhereH,0px) - 60px);bottom:0;background:var(--bg,#eef2f4)}'+
+    'html.mwWhereOn body main>.stage.mwpin:not(.fs):not(.mwmini)::after{content:"";position:absolute;left:calc(50% - 50vw);right:calc(50% - 50vw);top:100%;height:22px;background:linear-gradient(var(--bg,#eef2f4),transparent);pointer-events:none}'+
+    /* tucked away: one slim row, and the page scrolls like any other */
+    'html body main>.stage.mwpin.mwmini:not(.fs){position:relative!important;top:auto;padding:0 0 4px}html body main>.stage.mwmini:not(.fs)>*:not(.mwshow):not(#view){display:none!important}'+
+    /* shrunk, not display:none: Chrome can fail to leave a page whose 3D canvas was taken out of view just after drawing */
+    'html body main>.stage.stage.mwpin.mwmini:not(.fs)>#view{position:absolute!important;left:20px;top:20px;width:4px!important;min-width:0!important;height:4px!important;min-height:0!important;overflow:hidden;opacity:.01;pointer-events:none;z-index:-1;border:0!important}html body main>.stage.mwmini:not(.fs)>#view>:not(canvas){display:none!important}html body main>.stage.mwmini:not(.fs)>.mwshow{display:flex}'+
+    'html body main>.stage.mwpin>#view>#mwMini{display:inline-flex}'+
+
     'html body main>.stage.mwpin:not(.fs)>#view,html body main>.stage.mwpin:not(.fs)>#view.tall,html body main>.stage.mwpin:not(.fs)>#view.narrow{height:clamp(220px,40vh,400px)!important;height:clamp(220px,40svh,400px)!important}'+
     'html body main>.stage.mwpin:not(.fs) #strokeCap{max-height:22svh;overflow:auto;font-size:14px}'+
     'html body main>.stage.mwpin:not(.fs)~#panel{scroll-margin-top:calc(var(--mwpinH,0px) + 8px)}'+
     'html body main>.stage.mwpin:not(.fs)~#panel *{scroll-margin-top:calc(var(--mwpinH,0px) + 12px)}'+
     'html.mwWhereOn body main>.stage.mwpin:not(.fs){padding-top:6px}'+
   '}'+
+  '.mwshow{display:none;width:100%;align-items:center;gap:10px;min-height:48px;padding:10px 16px;border:1px solid var(--line,#d5dde1);border-radius:14px;background:var(--panel,#fff);color:var(--ink,#152127);font:650 15px/1.2 var(--body,Inter,system-ui,sans-serif);cursor:pointer}.mwshow svg{width:20px;height:20px;flex:none}.mwshow svg:last-child{margin-left:auto;width:16px;height:16px;opacity:.6}'+
+  'html body #view>#mwMini{display:none;position:absolute;right:8px;bottom:8px;z-index:6;width:40px;height:40px;min-height:0;padding:0;align-items:center;justify-content:center;border-radius:20px;border:0;color:var(--ink,#152127);background:var(--gl-bg);-webkit-backdrop-filter:var(--gl-fx);backdrop-filter:var(--gl-fx);box-shadow:var(--gl-in),0 0 0 .5px var(--gl-line),0 6px 18px -6px rgba(10,25,45,.28);cursor:pointer}html body #view>#mwMini svg{width:20px;height:20px}@media (min-width:821px),(max-height:559px){html body #view>#mwMini{display:none!important}}html body main>.stage.fs>#view>#mwMini,html body main>.stage>#view.mimicOn>#mwMini{display:none!important}'+
+  /* the drag hint looks the same in every lab */
+  'html body #view>#hint{left:50%;right:auto;top:auto;bottom:12px;transform:translateX(-50%);width:max-content;max-width:calc(100% - 116px);box-sizing:border-box;padding:6px 12px;border:0;border-radius:16px;background:rgba(16,24,28,.72);color:#fff;font:600 12.5px/1.3 var(--body,Inter,system-ui,sans-serif);text-align:center;opacity:1}.mwhint{max-width:calc(100% - 116px)!important;border-radius:16px!important;width:max-content}'+
   'html body main>.stage.mwpin.fs{position:fixed!important;margin:0;box-shadow:none}'+
   'html body details.ctl.grp>summary::after{content:none!important}'+
   /* full screen keeps the whole toolbar, not just Pause */
@@ -168,5 +181,14 @@
   stage.classList.add('mwpin');
   var setH=function(){ document.documentElement.style.setProperty('--mwpinH',stage.offsetHeight+'px'); };
   if('ResizeObserver' in window) new ResizeObserver(setH).observe(stage); setH();
-  window.MWBar={bar:bar,sys:sysRow};
+  /* tuck the 3D model away (phones). Reading pages ask for it with body[data-model="tuck"]; the student can always bring it back */
+  var X=function(p){ return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+p+'</svg>'; };
+  var hideB=el('button'); hideB.id='mwMini'; hideB.type='button'; hideB.setAttribute('aria-label','Hide the 3D model'); hideB.innerHTML=X('<path d="M6 15l6-6 6 6"/>'); view.appendChild(hideB);
+  var showB=el('button','mwshow'); showB.type='button'; showB.innerHTML=X(IC.full)+'<span>Show the 3D model</span>'+X('<path d="M6 9l6 6 6-6"/>'); stage.appendChild(showB);
+  function mini(v){ stage.classList.toggle('mwmini',!!v); setH(); dispatchEvent(new Event('scroll')); }
+  hideB.onclick=function(e){ e.stopPropagation(); mini(true); }; ['pointerdown','touchstart'].forEach(function(t){ hideB.addEventListener(t,function(e){ e.stopPropagation(); },{passive:true}); });
+  showB.onclick=function(){ mini(false); var y=stage.getBoundingClientRect().top; if(y<0) scrollTo({top:0,behavior:'smooth'}); };
+  var want=function(){ mini(document.body.dataset.model==='tuck'); };
+  new MutationObserver(want).observe(document.body,{attributes:true,attributeFilter:['data-model','data-mode']}); want();
+  window.MWBar={bar:bar,sys:sysRow,mini:mini,isMini:function(){ return stage.classList.contains('mwmini')&&getComputedStyle(showB).display!=='none'; }};
 })();

@@ -1767,7 +1767,8 @@ const P=$('panel');
 const MODES=['learn','run','power','schem','parts','quiz'];
 let partsOpen=false;
 let backTo=null;   // where a 'see it in the schematic' link came from, so the student can go straight back
-function setMode(m,keep){ if(!keep) backTo=null; mode=m; { const slot=$('sysRow'); if(slot) slot.innerHTML=''; } if(typeof pwStage==='function') pwStage(false); MODES.forEach(k=>{ const b=$('m'+k[0].toUpperCase()+k.slice(1)); if(b) b.setAttribute('aria-pressed',String(k===m)); });
+const tucked=()=>!!(window.MWBar&&MWBar.isMini()); let listY=0;
+function setMode(m,keep){ if(!keep) backTo=null; mode=m; document.body.dataset.model=['schem','parts','quiz'].includes(m)?'tuck':''; document.body.dataset.mode=m; { const slot=$('sysRow'); if(slot) slot.innerHTML=''; } if(typeof pwStage==='function') pwStage(false); MODES.forEach(k=>{ const b=$('m'+k[0].toUpperCase()+k.slice(1)); if(b) b.setAttribute('aria-pressed',String(k===m)); });
   onSelect=null; if(m!=='run'&&SIM.s.phase!=='off'&&SIM.s.phase!=='shutdown'){ /* keep running quietly */ }
   ({learn:learnView,run:runView,power:powerView,schem:schemView,parts:partsView,quiz:quizView})[m](); needs=true; }
 MODES.forEach(k=>{ const b=$('m'+k[0].toUpperCase()+k.slice(1)); if(b) b.onclick=()=>setMode(k); });
@@ -1870,9 +1871,9 @@ function schemView(){ P.innerHTML=''; SIM.onLog=null;
   const wrap=el('div',null,'sv'); const vb=D.vb; wrap.innerHTML=`<svg viewBox="${vb.join(' ')}" role="img" aria-label="${D.title}">${D.svg()}</svg>`; P.append(wrap);
   const zoom=btn('Zoom',()=>{ wrap.classList.toggle('big'); zoom.textContent=wrap.classList.contains('big')?'Fit to screen':'Zoom'; },'ghost'); P.append(zoom);
   wrap.querySelectorAll('.cmp').forEach(g=>{ g.addEventListener('click',()=>tapCmp(g.dataset.c)); g.setAttribute('tabindex','0'); g.addEventListener('keydown',e=>{ if(e.key==='Enter') tapCmp(g.dataset.c); }); });
-  const info=el('div',null,'selwrap'); info.id='cinfo'; info.append(el('p','Tap any symbol to see what it is and where it is on the genset above.','mute')); P.append(info);
+  const info=el('div',null,'selwrap'); info.id='cinfo'; info.append(el('p','Tap any symbol to see what it is and where it is on the generator set.','mute')); P.append(info);
   // traces
-  const tr=el('div',null,'trace'); tr.id='trace'; P.append(el('h3','Follow it step by step'),tr); drawTrace();
+  const tr=el('div',null,'trace'); tr.id='trace'; const th=el('h3','Follow it step by step'); th.id='traceH'; P.append(th,tr); drawTrace();
   // questions for this diagram
   const qd=el('div',null,'qs'); P.append(el('h3','Check yourself'),qd);
   D.qs.forEach((q,i)=>{ const box=el('div',null,'q1'); const h=el('p'); h.innerHTML='<b>'+(i+1)+'.</b> '; h.append(document.createTextNode(q[0])); box.append(h);
@@ -1882,13 +1883,13 @@ function schemView(){ P.innerHTML=''; SIM.onLog=null;
 function tapCmp(c){ const D=SCHEM.D[diag]; if(!D) return; const d=D.cmp[c]; if(!d) return; const svg=P.querySelector('.sv svg'); if(!svg) return;
   svg.querySelectorAll('.cmp').forEach(g=>g.classList.toggle('sel',g.dataset.c===c));
   const box=$('cinfo'); box.innerHTML=''; const h=el('h3'); h.textContent=d[0]; const p=el('p'); p.textContent=d[1]; box.append(h,p);
-  if(d[2]&&M.parts[d[2]]){ box.append(el('p','On the genset: <b>'+M.parts[d[2]].name+'</b> (highlighted above).','tip')); select(d[2],true); }
+  if(d[2]&&M.parts[d[2]]){ box.append(el('p','On the generator set: <b>'+M.parts[d[2]].name+'</b>'+(tucked()?'.':' (highlighted above).'),'tip')); select(d[2],true); if(tucked()) box.append(btn('Show it on the 3D model',()=>{ MWBar.mini(false); box.querySelectorAll('button').forEach(b=>b.remove()); setTimeout(()=>select(d[2],true),120); scrollTo({top:0,behavior:'smooth'}); },'ghost')); }
   else { box.append(el('p','This one is not on the genset itself: it is in the switchboard or the wiring.','tip')); M.highlight(null); needs=true; }
-  if(innerWidth<820) view.scrollIntoView({block:'nearest'}); }
+  if(innerWidth<820){ if(tucked()) box.scrollIntoView({block:'nearest',behavior:'smooth'}); else view.scrollIntoView({block:'nearest'}); } }
 function drawTrace(){ const D=SCHEM.D[diag], box=$('trace'); if(!box) return; box.innerHTML='';
   const svg=P.querySelector('.sv svg');
   const clear=()=>{ svg.querySelectorAll('.lit').forEach(x=>x.classList.remove('lit')); };
-  if(trace==null){ D.traces.forEach((t,i)=>box.append(btn(t.name,()=>{ trace=i; tStep=0; drawTrace(); },'ghost'))); clear(); return; }
+  const ci=$('cinfo'); if(ci) ci.hidden=trace!=null; if(trace==null){ D.traces.forEach((t,i)=>box.append(btn(t.name,()=>{ trace=i; tStep=0; drawTrace(); if(tucked()){ const w=P.querySelector('.sv'); scrollTo({top:w.getBoundingClientRect().top+scrollY-66,behavior:'smooth'}); } },'ghost'))); clear(); return; }
   const T=D.traces[trace], st=T.steps[tStep];
   clear(); st[1].forEach(k=>{ if(k.startsWith('w:')) svg.querySelectorAll(`[data-w="${k.slice(2)}"]`).forEach(x=>x.classList.add('lit')); else { const g=svg.querySelector(`.cmp[data-c="${k}"]`); if(g) g.classList.add('lit'); } });
   const first=st[1].find(k=>!k.startsWith('w:')&&D.cmp[k]&&D.cmp[k][2]); if(first) select(D.cmp[first][2],true);
@@ -1918,11 +1919,11 @@ function schemTest(){ if(!schemQ){ const all=[]; Object.keys(SCHEM.D).forEach(k=
 /* ---- Parts and photos ---- */
 function partsView(){ P.innerHTML=''; SIM.onLog=null; sysSel='all'; applyView();
   P.append(el('h2','Parts and photos'));
-  P.append(el('p','Every part of the model, pictured from the 3D view. Tap one to see it on the genset above and read what it does.','mute'));
-  const card=el('div',null,'selwrap'); card.append(el('p','Tap a picture: the part lights up blue on the genset and its notes appear here.','mute')); P.append(card); onSelect=id=>{ card.innerHTML=''; card.append(partCard(id)); };
+  P.append(el('p','Every part of the model, pictured from the 3D view. Tap one to see it on the model and read what it does.','mute'));
+  const card=el('div',null,'selwrap'); card.append(el('p','Tap a picture: the part lights up blue on the model and its notes appear here.','mute')); P.append(card); onSelect=id=>{ card.innerHTML=''; card.append(partCard(id)); if(innerWidth<=820&&listY) card.append(btn('Back to the pictures',()=>{ MWBar.mini(true); const y=listY; listY=0; requestAnimationFrame(()=>scrollTo({top:y})); },'ghost')); };
   SYS.filter(s=>s[0]!=='all').forEach(([k,t])=>{ const ids=Object.values(M.parts).filter(p=>p.sys[0]===k).map(p=>p.id); if(!ids.length) return;
     P.append(el('h3',t)); const grid=el('div',null,'pgrid');
-    ids.forEach(id=>{ const b=el('button',`<img loading="lazy" alt="" src="gen/parts/${id}.jpg"><span></span>`,'pthumb'); b.type='button'; b.querySelector('span').textContent=M.parts[id].name; b.onclick=()=>{ select(id,true); if(innerWidth<820) view.scrollIntoView({block:'nearest'}); }; grid.append(b); });
+    ids.forEach(id=>{ const b=el('button',`<img loading="lazy" alt="" src="gen/parts/${id}.jpg"><span></span>`,'pthumb'); b.type='button'; b.querySelector('span').textContent=M.parts[id].name; b.onclick=()=>{ if(innerWidth<=820&&window.MWBar){ if(tucked()) listY=scrollY; MWBar.mini(false); scrollTo({top:0}); setTimeout(()=>select(id,true),80); } select(id,true); }; grid.append(b); });
     P.append(grid); });
   const real=el('div',null,'real'); real.append(el('h3','Real photos of this generator set'));
   real.append(el('p','Caterpillar and Damen publish photos of the C4.4 marine generator set and the Stan Patrol 4207. They are not copied here; open them and compare them with the model.','mute'));

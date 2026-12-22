@@ -31,6 +31,9 @@ Opening `battery.html` or `engines.html` with no `#` in the address shows a menu
 
 ## Moving around (phones)
 
+- **Model shelf** (`labbar.js`): the pinned model sits on a solid shelf up to the top bar. `MWBar.mini(true)` tucks it away; pages for reading ask for that with `body[data-model="tuck"]` (Schematics, Parts, Quiz). Never hide a 3D canvas with `display:none` right after drawing: Chrome can then fail to leave the page. Shrink it instead, as the shelf and section menus do.
+- **One look** (`nav.js`): the shared colours, corners, button size, tabs, arrows and back buttons for every page are set there.
+
 `nav.js` (on every lab page) adds a floating liquid glass nav pill on phones (clear in the middle, bright at the rim; what is behind it is softened so the labels stay readable, and they turn white over dark content; solid when the phone asks for less transparency or more contrast): Home · Technician · Engineer · Generator · Badges. A glass drop sits under the open lab and slides to the one you tap; the pill slims to icons while you scroll down and comes back when you scroll up; a dot on Badges means today's questions are waiting. It hides in full screen, in the AR viewer and while typing, and also shows on the lab menus. Inside a lab, the top-left button names the lab menu it goes back to ("← Technician", "← Engineer", "← Generator"). 3D views show "Loading 3D model…" until the picture appears, and say so if it fails to load. Chips are at least 40 px tall on touch screens.
 
 ## Results straight to the instructor
