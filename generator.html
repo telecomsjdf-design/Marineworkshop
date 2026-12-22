@@ -184,36 +184,6 @@ button.opt.wrong{border-color:var(--bad);background:rgba(179,38,30,.11)}
 .xinfo{border:1px solid rgba(127,214,255,.45);background:linear-gradient(180deg,rgba(127,214,255,.10),transparent);border-radius:14px;padding:12px 14px;display:flex;flex-direction:column;gap:8px}
 #xrBtn[aria-pressed="true"]{background:#7fd6ff;border-color:#7fd6ff;color:#06121c}
 /* ---- Ship's power ---- */
-.mimic{color:var(--ink)}
-.mimic svg .s{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-.mimic svg .ln{fill:none;stroke:currentColor;stroke-width:3;opacity:.35;stroke-linecap:round}
-.mimic svg .ln.live{stroke:#e9ac0c;opacity:1}.mimic svg .bus.live{stroke:#e9ac0c}
-.mimic svg .bus{stroke:#9aa3a9;stroke-width:15;stroke-linecap:round;fill:none}
-.mimic svg .busl{font:800 9.5px var(--body);fill:#1d2023;letter-spacing:.03em;font-variant-numeric:tabular-nums}
-.mimic svg .blade{fill:none;stroke:currentColor;stroke-width:3.4;stroke-linecap:round;opacity:.75}
-.mimic svg .blade.on{stroke:#d8261b;opacity:1}
-.mimic svg .brk,.mimic svg .src{cursor:pointer}
-.mimic svg .hitb{fill:transparent}.mimic svg .brk:hover .hitb{fill:rgba(245,165,36,.14)}
-.mimic svg .lamp{fill:rgba(127,127,127,.25);stroke:currentColor;stroke-width:1}.mimic svg .lamp.on{fill:#2fbf71}
-.mimic svg #ls1.on,.mimic svg #ls2.on{fill:#ffd400}
-.mimic svg .ptr{stroke:#d8261b;stroke-width:3;stroke-linecap:round}
-.mimic svg #sync.off{opacity:.4}
-.mimic svg text{fill:currentColor;font-family:var(--body)}
-.mimic svg .tag{font:700 12.5px var(--body)}.mimic svg .lbl{font:500 11px var(--body);fill:var(--mute)}
-.mimic svg .mtr{font:600 11.5px var(--body);font-variant-numeric:tabular-nums;paint-order:stroke;stroke:var(--panel);stroke-width:4px;stroke-linejoin:round}.mimic svg .mtr.warn{fill:var(--bad)}
-.mimic svg .tag{paint-order:stroke;stroke:var(--panel);stroke-width:4px;stroke-linejoin:round}
-.mimic svg .note2{font:italic 500 10px var(--body);fill:var(--mute)}.mimic svg .sym{font:700 15px var(--body)}
-.mimic svg .box{fill:rgba(127,127,127,.07)}.mimic svg .box.livebox{fill:rgba(233,172,12,.16);stroke:#e9ac0c}
-.mimic svg .boxt{font:700 12px var(--body)}
-.mimic svg .black{font:800 14px var(--head);fill:var(--bad)}
-.gctl{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:8px}
-.gc{border:1px solid var(--line);border-radius:14px;padding:9px 10px;display:flex;flex-direction:column;gap:7px;min-width:0}
-.gc h4{margin:0;font:700 14px var(--head)}
-.gc .row{display:flex;gap:6px;flex-wrap:wrap}.gc .row button{flex:1}
-.trim{display:flex;flex-direction:column;gap:5px}
-.trim span{display:flex;align-items:center;gap:6px}
-.trim em{flex:1;font-style:normal;font-size:13px;color:var(--mute);font-variant-numeric:tabular-nums}
-.trim button{width:40px;padding:6px 0;font-weight:700}
 .lgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:6px}
 .ld{text-align:left;display:flex;flex-direction:column;gap:2px;padding:8px 10px;border-radius:12px;opacity:.8}
 .ld b{font-size:13.5px}.ld span{font-size:12px;color:var(--mute)}
@@ -232,68 +202,101 @@ button.opt.wrong{border-color:var(--bad);background:rgba(179,38,30,.11)}
 .vbar span{position:absolute;top:34px;transform:translateX(-50%);font-size:11.5px;text-align:center;line-height:1.25;color:var(--mute);white-space:nowrap}
 .vbar span.r{color:var(--bad);top:-24px;font-weight:600}
 ol.proc{margin:0;padding-left:22px;line-height:1.5;font-size:14.5px;display:flex;flex-direction:column;gap:6px}
-ol.proc li.done{color:var(--good)}ol.proc li.done::after{content:' ✓';font-weight:700}
+ol.proc li.done{color:var(--good)}ol.proc li.done::after{content:'\00a0✓';font-weight:700}
 .pcheck{border:1px solid var(--accent);border-radius:14px;padding:9px 12px;display:flex;flex-direction:column;gap:6px}
-.pcheck .row{display:flex;align-items:center;justify-content:space-between;gap:8px}.pcheck .row button{padding:5px 12px}
+.pcheck .row{display:flex;flex-wrap:nowrap;align-items:center;justify-content:space-between;gap:8px}.pcheck .row button{padding:5px 12px;flex:none}.pcheck .row b{min-width:0}
 .pcheck ol.proc{font-size:13.5px;gap:3px}
 
 /* ship's power: the live switchboard takes the 3D view's place */
-#mimicHost{position:absolute;inset:0;z-index:6;background:var(--panel);display:flex;align-items:center;justify-content:center;padding:8px 6px 4px}
-#mimicHost[hidden]{display:none}
-#view.mimicOn{touch-action:pan-y pinch-zoom}
-#mimicHost .mimic{width:100%;height:100%;margin:0;padding:0;border:0;border-radius:0;background:none;display:flex;overflow:hidden}
-#mimicHost .mimic svg{width:100%;height:100%;display:block}
-#view.mimicOn>canvas,#view.mimicOn .labs,#view.mimicOn #hint,#view.mimicOn #fsBtn,#view.mimicOn #arBtn,#view.mimicOn #xrbar{visibility:hidden!important}
-.mimic3d{flex:none;align-self:stretch;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-width:56px;padding:6px 8px;border-radius:12px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font:700 12px var(--body);cursor:pointer}
-.mimic3d::before{content:"";width:22px;height:22px;background:currentColor;-webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linejoin='round'%3E%3Cpath d='M12 2.5l8.5 4.8v9.4L12 21.5l-8.5-4.8V7.3z'/%3E%3Cpath d='M3.5 7.3L12 12l8.5-4.7M12 12v9.5'/%3E%3C/svg%3E") center/contain no-repeat;mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='2' stroke-linejoin='round'%3E%3Cpath d='M12 2.5l8.5 4.8v9.4L12 21.5l-8.5-4.8V7.3z'/%3E%3Cpath d='M3.5 7.3L12 12l8.5-4.7M12 12v9.5'/%3E%3C/svg%3E") center/contain no-repeat}
-html body .stage.mimicMode .mwbar{display:none!important}
 #pwStrip{display:flex;flex-wrap:wrap;gap:6px;align-items:stretch}
 #pwStrip[hidden]{display:none}
-#pwStrip .last{flex:1 1 0;min-width:0;font-size:13.5px;line-height:1.36;padding:7px 11px;border:1px solid var(--line);border-left:4px solid var(--accent,#f2b705);border-radius:12px;background:var(--panel);color:var(--ink);cursor:pointer}
-#pwStrip .last b{display:block;font-size:14.5px;line-height:1.3}
-#pwStrip .last .why{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-#pwStrip .last.open .why{display:block}
-#pwStrip .last.al{border-left-color:#d8261b;background:color-mix(in srgb,#d8261b 9%,var(--panel))}
-#pwStrip .last.pop{animation:pwPop .5s ease}
 @keyframes pwPop{0%{transform:scale(.98)}50%{transform:scale(1.01)}100%{transform:none}}
-#pwStrip>button.ghost{flex:1 0 100%}
-#pwStrip>button[hidden]{display:none}
-.pwctl{margin:0 0 12px}
-.pwctl .srcTabs{margin:0 0 6px}
-.pwctl .gc{padding:8px;gap:6px}
-.pwctl .gc .row button{min-height:44px;font-size:15px}
-.pwctl .trim{flex-direction:row;gap:8px}
-.pwctl .trim span{flex:1 1 0;min-width:0;display:grid;grid-template-columns:1fr 1fr;gap:4px}
-.pwctl .trim em{grid-column:1/-1;font-style:normal;font-size:13px;color:var(--mute);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.pwctl .trim button{width:100%;min-width:0;min-height:38px;padding:0;font-size:18px}
-.pwctl .gc>button{min-height:40px}
-.gc[hidden]{display:none!important}
-.gc .how{margin:2px 0 0;font-size:13px}
-.srcTabs{margin-bottom:8px}
-.mimic svg .src.pick .s{stroke:#e9ac0c;stroke-width:3}
-.mimic svg .src.pick .tag{fill:#b07800}
-.mimic svg .flash{animation:pwFlash 1.2s ease}
-@keyframes pwFlash{0%,100%{filter:none}25%,60%{filter:drop-shadow(0 0 5px #f5a524) drop-shadow(0 0 2px #f5a524)}}
-@media (max-width:820px) and (min-height:560px){html body main>.stage.mwpin:not(.fs)>#view.mimicOn{height:min(calc((100vw - 32px)*0.72),40svh)!important}}
-@media (max-width:820px){#view.mimicOn{height:calc((100vw - 32px)*0.72)}#mimicHost{padding:4px}}
-@media (min-width:821px){#view.mimicOn{height:min(calc(100vh - 260px),640px)}}
 
-/* LED synchroscope in the style of the check synchroscope on board (DEIF CSQ-3 type) */
-.mimic svg .csqBz{fill:#24292d}
-.mimic svg .csqFace{fill:#f3f5f6;stroke:#cfd5d9;stroke-width:1}
-.mimic svg .csq text.csqT{fill:#2a2f33;font:600 8.6px var(--body);letter-spacing:.04em;paint-order:normal;stroke:none}
-.mimic svg .csq text.csqT.sm{font-size:7.8px}.mimic svg .csq text.csqT.xs{font-size:6.6px;letter-spacing:.03em}
-.mimic svg .csq text.csqR{fill:#2a2f33;font:700 8px var(--body);font-variant-numeric:tabular-nums;stroke:none}
-.mimic svg .csqL{fill:#7a2a24;opacity:.32}
-.mimic svg .csqL.on{fill:#ff2a1a;opacity:1;filter:drop-shadow(0 0 2.5px #ff3b2a)}
-.mimic svg #sync .csqL{fill:currentColor;opacity:.25}.mimic svg #sync .csqL.on{fill:#ff2a1a;opacity:1;filter:none}
-.mimic svg .csqS{fill:#2c3235}.mimic svg .csqS.on{fill:#22c55e;filter:drop-shadow(0 0 3px #22c55e)}
-.mimic svg #sync .csqS{fill:currentColor;opacity:.3}.mimic svg #sync .csqS.on{fill:#22c55e;opacity:1}
-.mimic svg .csqP{fill:#2c3235}.mimic svg .csqP.on{fill:#ffc400;filter:drop-shadow(0 0 3px #ffc400)}
-.mimic svg .csqU{fill:#7a2a24;opacity:.35}.mimic svg .csqU.on{fill:#ff2a1a;opacity:1}
-.mimic svg .csqA{fill:none;stroke:#2a2f33;stroke-width:2.6}.mimic svg .csqAh{fill:#2a2f33}
 
 #panel button.back{display:flex;align-items:center;gap:6px;width:100%;justify-content:center;margin:0 0 12px;background:var(--gold,#f2b705);color:#1d1d1f;border-color:transparent;font-weight:800}
+
+/* ---- the working switchboard ---- */
+#mimicHost{position:relative;z-index:6;display:block}#mimicHost[hidden]{display:none}
+html body main>.stage>#view.mimicOn,html body main>.stage.mwpin:not(.fs)>#view.mimicOn{height:auto!important;min-height:0!important;background:none;border:0;border-radius:0;box-shadow:none;overflow:visible;touch-action:pan-y pinch-zoom}
+#view.mimicOn>:not(#mimicHost){display:none!important}
+html body .stage.mimicMode .mwbar,html body .stage.mimicMode .mwsys{display:none!important}
+html body main>.stage.mwpin.mimicMode:not(.fs){position:relative!important;top:auto!important}
+html body main>.stage.mwpin.mimicMode:not(.fs)::before,html body main>.stage.mwpin.mimicMode:not(.fs)::after{display:none!important}
+.sbWrap{position:relative;display:flex;flex-direction:column;gap:6px;color:var(--ink);-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.sbFlow{position:relative;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 6px}
+.sbSrc{position:relative;display:flex;align-items:stretch;min-width:0;border:1px solid var(--line);border-radius:12px;background:var(--panel);margin-bottom:12px}
+.sbSrc.hot{border-color:#e9ac0c}.sbSrc.bad{border-color:#d8261b}.sbSrc.open{box-shadow:0 0 0 2px var(--accent)}
+.sbSrc .inf{flex:1;min-width:0;border:0;background:none;padding:5px 0 5px 7px;text-align:left;display:flex;flex-direction:column;justify-content:center;gap:1px;min-height:48px;border-radius:12px 0 0 12px}
+.sbSrc .inf b{font:800 10.5px/1.2 var(--body);letter-spacing:.03em}.sbSrc .inf span{font:600 10.5px/1.25 var(--body);color:var(--mute);font-variant-numeric:tabular-nums;white-space:pre;letter-spacing:-.025em;word-spacing:-.04em}.sbSrc .inf .no{color:var(--bad)}.sbSrc .inf span:empty{display:none}
+.sbSrc .inf span:nth-child(2){color:var(--ink)}
+.sbSrc .go2{flex:none;align-self:center;width:32px;height:42px;min-height:0;margin-right:3px;padding:0;border:0;border-radius:10px;display:grid;place-items:center;background:var(--good);color:#fff}
+.sbSrc .go2 svg{width:19px;height:19px}.sbSrc .go2.stop{background:color-mix(in srgb,var(--ink) 11%,transparent);color:var(--ink)}
+:root[data-theme="dark"] .sbSrc .go2:not(.stop){color:#08140e}@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .sbSrc .go2:not(.stop){color:#08140e}}
+.brk2{position:absolute;left:50%;top:100%;width:4px;height:13px;margin-left:-2px;background:linear-gradient(#9aa3a9 0 3px,transparent 3px 10px,#9aa3a9 10px)}
+.brk2::after{content:"";position:absolute;left:0;top:2px;width:4px;height:9px;border-radius:2px;background:#9aa3a9;transform-origin:50% 100%;transform:rotate(-42deg);transition:transform .18s}
+.sbSrc.hot .brk2{background:linear-gradient(#e9ac0c 0 3px,transparent 3px 10px,#9aa3a9 10px)}.sbSrc.on .brk2{background:#e9ac0c}.sbSrc.on .brk2::after{transform:none;background:#e9ac0c}
+.sbBus{grid-column:1/-1;display:flex;justify-content:space-between;align-items:center;gap:8px;height:19px;padding:0 9px;border-radius:7px;background:#9aa3a9;color:#14181a;font:700 11px/1 var(--body);font-variant-numeric:tabular-nums}
+.sbBus b{font-weight:800;letter-spacing:.03em}.sbBus.live{background:#f2b705}.sbBus.dead{background:#c4291c;color:#fff}
+.sbMbox{position:relative;height:68px;flex:none}
+.sbMsg{position:absolute;left:0;right:0;top:0;height:68px;overflow:hidden;box-sizing:border-box;padding:6px 11px 7px;border:1px solid var(--line);border-left:4px solid var(--accent,#f2b705);border-radius:12px;background:var(--panel);font-size:12.8px;line-height:1.33;cursor:pointer}
+.sbMsg>b{display:block;font-size:13.8px;line-height:1.28;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.sbMsg .why{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;color:var(--mute)}
+.sbMsg.guided:not(.open) .why{display:none}.sbMsg.guided>b{font-size:12.8px;font-weight:600;color:var(--mute)}.sbMsg.guided.al>b{color:var(--bad)}.sbMsg.open{height:auto;min-height:68px;z-index:5;box-shadow:0 16px 40px -12px rgba(8,18,28,.55)}.sbMsg.open .why{display:block}.sbMsg.open>b{white-space:normal}
+.sbMsg.more:not(.open){padding-right:26px}.sbMsg.more:not(.open)::after{content:"";position:absolute;right:11px;bottom:13px;width:7px;height:7px;border:solid var(--mute);border-width:0 2px 2px 0;transform:rotate(45deg)}
+.sbMsg.al{border-left-color:#d8261b;background:color-mix(in srgb,#d8261b 9%,var(--panel))}.sbMsg.guided.al{border-left-color:#d8261b}.sbMsg.pop{animation:pwPop .4s ease}
+.stp{display:flex;gap:8px;align-items:flex-start;margin:0 0 1px;font:700 13.8px/1.27 var(--body)}.stp span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}.sbMsg.open .stp span{display:block}
+.stp i{flex:none;font:800 11.5px/1 var(--body);font-style:normal;padding:4px 7px;border-radius:9px;background:var(--accent);color:#1b1500;font-variant-numeric:tabular-nums}
+.sbTabs{display:flex;gap:6px;align-items:stretch}
+.sbTabs button{flex:1;min-width:0;min-height:36px;padding:3px 8px;border-radius:11px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;line-height:1.15}
+.sbTabs button b{font-size:12.5px}.sbTabs button span{font-size:10.5px;font-weight:600;color:var(--mute);white-space:nowrap}
+.sbTabs button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--on)}.sbTabs button[aria-pressed="true"] span{color:#3b3000}
+.sbTabs .to3{flex:0 0 50px;font-size:13px;font-weight:800}.sbTabs .cap{flex:1;align-self:center;font:700 13px var(--body);color:var(--mute);padding-left:4px}
+.sbWrap.one .sbTabs .cap{display:none}.sbWrap:not(.one) .sbTabs button:not(.to3){display:none}
+.sbTabs button.ask,.sbSrc.ask,.lgrid.ask{animation:sbAsk 1.3s ease-in-out infinite}
+@keyframes sbAsk{0%,100%{box-shadow:0 0 0 2px rgba(245,165,36,.95)}50%{box-shadow:0 0 0 6px rgba(245,165,36,.35)}}
+.sbFace{border-radius:9px;overflow:hidden;box-shadow:0 1px 0 rgba(255,255,255,.5) inset,0 8px 22px -12px rgba(10,20,30,.55)}
+.sbSvg{display:block;width:100%;height:auto;font-family:var(--body)}
+.sbPop{position:absolute;left:0;right:0;top:88px;z-index:4;padding:11px 12px 12px;border:1px solid var(--line);border-radius:14px;background:var(--panel);box-shadow:0 16px 40px -12px rgba(8,18,28,.55);display:flex;flex-direction:column;gap:9px}
+.sbPop[hidden]{display:none}.sbPop .ph{display:flex;align-items:center;justify-content:space-between;font-size:15px}.sbPop .ph button{padding:6px 12px;min-height:36px}
+.sbPop .row{display:flex;flex-wrap:wrap;gap:8px}.sbPop .row>button{flex:1;min-height:46px;font-size:15px}.sbPop p{margin:0;font-size:13px;line-height:1.4}
+.sbPop .av{flex:1 1 170px;display:grid;grid-template-columns:1fr 46px 46px;gap:6px;align-items:center;font-size:13px}.sbPop .av b{display:block;font-size:16px;font-variant-numeric:tabular-nums}.sbPop .av button{min-height:46px;padding:0;font-size:20px}
+@media (min-width:821px){.sbWrap{max-width:900px;margin:0 auto;width:min(100%,calc((100vh - 270px)*1.82));min-width:620px}.sbPop{right:auto;width:420px}.sbSrc .inf b{font-size:12.5px}.sbSrc .inf span{font-size:12.5px}.sbSrc .inf{padding-left:12px}.sbSrc .go2{width:42px}.sbBus{height:21px;font-size:12px}.sbMsg{font-size:13.5px}.sbMsg>b{font-size:14.5px}.sbMsg.guided:not(.open) .why{display:block;white-space:nowrap;text-overflow:ellipsis}}
+#pwStrip:not([hidden]){display:flex;flex-direction:column;gap:6px}
+/* board front: real colours in both themes, because it is a picture of a thing */
+.sbSvg text{font-family:var(--body);text-anchor:middle;fill:#17191b}
+.sbSvg .cab{fill:url(#gCab);stroke:#a9aba2;stroke-width:1}.sbSvg .seam{stroke:rgba(40,44,40,.10);stroke-width:1;fill:none}
+.sbSvg .pl rect{fill:#fcfcf9;stroke:rgba(20,24,28,.45);stroke-width:.6}.sbSvg .pl circle{fill:#a7acae;stroke:#7c8285;stroke-width:.3}.sbSvg .pl text{font-weight:750;letter-spacing:.01em}
+.sbSvg .vt{fill:#e4e3d9;stroke:rgba(30,34,38,.3);stroke-width:.8}.sbSvg .vs{fill:#33373a}
+.sbSvg .il{font-size:8.6px;font-weight:600;fill:#5c6162;font-style:italic}
+.sbSvg .mf{fill:#15171a}.sbSvg .mw{fill:#fdfdfb}.sbSvg .mt{stroke:#17191b;stroke-width:.9;fill:none}.sbSvg .mt.s{stroke-width:.65}
+.sbSvg [data-a="s"]{text-anchor:start}.sbSvg [data-a="e"]{text-anchor:end}
+.sbSvg .mn{font-size:7.6px;font-weight:650}.sbSvg .mn.s{font-size:5.6px}.sbSvg .mu{font-size:11.5px;font-weight:700}.sbSvg .mr{font-size:7.6px;font-weight:800}
+.sbSvg .mk.g,.sbSvg .mg{fill:#159a52}.sbSvg .mk.r{fill:#d8261b}
+.sbSvg .nd{stroke:#101214;stroke-width:2;stroke-linecap:round}.sbSvg .mc{fill:#eeece2;stroke:rgba(20,24,28,.18);stroke-width:.6}.sbSvg .ms{fill:#17191b}
+.sbSvg .st{font-size:5.4px;font-weight:700}.sbSvg .st.xs{font-size:4.6px}.sbSvg .st.sR{font-size:6px;font-weight:800;font-variant-numeric:tabular-nums}
+.sbSvg .led{fill:#8b2a2c;opacity:.6}.sbSvg .led.on{fill:#ff2414;opacity:1;stroke:#ff5a43;stroke-opacity:.45;stroke-width:3}
+.sbSvg .sS{fill:#2a2f33}.sbSvg .sS.on{fill:#0fbf5a;stroke:#33e58a;stroke-opacity:.5;stroke-width:2.4}.sbSvg .sP{fill:#2a2f33}.sbSvg .sP.on{fill:#f5b400;stroke:#ffd95a;stroke-opacity:.5;stroke-width:2}
+.sbSvg .sU{fill:#8b2a2c;opacity:.6}.sbSvg .sU.on{fill:#ff2414;opacity:1;stroke:#ff5a43;stroke-opacity:.45;stroke-width:2}
+.sbSvg .sA{fill:none;stroke:#1d2023;stroke-width:1.5}.sbSvg .sH{fill:#1d2023}
+.sbSvg .ctl{cursor:pointer;outline:none}.sbSvg .ctl.met{cursor:help}.sbSvg .sw[data-id^="spd"]{touch-action:none}
+.sbSvg .hit{fill:transparent}.sbSvg .ctl:focus-visible .hit,.sbSvg .ctl:focus-visible .mf{stroke:#0a6cff;stroke-width:2}
+@media (hover:hover){.sbSvg .ctl:hover .hit{fill:rgba(245,165,36,.12)}}
+.sbSvg .pt{fill:url(#gPt);stroke:#1c1b1a;stroke-width:.8}.sbSvg .pe{stroke:#c9c6c1;stroke-width:.9;opacity:.7}
+.sbSvg .lg{font-size:7.2px;font-weight:700;fill:#f2f1ec}.sbSvg .lg.sm{font-size:5.6px}.sbSvg .lf{font-size:5.9px;font-weight:700;fill:#ffd98a}.sbSvg .lo{font-size:6.6px;font-weight:750;fill:#34393b}
+.sbSvg .kb{fill:#16181a;stroke:#9ba2a5;stroke-width:.9}.sbSvg .kh{fill:url(#gKh);stroke:#050606;stroke-width:.6}.sbSvg .kt{fill:#fff}.sbSvg .kn{transition:transform .12s ease-out}
+.sbSvg .bz{fill:url(#gBz);stroke:#6f777b;stroke-width:.6}.sbSvg .bi{fill:#2a2e31}
+.sbSvg .cap.r{fill:#a81d16}.sbSvg .cap.g{fill:#0d6b46}.sbSvg .cap.a{fill:#b97810}.sbSvg .cap.b{fill:#17498f}.sbSvg .cap.k{fill:#15171a}
+.sbSvg .cap.r.lit{fill:#ff3423}.sbSvg .cap.g.lit{fill:#2cf08c}.sbSvg .cap.a.lit{fill:#ffb31f}.sbSvg .cap.b.lit{fill:#4b9bff}.sbSvg .cap.k.lit{fill:#3a3420;stroke:#ffd23c;stroke-width:2.4;animation:sbArm .8s ease-in-out infinite}
+@keyframes sbArm{50%{stroke-opacity:.25}}
+.sbSvg .hal{opacity:0;transition:opacity .15s}.sbSvg .hal.r{fill:url(#hR)}.sbSvg .hal.g{fill:url(#hG)}.sbSvg .hal.a{fill:url(#hA)}.sbSvg .hal.b{fill:url(#hB)}.sbSvg .hal.k{fill:url(#hK)}.sbSvg .pb:has(.lit) .hal{opacity:1}.sbSvg .pb:has(.cap.r.lit) .hal{opacity:.55}
+.sbSvg .gl{fill:#fff;opacity:.28;pointer-events:none}.sbSvg .pb.hit1 .cap,.sbSvg .pb.hit1 .gl{animation:sbPress .22s ease}@keyframes sbPress{50%{transform:translateY(1.2px);filter:brightness(.8)}}
+.sbSvg .ring{fill:none;stroke:#f5a524;stroke-width:3;pointer-events:none;animation:sbRing 1.2s ease-in-out infinite}@keyframes sbRing{50%{stroke-width:5.5;stroke-opacity:.5}}
+.sbSvg .show .hit,.sbSvg .show .mf{animation:sbShow .65s ease 4}@keyframes sbShow{50%{fill:rgba(245,165,36,.75)}}
+.sbSvg .zoom{cursor:pointer}.sbSvg .zoom .mf{stroke:rgba(0,0,0,.35);stroke-width:.8}.sbSvg #zoomX circle{fill:#15171a}.sbSvg #zoomX path{stroke:#fff;stroke-width:1.3;stroke-linecap:round}
+.jobs{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:7px}.jobs button{text-align:left;min-height:46px;border-radius:12px;display:flex;align-items:center;justify-content:space-between;gap:8px}.jobs button::after{content:"›";font-size:20px;line-height:1;color:var(--mute)}
+ol.proc li.now{font-weight:700}
+.ctlList{border:1px solid var(--line);border-radius:14px;padding:0 12px}.ctlList summary{cursor:pointer;font:700 15px/1.3 var(--body);padding:13px 0;list-style:none;display:flex;justify-content:space-between;align-items:center}.ctlList summary::-webkit-details-marker{display:none}.ctlList summary::after{content:"";width:9px;height:9px;border:solid var(--mute);border-width:0 2px 2px 0;transform:rotate(45deg);margin-right:4px}.ctlList[open] summary::after{transform:rotate(225deg)}
+.ctlList h4{margin:8px 0 2px;font:700 12.5px var(--body);color:var(--mute)}.ctlList .ci{display:block;width:100%;text-align:left;border:0;border-top:1px solid var(--line);border-radius:0;background:none;padding:10px 2px;font-weight:500}.ci b{display:block;font-size:14px}.ci span{display:block;font-size:13.2px;line-height:1.4;color:var(--mute)}
+@media (prefers-reduced-motion:reduce){.sbSvg .ring,.sbTabs button.ask,.sbSrc.ask,.lgrid.ask,.sbMsg.pop{animation:none}.sbSrc.ask,.lgrid.ask{box-shadow:0 0 0 3px #f5a524}}
 
 </style>
 <script src="board-config.js"></script><script src="visits.js" defer></script><script src="nav.js"></script><script src="hub.js" defer></script><script src="arplace.js" defer></script><script src="where.js" defer></script><script src="news.js" defer></script><script src="labbar.js" defer></script>
@@ -769,7 +772,7 @@ function buildGenset(THREE){
   add(rbox(0.480,0.490,0.170,0.006),mat('#202224',0.42,0.15),0,0,0,pg); add(rbox(0.492,0.502,0.020,0.005),mat('#1b1d1f',0.4,0.15),0,0,0.082,pg);
   const lab=(geo,M,x,y,z)=>{ const o=add(geo,M,x,y,z,pg); o.castShadow=false; return o; };
   { const t=canvasTex(1024,1040,(c,w,h)=>{ const F='"Inter Tight",Inter,Arial,sans-serif'; c.fillStyle='#1e2022'; c.fillRect(0,0,w,h); const rr=(x,y,W,H,r)=>{ c.beginPath(); c.roundRect?c.roundRect(x,y,W,H,r):c.rect(x,y,W,H); }; c.textBaseline='middle'; c.textAlign='center';
-      c.fillStyle='#f2dc1c'; c.fillRect(330,44,372,72); c.fillStyle='#17191b'; c.font='800 34px '+F; c.fillText('GENERATOR SET',516,82);
+      c.fillStyle='#f2dc1c'; c.fillRect(330,44,372,72); c.fillStyle='#17191b'; c.font='800 34px '+F; c.fillText('SB. GENERATOR SET',516,82);
       c.fillStyle='#c98a2a'; c.fillRect(120,262,190,48); c.fillStyle='#17191b'; c.font='800 18px '+F; c.fillText('▲ RESET BUTTON',215,276); c.font='800 14px '+F; c.fillText('WHEN ENGINE IS STOPPED',215,297);
       const eng1=(x,y,s,f)=>{ c.save(); c.translate(x,y); c.scale(s,s); c.strokeStyle='#e8edf0'; c.lineWidth=4; c.lineJoin='round'; c.beginPath(); c.moveTo(-9,-27); c.lineTo(9,-27); c.moveTo(-7,-27); c.lineTo(-7,-19); c.moveTo(7,-27); c.lineTo(7,-19); c.stroke(); c.beginPath(); c.arc(0,2,21,-1.2,4.35); c.closePath(); c.stroke(); c.fillStyle='#e8edf0'; f(c); c.restore(); };
       eng1(352,176,1.15,x=>{ x.font='800 14px '+F; x.fillText('STOP',0,3); });
@@ -817,14 +820,15 @@ function buildGenset(THREE){
   const BTN=[], KNOB=[], LAMPS={};
   { const M1=(p,u,y,t,o)=>METERS.push(Object.assign({p,u,y,s:0.088,t},o||{}));
     M1(0,-0.180,1.205,'V',{max:500,lab:[0,200,400]}); M1(0,-0.072,1.205,'A',{max:240,lab:[0,50,100,150,200]});
-    [[0,0.062,'g1'],[1,0.075,'g2']].forEach(([p,u,g])=>{ M1(p,u,1.305,'Hz',{min:45,max:55,lab:[46,48,50,52,54],g}); M1(p,u+0.104,1.305,'kW',{min:-15,max:165,lab:[0,50,100,150],red:95,g}); M1(p,u,1.205,'V',{max:500,lab:[0,200,400],green:400,g}); M1(p,u+0.104,1.205,'A',{max:240,lab:[0,50,100,150,200],red:160,g}); });
+    [[0,0.062,'g2'],[1,0.075,'g1']].forEach(([p,u,g])=>{ M1(p,u,1.305,'Hz',{min:45,max:55,lab:[46,48,50,52,54],g}); M1(p,u+0.104,1.305,'kW',{min:-15,max:165,lab:[0,50,100,150],red:95,g}); M1(p,u,1.205,'V',{max:500,lab:[0,200,400],green:400,g}); M1(p,u+0.104,1.205,'A',{max:240,lab:[0,50,100,150,200],red:160,g}); });
     M1(1,-0.185,1.305,'2V',{}); M1(1,-0.081,1.305,'2Hz',{}); M1(1,-0.185,1.200,'S',{}); M1(1,-0.081,1.200,'S',{});
     M1(2,-0.075,1.300,'V',{max:300,lab:[0,100,200],s:0.080}); M1(2,0.045,1.300,'V',{max:300,lab:[0,100,200],s:0.080}); }
-  const B=(p,u,y,c,key)=>BTN.push({p,u,y,c,key}), K=(p,u,y,r,t)=>KNOB.push({p,u,y,r:r||0,t:t||'sel'});
-  K(0,-0.180,1.105,Math.PI); K(0,-0.072,1.105,Math.PI); B(0,-0.150,1.010,'r','sOff'); B(0,-0.092,1.010,'g','sOn');
-  [[0,0.062,'g1'],[1,0.075,'g2']].forEach(([p,u,g])=>{ K(p,u,1.105,2.4); K(p,u+0.104,1.105,1.57); B(p,u-0.004,1.010,'r',g+'Off'); B(p,u+0.052,1.010,'g',g+'On'); B(p,u+0.108,1.010,'a',g+'Trip'); B(p,u+0.052,0.925,'b',g+'Heat'); K(p,u+0.052,0.872,0.7,'sw'); });
-  B(1,-0.185,1.100,'k','sa1'); B(1,-0.081,1.100,'k','sa2'); K(1,-0.133,1.108,Math.PI); K(1,-0.193,0.992,Math.PI); K(1,-0.133,0.992,Math.PI); K(1,-0.073,0.992,Math.PI); K(1,-0.193,0.900,2.7,'sw'); K(1,-0.133,0.900,Math.PI); K(1,-0.073,0.900,2.7,'sw');
-  K(2,-0.075,1.205,Math.PI); K(2,0.045,1.205,Math.PI); for(let i=0;i<5;i++) B(2,-0.145+i*0.056,1.110,'g','t'+i); [0,2,3,4].forEach(i=>B(2,-0.145+i*0.056,1.045,'r','u'+i)); K(2,-0.145,0.975,2.7,'sw'); K(2,-0.145,0.920,2.7,'sw');
+  const B=(p,u,y,c,key)=>BTN.push({p,u,y,c,key}), K=(p,u,y,id,a,t)=>KNOB.push({p,u,y,id,a:a||0,t:t||'sel'})   // a: degrees clockwise from the top, as you face the board
+   ;
+  K(0,-0.180,1.105,'vH',0); K(0,-0.072,1.105,'aH',90); B(0,-0.150,1.010,'r','sOff'); B(0,-0.092,1.010,'g','sOn');
+  [[0,0.062,'g2'],[1,0.075,'g1']].forEach(([p,u,g])=>{ const s=g==='g1'?'S':'P'; K(p,u,1.105,'v'+s,42); K(p,u+0.104,1.105,'a'+s,90); B(p,u-0.004,1.010,'r',g+'Off'); B(p,u+0.052,1.010,'g',g+'On'); B(p,u+0.108,1.010,'a',g+'Trip'); B(p,u+0.052,0.925,'b',g+'Heat'); K(p,u+0.052,0.872,'ht'+s,45,'sw'); });
+  B(1,-0.185,1.100,'k','sa1'); B(1,-0.081,1.100,'k','sa2'); K(1,-0.133,1.108,'dev'); K(1,-0.193,0.992,'spP'); K(1,-0.133,0.992,'sel'); K(1,-0.073,0.992,'spS'); K(1,-0.193,0.900,'lkP',-45,'sw'); K(1,-0.133,0.900,'sby'); K(1,-0.073,0.900,'lkS',-45,'sw');
+  K(2,-0.075,1.205,'t1'); K(2,0.045,1.205,'t2',42); for(let i=0;i<5;i++) B(2,-0.145+i*0.056,1.110,'g','t'+i); [0,2,3,4].forEach(i=>B(2,-0.145+i*0.056,1.045,'r','u'+i)); K(2,-0.145,0.975,'t3',-45,'sw'); K(2,-0.145,0.920,'t4',-45,'sw');
   // printed faces: meters, legends and name plates
   ZC.forEach((z,p)=>{ const t=canvasTex(Math.round(CW*PXM),Math.round((Y1-Y0)*PXM),(c,w,h)=>{ const X=u=>(u+CW/2)*PXM, Y=y=>(Y1-y)*PXM; c.fillStyle='#d6d7cf'; c.fillRect(0,0,w,h); c.textBaseline='middle'; c.textAlign='center';
       const tag=(u,y,lines,W,s)=>{ const H=lines.length*(s+3)+9; c.fillStyle='#fbfbf8'; c.fillRect(X(u)-W/2,Y(y)-H/2,W,H); c.strokeStyle='rgba(20,24,28,.55)'; c.lineWidth=1.5; c.strokeRect(X(u)-W/2,Y(y)-H/2,W,H); c.fillStyle='#17191b'; c.font='700 '+s+'px '+FT; lines.forEach((l,i)=>c.fillText(l,X(u),Y(y)-H/2+(s+3)*(i+0.5)+5)); };
@@ -844,11 +848,17 @@ function buildGenset(THREE){
   const NEED=METERS.filter(m=>['V','A','Hz','kW'].includes(m.t)), needM=add(new THREE.BufferGeometry(),ink); needM.geometry.dispose(); needM.geometry=merged(NEED.map(()=>[BOXG,new THREE.Matrix4()])); const NP0=needM.geometry.attributes.position.array.slice();
   function setNeedles(val){ const P=needM.geometry.attributes.position, n=P.count/NEED.length; NEED.forEach((m,i)=>{ const mn=m.min||0, v=Math.max(mn,Math.min(m.max,val(m))), a=(v-mn)/(m.max-mn)*Math.PI/2, o=at3(m.p,m.u+m.s/2-0.016,m.y-m.s/2+0.016,0.0035), L=0.050, du=-Math.cos(a), dy=Math.sin(a);
       for(let k=0;k<n;k++){ const q=(i*n+k), lx=NP0[q*3], ly=NP0[q*3+1], lz=NP0[q*3+2], s=(ly+0.5)*L, w=lz*0.0022; P.array[q*3]=o.x+lx*0.001; P.array[q*3+1]=o.y+dy*s+du*-1*w; P.array[q*3+2]=o.z+du*s+dy*w; } }); P.needsUpdate=true; needM.geometry.computeBoundingSphere(); needM.frustumCulled=false; }
+  const LIVE=['sOn','sOff','g2On','g2Off','g2Trip','g1Heat','g2Heat'], LAMPC={r:'#ff1405',g:'#00c653',a:'#ff8400',b:'#0a55ff'};
   { const ring=[], kn=[], plate2=[], cols={r:'#c4201a',g:'#127a4e',a:'#e08a12',b:'#1d57b8',k:'#141618'}, grp={}; const qx=qTo(V(-1,0,0)), CY=new THREE.CylinderGeometry(1,1,1,22);
-    BTN.filter(b=>!/^g1(Off|On|Trip)/.test(b.key)).forEach(b=>{ const o=at3(b.p,b.u,b.y,0.004); ring.push([CY,M4(o,qx,V(0.0135,0.008,0.0135))]); if(['sOn','g1On','g2On'].includes(b.key)){ LAMPS[b.key]=add(new THREE.CylinderGeometry(0.0105,0.0105,0.012,22).rotateZ(Math.PI/2),mat(cols.g,0.3,0.05,{emissive:col('#000000'),emissiveIntensity:1.5}),FX+0.004-0.008,b.y,ZC[b.p]+b.u); } else (grp[b.c]=grp[b.c]||[]).push([CY,M4(at3(b.p,b.u,b.y,0.008),qx,V(0.0105,0.012,0.0105))]); });
+    BTN.filter(b=>!/^g1(Off|On|Trip)/.test(b.key)).forEach(b=>{ const o=at3(b.p,b.u,b.y,0.004); ring.push([CY,M4(o,qx,V(0.0135,0.008,0.0135))]); if(LIVE.includes(b.key)){ LAMPS[b.key]=add(new THREE.CylinderGeometry(0.0105,0.0105,0.012,22).rotateZ(Math.PI/2),mat(cols[b.c],0.3,0.05,{emissive:col('#000000'),emissiveIntensity:0.95}),FX+0.004-0.008,b.y,ZC[b.p]+b.u); LAMPS[b.key].material.userData.lamp=1; } else (grp[b.c]=grp[b.c]||[]).push([CY,M4(at3(b.p,b.u,b.y,0.008),qx,V(0.0105,0.012,0.0105))]); });
     add(merged(ring),mat('#aeb5b8',0.28,0.85)); Object.keys(grp).forEach(k=>add(merged(grp[k]),mat(cols[k],0.3,0.05)));
-    KNOB.forEach(k=>{ const o=at3(k.p,k.u,k.y); if(k.t==='sel') plate2.push([BOXG,M4(o.clone().add(V(-0.002,0,0)),new THREE.Quaternion(),V(0.004,0.046,0.046))]); kn.push([CY,M4(o.clone().add(V(-0.009,0,0)),qx,V(k.t==='sel'?0.015:0.0125,0.014,k.t==='sel'?0.015:0.0125))]); kn.push([BOXG,M4(o.clone().add(V(-0.019,0,0)),new THREE.Quaternion().setFromAxisAngle(V(1,0,0),k.r),V(0.016,k.t==='sel'?0.044:0.028,0.011))]); });
+    KNOB.forEach(k=>{ const o=at3(k.p,k.u,k.y); if(k.t==='sel') plate2.push([BOXG,M4(o.clone().add(V(-0.002,0,0)),new THREE.Quaternion(),V(0.004,0.046,0.046))]); kn.push([CY,M4(o.clone().add(V(-0.009,0,0)),qx,V(k.t==='sel'?0.015:0.0125,0.014,k.t==='sel'?0.015:0.0125))]); });
     add(merged(plate2),mat('#4a4644',0.4,0.3)); add(merged(kn),knob); }
+  // the handles and their white pointers turn with the switches in Ship's power (one mesh each, moved in place)
+  const barM=add(merged(KNOB.map(()=>[BOXG,new THREE.Matrix4()])),mat('#1d1f21',0.36,0.12)), tickM=add(merged(KNOB.map(()=>[BOXG,new THREE.Matrix4()])),mat('#f4f5f3',0.5,0.05)), BP0=barM.geometry.attributes.position.array.slice(), BN0=barM.geometry.attributes.normal.array.slice();
+  function setKnobs(A){ [[barM,0],[tickM,1]].forEach(([m,tk])=>{ const P=m.geometry.attributes.position, N=m.geometry.attributes.normal, n=P.count/KNOB.length; KNOB.forEach((k,i)=>{ if(A&&A[k.id]!=null) k.a=A[k.id]; const a=k.a*Math.PI/180, ca=Math.cos(a), sa=Math.sin(a), o=at3(k.p,k.u,k.y), sw=k.t==='sw', len=tk?(sw?0.013:0.008):(sw?0.028:0.042), w=tk?0.0026:0.0105, off=tk?(sw?0.006:0.0105):(sw?-0.003:-0.006), dx=tk?-0.0268:-0.0190, th=tk?0.0012:0.0160;
+      for(let j=0;j<n;j++){ const q=(i*n+j)*3, x=BP0[q]*th, y=BP0[q+1]*len+off, z=BP0[q+2]*w, ny=BN0[q+1], nz=BN0[q+2]; P.array[q]=o.x+dx+x; P.array[q+1]=o.y+y*ca-z*sa; P.array[q+2]=o.z+y*sa+z*ca; N.array[q]=BN0[q]; N.array[q+1]=ny*ca-nz*sa; N.array[q+2]=ny*sa+nz*ca; } }); P.needsUpdate=N.needsUpdate=true; m.geometry.boundingBox=null; m.geometry.computeBoundingSphere(); }); }
+  setKnobs();
   ZC.forEach((z,p)=>{ pipe([[FX-0.050,0.735,z-0.155],[FX-0.050,0.735,z+0.155]],0.014,knob); for(const s of [-1,1]) add(rbox(0.070,0.050,0.034,0.006),knob,FX-0.022,0.735,z+s*0.165); add(rbox(0.016,0.120,0.030,0.004),mat('#e6e2d4',0.4,0.05),FX-0.002,0.86,z+0.235); add(cylX(0.007,0.010,16),mat('#8d969b',0.3,0.8),FX-0.012,0.84,z+0.235);
     add(rbox(0.014,0.095,0.125,0.004),mat('#e2dfd2',0.45,0.05),FX+0.006,0.175,z+0.02); });
   const busStrip=add(box(0.004,0.010,1.50),mat('#6b6420',0.4,0.2,{emissive:col('#000000'),emissiveIntensity:1}),FX+0.002,1.785,-0.225);
@@ -856,10 +866,9 @@ function buildGenset(THREE){
   const syncPtr=add(new THREE.SphereGeometry(0.0030,12,10),new THREE.MeshBasicMaterial({color:0xff2a1c,toneMapped:false}),0,0,0); cur.mats.push(syncPtr.material); syncPtr.position.copy(syncDots[0]); syncPtr.visible=true;
   at(V(FX,1.80,-0.225));
   part('acb','Generator breaker: OFF, ON and TRIPPED','elec gen',true);
-  { const qx=qTo(V(-1,0,0)), CY=new THREE.CylinderGeometry(1,1,1,22), L=BTN.filter(b=>/^g1(Off|On|Trip)/.test(b.key)), cl={r:'#c4201a',a:'#e08a12',g:'#127a4e'}; add(merged(L.map(b=>[CY,M4(at3(b.p,b.u,b.y,0.004),qx,V(0.0135,0.008,0.0135))])),mat('#aeb5b8',0.28,0.85)); L.forEach(b=>{ const o=add(new THREE.CylinderGeometry(0.0105,0.0105,0.012,22).rotateZ(Math.PI/2),mat(cl[b.c],0.3,0.05,b.c==='g'?{emissive:col('#000000'),emissiveIntensity:1.5}:{}),FX-0.004,b.y,ZC[0]+b.u); if(b.key==='g1On') LAMPS.g1On=o; }); }
-  at(V(FX-0.01,1.06,ZC[0]+0.114));
+  { const qx=qTo(V(-1,0,0)), CY=new THREE.CylinderGeometry(1,1,1,22), L=BTN.filter(b=>/^g1(Off|On|Trip)/.test(b.key)), cl={r:'#c4201a',a:'#e08a12',g:'#127a4e'}; add(merged(L.map(b=>[CY,M4(at3(b.p,b.u,b.y,0.004),qx,V(0.0135,0.008,0.0135))])),mat('#aeb5b8',0.28,0.85)); L.forEach(b=>{ const o=add(new THREE.CylinderGeometry(0.0105,0.0105,0.012,22).rotateZ(Math.PI/2),mat(cl[b.c],0.3,0.05,{emissive:col('#000000'),emissiveIntensity:0.95}),FX-0.004,b.y,ZC[1]+b.u); LAMPS[b.key]=o; o.material.userData.lamp=1; }); }
+  at(V(FX-0.01,1.06,ZC[1]+0.127));
   part('msb','Main switchboard (400 V)','elec gen',true);
-  const q1Lamp=LAMPS.g1On, q2Lamp=LAMPS.g2On, q3Lamp=LAMPS.sOn;
   setNeedles(()=>0);
   part('shorebox','Shore connection box','elec');
   add(rbox(0.14,0.22,0.20,0.015),mat('#d4a20e',0.45,0.3),FX+0.45,0.70,-1.32); add(cylX(0.045,0.03,24),mat('#2b3136',0.5,0.3),FX+0.37,0.70,-1.32);
@@ -1093,15 +1102,15 @@ function buildGenset(THREE){
       if(keep){ M.opacity=M.userData.o0; M.transparent=M.userData.t0; M.depthWrite=M.userData.d0; } else { M.transparent=true; M.opacity=Math.min(M.userData.o0,0.13); M.depthWrite=false; } M.needsUpdate=true; }); });
     if(cutaway) setCutaway(true); else refresh(); }
   function highlight(id){ if(hi&&parts[hi]) parts[hi].mats.forEach(M=>{ if(M.userData.e0){ M.emissive.copy(M.userData.e0); M.emissiveIntensity=M.userData.ei0; } });
-    hi=id; if(id&&parts[id]) parts[id].mats.forEach(M=>{ if(!M.emissive) return; M.userData.e0=M.userData.e0||M.emissive.clone(); M.userData.ei0=M.userData.ei0??M.emissiveIntensity; M.emissive.set('#1fa8ff'); M.emissiveIntensity=id==='msb'||id==='panel'?0.12:M.map?0.22:0.55; });
+    hi=id; if(id&&parts[id]) parts[id].mats.forEach(M=>{ if(!M.emissive||M.userData.lamp) return; M.userData.e0=M.userData.e0||M.emissive.clone(); M.userData.ei0=M.userData.ei0??M.emissiveIntensity; M.emissive.set('#1fa8ff'); M.emissiveIntensity=id==='msb'||id==='panel'?0.12:M.map?0.22:0.55; });
     refresh(); }
   // cut-away: see inside the generator and terminal box
   function setCutaway(on){ cutaway=on; ['genframe','ndecover','termbox','nameplate','pframe','guard','fsec','fpump','fuellines'].forEach(id=>parts[id].mats.forEach(M=>{ if(M.userData.o0===undefined){ M.userData.o0=M.opacity; M.userData.t0=M.transparent; M.userData.d0=M.depthWrite; }
       if(on){ M.transparent=true; M.opacity=Math.min(M.opacity,0.16); M.depthWrite=false; } else if(M.opacity<=0.16&&M.userData.o0>0.5){ M.opacity=M.userData.o0; M.transparent=M.userData.t0; M.depthWrite=true; } M.needsUpdate=true; })); refresh(); }
   function setXray(on){ xray=!!on; refresh(); }
-  function setBoard(b){ const L=(m,on,c)=>{ m.userData.m0.emissive.set(on?c:'#000000'); }; L(q1Lamp,b.q1,'#ff3b30'); L(q2Lamp,b.q2,'#ff3b30'); L(q3Lamp,b.q3,'#ff3b30'); L(busStrip,b.live,'#ffd400'); syncPtr.userData.off=b.sync==null; syncPtr.visible=b.sync!=null&&!wall; const k=((Math.round((b.sync||0)/10)%36)+36)%36; syncPtr.position.copy(syncDots[k]);
+  function setBoard(b){ const L=(m,on,c)=>{ m.userData.m0.emissive.set(on?c:'#000000'); }; if(b.lamp) BTN.forEach(k=>{ if(LAMPS[k.key]) L(LAMPS[k.key],b.lamp[k.key],LAMPC[k.c]); }); if(b.knob){ const g=Object.values(b.knob).join(); if(g!==knobSig){ knobSig=g; setKnobs(b.knob); } } L(busStrip,b.live,'#ffd400'); syncPtr.userData.off=b.sync==null; syncPtr.visible=b.sync!=null&&!wall; const k=((Math.round((b.sync||0)/10)%36)+36)%36; syncPtr.position.copy(syncDots[k]); if(b.dev===2) syncPtr.position.z+=0.104;
     const m=b.m; if(m){ const g=[m.g1,m.g2,m.sh].map(x=>x?[Math.round(x.V/4),x.Hz&&x.Hz.toFixed(1),Math.round(x.kW||0),Math.round((x.A||0)/2)].join():'').join('|'); if(g!==needSig){ needSig=g; setNeedles(q=>{ const s=q.g?m[q.g]:q.p===0?m.sh:q.p===2?{V:b.live?230:0}:null; return s?(q.t==='Hz'?s.Hz:q.t==='kW'?s.kW:q.t==='A'?s.A:s.V)||0:0; }); } } }
-  let needSig='';
+  let needSig='', knobSig='';
   // where a part is, for the camera and the labels
   function centre(id){ const p=parts[id]; if(!p) return null; const b=new THREE.Box3(); p.meshes.forEach(m=>b.expandByObject(m)); return b.isEmpty()?p.anchor.clone():b.getCenter(new THREE.Vector3()); }
   function size(id){ const p=parts[id]; const b=new THREE.Box3(); p.meshes.forEach(m=>b.expandByObject(m)); return b.isEmpty()?0.2:b.getSize(new THREE.Vector3()).length(); }
@@ -1302,7 +1311,7 @@ const SCHEM=(function(){
   D.oneline={title:'Ship’s power: one-line diagram (400 V 50 Hz)', short:'One-line', vb:[0,0,560,440], kind:'One-line diagram',
     intro:'A one-line (single-line) diagram draws a three-phase circuit as one line. It shows where the power comes from and where it goes.',
     svg:()=>{ let s='';
-      s+=g('G1',hit(100,20,80,64)+gen(140,48),'DG1  86 ekW',140,88)+g('G2',hit(260,20,80,64)+gen(300,48),'DG2  86 ekW',300,88);
+      s+=g('G1',hit(100,20,80,64)+gen(140,48),'STBD  86 ekW',140,88)+g('G2',hit(260,20,80,64)+gen(300,48),'PORT  86 ekW',300,88);
       s+=W('g1','M140 65V110')+W('g2','M300 65V110')+W('g1b','M140 150V200')+W('g2b','M300 150V200');
       s+=g('Q1',hit(122,106,40,48)+breaker(140,110,150),'Q1',156,135,'start')+g('Q2',hit(282,106,40,48)+breaker(300,110,150),'Q2',316,135,'start');
       s+=g('SY',hit(190,112,60,34)+`<circle class="s" cx="220" cy="128" r="14"/><path class="s" d="M220 128l8-8"/>`,'sync',220,160);
@@ -1318,10 +1327,10 @@ const SCHEM=(function(){
       s+=g('CH',hit(372,328,56,40)+`<rect class="s" x="378" y="332" width="44" height="30" rx="3"/><text class="sym sm" x="400" y="351" text-anchor="middle">~/=</text>`,'24 V charger',400,384);
       return s; },
     cmp:{
-      G1:['Diesel generator 1 (DG1)','This genset: 86 ekW, 400 V, 50 Hz. The Stan Patrol 4207 has two.','genframe'],
-      G2:['Diesel generator 2 (DG2)','The second, identical genset. One can carry the ship while the other is stopped for maintenance.','genframe'],
-      Q1:['Generator breaker Q1','Connects DG1 to the busbar. Close it only when DG1 is running at 400 V, 50 Hz.','acb'],
-      Q2:['Generator breaker Q2','Connects DG2. If DG1 is already on the bar, DG2 must be synchronised first.','msb'],
+      G1:['Starboard generator set','The set in the 3D view: 86 ekW, 400 V, 50 Hz. The Stan Patrol 4207 has two.','genframe'],
+      G2:['Port generator set','The second, identical set. One can carry the ship while the other is stopped for maintenance.','genframe'],
+      Q1:['Generator breaker Q1','Connects the starboard set to the busbar. On the switchboard it is GENERATOR STBD ON and OFF. Close it only when the set is running at 400 V, 50 Hz.','acb'],
+      Q2:['Generator breaker Q2','Connects the port set (GENERATOR PORT ON and OFF). If the starboard set is already on the bar, the port set must be synchronised first.','msb'],
       SY:['Synchroscope / sync check','Before two generators are connected (paralleled), their voltage, frequency and phase must match. Closing out of sync can damage both sets.','msb'],
       SC:['Shore supply connection','Power from the dock when the generators are stopped.','shorebox'],
       Q3:['Shore breaker Q3','Interlocked with Q1 and Q2 so shore power and a generator can never be connected together.',null],
@@ -1334,13 +1343,13 @@ const SCHEM=(function(){
       Q6:['Feeder breaker Q6','Feeds the battery charger.',null],
       CH:['Battery charger','Keeps the 24 V batteries charged from the 400 V supply.','battery']},
     traces:[
-      {name:'Put DG1 on load',steps:[
-        ['Start DG1. Wait for 400 V and 50 Hz.',['G1','w:g1']],
+      {name:'Put the starboard set on load',steps:[
+        ['Start the starboard set. Wait for 400 V and 50 Hz.',['G1','w:g1']],
         ['Close breaker Q1.',['Q1']],
         ['The busbar is live…',['BUS','w:g1b']],
         ['…and the feeder breakers supply the motors, the 230 V board and the charger.',['Q4','M','Q5','T1','LV','Q6','CH','w:f1','w:f1b','w:f2','w:f2b','w:f2c','w:f3','w:f3b']]]},
-      {name:'Add DG2 (parallel running)',steps:[
-        ['Start DG2. Bring it to 400 V, 50 Hz.',['G2','w:g2']],
+      {name:'Add the port set (parallel running)',steps:[
+        ['Start the port set. Bring it to 400 V, 50 Hz.',['G2','w:g2']],
         ['Use the sync check: voltage, frequency and phase must match the busbar.',['SY']],
         ['Close Q2 at the moment they match. The two sets now share the load.',['Q2','BUS','w:g2b']]]},
       {name:'Change to shore power',steps:[
@@ -1348,7 +1357,7 @@ const SCHEM=(function(){
         ['Q1 and Q2 must be open: the interlock blocks Q3 otherwise.',['Q1','Q2','Q3']],
         ['Close Q3. The busbar is fed from shore and the generators can stop.',['Q3','BUS','w:scb']]]}],
     qs:[
-      ['Why must DG2 be synchronised before Q2 is closed?',['Two supplies out of step fight each other and can cause huge currents','To save fuel','The breaker will not close otherwise'],0,'Voltage, frequency and phase must match before paralleling.'],
+      ['Why must the port set be synchronised before Q2 is closed?',['Two supplies out of step fight each other and can cause huge currents','To save fuel','The breaker will not close otherwise'],0,'Voltage, frequency and phase must match before paralleling.'],
       ['Why is the shore breaker interlocked with Q1 and Q2?',['So shore and generator supplies can never be connected together','To stop the batteries draining','So the lights stay on'],0,'Two unsynchronised supplies on one busbar would be a serious fault.'],
       ['Where does the 230 V for lighting come from?',['Transformer T1 fed from the 400 V busbar','A separate 230 V generator','The batteries'],0,'Q5 feeds T1, which steps 400 V down to 230 V.'],
       ['A one-line diagram draws a three-phase cable as…',['One line','Three lines always','A dashed line'],0,'That is why it is called a one-line or single-line diagram.']]};
@@ -1605,7 +1614,7 @@ const INFO={
  termbox:["The long box on top of the generator. It holds the 12 winding leads, linked as a series star for 400 V, and the main output terminals L1, L2, L3, N. The AVR and heater are wired in here.","Isolate and lock off before opening. Check the links are tight: a loose one runs hot."],
  avr:['Automatic voltage regulator. It measures the output and adjusts the exciter field to hold 400 V (±0.5%) as the load changes. AREP: it is powered by auxiliary windings in the stator.',''],
  heater:["Keeps the windings warm and dry while the set is stopped, so damp does not harm the insulation. It is switched on at the switchboard (STANDSTILL HEATING).","It is a separate 230 V supply. Isolate it too before opening the generator."],
- gencable:["Three-phase cables (L1, L2, L3, N) from the terminal box to breaker Q1 on the main switchboard, sized for about 155 A full load.","Look for chafing where the cables pass the frame and the clamp."],
+ gencable:["Three-phase cables (L1, L2, L3, N) from the terminal box to its breaker in panel 2 of the main switchboard, sized for about 155 A full load.","Look for chafing where the cables pass the frame and the clamp."],
  engfeet:['Brackets that bolt the engine to the base frame. The generator is bolted to the engine’s flywheel housing, so the two stay lined up.','Check the bolts are tight and the brackets are not cracked. A loose foot makes the set vibrate.'],
  lifteye:['Lifting eyes for the engine on its own, for example when it is taken off the base frame for an overhaul.','Never lift the complete generator set by these. Use the lifting points on the base frame and a spreader bar.'],
  gaskets:['Seals between the parts bolted together: the steel head gasket holds in combustion pressure, coolant and oil, and softer gaskets seal the rocker cover, sump, timing case and manifolds.','Fit a new gasket every time a joint is opened and tighten the bolts in the order and to the torque in the manual. Coolant loss with white exhaust smoke can mean a failed head gasket.'],
@@ -1617,11 +1626,11 @@ const INFO={
  earthstrap:['Braided copper strap that earths the set. The rubber mounts insulate it from the hull, so if a 400 V cable touched the frame, the strap carries the fault current and the protection trips.','Keep it tight, clean and unpainted at both ends. Replace it if it is frayed.'],
  nameplate:['The rating plate shows what the generator is built for: 86 ekW (107 kVA) at 400 V, 3-phase, 50 Hz and 1500 rpm, 155 A at power factor 0.8, IP23 enclosure, class H insulation.','Check it before ordering parts or adding loads. Do not run above the rated current.'],
  msb:["The 400 V main switchboard. Panel 1 has the shore supply and the port generator. Panel 2 has the synchronising gear and the starboard generator. Panel 3 has the two transformers. See “Ship’s power”.","Only qualified, authorised people open a live switchboard. Use the meters and controls on the front."],
- acb:["OFF (red), ON (green) and TRIPPED (amber) for this generator’s breaker, Q1. Green lights when the breaker is closed; amber lights when it has tripped on overload, short circuit, undervoltage or reverse power.","Press ON only at about 400 V and 50 Hz, and synchronise first if the busbar is already live. After a trip, find the reason before you close it again."],
- shorebox:['Where the shore cable plugs in alongside. It feeds breaker Q3, which is interlocked with Q1 and Q2, and shows the phase sequence.','Check the phase sequence before closing Q3: the wrong order runs every motor backwards.'],
+ acb:["GENERATOR STBD OFF (red), ON (green) and TRIPPED (amber): the buttons and lamp for this set’s breaker. Green lights when the breaker is closed; amber lights when it has tripped on overload, short circuit, undervoltage or reverse power.","Press ON only at about 400 V and 50 Hz, and synchronise first if the busbar is already live. After a trip, find the reason before you close it again."],
+ shorebox:["Where the shore cable plugs in alongside. It feeds SHORE SUPPLY in panel 1 of the switchboard, which is interlocked with both generator breakers, and shows the phase sequence.","Check the phase sequence before you press SHORE ON: the wrong order runs every motor backwards."],
  battery:["Two 12 V batteries in series give 24 V for starting and controls. They are drawn beside the set here.","Series wiring adds the voltages: see the Battery lab."],
  strainer:["Sea cock (the valve in the hull) and the strainer that stops weed and debris reaching the pump. On board they are below the floor plates; they are drawn on the floor here so you can see them.","Open the sea cock before starting. Clean the strainer regularly."],
- panel:["The control panel on its frame above the generator. The screen shows coolant temperature, battery voltage and engine speed. The three amber lamps warn of high coolant temperature, high oil temperature and low oil pressure.","Read the screen every round. If a lamp comes on, reduce the load and find out why before it shuts down."],
+ panel:["The starboard set’s control panel, on its frame above the generator. The screen shows coolant temperature, battery voltage and engine speed. The three amber lamps warn of high coolant temperature, high oil temperature and low oil pressure.","Read the screen every round. If a lamp comes on, reduce the load and find out why before it shuts down."],
  estop:["Emergency stop: cuts power to the fuel solenoid at once. The yellow collar stops it being knocked by accident.","Turn it to release, then reset, before restarting."],
  liners:['The four cylinders, 105 mm across. The piston rings seal against their smooth, hard walls.',''],
  jacket:['Coolant passages round the cylinders and through the head. The jacket water pump pushes coolant through them to carry the heat away.',''],
@@ -1771,8 +1780,8 @@ const SIM={s:{phase:'off',rpm:0,V:0,Hz:0,A:0,kW:0,oilP:0,coolT:30,oilT:false,bat
   estop(){ const s=this.s; s.estop=!s.estop; if(s.estop){ if(s.phase!=='off'){ s.breaker=false; this.shut('Emergency stop pressed'); } else this.log('Emergency stop pressed.'); } else this.log('Emergency stop released.'); },
   reset(){ const s=this.s; if(s.phase==='shutdown'&&s.rpm<1){ s.phase='off'; s.alarms=[]; s.why=''; this.log('Shutdown reset.'); } },
   close(){ const s=this.s; if(s.phase!=='run') return this.log('The generator must be running first.');
-    if(PW.shore.br) return this.log('Interlock: the ship is on shore power (Q3 closed). Open Q3 first.');
-    if(PW.d2.br) return this.log('The busbar is already live from DG2. Use Ship’s power to synchronise before closing.');
+    if(PW.shore.br) return this.log('Interlock: the ship is on shore power. Switch the shore supply off first (Ship’s power).');
+    if(PW.d2.br) return this.log('The busbar is already live from the port set. Use Ship’s power to synchronise before closing.');
     if(s.V<360||s.V>424||s.Hz<49||s.Hz>51) return this.log('Wait: voltage and frequency are not up to 400 V, 50 Hz yet.'); s.breaker=true; if(window.MW) MW.visit('generator:onload'); this.log('Breaker closed: the generator is supplying the ship.'); },
   open(){ if(this.s.breaker){ this.s.breaker=false; this.log('Breaker opened: no load.'); } },
   shut(why){ const s=this.s; s.phase='shutdown'; s.why=why; s.breaker=false; s.t=0; this.log('SHUTDOWN: '+why); },
@@ -2007,9 +2016,10 @@ function quizView(){ P.innerHTML=''; SIM.onLog=null; if(!qz) qz={qs:QUIZ.slice()
   q[1].map((o,j)=>({o,j})).sort(()=>Math.random()-0.5).forEach(({o,j})=>{ const b=btn('',()=>{ if(qz.ans!=null) return; qz.ans=j; if(j===q[2]) qz.score++; reviewQ('gen-quiz',q,j,'generator.html#quiz'); quizView(); },'opt'); b.textContent=o; if(qz.ans!=null){ b.disabled=true; if(j===q[2]) b.classList.add('right'); else if(j===qz.ans) b.classList.add('wrong'); } P.append(b); });
   if(qz.ans!=null){ P.append(el('p',(qz.ans===q[2]?'<b class="ok">Right.</b> ':'<b class="no">Not quite.</b> ')+q[3]),btn(qz.i<qz.qs.length-1?'Next question':'See score',()=>{ qz.i++; qz.ans=null; quizView(); },'pri')); } }
 
-/* ===================== Ship's power: how the generator connects to the 400 V system =====================
-   Damen Stan Patrol 4207 standard: two 86 ekW generator sets, 230/400 V 50 Hz AC and 24 V DC.
-   DG1 is the 3D genset (SIM). DG2 is the identical second set. Shore power comes in through an interlocked breaker. */
+/* ===================== Ship's power: how the generators connect to the 400 V system =====================
+   Damen Stan Patrol 4207: two 86 ekW generator sets, 230/400 V 50 Hz AC and 24 V DC.
+   dg1 = the starboard set, which is the 3D genset (SIM). dg2 = the identical port set.
+   The switchboard front copies the controls of the ship's own main switchboard. */
 const LOADS=[
  {id:'fans',name:'Engine room fans (2)',kW:11,ess:1,on:1,sec:'400'},
  {id:'ac',name:'Air conditioning',kW:32,ess:0,on:1,sec:'400'},
@@ -2024,46 +2034,78 @@ const LOADS=[
 const DROOP=0.5; // governor droop: the frequency falls 0.5 Hz from no load to full load (86 kW)
 const SYNC_DF=0.3, SYNC_DU=20, SYNC_PHI=20, SYNC_TD=0.1; // check-synchroniser window used in the lab: 0.3 Hz, 20 V, ±20°, held 0.1 s
 const SHORE_KW=70; // e.g. a 125 A, 400 V shore supply
+const NM={dg1:'Starboard set',dg2:'Port set',shore:'Shore supply'}, SN={dg1:'Starboard',dg2:'Port',shore:'Shore'}, nm=k=>({dg1:'the starboard set',dg2:'the port set',shore:'the shore supply'}[k]);
 const PW={d2:{st:'off',rpm:0,trim:0,avr:400,br:false,t:0,V:0,Hz:0,kW:0},shore:{plug:true,swap:Math.random()<0.5,br:false},
-  live:false,V:0,Hz:0,kW:0,k1:0,ks:0,A1:0,A2:0,phase:0,olT:0,rp1:0,rp2:0,pt:false,blackout:false,was:false,log:[],sig:''};
-function pwLog(m){ PW.log.unshift(m); PW.log=PW.log.slice(0,8); }
+  // the switches on the board front, set as they stand on the real one: synchronising off, meters on
+  sb:{dev:0,sel:0,sby:0,lock:{dg1:0,dg2:0},heat:{dg1:1,dg2:1},vs:{dg1:3,dg2:3,shore:2},as:{dg1:1,dg2:1,shore:1},trip:{dg1:0,dg2:0},hold:{dg1:0,dg2:0},arm:null,sbyT:0,auto:null},
+  live:false,V:0,Hz:0,kW:0,k1:0,ks:0,A1:0,A2:0,phase:0,olT:0,rp1:0,rp2:0,pt:false,blackout:false,was:false,log:[],logN:0,sig:'',q1was:false};
+function pwLog(m,why){ PW.why=why||''; PW.logT=performance.now(); PW.log.unshift(m); PW.log=PW.log.slice(0,8); PW.logN++; }
 function on1(){ return SIM.s.breaker&&SIM.s.rpm>900; }
 function on2(){ return PW.d2.br&&PW.d2.rpm>900; }
+const running=k=>k==='dg1'?SIM.s.phase==='run':PW.d2.st==='run';
+const closedB=k=>k==='dg1'?SIM.s.breaker:k==='dg2'?PW.d2.br:PW.shore.br;
+const setG=k=>k==='dg1'?SIM.s:PW.d2;
 function busSources(){ const a=[]; if(on1()) a.push('dg1'); if(on2()) a.push('dg2'); if(PW.shore.br) a.push('shore'); return a; }
-function incoming(){ if(SIM.s.phase==='run'&&!SIM.s.breaker) return 'dg1'; if(PW.d2.st==='run'&&!PW.d2.br) return 'dg2'; return null; }
+// the set chosen with SYNCHRO SELECTION. The synchroscope only works when a synchro device is chosen as well.
+const selGen=()=>PW.sb.sel===1?'dg2':PW.sb.sel===2?'dg1':null;
+function incoming(){ const k=PW.sb.dev?selGen():null; return k&&!closedB(k)&&genVals(k).V>200?k:null; }
 function genVals(k){ return k==='dg1'?{V:SIM.s.V,Hz:SIM.s.Hz}:{V:PW.d2.V,Hz:PW.d2.Hz}; }
 function loadKW(){ return LOADS.filter(l=>l.on&&!l.shed).reduce((t,l)=>t+l.kW,0); }
-function closeGen(k){ const g=genVals(k), other=busSources().filter(x=>x!==k), nm=k==='dg1'?'DG1':'DG2', q=k==='dg1'?'Q1':'Q2';
-  if(PW.shore.br){ pwLog('Interlock: '+q+' cannot close while the shore breaker Q3 is closed.'); return false; }
-  if((k==='dg1'&&SIM.s.phase!=='run')||(k==='dg2'&&PW.d2.st!=='run')){ pwLog(nm+' is not running.'); return false; }
-  if(g.V<360||g.V>424||g.Hz<49||g.Hz>51){ pwLog('Not ready: '+nm+' is at '+Math.round(g.V)+' V, '+g.Hz.toFixed(1)+' Hz.'); return false; }
+function closeGen(k,how){ const g=genVals(k), other=busSources().filter(x=>x!==k), n=NM[k];
+  if(closedB(k)){ pwLog(n+' is already on the board.'); return false; }
+  if(PW.shore.br){ pwLog('Interlock: the ship is on shore power.','A generator breaker cannot close while the shore supply is on. The two are not synchronised, so they must never be joined. Press SHORE OFF first.'); return false; }
+  if(PW.sb.trip[k]){ pwLog(n+': reset the trip first.','The amber TRIPPED lamp is lit. Find the reason, then press OFF to reset it.'); return false; }
+  if(!running(k)){ pwLog(n+' is not running.'); return false; }
+  if(g.V<360||g.V>424||g.Hz<49||g.Hz>51){ pwLog('Not ready: '+nm(k)+' is at '+Math.round(g.V)+' V, '+g.Hz.toFixed(1)+' Hz.'); return false; }
+  if(other.length&&incoming()!==k){ pwLog('Blocked: synchronise '+nm(k)+' first.','The busbar is already live. Turn SYNCHRO DEVICE to 1, turn SYNCHRO SELECTION to this set, match the speed, then press SEMI AUTOM.'); return false; }
   if(other.length&&!PW.syncOK){ const df=g.Hz-PW.Hz, dv=g.V-PW.V, ph=Math.abs(((PW.phase+180)%360+360)%360-180);
-    pwLog('Check synchroniser held '+q+' open: '+(Math.abs(df)>SYNC_DF?nm+' is '+Math.abs(df).toFixed(2)+' Hz too '+(df>0?'fast':'slow'):Math.abs(dv)>SYNC_DU?nm+'’s voltage is '+Math.round(Math.abs(dv))+' V too '+(dv>0?'high':'low'):'the red light is '+Math.round(ph)+'° from SYNC')+'.'); return false; }
-  if(k==='dg1'){ SIM.s.breaker=true; if(window.MW) MW.visit('generator:onload'); } else PW.d2.br=true;
-  pwLog(q+' closed: '+nm+(other.length?' is now in parallel. Share the load with the speed controls.':' is supplying the busbar.')); return true; }
-function closeShore(){ if(!PW.shore.plug) return pwLog('Plug in the shore cable first.');
-  if(SIM.s.breaker||PW.d2.br) return pwLog('Interlock: Q3 cannot close while a generator breaker is closed. Open Q1 and Q2 first.');
-  if(PW.shore.swap) return pwLog('Phase sequence wrong (L1-L3-L2): every motor would run backwards. Turn the phase-sequence switch first.');
-  PW.shore.br=true; pwLog('Q3 closed: the ship is on shore power.'); }
-function pwToggle(k){ if(k==='q1'){ if(SIM.s.breaker){ SIM.s.breaker=false; pwLog('Q1 opened.'); } else closeGen('dg1'); }
-  else if(k==='q2'){ if(PW.d2.br){ PW.d2.br=false; pwLog('Q2 opened.'); } else closeGen('dg2'); }
-  else if(k==='q3'){ if(PW.shore.br){ PW.shore.br=false; pwLog('Q3 opened.'); } else closeShore(); } }
-function d2start(){ const d=PW.d2; if(d.st!=='off') return; d.st='start'; d.t=0; pwLog('DG2 starting.'); }
-function d2stop(){ const d=PW.d2; if(d.st==='off') return; if(d.br&&!on1()&&!PW.shore.br) pwLog('DG2 was carrying the whole ship.'); d.st='stop'; pwLog('DG2 stop: fuel off.'); }
-function pwStep(dt){ const d=PW.d2, s=SIM.s, ap=(v,to,r)=>v+(to-v)*(1-Math.exp(-r*dt));
-  // DG2 engine and generator
-  if(d.st==='start'){ d.t+=dt; d.rpm=ap(d.rpm,d.t<1.5?190:30*(50+d.trim),d.t<1.5?6:1.6); if(d.t>3&&d.rpm>1400){ d.st='run'; pwLog('DG2 running.'); } }
+    pwLog('Check synchroniser held the breaker open.',(Math.abs(df)>SYNC_DF?n+' is '+Math.abs(df).toFixed(2)+' Hz too '+(df>0?'fast':'slow'):Math.abs(dv)>SYNC_DU?n+' is '+Math.round(Math.abs(dv))+' V too '+(dv>0?'high':'low'):'The red light is '+Math.round(ph)+'° from SYNC')+'. It may only close while the green SYNC lamp is lit: within 0.3 Hz, within 20 V and the red light at the top. Out of phase, a huge current surge can wreck both sets.'); return false; }
+  if(k==='dg1'){ SIM.s.breaker=true; if(window.MW) MW.visit('generator:onload'); } else PW.d2.br=true; PW.sb.arm=null;
+  pwLog(n+(how==='semi'?' closed at SYNC: now in parallel.':how==='auto'?' is on the board: standby start.':other.length?' is now in parallel.':' is supplying the busbar.')); return true; }
+function openGen(k){ const s=PW.sb; if(s.trip[k]){ s.trip[k]=0; if(!closedB(k)){ pwLog(NM[k]+': trip reset.','Make sure you know why it tripped before you close it again.'); return; } }
+  if(!closedB(k)) return pwLog(NM[k]+' is already off the board.');
+  if(k==='dg1') SIM.s.breaker=false; else PW.d2.br=false; pwLog(NM[k]+' taken off the board.'); }
+function closeShore(){ if(PW.shore.br) return pwLog('Shore supply is already on.'); if(!PW.shore.plug) return pwLog('Plug in the shore cable first.');
+  if(SIM.s.breaker||PW.d2.br) return pwLog('Interlock: a generator is on the board.','Shore power and a generator can never be joined, because they are not synchronised. Press both generator OFF buttons first.');
+  if(PW.shore.swap) return pwLog('Phase sequence wrong (L1-L3-L2).','Every motor would run backwards. Tap SHORE in the strip above and turn the phase-sequence switch.');
+  PW.shore.br=true; pwLog('The ship is on shore power.'); }
+function openShore(){ if(!PW.shore.br) return pwLog('Shore supply is already off.'); PW.shore.br=false; pwLog('Shore supply switched off.'); }
+function pwToggle(k){ if(k==='q1') closedB('dg1')?openGen('dg1'):closeGen('dg1'); else if(k==='q2') closedB('dg2')?openGen('dg2'):closeGen('dg2'); else if(k==='q3') PW.shore.br?openShore():closeShore(); }
+// SEMI AUTOM. SYNCHRO: you match the speed, the board picks the exact moment to close
+function semiAuto(n){ const s=PW.sb, k=selGen();
+  if(s.dev!==n) return pwLog('Synchro system '+n+' is not selected.','Turn SYNCHRO DEVICE to '+n+' to use this button.');
+  if(!k) return pwLog('Choose a generator first.','Turn SYNCHRO SELECTION to 1 (gen. port) or 2 (gen. stbd).');
+  if(closedB(k)) return pwLog(NM[k]+' is already on the board.');
+  if(!PW.live) return pwLog('Not needed: the busbar is dead.','There is nothing to synchronise with. Press the green ON button for '+nm(k)+'.');
+  if(PW.shore.br) return pwLog('Interlock: the ship is on shore power.','A generator breaker cannot close while the shore supply is on. The two are not synchronised, so they must never be joined. Press SHORE OFF first.');
+  if(s.trip[k]) return pwLog(NM[k]+': reset the trip first.','The amber TRIPPED lamp is lit. Find the reason, then press OFF to reset it.');
+  if(!running(k)) return pwLog(NM[k]+' is not running.');
+  s.arm={k,n,t:0}; pwLog('Waiting for SYNC: '+nm(k)+' will close by itself.'); }
+function setSpeed(k,d){ const g=setG(k); if(PW.sb.lock[k]) return pwLogR(NM[k]+': speedlock',NM[k]+': speedlock is ON.');
+  g.trim=Math.max(-1,Math.min(1,Math.round((g.trim+d*0.05)*100)/100)); pwLogR(NM[k]+' speed set',NM[k]+' speed set to '+(50+g.trim).toFixed(2)+' Hz.'); }
+function setVolts(k,d){ const g=setG(k); g.avr=Math.max(380,Math.min(440,g.avr+d*5)); pwLogR(NM[k]+' voltage set',NM[k]+' voltage set to '+g.avr+' V.'); }
+function d2start(){ const d=PW.d2; if(d.st!=='off') return; d.st='start'; d.t=0; pwLog('Port set starting.'); }
+function d2stop(){ const d=PW.d2; if(d.st==='off') return; if(d.br&&!on1()&&!PW.shore.br) pwLog('The port set was carrying the whole ship.'); d.st='stop'; pwLog('Port set stop: fuel off.'); }
+function startStop(k){ if(k==='dg2'){ PW.d2.st==='off'?d2start():d2stop(); return; }
+  const s=SIM.s; if(s.phase==='shutdown'){ SIM.reset(); pwLog(s.phase==='off'?'Starboard set: shutdown reset.':'Wait: the starboard set is still turning.'); return; }
+  if(s.phase==='off'){ if(s.estop){ pwLog('Release the emergency stop first.','The starboard set’s emergency stop is pressed. Release it on the Start it up page.'); return; } SIM.start(); pwLog('Starboard set starting.'); } else { if(s.breaker&&!on2()&&!PW.shore.br) pwLog('The starboard set was carrying the whole ship.'); SIM.stop(); pwLog('Starboard set stop: fuel off.'); } }
+const heatOn=k=>!!PW.sb.heat[k]&&PW.live&&setG(k).rpm<60; // the standstill heater: only with the set stopped and the board live
+function tripped(k,m){ if(k==='dg1') SIM.s.breaker=false; else PW.d2.br=false; PW.sb.trip[k]=1; pwLog(m); }
+function pwStep(dt){ const d=PW.d2, s=SIM.s, sb=PW.sb, ap=(v,to,r)=>v+(to-v)*(1-Math.exp(-r*dt));
+  // port engine and generator
+  if(d.st==='start'){ d.t+=dt; d.rpm=ap(d.rpm,d.t<1.5?190:30*(50+d.trim),d.t<1.5?6:1.6); if(d.t>3&&d.rpm>1400){ d.st='run'; pwLog('Port set running.'); } }
   else if(d.st==='run') d.rpm=ap(d.rpm,30*(50+d.trim-DROOP*Math.max(0,d.kW)/86),1.6);
-  else { d.rpm=ap(d.rpm,0,1.4); if(d.rpm<3){ d.rpm=0; if(d.st==='stop'){ d.st='off'; pwLog('DG2 stopped.'); } } }
+  else { d.rpm=ap(d.rpm,0,1.4); if(d.rpm<3){ d.rpm=0; if(d.st==='stop'){ d.st='off'; pwLog('Port set stopped.'); } } }
   d.Hz=d.rpm/30; d.V=d.rpm>900?d.avr*Math.min(1,(d.rpm-900)/500):0;
-  if(d.br&&d.rpm<1200){ d.br=false; pwLog('Q2 tripped on undervoltage: DG2 slowed down.'); }
+  if(d.br&&d.rpm<1200) tripped('dg2','Port breaker tripped on UNDERVOLTAGE.');
+  if(PW.q1was&&!s.breaker&&s.phase==='shutdown'&&!sb.trip.dg1){ sb.trip.dg1=1; pwLog('Starboard breaker tripped: engine shutdown.','The engine shut itself down: '+(s.why||'protection')+'. Start it up shows the alarm. Press OFF to reset the TRIPPED lamp.'); }
   const src=busSources(), live=src.length>0, g1=src.includes('dg1'), g2=src.includes('dg2'), sh=src.includes('shore');
   const manage=mode==='power'||g2||sh;
   const L=live?(manage?loadKW():86*s.load):0;
   let P1=0,P2=0,PS=0,f=0,V=0;
   if(sh){ PS=L; f=50; V=400; }
   else if(g1&&g2){ const f01=50+s.trim, f02=d.st==='run'?50+d.trim:-1;
-    if(f02<0){ f=s.Hz; P2=-8; P1=L+8; } // DG2 has no fuel: it is being driven as a motor
+    if(f02<0){ f=s.Hz; P2=-8; P1=L+8; } // the port set has no fuel: it is being driven as a motor
     else { f=(f01+f02)/2-L*DROOP/172; P1=(f01-f)*86/DROOP; P2=(f02-f)*86/DROOP; }
     s.rpm=d.rpm=f*30; s.Hz=d.Hz=f; V=(s.V+d.V)/2; }
   else if(g1){ P1=L; f=s.Hz; V=s.V; }
@@ -2072,180 +2114,299 @@ function pwStep(dt){ const d=PW.d2, s=SIM.s, ap=(v,to,r)=>v+(to-v)*(1-Math.exp(-
   PW.V=V; PW.Hz=f; PW.kW=L; PW.k1=P1; d.kW=P2; PW.ks=PS; PW.live=live;
   // current: real power plus reactive (pf 0.8); unequal AVR settings push reactive current round between the sets
   const Qc=g1&&g2?(s.V-d.V)*2.5:0, Ql=0.75*L, amps=(P,Q,v)=>v>100?Math.sqrt(P*P+Q*Q)*1000/(1.732*v):0;
-  PW.A1=g1?amps(P1,(g2?Ql/2:Ql)+Qc,V):0; PW.A2=g2?amps(P2,(g1?Ql/2:Ql)-Qc,V):0; PW.Qc=Qc;
-  if(PW.was&&!live){ PW.blackout=true; if(manage||mode==='power') pwLog('BLACKOUT: nothing is supplying the busbar.'); } if(live) PW.blackout=false; PW.was=live;
+  PW.A1=g1?amps(P1,(g2?Ql/2:Ql)+Qc,V):0; PW.A2=g2?amps(P2,(g1?Ql/2:Ql)-Qc,V):0; PW.As=sh?amps(PS,Ql,V):0; PW.Qc=Qc;
+  if(PW.was&&!live){ PW.blackout=true; if(manage||mode==='power') pwLog('BLACKOUT: the busbar is dead.'); } if(live) PW.blackout=false; PW.was=live;
   // synchroscope: the phase angle between the incoming set and the busbar
-  const inc=incoming(); if(live&&inc) PW.phase=(PW.phase+360*(genVals(inc).Hz-f)*dt)%360; else PW.phase=0;
+  const inc=incoming(); if(live&&inc) PW.phase=(PW.phase+360*(genVals(inc).Hz-f)*dt)%360; else PW.phase=inc?200:0;
   // check synchroniser (like the DEIF CSQ-3 on board): SYNC goes green, and the breaker may close, only while
   // the frequency, voltage and phase are all inside the window for a moment
   if(live&&inc){ const g=genVals(inc), ph=Math.abs(((PW.phase+180)%360+360)%360-180), dfv=g.Hz-f, dvv=g.V-V;
     PW.phiOK=ph<=SYNC_PHI; PW.uHi=dvv>SYNC_DU; PW.uLo=dvv<-SYNC_DU; PW.fOK=Math.abs(dfv)<=SYNC_DF;
     PW.okT=(PW.phiOK&&PW.fOK&&!PW.uHi&&!PW.uLo)?PW.okT+dt:0; PW.syncOK=PW.okT>=SYNC_TD; }
   else { PW.phiOK=PW.uHi=PW.uLo=PW.fOK=PW.syncOK=false; PW.okT=0; }
+  // semi-automatic: once started, the board waits for SYNC and closes the breaker itself
+  if(sb.arm){ const a=sb.arm; a.t+=dt; if(sb.dev!==a.n||selGen()!==a.k||!live||!running(a.k)){ sb.arm=null; pwLog('Semi-automatic synchronising stopped.'); }
+    else if(PW.syncOK) closeGen(a.k,'semi');
+    else if(a.t>60){ sb.arm=null; pwLog('Semi-automatic synchronising timed out.','SYNC never came. Adjust the speed so the red light turns slowly clockwise, then press it again.'); } }
+  // standby start: with a standby set chosen, a dead busbar starts that set and puts it on the board
+  { const k=sb.sby===1?'dg2':sb.sby===2?'dg1':null; if(k&&!live&&!sb.trip[k]&&mode==='power'){ sb.sbyT+=dt; const off=k==='dg1'?s.phase==='off'&&!s.estop:d.st==='off';
+      if(off&&sb.sbyT>2){ pwLog('Standby start: '+nm(k)+' is starting.'); if(k==='dg1') SIM.start(); else { d.st='start'; d.t=0; } sb.auto=k; sb.sbyT=0; }
+      const g=genVals(k); if(running(k)&&g.V>=380&&g.V<=424&&Math.abs(g.Hz-50)<0.8&&sb.sbyT>1.2) closeGen(k,'auto'); } else sb.sbyT=0; }
   // reverse power: a set driven as a motor by the other trips after 3 s
-  if(g1&&g2&&P1<-4.3){ PW.rp1+=dt; if(PW.rp1>3){ PW.rp1=0; s.breaker=false; pwLog('Q1 tripped on REVERSE POWER: DG1 was being driven as a motor by DG2.'); } } else PW.rp1=0;
-  if(g1&&g2&&P2<-4.3){ PW.rp2+=dt; if(PW.rp2>3){ PW.rp2=0; d.br=false; pwLog('Q2 tripped on REVERSE POWER: DG2 was being driven as a motor by DG1.'); } } else PW.rp2=0;
+  if(g1&&g2&&P1<-4.3){ PW.rp1+=dt; if(PW.rp1>3){ PW.rp1=0; tripped('dg1','Starboard breaker tripped on REVERSE POWER.'); } } else PW.rp1=0;
+  if(g1&&g2&&P2<-4.3){ PW.rp2+=dt; if(PW.rp2>3){ PW.rp2=0; tripped('dg2','Port breaker tripped on REVERSE POWER.'); } } else PW.rp2=0;
   // overload: first shed non-essential consumers (preferential trip), then trip
   const over=sh?PS/SHORE_KW:Math.max(P1,P2)/86;
   if(manage&&live&&over>1.0){ PW.olT+=dt;
-    if(PW.olT>4&&!PW.pt){ PW.pt=true; LOADS.forEach(l=>{ if(l.on&&!l.ess) l.shed=1; }); pwLog('PREFERENTIAL TRIP: overload, so the non-essential consumers were switched off.'); }
-    if(over>1.15&&PW.olT>9){ PW.olT=0; if(sh){ PW.shore.br=false; pwLog('Q3 tripped: the shore supply was overloaded.'); } else { if(P1>P2) s.breaker=false; else d.br=false; pwLog((P1>P2?'Q1':'Q2')+' tripped on OVERLOAD.'); } } }
+    if(PW.olT>4&&!PW.pt){ PW.pt=true; LOADS.forEach(l=>{ if(l.on&&!l.ess) l.shed=1; }); pwLog('PREFERENTIAL TRIP: overload.'); }
+    if(over>1.15&&PW.olT>9){ PW.olT=0; if(sh){ PW.shore.br=false; pwLog('Shore breaker tripped on OVERLOAD.','The ship asked for more than the shore supply can give. Switch off consumers, then press SHORE ON again.'); } else tripped(P1>P2?'dg1':'dg2',(P1>P2?'Starboard':'Port')+' breaker tripped on OVERLOAD.'); } }
   else PW.olT=0;
-  const gA=genVals('dg1'), gB=genVals('dg2'), b={q1:s.breaker,q2:d.br,q3:PW.shore.br,live,sync:inc&&live?PW.phase:null,m:{g1:{V:gA.V,Hz:gA.Hz,kW:g1?P1:0,A:PW.A1},g2:{V:gB.V,Hz:gB.Hz,kW:g2?P2:0,A:PW.A2},sh:{V:PW.shore.plug?400:0,A:sh?amps(PS,Ql,V):0}}}, sig=[b.q1,b.q2,b.q3,b.live,b.sync==null?'x':Math.round(b.sync/10),...[b.m.g1,b.m.g2,b.m.sh].map(x=>[Math.round(x.V/4),(x.Hz||0).toFixed(1),Math.round(x.kW||0),Math.round((x.A||0)/2)].join('/'))].join();
+  if(s.breaker) sb.trip.dg1=0; PW.q1was=s.breaker;
+  const gA=genVals('dg1'), gB=genVals('dg2'), scope=live&&inc?PW.phase:null, VS=(v,i)=>i?v:0;
+  const b={q1:s.breaker,q2:d.br,q3:PW.shore.br,live,sync:scope,dev:sb.dev,
+    lamp:{g1On:s.breaker,g1Off:!s.breaker,g1Trip:!!sb.trip.dg1,g1Heat:heatOn('dg1'),g2On:d.br,g2Off:!d.br,g2Trip:!!sb.trip.dg2,g2Heat:heatOn('dg2'),sOn:PW.shore.br,sOff:!PW.shore.br},
+    knob:{dev:[0,-60,60][sb.dev],sel:[0,-60,60][sb.sel],sby:[0,-60,60][sb.sby],spP:-35*sb.hold.dg2,spS:-35*sb.hold.dg1,lkP:sb.lock.dg2?45:-45,lkS:sb.lock.dg1?45:-45,htP:sb.heat.dg2?45:-45,htS:sb.heat.dg1?45:-45,
+      vP:[-90,-42,0,42][sb.vs.dg2],vS:[-90,-42,0,42][sb.vs.dg1],vH:[-90,-42,0,42][sb.vs.shore],aP:90*sb.as.dg2,aS:90*sb.as.dg1,aH:90*sb.as.shore},
+    m:{g1:{V:VS(gA.V,sb.vs.dg1),Hz:gA.Hz,kW:g1?P1:0,A:VS(PW.A1,sb.as.dg1)},g2:{V:VS(gB.V,sb.vs.dg2),Hz:gB.Hz,kW:g2?P2:0,A:VS(PW.A2,sb.as.dg2)},sh:{V:PW.shore.plug?VS(400,sb.vs.shore):0,A:VS(PW.As,sb.as.shore)}}};
+  const sig=[b.live,b.dev,scope==null?'x':Math.round(scope/10),...Object.values(b.lamp).map(Number),...Object.values(b.knob),...[b.m.g1,b.m.g2,b.m.sh].map(x=>[Math.round(x.V/4),(x.Hz||0).toFixed(1),Math.round(x.kW||0),Math.round((x.A||0)/2)].join('/'))].join();
   if(sig!==PW.sig){ PW.sig=sig; M.setBoard(b); needs=true; } procCheck(); }
+// put the whole board back to the start, ready for the next student
+LOADS.forEach(l=>{ l.on0=l.on; });
+function pwRestart(){ const s=SIM.s, d=PW.d2; Object.assign(s,{phase:'off',rpm:0,V:0,Hz:0,A:0,kW:0,oilP:0,coolT:30,breaker:false,load:0.4,trim:0,avr:400,alarms:[],fault:null,t:0,why:'',estop:false}); Object.assign(d,{st:'off',rpm:0,trim:0,avr:400,br:false,t:0,V:0,Hz:0,kW:0}); PW.shore={plug:true,swap:Math.random()<0.5,br:false};
+  Object.assign(PW.sb,{dev:0,sel:0,sby:0,lock:{dg1:0,dg2:0},heat:{dg1:1,dg2:1},vs:{dg1:3,dg2:3,shore:2},as:{dg1:1,dg2:1,shore:1},trip:{dg1:0,dg2:0},hold:{dg1:0,dg2:0},arm:null,sbyT:0}); Object.assign(PW,{pt:false,olT:0,rp1:0,rp2:0,was:false,blackout:false,log:[],why:'',q1was:false}); PW.logN++; LOADS.forEach(l=>{ l.on=l.on0; l.shed=0; }); procOn=false; }
 function pwReset(){ LOADS.forEach(l=>{ l.shed=0; }); PW.pt=false; pwLog('Preferential trip reset: you can switch the consumers back on.'); }
+function pwLogR(prefix,m,why){ if(PW.log[0]&&PW.log[0].indexOf(prefix)===0){ PW.why=why||''; PW.logT=performance.now(); PW.log[0]=m; PW.logN++; } else pwLog(m,why); }
 
 let pwTab='board', pwTimer=null;
 function powerView(){ P.innerHTML=''; SIM.onLog=null; pwStage(false); sysSel='all'; applyView(); if(M.cutaway) $('cutBtn').click();
   if(xr) setXray(false); goal.t=new THREE.Vector3(1.25,0.80,-0.12); goal.r=view.clientWidth<700?6.4:5.4; goal.az=-1.02; goal.el=0.33;
   P.append(el('h2','Ship’s power (400 V)'));
-  P.append(el('p','On the <b>Stan Patrol 4207</b> two of these 86 ekW sets feed one <b>main switchboard</b>. Damen’s standard is 400/230 V 50 Hz AC with a 24 V DC system. This genset is <b>DG1</b>.','mute'));
-  const tabs=el('div',null,'chips'); [['board','Switchboard'],['chain','How it connects'],['volts','400 V or 420 V?'],['steps','Procedures'],['qs','Check yourself']].forEach(([k,t])=>{ const b=btn(t,()=>{ pwTab=k; powerView(); }); b.setAttribute('aria-pressed',String(k===pwTab)); tabs.append(b); });
+  P.append(el('p','A working copy of the ship’s <b>main switchboard</b>. Two 86 ekW sets feed it: <b>starboard</b> (the one in 3D) and <b>port</b>. Tap a switch, button or meter to use it.','mute'));
+  const tabs=el('div',null,'chips'); [['board','Switchboard'],['chain','How it connects'],['volts','400 V or 420 V?'],['qs','Check yourself']].forEach(([k,t])=>{ const b=btn(t,()=>{ pwTab=k; powerView(); }); b.setAttribute('aria-pressed',String(k===pwTab)); tabs.append(b); });
   P.append(tabs);
   clearInterval(pwTimer); pwTimer=null;
-  ({board:pwBoard,chain:pwChain,volts:pwVolts,steps:pwSteps,qs:pwQs})[pwTab](); }
-
+  ({board:pwBoard,chain:pwChain,volts:pwVolts,qs:pwQs})[pwTab](); }
 
 /* ---- the switchboard lives in the 3D view's place, so every change shows where you are looking ---- */
-let pw3d=false, pwSrc='dg1';
+let pw3d=false, sbPan=1, sbUI=null, sbZoom='auto';
 function pwStage(on){ const host=$('mimicHost'), strip=$('pwStrip'), bb=$('boardBtn'), stg=view.parentElement; if(!host) return;
   const show=on&&!pw3d; host.hidden=!show; view.classList.toggle('mimicOn',show); stg.classList.toggle('mimicMode',show);
-  strip.hidden=!on; if(bb){ bb.hidden=!(on&&pw3d); bb.setAttribute('aria-pressed','false'); }
-  if(!on){ host.innerHTML=''; strip.innerHTML=''; } }
-function pwLogR(prefix,m){ if(PW.log[0]&&PW.log[0].indexOf(prefix)===0) PW.log[0]=m; else pwLog(m); }
+  strip.hidden=!(on&&pw3d); if(bb){ bb.hidden=!(on&&pw3d); bb.setAttribute('aria-pressed','false'); }
+  if(!on){ host.innerHTML=''; strip.innerHTML=''; sbUI=null; }
+  else if(sbUI){ (pw3d?strip:sbUI.wrap)[pw3d?'append':'prepend'](sbUI.flow,sbUI.msg); }
+  needs=true; }
+
 // what each event means, in plain words
 function pwWhy(m){
-  const R=[[/starting/,'The starter cranks the engine. Once it fires, the governor runs it up to 1500 rpm, which makes 50 Hz. Wait for about 400 V and 50 Hz.'],
-   [/running\./,'It is making 400 V at 50 Hz, but nothing is connected to it yet. Close its breaker to put it on the busbar.'],
-   [/is now in parallel/,'Both sets now feed the busbar together. Raise one set’s speed to make it take more of the load.'],
-   [/supplying the busbar/,'The breaker contacts are shut, so this generator’s power reaches the 400 V busbar and everything fed from it (the yellow lines).'],
-   [/shore power\./,'The ship is fed from the shore cable. The generators can be stopped.'],
-   [/^Q\d opened/,'That source is cut off from the busbar. If nothing else feeds it, the ship blacks out.'],
-   [/stop: fuel off/,'Fuel is cut and the engine runs down. Open its breaker first so the ship does not black out.'],
-   [/stopped\./,'The engine has stopped.'],
-   [/Check synchroniser held/,'The SYNC relay only lets the breaker close when the green SYNC lamp is lit: frequency within 0.3 Hz, voltage within 20 V and the red light at the top. Closing out of phase would make a huge current surge that can damage both sets.'],
+  const R=[[/BLACKOUT/,'Nothing is feeding the busbar, so every 400 V and 230 V consumer stopped. The 24 V DC system keeps going on batteries.'],
+   [/PREFERENTIAL/,'The board switched off the consumers you can do without, to keep the essential ones running. Reset it under Consumers.'],
+   [/REVERSE POWER/,'A set that loses fuel, or is set too slow, is turned by the other one like a motor. The relay opens its breaker after a few seconds.'],
+   [/Interlock/,'Shore power and the generators can never be joined together, because they are not synchronised.'],
+   [/is not running/,'Start the set first. The Start button is in the strip above the board, because on the ship you start it at the set.'],
+   [/Standby start/,'STANDBY SELECTION chose this set as the back-up. When the busbar goes dead it starts, gets up to speed and closes its own breaker.'],
+   [/starting/,'The starter cranks the engine. Once it fires, the governor runs it up to 1500 rpm, which makes 50 Hz. Wait for about 400 V and 50 Hz.'],
+   [/running\./,PW.live?'It is making 400 V at 50 Hz. The busbar is already live, so synchronise this set before it goes on the board.':'It is making 400 V at 50 Hz, but nothing is connected to it yet. Its ON button closes the breaker and puts it on the busbar.'],
+   [/closed at SYNC/,'The board waited for the red light to reach the top, then closed the breaker. Now share the load with the speed switches and turn both synchro switches back to 0.'],
+   [/now in parallel/,'Both sets feed the busbar together. Share the load with the speed switches: raise one set’s speed and it takes more.'],
+   [/supplying the busbar/,'The breaker contacts are shut, so this generator’s power reaches the 400 V busbar and everything fed from it.'],
+   [/on the board: standby/,'The lights are back. Set STANDBY to 0 and find out why the other supply was lost.'],
+   [/on shore power\.$/,'The ship is fed from the shore cable. The generators can be stopped.'],
+   [/taken off the board/,'That set is cut off from the busbar. If nothing else feeds it, the ship blacks out.'],
+   [/switched off\.$/,'That supply is cut off from the busbar.'],
+   [/stop: fuel off/,'Fuel is cut and the engine runs down. Take a set off the board before you stop it.'],
+   [/stopped\.$/,'The engine has stopped. Its standstill heater comes on if the switch is ON and the board is live.'],
+   [/Blocked/,'Turn SYNCHRO DEVICE to 1 or 2, turn SYNCHRO SELECTION to this set, match the speed, then press SEMI AUTOM.'],
+   [/Check synchroniser held/,'The breaker may only close while the green SYNC lamp is lit: within 0.3 Hz, within 20 V and the red light at the top. Closing out of phase makes a huge current surge that can wreck both sets.'],
+   [/Waiting for SYNC/,'Bring the speed within 0.3 Hz so the red light turns slowly. The breaker closes at the top, when the green SYNC lamp lights.'],
    [/Not ready/,'A breaker only closes when its generator is at about 400 V and 50 Hz.'],
-   [/is not running/,'Start the generator first, then close its breaker.'],
-   [/BLACKOUT/,'Nothing is feeding the busbar, so every 400 V and 230 V consumer stopped. The 24 V DC system keeps running on batteries.'],
-   [/speed set/,'Speed (governor) control: more fuel raises the frequency when a set is alone, and makes it take more load when in parallel.'],
-   [/voltage set/,'Voltage (AVR) control: changes the generator’s field current. In parallel, unequal voltages push current round between the sets instead of to the loads.'],
+   [/UNDERVOLTAGE/,'The breaker needs about 400 V to stay closed. Press OFF to reset the TRIPPED lamp.'],
+   [/OVERLOAD/,'The set carried more than 86 kW for too long. Switch off consumers, press OFF to reset the TRIPPED lamp, then close again.'],
+   [/speed set/,'More speed raises the frequency when a set is alone, and makes it take more load when in parallel.'],
+   [/voltage set/,'The AVR changes the generator’s field current. In parallel, unequal voltages push current round between the sets instead of to the loads.'],
+   [/speedlock is ON/,'The speed switch does nothing until you turn SPEEDLOCK to OFF.'],
    [/switched on/,'More load on the busbar: the generator works harder and the frequency dips a little (droop).'],
-   [/switched off/,'Less load on the busbar: the frequency rises a little.'],
-   [/Phase-sequence/,'The shore supply’s three phases must arrive in the order L1-L2-L3, or every motor would run backwards.'],
-   [/unplugged|Plug in/,'Q3 can only close with the shore cable plugged in.']];
+   [/switched off \(/,'Less load on the busbar: the frequency rises a little.'],
+   [/[Pp]hase.sequence/,'The shore supply’s three phases must arrive in the order L1-L2-L3, or every motor would run backwards.'],
+   [/unplugged|Plug in/,'Shore power can only be switched on with the cable plugged in.']];
   for(const [r,t] of R) if(r.test(m)) return t; return ''; }
-/* ---- the switchboard mimic ---- */
-function csqRing(cx,cy,R,r,p){ let h=''; for(let i=0;i<36;i++){ const a=i*Math.PI/18; h+=`<circle class="csqL" id="${p}L${i}" cx="${(cx+R*Math.sin(a)).toFixed(1)}" cy="${(cy-R*Math.cos(a)).toFixed(1)}" r="${r}"/>`; } return h; }
+
+/* ---- drawing the board front ---- */
+const PH=405, PX2=368, D2=Math.PI/180, r1=v=>v.toFixed(1);
+const plate=(cx,y,L,w,o)=>{ o=o||{}; const s=o.s||7.6, h=L.length*(s+1.4)+4.6; return `<g class="pl"><rect x="${r1(cx-w/2)}" y="${y}" width="${w}" height="${r1(h)}" rx="1.2"/>${o.rv===0?'':`<circle cx="${r1(cx-w/2+3.6)}" cy="${r1(y+h/2)}" r="1.5"/><circle cx="${r1(cx+w/2-3.6)}" cy="${r1(y+h/2)}" r="1.5"/>`}${L.map((t,i)=>`<text x="${cx}" y="${r1(y+2.6+s*0.86+i*(s+1.4))}" style="font-size:${s}px">${t}</text>`).join('')}</g>`; };
+const MET={ // quarter-circle meters: 0 points left, full scale points up
+  V:{u:'V',a:0,b:500,maj:100,min:20,lab:[0,200,400],mk:400,mc:'g'}, A:{u:'A',a:0,b:200,maj:50,min:10,lab:[0,50,100,150,200],mk:155,mc:'r'},
+  Hz:{u:'Hz',a:45,b:55,maj:1,min:0.5,lab:[46,48,50,52,54],mk:50,mc:'g'}, kW:{u:'kW',a:-15,b:150,maj:50,min:10,lab:[0,50,100,150],mk:86,mc:'r'}};
+const frame=(x,y,s)=>`<rect class="mf" x="${x}" y="${y}" width="${s}" height="${s}" rx="2.4"/><rect class="mw" x="${x+4}" y="${y+4}" width="${s-8}" height="${s-8}" rx="1"/>`;
+function meter(id,x,y,k){ const m=MET[k], px=x+65, py=y+65, R=51, f=v=>(v-m.a)/(m.b-m.a), P2=(r,v)=>{ const a=(180+f(v)*90)*D2; return [px+r*Math.cos(a),py+r*Math.sin(a)]; };
+  let t=''; for(let v=Math.ceil(m.a/m.min)*m.min;v<=m.b+1e-6;v+=m.min){ const M1=Math.abs(v/m.maj-Math.round(v/m.maj))<1e-6, a=P2(R-(M1?6:3.4),v), b=P2(R,v); t+=`M${r1(a[0])} ${r1(a[1])}L${r1(b[0])} ${r1(b[1])}`; }
+  let L=''; m.lab.forEach(v=>{ const p=P2(R-13.5,v); L+=`<text class="mn" x="${r1(p[0])}" y="${r1(p[1]+2.6)}">${v}</text>`; });
+  const q=P2(R+1,m.mk), a=(180+f(m.mk)*90);
+  return `<g class="ctl met" data-id="${id}">${frame(x,y,80)}<path class="mt" d="${t}"/>${L}<text class="mu" x="${x+15}" y="${y+20}">${m.u}</text><path class="mk ${m.mc}" d="M0 0l6 -2.6v5.2z" transform="translate(${r1(q[0])} ${r1(q[1])}) rotate(${r1(a)})"/>
+   <line class="nd" id="n_${id.replace(':','_')}" x1="${px}" y1="${py}" x2="${px-48}" y2="${py}" transform="rotate(${id==='kW'?8:0} ${px} ${py})"/><path class="mc" d="M${x+76} ${y+54}h-14a8 8 0 0 0 -8 8v14h22z"/><circle class="ms" cx="${px+2}" cy="${py+2}" r="3.4"/></g>`; }
+// the double meters: pointer I is the busbar, pointer II the set chosen for synchronising
+function dbl(id,x,y,k){ const V=k==='V', a0=V?0:45, b0=V?500:55, maj=V?100:5, mn=V?20:0.5, lab=V?[0,200,400]:[45,50,55], f=v=>(v-a0)/(b0-a0), ax=x+16, ay=y+16, bx=x+64, by=y+64, R=V?38.1:33.9; // the two scales cross at 400 V and 50 Hz, so matched pointers meet tip to tip on the green mark
+  const A=(r,v)=>{ const t=(90-90*f(v))*D2; return [ax+r*Math.cos(t),ay+r*Math.sin(t)]; }, B=(r,v)=>{ const t=(180+90*f(v))*D2; return [bx+r*Math.cos(t),by+r*Math.sin(t)]; };
+  let t=''; for(let v=a0;v<=b0+1e-6;v+=mn){ const M1=Math.abs(v/maj-Math.round(v/maj))<1e-6; [A,B].forEach(F=>{ const p=F(R-(M1?5:3),v), q=F(R,v); t+=`M${r1(p[0])} ${r1(p[1])}L${r1(q[0])} ${r1(q[1])}`; }); }
+  let L=''; lab.forEach(v=>{ [A,B].forEach((F,i)=>{ const p=F(R-8.6,v); if(v!==a0&&!(v===200&&!i)) L+=`<text class="mn s" x="${r1(p[0])}" y="${r1(p[1]+2.1)}">${v}</text>`; }); });
+  const g=V?400:50, qa=A(R,g), qb=B(R,g), n=id.replace(':','_');
+  return `<g class="ctl met" data-id="${id}">${frame(x,y,80)}<path class="mt s" d="${t}"/>${L}<text class="mu" x="${x+68}" y="${y+17}">${V?'V':'Hz'}</text><circle class="mg" cx="${r1((qa[0]+qb[0])/2)}" cy="${r1((qa[1]+qb[1])/2)}" r="2.6"/><text class="mr" x="${x+11}" y="${y+38}">I</text><text class="mr" x="${x+42}" y="${y+73}">II</text>
+   <line class="nd" id="n_${n}_1" x1="${ax}" y1="${ay}" x2="${ax}" y2="${r1(ay+R)}"/><line class="nd" id="n_${n}_2" x1="${bx}" y1="${by}" x2="${r1(bx-R)}" y2="${by}"/>
+   <path class="mc" d="M${x+4} ${y+27}h12a10 10 0 0 0 10 -10v-13h-22z"/><circle class="ms" cx="${ax-2}" cy="${ay-2}" r="3.2"/><path class="mc" d="M${x+76} ${y+53}h-12a10 10 0 0 0 -10 10v13h22z"/><circle class="ms" cx="${bx+2}" cy="${by+2}" r="3.2"/></g>`; }
+function scope(p){ let h=''; for(let i=0;i<36;i++){ const a=i*Math.PI/18; h+=`<circle class="led" id="${p}L${i}" cx="${r1(40+25*Math.sin(a))}" cy="${r1(44-25*Math.cos(a))}" r="1.75"/>`; } const P3=(r,a)=>[r1(40+r*Math.sin(a)),r1(44-r*Math.cos(a))].join(' ');
+  return `${frame(0,0,80)}<text class="st" x="6.5" y="16" data-a="s">TOO FAST</text><text class="st" x="73.5" y="16" data-a="e">TOO SLOW</text><text class="st" x="40" y="10">SYNC</text><path class="sS" id="${p}S" d="M36.4 11.5h7.2l-3.6 5.4z"/>${h}<path class="sP" id="${p}P" d="M37 31.4h6l-3 -4.6z"/><text class="st xs" x="40" y="37">φOK</text>
+   <path class="sA" d="M${P3(30.5,-2.1)}A30.5 30.5 0 0 1 ${P3(30.5,-0.72)}M${P3(30.5,2.1)}A30.5 30.5 0 0 0 ${P3(30.5,0.72)}"/><path class="sH" d="M${P3(30.5,-0.66)}l-3.8 -.2l2.2 3.6zM${P3(30.5,0.66)}l3.8 -.2l-2.2 3.6z"/>
+   <circle class="sU" id="${p}H" cx="8.4" cy="67" r="1.8"/><text class="st xs" x="11.6" y="68.7" data-a="s">U HIGH</text><circle class="sU" id="${p}W" cx="8.4" cy="72.4" r="1.8"/><text class="st xs" x="11.6" y="74.1" data-a="s">U LOW</text><text class="st sR" id="${p}R" x="42" y="74.4"></text>`; }
+// rotary switches, push buttons and lamps
+function rot(id,cx,cy,leg,foot){ return `<g class="ctl sw" data-id="${id}"><rect class="hit" x="${cx-28}" y="${cy-42}" width="56" height="68"/><rect class="pt" x="${cx-25}" y="${cy-21}" width="50" height="43" rx="2"/><path class="pe" d="M${cx-24} ${cy+21.2}h48"/>${leg.map(([a,t,i,dx,dy])=>{ const r=Math.abs(a)===90?19.5:18.2; return `<text class="lg${t.length>2?' sm':''}" data-p="${i}" x="${r1(cx+(dx==null?r*Math.sin(a*D2):dx))}" y="${r1(cy+(dy==null?-r*Math.cos(a*D2)+2.5+(a===0?1:a===180?-.6:0):dy))}">${t}</text>`; }).join('')}${foot?`<text class="lf" x="${cx-23.5}" y="${r1(cy+19.4)}" data-a="s">${foot[0]}</text><text class="lf" x="${cx+23.5}" y="${r1(cy+19.4)}" data-a="e">${foot[1]}</text>`:''}
+   <circle class="kb" cx="${cx}" cy="${cy}" r="13.6"/><g class="kn" id="k_${id.replace(':','_')}" transform="rotate(0 ${cx} ${cy})"><rect class="kh" x="${cx-4.6}" y="${cy-12.6}" width="9.2" height="29" rx="2.4"/><rect class="kt" x="${cx-1.3}" y="${cy-11.2}" width="2.6" height="6.6" rx=".8"/></g></g>`; }
+function sel2(id,cx,cy){ return `<g class="ctl sw" data-id="${id}"><rect class="hit" x="${cx-28}" y="${cy-42}" width="56" height="68"/><circle class="bz" cx="${cx}" cy="${cy}" r="15"/><circle class="kb" cx="${cx}" cy="${cy}" r="12"/><g class="kn" id="k_${id.replace(':','_')}" transform="rotate(-45 ${cx} ${cy})"><rect class="kh" x="${cx-4.4}" y="${cy-12}" width="8.8" height="27" rx="3"/><rect class="kt w" x="${cx-1.2}" y="${cy-11}" width="2.4" height="15" rx="1"/></g><text class="lo" x="${cx-19}" y="${cy-11}">OFF</text><text class="lo" x="${cx+18}" y="${cy-11}">ON</text></g>`; }
+function pb(id,cx,cy,c,lamp){ return `<g class="ctl pb ${lamp?'lampo':''}" data-id="${id}"><rect class="hit" x="${cx-28}" y="${cy-42}" width="56" height="68"/><circle class="hal ${c}" cx="${cx}" cy="${cy}" r="24"/><circle class="bz" cx="${cx}" cy="${cy}" r="16"/><circle class="bi" cx="${cx}" cy="${cy}" r="13.4"/><circle class="cap ${c}" id="c_${id.replace(':','_')}" cx="${cx}" cy="${cy}" r="12"/><ellipse class="gl" cx="${cx-3}" cy="${cy-4.8}" rx="5.4" ry="3.2"/></g>`; }
+const L3=[[-90,'0',0],[-42,'L1-2',1,-16.6,-12.6],[0,'L2-3',2,0,-15],[42,'L3-1',3,16.6,-12.6]], LA=[[0,'0',0],[90,'1',1],[180,'2',2],[-90,'3',3]], L12=[[-60,'1',1],[0,'0',0],[60,'2',2]];
+function genHalf(k,ox,n){ const x=c=>ox+c; // a generator's own section: four meters, two meter switches, OFF, ON, TRIPPED, heater
+  return plate(x(271.5),3,['GENERATOR '+n],112,{s:9})+meter('Hz:'+k,x(188),24,'Hz')+meter('kW:'+k,x(275),24,'kW')+meter('V:'+k,x(188),109,'V')+meter('A:'+k,x(275),109,'A')
+   +plate(x(228),192,['VOLTAGE','SELECTION'],60)+plate(x(315),192,['CURRENT','SELECTION'],60)+rot('vs:'+k,x(228),237,L3)+rot('as:'+k,x(315),237,LA)
+   +plate(x(215.5),263,['GEN. '+n,'OFF'],54)+plate(x(271.5),263,['GEN. '+n,'ON'],54)+plate(x(327.5),263,['GEN. '+n,'TRIPPED'],54)+pb('off:'+k,x(215.5),308,'r')+pb('on:'+k,x(271.5),308,'g')+pb('trip:'+k,x(327.5),308,'a',1)
+   +plate(x(243),333.5,['STANDSTILL','HEATING ON'],62)+plate(x(309),333.5,['STANDSTILL','HEATING'],62)+pb('heatl:'+k,x(243),379,'b',1)+sel2('heat:'+k,x(309),379); }
+function boardSVG(){ const vent=(x,y,w,h)=>{ let s=`<rect class="vt" x="${x}" y="${y}" width="${w}" height="${h}" rx="2"/>`; for(let i=0;i<7;i++) s+=`<rect class="vs" x="${x+8}" y="${y+11+i*8.2}" width="${w-16}" height="4" rx="1"/>`; return s; };
+  const p1=`<rect class="cab" x="0" y="0" width="360" height="${PH}" rx="7"/><path class="seam" d="M180 24V392"/>${plate(88.5,3,['SHORE SUPPLY'],100,{s:9})}${vent(38,30,101,68)}${meter('V:shore',5,109,'V')}${meter('A:shore',92,109,'A')}
+    ${plate(45,192,['VOLTAGE','SELECTION'],60)}${plate(132,192,['CURRENT','SELECTION'],60)}${rot('vs:shore',45,237,L3)}${rot('as:shore',132,237,LA)}${plate(58,263,['SHORE','OFF'],54)}${plate(119,263,['SHORE','ON'],54)}${pb('off:shore',58,308,'r')}${pb('on:shore',119,308,'g')}
+    <text class="il" x="88.5" y="352">Interlocked with both</text><text class="il" x="88.5" y="363">generator breakers</text>${genHalf('dg2',0,'PORT')}`;
+  const o=PX2, p2=`<rect class="cab" x="${o}" y="0" width="360" height="${PH}" rx="7"/><path class="seam" d="M${o+180} 24V392"/>${plate(o+88.5,3,['SYNCHRONISATION'],112,{s:9})}${dbl('2V:x',o+5,24,'V')}${dbl('2Hz:x',o+92,24,'Hz')}
+    <g class="ctl met" data-id="sc:1" transform="translate(${o+5} 109)">${scope('a')}</g><g class="ctl met" data-id="sc:2" transform="translate(${o+92} 109)">${scope('b')}</g>
+    ${plate(o+32,192,['SEMI AUTOM.','SYNCHRO 1'],57,{rv:0})}${plate(o+88.5,192,['SYNCHRO','DEVICE'],54)}${plate(o+145,192,['SEMI AUTOM.','SYNCHRO 2'],57,{rv:0})}${pb('sa:1',o+32,237,'k')}${rot('dev:x',o+88.5,237,L12,['SYS1','SYS2'])}${pb('sa:2',o+145,237,'k')}
+    ${plate(o+32,263,['GEN. PORT','SPEED'],55)}${plate(o+88.5,263,['SYNCHRO','SELECTION'],55)}${plate(o+145,263,['GEN. STBD','SPEED'],55)}${rot('spd:dg2',o+32,308,[[-30,'1',1],[0,'0',0],[30,'2',2]],['RISE','LOWER'])}${rot('sel:x',o+88.5,308,L12,['PORT','STBD'])}${rot('spd:dg1',o+145,308,[[-30,'1',1],[0,'0',0],[30,'2',2]],['RISE','LOWER'])}
+    ${plate(o+32,333.5,['GEN. PORT','SPEEDLOCK'],55)}${plate(o+88.5,333.5,['STANDBY','SELECTION'],55)}${plate(o+145,333.5,['GEN. STBD','SPEEDLOCK'],55)}${sel2('lock:dg2',o+32,379)}${rot('sby:x',o+88.5,379,L12,['PORT','STBD'])}${sel2('lock:dg1',o+145,379)}${genHalf('dg1',o,'STBD')}
+    <g id="zoomS" class="zoom" transform="translate(${o+187} 23) scale(2.1)" style="display:none">${scope('z')}<g id="zoomX"><circle cx="70.4" cy="70.4" r="5.4"/><path d="M68.4 68.4l4 4M72.4 68.4l-4 4"/></g></g>`;
+  return `<svg class="sbSvg" viewBox="0 0 728 ${PH}" role="group" aria-label="Main switchboard, panels 1 and 2"><defs>
+    <linearGradient id="gCab" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#dcddd5"/><stop offset="1" stop-color="#c9cac1"/></linearGradient><linearGradient id="gBz" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fbfcfc"/><stop offset=".5" stop-color="#8f979b"/><stop offset="1" stop-color="#dfe3e4"/></linearGradient><linearGradient id="gPt" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5a5552"/><stop offset="1" stop-color="#3c3836"/></linearGradient><linearGradient id="gKh" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#3a3e41"/><stop offset=".4" stop-color="#232628"/><stop offset="1" stop-color="#0c0d0e"/></linearGradient>
+    <radialGradient id="hR"><stop offset=".45" stop-color="#ff2d1c" stop-opacity=".75"/><stop offset="1" stop-color="#ff2d1c" stop-opacity="0"/></radialGradient><radialGradient id="hG"><stop offset=".45" stop-color="#12f07e" stop-opacity=".85"/><stop offset="1" stop-color="#12f07e" stop-opacity="0"/></radialGradient><radialGradient id="hA"><stop offset=".45" stop-color="#ffb21a" stop-opacity=".9"/><stop offset="1" stop-color="#ffb21a" stop-opacity="0"/></radialGradient><radialGradient id="hB"><stop offset=".45" stop-color="#2f8dff" stop-opacity=".85"/><stop offset="1" stop-color="#2f8dff" stop-opacity="0"/></radialGradient><radialGradient id="hK"><stop offset=".45" stop-color="#ffd23c" stop-opacity=".95"/><stop offset="1" stop-color="#ffd23c" stop-opacity="0"/></radialGradient></defs>
+    <g id="pan1">${p1}</g><g id="pan2">${p2}</g><rect id="ring" class="ring" x="0" y="0" width="10" height="10" rx="8" style="display:none"/></svg>`; }
+
+/* ---- what each control is, and what it does when you turn or press it ---- */
+const GN={dg1:'GEN. STBD',dg2:'GEN. PORT',shore:'SHORE'}, VP=['0','L1-L2','L2-L3','L3-L1'], VF=[0,1,0.998,1.003], AF=[0,1,0.96,1.03];
+const PORTSB=['0 (off)','1 (gen. port)','2 (gen. stbd)'];
+const order=(o,v,d)=>o[Math.max(0,Math.min(o.length-1,o.indexOf(v)+d))], ring4=(v,d)=>(v+d+4)%4;
+const CTL={
+ dev:{n:()=>'SYNCHRO DEVICE',w:'Chooses which of the two synchroscopes works: 1, 0 = off, 2. They do the same job, so one is the spare.',
+   turn(k,d){ const s=PW.sb; s.dev=order([1,0,2],s.dev,d); pwLogR('SYNCHRO DEVICE','SYNCHRO DEVICE at '+(s.dev||'0 (off)')+'.',s.dev?'Synchroscope '+s.dev+' is switched on. Now choose the generator with SYNCHRO SELECTION.':'Both synchroscopes are off.'); }},
+ sel:{n:()=>'SYNCHRO SELECTION',w:'Chooses the generator you are bringing in: 1 = gen. port, 0 = off, 2 = gen. stbd. Pointer II on both double meters then shows that set.',
+   turn(k,d){ const s=PW.sb; s.sel=order([1,0,2],s.sel,d); pwLogR('SYNCHRO SELECTION','SYNCHRO SELECTION at '+PORTSB[s.sel]+'.',s.sel?'Pointer II now shows '+nm(selGen())+'. Pointer I shows the busbar. Bring II level with I.':'No generator is chosen, so pointer II rests at the bottom of its scale.'); }},
+ sby:{n:()=>'STANDBY SELECTION',w:'Chooses the back-up set: 1 = gen. port, 0 = off, 2 = gen. stbd. In this lab the chosen set starts by itself and goes on the board if the busbar goes dead.',
+   turn(k,d){ const s=PW.sb; s.sby=order([1,0,2],s.sby,d); s.sbyT=0; pwLogR('STANDBY SELECTION','STANDBY SELECTION at '+PORTSB[s.sby]+'.',s.sby?NM[s.sby===1?'dg2':'dg1']+' is the back-up: if the busbar goes dead, it starts and closes its own breaker.':'No back-up set is chosen. After a blackout you start a set yourself.'); }},
+ spd:{n:k=>GN[k]+' SPEED CONTROL',w:'Hold it to 1 to RISE or to 2 to LOWER. It springs back to 0. Alone, it changes the frequency; in parallel, it moves the load.',hold:1,turn(k,d){ setSpeed(k,-d); }},
+ lock:{n:k=>GN[k]+' SPEEDLOCK',w:'In this lab, ON holds the speed setting, so the RISE – LOWER switch does nothing.',
+   turn(k,d){ const s=PW.sb; s.lock[k]=d>0?1:0; pwLogR(NM[k]+': SPEEDLOCK',NM[k]+': SPEEDLOCK '+(s.lock[k]?'ON':'OFF')+'.',s.lock[k]?'The speed setting is held. The speed switch does nothing until you turn this OFF.':'The speed switch works again.'); }},
+ heat:{n:k=>'STANDSTILL HEATING '+GN[k],w:'Switches the heater inside the generator. It keeps the windings dry while the set is stopped.',
+   turn(k,d){ const s=PW.sb; s.heat[k]=d>0?1:0; pwLogR(SN[k]+' standstill heating',SN[k]+' standstill heating: '+(s.heat[k]?'ON':'OFF')+'.',s.heat[k]?'The heater runs while the set is stopped and the board is live. The blue lamp shows it is on.':'Damp can settle on the windings of a stopped set. Leave it ON unless you are isolating the generator.'); }},
+ heatl:{n:k=>'STANDSTILL HEATING ON lamp, '+GN[k],lamp:1,w:'Blue lamp: the heater inside the generator is on. It goes out when the set runs.',
+   press(k){ pwLog(SN[k]+' blue lamp: the standstill heater is '+(heatOn(k)?'on':'off')+'.',heatOn(k)?'The set is stopped, so the heater keeps its windings dry. It is a separate 230 V supply: isolate it too before opening the generator.':setG(k).rpm>=60?'The set is turning, so its own heat keeps it dry.':!PW.live?'The board is dead, so there is nothing to feed the heater.':'The heating switch is OFF.'); }},
+ trip:{n:k=>GN[k]+' TRIPPED lamp',lamp:1,w:'Amber lamp: the protection opened the breaker (overload, short circuit, undervoltage or reverse power).',
+   press(k){ const t=PW.sb.trip[k]; pwLog(SN[k]+' TRIPPED lamp: '+(t?'lit.':'out.'),t?'The protection opened the breaker. Find the reason, then press OFF to reset it.':'The breaker has not been opened by its protection.'); }},
+ on:{n:k=>GN[k]+' ON',w:'Green button: closes the breaker and puts the supply on the busbar. Green is lit while it is closed.',press(k){ k==='shore'?closeShore():closeGen(k); }},
+ off:{n:k=>GN[k]+' OFF',w:'Red button: opens the breaker. It also resets the TRIPPED lamp. Red is lit while the breaker is open.',press(k){ k==='shore'?openShore():openGen(k); }},
+ sa:{n:k=>'SEMI AUTOM. SYNCHRO '+k,w:'You match the speed; this button lets the board close the breaker by itself at the right moment.',press(k){ semiAuto(+k); }},
+ vs:{n:k=>GN[k]+' VOLTAGE SELECTION',w:'Chooses which two phases the voltmeter reads: L1-L2, L2-L3 or L3-L1. All three should be about 400 V.',
+   turn(k,d){ const s=PW.sb; s.vs[k]=order([0,1,2,3],s.vs[k],d); const v=vOf(k); pwLogR(SN[k]+' voltmeter',SN[k]+' voltmeter: '+(s.vs[k]?VP[s.vs[k]]+', '+Math.round(v)+' V.':'0, switched off.'),s.vs[k]?'Compare the three positions. They should be nearly equal; a big difference means a lost phase or a bad connection.':'At 0 the meter always reads nothing, even when the set is live. Never use it as proof that something is dead.'); }},
+ as:{n:k=>GN[k]+' CURRENT SELECTION',w:'Chooses which phase the ammeter reads: 1, 2 or 3. The three should be close to each other.',
+   turn(k,d){ const s=PW.sb; s.as[k]=ring4(s.as[k],d); pwLogR(SN[k]+' ammeter',SN[k]+' ammeter: '+(s.as[k]?'phase '+s.as[k]+', '+Math.round(aOf(k))+' A.':'0, switched off.'),s.as[k]?'Single-phase loads such as lighting make the phases slightly different. Full load is about 155 A.':'At 0 the meter always reads nothing, even with load on.'); }},
+ V:{n:k=>GN[k]+' voltmeter',m:1,w:'Line voltage. The green mark is 400 V. Normal is 360 to 424 V.',press(k){ pwLog(SN[k]+' voltmeter: '+Math.round(vOf(k))+' V.',PW.sb.vs[k]?'Reading '+VP[PW.sb.vs[k]]+'. The green mark is 400 V. Normal is 360 to 424 V.':'Its selection switch is at 0, so it reads nothing.'); }},
+ A:{n:k=>GN[k]+' ammeter',m:1,w:'Current in one phase. The red mark is the full-load current, about 155 A.',press(k){ pwLog(SN[k]+' ammeter: '+Math.round(aOf(k))+' A.',PW.sb.as[k]?'Reading phase '+PW.sb.as[k]+'. The red mark is full load, about 155 A.':'Its selection switch is at 0, so it reads nothing.'); }},
+ Hz:{n:k=>GN[k]+' frequency meter',m:1,w:'Frequency. The green mark is 50 Hz, which is 1500 rpm.',press(k){ pwLog(SN[k]+' frequency: '+genVals(k).Hz.toFixed(2)+' Hz.','The green mark is 50 Hz (1500 rpm). The scale starts at 45 Hz, so a stopped set rests at the bottom.'); }},
+ kW:{n:k=>GN[k]+' kilowatt meter',m:1,w:'Load on that set. The red mark is full load, 86 kW. Below 0 means it is being driven as a motor.',press(k){ const v=k==='dg1'?PW.k1:PW.d2.kW; pwLog(SN[k]+' load: '+Math.round(v)+' kW.','The red mark is full load, 86 kW. Below 0 is reverse power: the set is being driven as a motor.'); }},
+ '2V':{n:()=>'Double voltmeter',m:1,w:'Pointer I is the busbar, pointer II is the set you are bringing in. Match them.',press(){ const k=selGen(); pwLog('Double voltmeter: busbar '+Math.round(PW.live?PW.V:0)+' V'+(k?', '+nm(k)+' '+Math.round(genVals(k).V)+' V.':'.'),k?'Pointer I is the busbar, pointer II is '+nm(k)+'. When they match, the tips meet at the green mark.':'Pointer II rests at 0 until you choose a set with SYNCHRO SELECTION.'); }},
+ '2Hz':{n:()=>'Double frequency meter',m:1,w:'Pointer I is the busbar, pointer II is the set you are bringing in. II should be a hair faster.',press(){ const k=selGen(); pwLog('Double frequency meter: busbar '+(PW.live?PW.Hz:0).toFixed(2)+' Hz'+(k?', '+nm(k)+' '+genVals(k).Hz.toFixed(2)+' Hz.':'.'),k?'Pointer I is the busbar, pointer II is '+nm(k)+'. Bring II a hair above I with the speed switch.':'Pointer II rests at the bottom until you choose a set with SYNCHRO SELECTION.'); }},
+ sc:{n:k=>'Synchroscope '+k,m:1,w:'The red light shows how far out of step the two supplies are. Clockwise: too fast. Anticlockwise: too slow. At the top with SYNC green: close.',
+   press(k){ const on=PW.sb.dev===+k; if(on&&incoming()&&PW.live){ sbZoom=zoomOn()?'off':'on'; } pwLog('Synchroscope '+k+': '+(!on?'switched off.':!selGen()?'no generator chosen.':!PW.live?'the busbar is dead.':closedB(selGen())?NM[selGen()]+' is on the board.':incoming()?'comparing '+nm(selGen())+' with the busbar.':NM[selGen()]+' is not making voltage yet.'),!on?'Turn SYNCHRO DEVICE to '+k+' to use it.':'Clockwise means the incoming set is too fast, anticlockwise too slow. Close at the top, when SYNC is green.'); }}};
+const vOf=k=>{ const i=PW.sb.vs[k]; return (k==='shore'?(PW.shore.plug?400:0):genVals(k).V)*VF[i]; }, aOf=k=>(k==='shore'?PW.As||0:k==='dg1'?PW.A1:PW.A2)*AF[PW.sb.as[k]];
+const small=()=>view.clientWidth<700;
+const zoomOn=()=>!!(PW.sb.dev&&incoming()&&PW.live)&&(sbZoom==='on'||(sbZoom==='auto'&&small()));
+const panOf=id=>{ const [a,k]=id.split(':'); return a==='start'||a==='loads'||a==='src'?-1:(k==='dg2'||k==='shore')&&!['spd','lock'].includes(a)?0:1; };
+
+/* ---- the switchboard page ---- */
 function pwBoard(){
-  const W=el('div',null,'sv mimic'); const gsym=(x)=>`<circle class="s" cx="${x}" cy="48" r="22"/><text class="sym" x="${x}" y="47" text-anchor="middle">G</text><path class="s" d="M${x-7} 56q3.5-5 7 0t7 0"/>`;
-  const brk=(k,x,q)=>`<g class="brk" data-k="${k}"><rect class="hitb" x="${x-22}" y="128" width="44" height="68" rx="6"/><rect class="s" x="${x-14}" y="134" width="28" height="56" rx="3"/><path class="blade" id="b${q}" d=""/><text class="tag" x="${x+20}" y="166">Q${q}</text></g>`;
-  W.innerHTML=`<svg viewBox="0 0 360 410" role="img" aria-label="Main switchboard mimic">
-   <path class="ln" id="w1a" d="M55 70V134"/><path class="ln" id="w2a" d="M165 70V134"/><path class="ln" id="w3a" d="M305 70V134"/>
-   <g class="src" data-k="dg1"><text class="tag" x="55" y="14" text-anchor="middle">DG1 · this set</text>${gsym(55)}<circle class="lamp" id="l1" cx="80" cy="27" r="5"/></g>
-   <g class="src" data-k="dg2"><text class="tag" x="165" y="14" text-anchor="middle">DG2</text>${gsym(165)}<circle class="lamp" id="l2" cx="190" cy="27" r="5"/></g>
-   <g class="src" data-k="shore"><text class="tag" x="305" y="14" text-anchor="middle">Shore</text><rect class="s box" x="268" y="28" width="74" height="42" rx="6"/><text class="lbl" x="305" y="44" text-anchor="middle">400 V 50 Hz</text><text class="lbl" id="seq" x="305" y="60" text-anchor="middle"></text></g>
-   <g id="sync"><text class="lbl" x="235" y="14" text-anchor="middle">Synchroscope</text>${csqRing(235,48,20,1.4,'m')}<path class="csqS" id="ms" d="M231 22h8l-4 6z"/>
-     <text class="mtr" id="sy1" x="235" y="86" text-anchor="middle"></text><text class="mtr" id="sy2" x="235" y="99" text-anchor="middle"></text><circle id="ptr" r="0" cx="0" cy="0"/><circle id="ls1" r="0"/><circle id="ls2" r="0"/></g>
-   <text class="mtr" id="m1" x="55" y="90" text-anchor="middle"></text><text class="mtr" id="m1b" x="55" y="103" text-anchor="middle"></text>
-   <text class="mtr" id="m2" x="165" y="90" text-anchor="middle"></text><text class="mtr" id="m2b" x="165" y="103" text-anchor="middle"></text>
-   ${brk('q1',55,1)}${brk('q2',165,2)}${brk('q3',305,3)}<text class="note2" x="305" y="206" text-anchor="middle">interlocked</text>
-   <path class="ln" id="w1b" d="M55 190V229"/><path class="ln" id="w2b" d="M165 190V229"/><path class="ln" id="w3b" d="M305 190V196M305 214V229"/>
-   <path class="bus" id="bus" d="M14 236H346"/><text class="busl" x="22" y="239.5">400 V MAIN BUSBAR</text><text class="busl" id="mb" x="338" y="239.5" text-anchor="end"></text>
-   <path class="ln" id="f1" d="M60 244V290"/><rect class="s box" id="fb1" x="15" y="290" width="90" height="40" rx="6"/><text class="boxt" x="60" y="306" text-anchor="middle">400 V</text><text class="lbl" x="60" y="321" text-anchor="middle">pumps · fans</text>
-   <path class="ln" id="f2" d="M175 244V265"/><circle class="s" cx="175" cy="276" r="11"/><circle class="s" cx="175" cy="292" r="11"/><text class="tag" x="192" y="281">T1</text><text class="lbl" x="192" y="294">400/230 V</text>
-   <path class="ln" id="f2b" d="M175 303V330"/><rect class="s box" id="fb2" x="125" y="330" width="100" height="40" rx="6"/><text class="boxt" x="175" y="346" text-anchor="middle">230 V</text><text class="lbl" x="175" y="361" text-anchor="middle">lights · sockets</text>
-   <path class="ln" id="f3" d="M300 244V270"/><rect class="s box" id="fb3" x="262" y="270" width="76" height="28" rx="6"/><text class="boxt" x="300" y="289" text-anchor="middle">Chargers</text><path class="ln" id="f3b" d="M300 298V322"/>
-   <rect class="s box" id="fb4" x="250" y="322" width="100" height="44" rx="6"/><text class="boxt" x="300" y="339" text-anchor="middle">24 V DC</text><text class="lbl" x="300" y="355" text-anchor="middle">batteries · radios</text>
-   <text class="black" id="blk" x="180" y="398" text-anchor="middle"></text>
-   <g id="csq" class="csq" transform="translate(220 2) scale(0.95)" style="display:none"><rect class="csqBz" x="2" y="2" width="144" height="208" rx="9"/><rect class="csqFace" x="7" y="7" width="134" height="198" rx="5"/>
-     <text class="csqT" x="15" y="27">TOO FAST</text><text class="csqT" x="133" y="27" text-anchor="end">TOO SLOW</text><text class="csqT sm" x="74" y="18" text-anchor="middle">SYNC</text>
-     <path class="csqS" id="cS" d="M67 22h14l-7 10z"/>${csqRing(74,96,44,3.3,'c')}<path class="csqP" id="cP" d="M68 69h12l-6-9z"/><text class="csqT sm" x="74" y="80" text-anchor="middle">φOK</text>
-     <path class="csqA" d="M${74+54*Math.sin(-2.6)} ${96-54*Math.cos(-2.6)}A54 54 0 0 1 ${74+54*Math.sin(-0.62)} ${96-54*Math.cos(-0.62)}"/><path class="csqAh" d="M${74+54*Math.sin(-0.62)} ${96-54*Math.cos(-0.62)}l-1.5 7.5l6.5-3.6z"/>
-     <path class="csqA" d="M${74+54*Math.sin(2.6)} ${96-54*Math.cos(2.6)}A54 54 0 0 0 ${74+54*Math.sin(0.62)} ${96-54*Math.cos(0.62)}"/><path class="csqAh" d="M${74+54*Math.sin(0.62)} ${96-54*Math.cos(0.62)}l1.5 7.5l-6.5-3.6z"/>
-     <text class="csqT sm" x="14" y="166">U<tspan font-size="6" dy="2">GEN</tspan></text><circle class="csqU" id="cUh" cx="18" cy="176" r="3.6"/><text class="csqT xs" x="25" y="179">TOO HIGH</text><circle class="csqU" id="cUl" cx="18" cy="190" r="3.6"/><text class="csqT xs" x="25" y="193">TOO LOW</text>
-     <text class="csqT xs" x="104" y="179" text-anchor="middle">SYNCHROSCOPE</text><text class="csqR" id="cR" x="104" y="193" text-anchor="middle"></text></g></svg>`;
-  const host=$('mimicHost'); host.innerHTML=''; host.append(W);
-  const to3d=el('button','<span>3D</span>','mimic3d'); to3d.type='button'; to3d.title='Show the 3D model'; to3d.setAttribute('aria-label','Show the 3D model'); to3d.onclick=()=>{ pw3d=true; pwStage(true); };
-  // on a phone the board shows sources, breakers and busbar; the consumers are listed below
-  const crop=()=>{ const sv=W.querySelector('svg'); if(sv) sv.setAttribute('viewBox',view.clientWidth<700?'0 0 360 250':'0 0 360 410'); }; crop();
-  if(!window.__pwCrop){ window.__pwCrop=1; addEventListener('resize',()=>{ const sv=document.querySelector('#mimicHost svg'); if(sv) sv.setAttribute('viewBox',view.clientWidth<700?'0 0 360 250':'0 0 360 410'); }); }
-  $('boardBtn').onclick=()=>{ pw3d=false; pwStage(true); };
-  pwStage(true);
-  const flash=sel=>{ const g=W.querySelector(sel); if(!g) return; g.classList.remove('flash'); void g.getBBox; requestAnimationFrame(()=>g.classList.add('flash')); setTimeout(()=>g.classList.remove('flash'),1300); };
-  W.querySelectorAll('.brk').forEach(g=>g.onclick=()=>{ pwToggle(g.dataset.k); flash('.brk[data-k="'+g.dataset.k+'"]'); refresh(); });
-  W.querySelectorAll('.src').forEach(g=>g.onclick=()=>{ pwSrc=g.dataset.k; showSrc(); });
-  // controls
-  const G=el('div',null,'gctl');
-  const g1=el('div',null,'gc'); g1.innerHTML='<h4>DG1 · this set</h4>'; const g1b=el('div',null,'row'); const s1=btn('Start',()=>{ if(SIM.s.phase==='off'){ SIM.start(); pwLog('DG1 starting.'); } else { if(SIM.s.breaker&&!on2()&&!PW.shore.br) pwLog('DG1 was carrying the whole ship.'); SIM.stop(); pwLog('DG1 stop: fuel off.'); } flash('.src[data-k="dg1"]'); refresh(); },'go'); const q1=btn('Q1',()=>{ pwToggle('q1'); flash('.brk[data-k="q1"]'); refresh(); },'pri'); g1b.append(s1,q1); g1.append(g1b,trims('dg1'));
-  const g2=el('div',null,'gc'); g2.innerHTML='<h4>DG2</h4>'; const g2b=el('div',null,'row'); const s2=btn('Start',()=>{ if(PW.d2.st==='off') d2start(); else d2stop(); flash('.src[data-k="dg2"]'); refresh(); },'go'); const q2=btn('Q2',()=>{ pwToggle('q2'); flash('.brk[data-k="q2"]'); refresh(); },'pri'); g2b.append(s2,q2); g2.append(g2b,trims('dg2'));
-  const g3=el('div',null,'gc'); g3.innerHTML='<h4>Shore supply</h4>'; const g3b=el('div',null,'row'); const pl=btn('Unplug',()=>{ PW.shore.plug=!PW.shore.plug; if(!PW.shore.plug&&PW.shore.br){ PW.shore.br=false; pwLog('Shore cable unplugged: Q3 opened.'); } else pwLog(PW.shore.plug?'Shore cable plugged in.':'Shore cable unplugged.'); flash('.src[data-k="shore"]'); refresh(); }); const ps=btn('Phase sequence switch',()=>{ PW.shore.swap=!PW.shore.swap; pwLog('Phase-sequence switch turned: now '+(PW.shore.swap?'L1-L3-L2 (wrong)':'L1-L2-L3 (correct)')+'.'); refresh(); }); const q3=btn('Q3',()=>{ pwToggle('q3'); flash('.brk[data-k="q3"]'); refresh(); },'pri'); g3b.append(pl,q3); g3.append(g3b,ps);
-  G.append(g1,g2,g3);
-  [g1,g2,g3].forEach((g,i)=>{ g.dataset.k=['dg1','dg2','shore'][i]; g.querySelector('h4').remove(); });
-  const hows={dg1:'Start it, wait for about 400 V and 50 Hz, then close Q1 to put it on the busbar.',dg2:'Same as DG1. With DG1 already on the board, match the synchroscope before closing Q2.',shore:'Only with both generator breakers open. Check the phase sequence, then close Q3.'};
-  [g1,g2,g3].forEach(g=>g.append(el('p',hows[g.dataset.k],'mute how')));
-  const srcTabs=el('div',null,'chips srcTabs'); const stb={};
-  [['dg1','DG1 · this set'],['dg2','DG2'],['shore','Shore']].forEach(([k,t])=>{ const b=btn(t,()=>{ pwSrc=k; showSrc(); }); stb[k]=b; srcTabs.append(b); });
-  function showSrc(){ [g1,g2,g3].forEach(g=>g.hidden=g.dataset.k!==pwSrc); Object.entries(stb).forEach(([k,b])=>b.setAttribute('aria-pressed',String(k===pwSrc)));
-    W.querySelectorAll('.src').forEach(g=>g.classList.toggle('pick',g.dataset.k===pwSrc)); }
-  function trims(k){ const r=el('div',null,'trim'); const get=()=>k==='dg1'?SIM.s:PW.d2;
-    const mk=(lab,f)=>{ const w=el('span',`<em>${lab}</em>`); w.append(btn('−',()=>{ f(-1); refresh(); }),btn('+',()=>{ f(1); refresh(); })); return w; };
-    r.append(mk('Speed',d=>{ const g=get(); g.trim=Math.max(-1,Math.min(1,Math.round((g.trim+d*0.05)*100)/100)); }),mk('Volts',d=>{ const g=get(); g.avr=Math.max(380,Math.min(440,g.avr+d*5)); }));
-    return r; }
-  const strip=$('pwStrip'); strip.innerHTML='';
-  const st=el('div',null,'status'); const la=el('div',null,'last'); strip.append(la,to3d);
-  la.onclick=()=>la.classList.toggle('open');
-  const pt=btn('Reset the preferential trip',()=>{ pwReset(); refresh(); },'ghost'); strip.append(pt);
-  let lastSeen=null;
-  let lastKey='';
-  function lastLine(hint){ const m=PW.log[0], live=PW.live;
-    const title=m||(PW.blackout?'Blackout':live?'The busbar is live':'The busbar is dead');
-    const why=(m?pwWhy(m):(live?'':'Start DG1, wait for about 400 V and 50 Hz, then close Q1. Or tap a breaker on the board.'))+(hint||'');
-    const al=/OUT OF|TRIP|tripped|BLACKOUT|Interlock|wrong|Not ready|not running/i.test(title)||(!m&&PW.blackout);
-    const key=title+'|'+why+'|'+al; if(key===lastKey) return; const fresh=m!==lastSeen; lastKey=key; lastSeen=m;
-    la.innerHTML=''; const b=el('b'); b.textContent=title; const w=el('span',null,'why'); w.textContent=why; la.append(b); if(why) la.append(w);
-    la.classList.toggle('al',al); if(fresh){ la.classList.remove('open'); la.classList.remove('pop'); void la.offsetWidth; la.classList.add('pop'); } }
-  let PL=null; if(procOn){ const box=el('div',null,'pcheck'); const hd=el('div',null,'row'); const h=el('b'); h.textContent=PROCS[procI].name; hd.append(h,btn('Hide',()=>{ procOn=false; box.remove(); },'ghost')); PL=procList(); box.append(hd,PL.ol); P.append(box); }
-  const CW=el('div',null,'pwctl'); CW.append(srcTabs,G); P.prepend(CW); showSrc();
+  const wrap=el('div',null,'sbWrap'), flow=el('div',null,'sbFlow'), mbox=el('div',null,'sbMbox'), msg=el('div',null,'sbMsg'), tabs=el('div',null,'sbTabs'), face=el('div',boardSVG(),'sbFace'), pop=el('div',null,'sbPop'); pop.hidden=true; mbox.append(msg); msg.setAttribute('aria-live','polite');
+  const svg=face.firstElementChild, $$=id=>face.querySelector('#'+CSS.escape(id));
+  // the strip: three supplies and the busbar, always in sight
+  const ICN={play:'<path d="M8 5.2v13.6L19 12z" fill="currentColor"/>',stop:'<rect x="6.5" y="6.5" width="11" height="11" rx="1.6" fill="currentColor"/>',plug:'<path d="M9 3v5M15 3v5M6.5 8h11v3.2a5.5 5.5 0 0 1-11 0zM12 16.7V21" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>'}, ic=k=>`<svg viewBox="0 0 24 24" aria-hidden="true">${ICN[k]}</svg>`;
+  const pill={}; ['shore','dg2','dg1'].forEach(k=>{ const w=el('div',null,'sbSrc'); w.dataset.k=k; const inf=btn('<b></b><span></span><span></span>',()=>openPop(k),'inf'), go=btn('',()=>{ if(k==='shore'){ plugShore(); } else startStop(k); refresh(); },'go2'); const br=el('i',null,'brk2'); w.append(inf,go,br); flow.append(w); pill[k]={w,inf,go,br,b:inf.children[0],s1:inf.children[1],s2:inf.children[2]}; });
+  const bus=el('div','<b>400 V BUSBAR</b><span></span>','sbBus'); flow.append(bus);
+  function plugShore(){ PW.shore.plug=!PW.shore.plug; if(!PW.shore.plug&&PW.shore.br){ PW.shore.br=false; pwLog('Shore cable unplugged under load.','Always switch the shore supply OFF before you unplug the cable.'); } else pwLog(PW.shore.plug?'Shore cable plugged in.':'Shore cable unplugged.',PW.shore.plug?'Check the phase sequence at the shore box before you press SHORE ON.':''); }
+  // the things that are done away from the board: at the set, or at the shore box
+  let popK=null; function openPop(k){ if(popK===k||!k){ popK=null; pop.hidden=true; paintPop(); return; } popK=k; pop.hidden=false; pop.innerHTML='';
+    const h=el('div',null,'ph'); h.append(el('b',k==='shore'?'At the shore box':'At the '+(k==='dg1'?'starboard':'port')+' set'),btn('Close',()=>openPop(null),'ghost')); pop.append(h);
+    if(k==='shore'){ const r=el('div',null,'row'); const a=btn('',()=>{ plugShore(); refresh(); }), b=btn('',()=>{ PW.shore.swap=!PW.shore.swap; pwLog('Phase sequence now '+(PW.shore.swap?'L1-L3-L2: wrong.':'L1-L2-L3: correct.')); refresh(); }); r.append(a,b); pop.append(r,el('p',null,'mute')); pop.upd=()=>{ a.textContent=PW.shore.plug?'Unplug the cable':'Plug in the cable'; b.textContent='Turn the phase-sequence switch'; pop.querySelector('p').textContent=PW.shore.plug?'Phase sequence: '+(PW.shore.swap?'L1-L3-L2, wrong. Turn the switch.':'L1-L2-L3, correct.'):'The cable is unplugged.'; }; }
+    else { const r=el('div',null,'row'); const a=btn('',()=>{ startStop(k); refresh(); },'go'); r.append(a); const v=el('div',null,'av'), t=el('span'); v.append(t,btn('−',()=>{ setVolts(k,-1); refresh(); }),btn('+',()=>{ setVolts(k,1); refresh(); })); r.append(v); pop.append(r,el('p','On the ship you start the set at its own control panel, and the voltage is set at the AVR. They are here so you do not have to leave the board.','mute')); pop.upd=()=>{ const run=k==='dg1'?SIM.s.phase!=='off':PW.d2.st!=='off'; a.textContent=k==='dg1'&&SIM.s.phase==='shutdown'?'Reset the shutdown':run?'Stop the set':'Start the set'; a.className=run?'':'go'; t.innerHTML='Voltage (AVR) <b>'+setG(k).avr+' V</b>'; }; }
+    pop.upd(); paintPop(); }
+  const paintPop=()=>Object.entries(pill).forEach(([k,p])=>{ p.w.classList.toggle('open',k===popK); p.inf.setAttribute('aria-expanded',String(k===popK)); });
+  // panel tabs (phones show one panel at a time) and the way back to the 3D model
+  const pt=[['Panel 1','Shore · Port'],['Panel 2','Synchro · Starboard']].map(([a,b],i)=>{ const t=btn(`<b>${a}</b><span>${b}</span>`,()=>{ sbPan=i; crop(); }); tabs.append(t); return t; });
+  const cap=el('span','Main switchboard, panels 1 and 2','cap'); tabs.append(cap); const to3=btn('3D',()=>{ pw3d=true; openPop(null); pwStage(true); },'to3'); to3.setAttribute('aria-label','Show the 3D model'); tabs.append(to3);
+  function crop(){ const s=small(); wrap.classList.toggle('one',s); svg.setAttribute('viewBox',s?`${sbPan?PX2:0} 0 360 ${PH}`:`0 0 728 ${PH}`); pt.forEach((t,i)=>t.setAttribute('aria-pressed',String(i===sbPan))); }
+  wrap.append(flow,mbox,tabs,face,pop); const host=$('mimicHost'); host.innerHTML=''; host.append(wrap); sbUI={wrap,flow,msg:mbox,crop}; crop(); pwStage(true);
+  if(!window.__pwCrop){ window.__pwCrop=1; addEventListener('resize',()=>{ if(sbUI) sbUI.crop(); }); }
+  $('boardBtn').onclick=()=>{ pw3d=false; pwStage(true); crop(); };
+
+  // hands on the controls: tap the left or right half of a switch to turn it that way; hold the speed switches
+  const boxes={}; face.querySelectorAll('.ctl').forEach(g=>{ const id=g.dataset.id, [a,k]=id.split(':'), C=CTL[a]; g.setAttribute('role','button'); g.setAttribute('tabindex','0'); g.setAttribute('aria-label',C.n(k)); boxes[id]=g;
+    const side=e=>{ const h=g.querySelector('.kb').getBoundingClientRect(); return e.clientX<h.left+h.width/2?-1:1; };
+    if(C.hold){ let t1=0,t2=0; const stop=()=>{ clearTimeout(t1); clearInterval(t2); if(PW.sb.hold[k]){ PW.sb.hold[k]=0; knobs(); } };
+      const go=d=>{ stop(); PW.sb.hold[k]=-d; C.turn(k,d); knobs(); refresh(); t1=setTimeout(()=>{ t2=setInterval(()=>{ C.turn(k,d); refresh(); },220); },420); };
+      g.addEventListener('pointerdown',e=>{ e.preventDefault(); try{ g.setPointerCapture(e.pointerId); }catch(_){} go(side(e)); }); ['pointerup','pointercancel','lostpointercapture'].forEach(n=>g.addEventListener(n,stop)); g.addEventListener('contextmenu',e=>e.preventDefault());
+      g.addEventListener('keydown',e=>{ const d=e.key==='ArrowLeft'||e.key==='ArrowUp'?-1:e.key==='ArrowRight'||e.key==='ArrowDown'?1:0; if(d&&!e.repeat){ e.preventDefault(); go(d); } else if(d){ e.preventDefault(); } }); g.addEventListener('keyup',stop); g.addEventListener('blur',stop); return; }
+    const act=d=>{ if(C.turn) C.turn(k,d); else C.press(k); knobs(); refresh(); };
+    g.addEventListener('click',e=>{ if(e.target.closest('#zoomS')) return; if(!C.turn&&!C.m&&!C.lamp){ g.classList.remove('hit1'); void g.getBoundingClientRect(); g.classList.add('hit1'); } act(C.turn?(a==='lock'||a==='heat'?(PW.sb[a][k]?-1:1):side(e)):1); });
+    g.addEventListener('keydown',e=>{ const d=e.key==='ArrowLeft'?-1:e.key==='ArrowRight'?1:(e.key==='Enter'||e.key===' ')?(C.turn?(a==='lock'||a==='heat')&&PW.sb[a][k]?-1:1:1):0; if(d){ e.preventDefault(); act(d); } }); });
+  $$('zoomS').addEventListener('click',()=>{ sbZoom='off'; frameDraw(0); });
+
+  // knobs, lamps and needles follow the simulation
+  const seen={}, setT=(id,v,cx,cy)=>{ if(seen[id]===v) return; seen[id]=v; const n=$$(id); if(n) n.setAttribute('transform',`rotate(${v} ${cx} ${cy})`); };
+  const piv={}; face.querySelectorAll('.kn,.nd').forEach(n=>{ const m=(n.getAttribute('transform')||'').match(/rotate\([-\d.]+ ([-\d.]+) ([-\d.]+)\)/); piv[n.id]=m?[+m[1],+m[2]]:[+n.getAttribute('x1'),+n.getAttribute('y1')]; });
+  const turn=(id,v)=>{ if(piv[id]) setT(id,v,piv[id][0],piv[id][1]); }, cls=(id,c,on)=>{ const q=id+c; if(seen[q]===on) return; seen[q]=on; const n=$$(id); if(n) n.classList.toggle(c,on); };
+  function knobs(){ const s=PW.sb, T=[0,-60,60]; turn('k_dev_x',T[s.dev]); turn('k_sel_x',T[s.sel]); turn('k_sby_x',T[s.sby]);
+    ['dg1','dg2'].forEach(k=>{ turn('k_spd_'+k,s.hold[k]>0?-30:s.hold[k]<0?30:0); turn('k_lock_'+k,s.lock[k]?45:-45); turn('k_heat_'+k,s.heat[k]?45:-45); }); ['dg1','dg2','shore'].forEach(k=>{ turn('k_vs_'+k,[-90,-42,0,42][s.vs[k]]); turn('k_as_'+k,s.as[k]===3?-90:90*s.as[k]); }); }
+  const pos={}; let lit=-1, litS='';
+  function frameDraw(dt){ const e=dt?1-Math.exp(-dt*6):1, nd=(id,v,a,b,g)=>{ const f=Math.max(-0.015,Math.min(1.02,(v-a)/(b-a)))*90, p=pos[id]=pos[id]==null?f:pos[id]+(f-pos[id])*e; turn('n_'+id,+(g?g(p):p).toFixed(1)); };
+    ['dg1','dg2'].forEach(k=>{ const g=genVals(k); nd('Hz_'+k,g.Hz,45,55); nd('kW_'+k,k==='dg1'?(on1()?PW.k1:0):(on2()?PW.d2.kW:0),-15,150); nd('V_'+k,vOf(k),0,500); nd('A_'+k,aOf(k),0,200); }); nd('V_shore',vOf('shore'),0,500); nd('A_shore',aOf('shore'),0,200);
+    const k=selGen(), g=k?genVals(k):{V:0,Hz:0}; nd('2V_x_1',PW.live?PW.V:0,0,500,p=>-p); nd('2V_x_2',g.V,0,500); nd('2Hz_x_1',PW.live?PW.Hz:0,45,55,p=>-p); nd('2Hz_x_2',g.Hz,45,55);
+    // the working synchroscope
+    const inc=incoming(), on=!!(PW.sb.dev&&PW.live&&k&&(inc||closedB(k))), par=on&&!inc, z=zoomOn(), S1=on?(PW.sb.dev===1?'a':'b'):''; let idx=-1; const df=inc?g.Hz-PW.Hz:0;
+    if(on) idx=par?0:Math.abs(df)>3?(df>0?31:5):((Math.round((((PW.phase%360)+360)%360)/10))%36);
+    if(idx!==lit||S1!==litS){ if(litS&&lit>=0) [litS,'z'].forEach(q=>$$(q+'L'+lit).classList.remove('on')); if(S1&&idx>=0) [S1,'z'].forEach(q=>$$(q+'L'+idx).classList.add('on')); ['a','b'].forEach(q=>{ if(q!==S1) ['S','P','H','W'].forEach(c=>cls(q+c,'on',false)); }); lit=idx; litS=S1; }
+    if(S1) [S1,'z'].forEach(q=>{ cls(q+'S','on',par||PW.syncOK); cls(q+'P','on',par||PW.phiOK); cls(q+'H','on',!par&&PW.uHi); cls(q+'W','on',!par&&PW.uLo); });
+    if(seen.zoom!==z){ seen.zoom=z; $$('zoomS').style.display=z?'':'none'; } const t=inc&&on?(df>=0?'+':'−')+Math.abs(df).toFixed(2)+' Hz':''; if(z&&seen.zR!==t){ seen.zR=t; $$('zR').textContent=t; } }
+
+  // the message line: what just happened and why, or the step to do next
+  let key='', nSeen=-1; msg.onclick=()=>msg.classList.toggle('open');
+  function say(hint){ const m=PW.log[0], live=PW.live, st=procOn&&!PROCS[procI].fin?PROCS[procI].steps.findIndex(x=>!x.done):-1, age=performance.now()-(PW.logT||0);
+    const al=m&&/tripped|TRIP|BLACKOUT|Interlock|wrong|Not ready|not running|Blocked|held the breaker|timed out|under load|speedlock is ON|is not selected|Choose a gen|first\.$/i.test(m), step=st>=0?PROCS[procI].steps[st]:null;
+    // while a set is being matched, what to do next matters more than the last thing that happened
+    const adv=hint&&age>(al?6000:/speed set/.test(m||'')?0:2600);
+    let head=m||(live?'The busbar is live':'The busbar is dead'), why=m?PW.why||pwWhy(m):live?'':'Start a set in the strip above, wait for about 400 V and 50 Hz, then press its green ON button.'; if(adv){ head=hint[0]; why=hint[1]; }
+    const red=al&&!adv, k2=[head,why,red,step?st:'',procOn&&PROCS[procI].fin].join('|'); if(k2===key) return; const fresh=PW.logN!==nSeen; key=k2; nSeen=PW.logN;
+    msg.innerHTML=''; if(step){ const s=el('div',null,'stp'); s.append(el('i',(st+1)+'/'+PROCS[procI].steps.length)); const t=el('span'); t.textContent=step[0]; s.append(t); msg.append(s); }
+    const b=el('b'); b.textContent=head; const w=el('span',null,'why'); w.textContent=why; msg.append(b); if(why) msg.append(w);
+    msg.classList.toggle('al',!!red); msg.classList.toggle('guided',!!step); if(fresh&&m&&!adv){ msg.classList.remove('open','pop'); void msg.offsetWidth; msg.classList.add('pop'); }
+    msg.classList.remove('more'); if(!msg.classList.contains('open')) msg.classList.toggle('more',msg.scrollHeight>msg.clientHeight+3||w.scrollHeight>w.clientHeight+2||b.scrollWidth>b.clientWidth+1); }
+
+  // guide: ring the control the next step needs, and turn to its panel
+  let ringId='', stepSeen='';
+  function guide(){ const pr=PROCS[procI], i=procOn&&!pr.fin?pr.steps.findIndex(x=>!x.done):-1, at=i>=0?(typeof pr.steps[i][2]==='function'?pr.steps[i][2]():pr.steps[i][2]):'', sk=procI+'/'+i+'/'+at;
+    if(sk!==stepSeen){ stepSeen=sk; if(at&&small()&&!pw3d){ const p=panOf(at); if(p>=0&&p!==sbPan){ sbPan=p; crop(); } } if(at&&boxes[at]&&small()&&!pw3d) setTimeout(()=>{ const r=boxes[at].getBoundingClientRect(), o=r.bottom-(innerHeight-92); if(o>0) scrollBy({top:o,behavior:'smooth'}); else if(r.top<70) scrollBy({top:r.top-150,behavior:'smooth'}); },60); }
+    if(at!==ringId){ ringId=at; const g=boxes[at], r=$$('ring'); if(g){ const h=g.querySelector('.hit')||g.querySelector('.mf'), sc=at.slice(0,2)==='sc', x=+h.getAttribute('x')+(sc?PX2+(at==='sc:1'?5:92):0), y=+h.getAttribute('y')+(sc?109:0), w=+h.getAttribute('width'), H=+h.getAttribute('height'); r.setAttribute('x',x-1); r.setAttribute('y',y+(h.classList.contains('hit')?17.5:-1)); r.setAttribute('width',w+2); r.setAttribute('height',h.classList.contains('hit')?50:H+2); r.style.display=''; } else r.style.display='none';
+      Object.entries(pill).forEach(([k,p])=>p.w.classList.toggle('ask',at==='start:'+k||at==='src:'+k)); LG.classList.toggle('ask',at==='loads'); pt.forEach((t,i)=>t.classList.toggle('ask',!!at&&panOf(at)===i&&sbPan!==i)); } }
+
+  // below the board: pick a job, the consumers, what every control does, and the event list
+  const GD=el('div',null,'pcheck'); P.append(GD); let PL=null;
+  function guideCard(){ GD.innerHTML=''; PL=null; const hd=el('div',null,'row'); hd.append(el('b',procOn?PROCS[procI].name:'Guide me through a job')); if(procOn) hd.append(btn('Stop',()=>{ procOn=false; stepSeen=''; guideCard(); refresh(); },'ghost')); GD.append(hd);
+    if(procOn){ GD.append(el('p','The next control has a yellow ring round it. Steps tick themselves.','mute')); PL=procList(); GD.append(PL.ol); }
+    else { GD.append(el('p','Pick one. The board rings the next control and ticks each step as you do it.','mute')); const c=el('div',null,'jobs'); PROCS.forEach((p,i)=>c.append(btn(p.name,()=>{ procStart(i); guideCard(); refresh(); if(small()) scrollTo({top:0,behavior:'smooth'}); }))); GD.append(c); } }
   P.append(el('h3','Consumers'),el('p','Example loads for a patrol vessel this size, not the ship’s official load list. Essential ones stay on when the board sheds load.','mute'));
+  const pr=btn('Reset the preferential trip',()=>{ pwReset(); refresh(); },'pri'); P.append(pr);
   const LG=el('div',null,'lgrid'); LOADS.forEach(l=>{ const b=el('button',null,'ld'); b.type='button'; b.innerHTML=`<b></b><span>${l.kW} kW · ${l.sec==='24'?'24 V DC':l.sec+' V'}${l.ess?' · essential':''}</span>`; b.querySelector('b').textContent=l.name; b.onclick=()=>{ l.on=l.on?0:1; if(l.on) l.shed=0; pwLog(l.name+' switched '+(l.on?'on':'off')+' ('+l.kW+' kW).'); refresh(); }; l.btn=b; LG.append(b); }); P.append(LG);
-  const log=el('ul',null,'log'); P.append(el('h3','Switchboard events'),log);
-  const $$=id=>W.querySelector('#'+id);
-  let prevPh=SIM.s.phase;
-  let litM=-1, litC=-1;
-  function csqDraw(on,inc){ const box=W.querySelector('#csq'); box.style.display=on?'':'none'; $$('sync').style.display=on?'none':'';
-    let idx=-1; if(on){ const df=genVals(inc).Hz-PW.Hz; idx=Math.abs(df)>3?(df>0?31:5):((Math.round((((PW.phase%360)+360)%360)/10))%36);
-      $$('cR').textContent=(inc==='dg1'?'DG1 ':'DG2 ')+(df>=0?'+':'−')+Math.abs(df).toFixed(2)+' Hz'; }
-    if(idx!==litC){ if(litC>=0){ $$('cL'+litC).classList.remove('on'); $$('mL'+litC).classList.remove('on'); } if(idx>=0){ $$('cL'+idx).classList.add('on'); $$('mL'+idx).classList.add('on'); } litC=idx; }
-    $$('cS').classList.toggle('on',on&&PW.syncOK); $$('ms').classList.toggle('on',on&&PW.syncOK); $$('cP').classList.toggle('on',on&&PW.phiOK);
-    $$('cUh').classList.toggle('on',on&&PW.uHi); $$('cUl').classList.toggle('on',on&&PW.uLo); }
+  const D=el('details',null,'ctlList'); D.append(el('summary','What every control does'),el('p','Tap the left or right side of a switch to turn it that way. Hold a speed switch to keep turning it. Tap a line here to see where the control is.','mute')); [['Panel 1 and 2: each supply',['on:dg1','off:dg1','trip:dg1','vs:dg1','as:dg1','heat:dg1','heatl:dg1']],['Panel 2: synchronising',['dev:x','sel:x','sa:1','spd:dg2','lock:dg2','sby:x']],['Meters',['Hz:dg1','kW:dg1','V:dg1','A:dg1','2V:x','2Hz:x','sc:1']]].forEach(([h,L])=>{ D.append(el('h4',h)); L.forEach(id=>{ const [a,k]=id.split(':'), C=CTL[a]; const b=btn('<b></b><span></span>',()=>{ if(small()){ const p=panOf(id); if(p>=0){ sbPan=p; crop(); } scrollTo({top:0,behavior:'smooth'}); } const g=boxes[id]; g.classList.remove('show'); void g.getBoundingClientRect(); g.classList.add('show'); setTimeout(()=>g.classList.remove('show'),2600); },'ci'); b.children[0].textContent=C.n(k).replace(/GEN\. (STBD|PORT) ?/,'').replace(/^ | $/g,''); b.children[1].textContent=C.w; D.append(b); }); }); P.append(D);
+  const log=el('ul',null,'log'); P.append(el('h3','Switchboard events'),log,btn('Start again: everything off',()=>{ pwRestart(); prevPh='off'; stepSeen=''; guideCard(); refresh(); if(small()) scrollTo({top:0,behavior:'smooth'}); },'ghost'));
+
+  let prevPh=SIM.s.phase, logSeen=-1;
   function refresh(){ const s=SIM.s, d=PW.d2, live=PW.live;
-    const gtxt=(V,Hz,kW,A,run,onb)=>run?[Math.round(V)+' V · '+Hz.toFixed(2)+' Hz',onb?Math.round(kW)+' kW · '+Math.round(A)+' A':'off the board']:['stopped',''];
-    const a=gtxt(s.V,s.Hz,PW.k1,PW.A1,s.rpm>100,on1()), b=gtxt(d.V,d.Hz,d.kW,PW.A2,d.rpm>100,on2()); $$('m1').textContent=a[0]; $$('m1b').textContent=a[1]; $$('m2').textContent=b[0]; $$('m2b').textContent=b[1];
-    $$('m1b').classList.toggle('warn',on1()&&(PW.k1<0||PW.k1>86)); $$('m2b').classList.toggle('warn',on2()&&(d.kW<0||d.kW>86));
-    $$('l1').classList.toggle('on',s.phase==='run'); $$('l2').classList.toggle('on',d.st==='run');
-    [['b1',55,s.breaker],['b2',165,d.br],['b3',305,PW.shore.br]].forEach(([id,x,c])=>{ $$(id).setAttribute('d',c?`M${x} 142V182`:`M${x} 142L${x-12} 176`); $$(id).classList.toggle('on',c); });
-    $$('w1a').classList.toggle('live',s.V>300); $$('w2a').classList.toggle('live',d.V>300); $$('w3a').classList.toggle('live',PW.shore.plug);
-    $$('w1b').classList.toggle('live',live&&s.breaker); $$('w2b').classList.toggle('live',live&&d.br); $$('w3b').classList.toggle('live',live&&PW.shore.br);
-    ['bus','f1','f2','f2b','f3','f3b'].forEach(i=>$$(i).classList.toggle('live',live)); ['fb1','fb2','fb3','fb4'].forEach(i=>$$(i).classList.toggle('livebox',live||i==='fb4'));
-    $$('mb').textContent=live?Math.round(PW.V)+' V · '+PW.Hz.toFixed(1)+' Hz · '+Math.round(PW.kW)+' kW':PW.blackout?'BLACKOUT':'dead';
-    $$('seq').textContent=PW.shore.plug?(PW.shore.swap?'L1-L3-L2 ✗':'L1-L2-L3 ✓'):'unplugged';
-    const inc=incoming(), syncing=live&&inc; $$('sync').classList.toggle('off',!syncing); csqDraw(syncing,inc);
-    const ph=Math.abs(((PW.phase+180)%360+360)%360-180); $$('ls1').classList.toggle('on',syncing&&ph>150); $$('ls2').classList.toggle('on',syncing&&ph>150);
-    const df=syncing?genVals(inc).Hz-PW.Hz:0; $$('sy1').textContent=syncing?(inc==='dg1'?'DG1':'DG2')+(Math.abs(df)>0.3?' too fast':df>0.005?' fast':df<-0.005?' slow':' locked'):''; $$('sy2').textContent=syncing?(Math.abs(df)>0.3?'Δ '+Math.abs(df).toFixed(2)+' Hz':Math.round(ph)+'° apart'):'';
-    $$('sy1').classList.toggle('warn',syncing&&(Math.abs(df)>0.3||df<0));
-    $$('blk').textContent=PW.blackout?'BLACKOUT':PW.pt?'Preferential trip: non-essential loads off':'';
-    s1.textContent=s.phase==='off'?'Start DG1':'Stop DG1'; s1.className=s.phase==='off'?'go':''; s2.textContent=d.st==='off'?'Start DG2':'Stop DG2'; s2.className=d.st==='off'?'go':'';
-    q1.textContent=s.breaker?'Open Q1':'Close Q1'; q2.textContent=d.br?'Open Q2':'Close Q2'; q3.textContent=PW.shore.br?'Open Q3':'Close Q3'; pl.textContent=PW.shore.plug?'Unplug shore':'Plug in shore';
-    [g1,g2].forEach((g,i)=>{ const o=i?d:s; g.querySelectorAll('.trim em')[0].textContent='Speed '+(50+o.trim).toFixed(2)+' Hz'; g.querySelectorAll('.trim em')[1].textContent='Volts '+o.avr+' V'; });
-    const synHint=syncing?(Math.abs(df)>0.3?' To parallel, bring '+(inc==='dg1'?'DG1':'DG2')+'’s speed within 0.3 Hz of the busbar (it is '+Math.abs(df).toFixed(2)+' Hz '+(df>0?'above':'below')+').':df<0?' The red light turns anticlockwise: the incoming set is too slow. Raise its speed a little so it turns slowly clockwise.':' Close its breaker when the green SYNC lamp lights, with the red light at the top.'):'';
-    st.textContent=(PW.blackout?'Blackout. Start a generator, wait for 400 V and 50 Hz, then close its breaker.':!live?'The busbar is dead. Start DG1 and close Q1, or use shore power.':PW.shore.br?'On shore power ('+Math.round(PW.ks)+' kW of about 70 kW available).':(s.breaker&&d.br)?'Two generators in parallel: DG1 '+Math.round(PW.k1)+' kW, DG2 '+Math.round(d.kW)+' kW.'+(Math.abs(PW.Qc)>20?' Their voltages differ by '+Math.round(Math.abs(s.V-d.V))+' V, so extra current circulates between them.':''):'One generator supplying the ship: '+Math.round(PW.kW)+' kW of 86 kW.')+synHint;
-    st.className='status '+(PW.blackout?'bad':live?'good':'');
-    pt.hidden=!PW.pt; if(PL) PL.upd();
-    if(s.phase==='run'&&prevPh!=='run') pwLog('DG1 running.'); if(s.phase==='off'&&prevPh&&prevPh!=='off') pwLog('DG1 stopped.'); prevPh=s.phase; lastLine(synHint);
-    LOADS.forEach(l=>{ l.btn.classList.toggle('on',!!l.on&&!l.shed); l.btn.classList.toggle('pow',!!l.on&&!l.shed&&(live||l.sec==='24')); l.btn.classList.toggle('shed',!!l.shed); });
-    log.innerHTML=''; PW.log.forEach(m=>{ const li=el('li'); li.textContent=m; if(/OUT OF|TRIP|tripped|BLACKOUT|Interlock|wrong/i.test(m)) li.className='al'; log.append(li); }); }
-  refresh(); pwTimer=setInterval(()=>{ if(mode!=='power'||pwTab!=='board'){ clearInterval(pwTimer); return; } refresh(); },150);
-  (function lp(){ if(mode!=='power'||pwTab!=='board'||!W.isConnected) return; const inc=incoming(); csqDraw(!!(PW.live&&inc),inc); requestAnimationFrame(lp); })();
+    if(s.phase==='run'&&prevPh!=='run') pwLog('Starboard set running.'); if(s.phase==='off'&&prevPh!=='off'&&prevPh!=='shutdown') pwLog(prevPh==='crank'?'Starboard set failed to start. Look at the Start it up page.':'Starboard set stopped.'); prevPh=s.phase;
+    const src=(k,rpm,V,Hz,kW,A,run,st)=>{ const p=pill[k]; p.b.textContent=k==='dg1'?'STARBOARD':'PORT'; p.s1.textContent=rpm>300?Math.round(V)+' V  '+Hz.toFixed(small()?1:2)+' Hz':st; p.s2.textContent=closedB(k)?Math.round(kW)+' kW  '+Math.round(A)+' A':rpm>300?'breaker open':''; const on=run!=='off'; p.go.innerHTML=ic(on?'stop':'play'); p.go.classList.toggle('stop',on); p.go.setAttribute('aria-label',(on?'Stop ':'Start ')+nm(k)); p.w.classList.toggle('hot',V>300); p.w.classList.toggle('on',closedB(k)); p.w.classList.toggle('bad',!!PW.sb.trip[k]); };
+    src('dg1',s.rpm,s.V,s.Hz,PW.k1,PW.A1,s.phase,s.phase==='off'?'stopped':s.phase==='shutdown'?'shut down':s.phase==='preheat'?'pre-heating':s.phase==='crank'?'cranking':'slowing'); src('dg2',d.rpm,d.V,d.Hz,d.kW,PW.A2,d.st,d.st==='off'?'stopped':d.st==='start'?'cranking':'slowing');
+    { const p=pill.shore, h=PW.shore; p.b.textContent='SHORE'; p.s2.classList.toggle('no',h.plug&&h.swap&&!h.br); p.s1.textContent=h.plug?'400 V  50 Hz':'unplugged'; p.s2.textContent=h.br?Math.round(PW.ks)+' kW  '+Math.round(PW.As||0)+' A':h.plug?(h.swap?'L1-L3-L2 ✗':'L1-L2-L3 ✓'):''; p.go.innerHTML=ic('plug'); p.go.classList.toggle('stop',h.plug); p.go.setAttribute('aria-label',h.plug?'Unplug the shore cable':'Plug in the shore cable'); p.w.classList.toggle('hot',h.plug); p.w.classList.toggle('on',h.br); p.w.classList.toggle('bad',false); }
+    bus.classList.toggle('live',live); bus.classList.toggle('dead',PW.blackout); bus.lastElementChild.textContent=live?Math.round(PW.V)+' V · '+PW.Hz.toFixed(2)+' Hz · '+Math.round(PW.kW)+' kW':PW.blackout?'BLACKOUT':'dead';
+    if(popK&&pop.upd) pop.upd(); knobs();
+    ['dg1','dg2'].forEach(k=>{ cls('c_on_'+k,'lit',closedB(k)); cls('c_off_'+k,'lit',!closedB(k)); cls('c_trip_'+k,'lit',!!PW.sb.trip[k]); cls('c_heatl_'+k,'lit',heatOn(k)); }); cls('c_on_shore','lit',PW.shore.br); cls('c_off_shore','lit',!PW.shore.br); ['1','2'].forEach(n=>cls('c_sa_'+n,'lit',!!PW.sb.arm&&PW.sb.arm.n===+n));
+    const inc=incoming(), df=inc&&live?genVals(inc).Hz-PW.Hz:0; if(!inc&&sbZoom!=='auto') sbZoom='auto';
+    const N=inc?NM[inc]:'', ad=Math.abs(df), dv=inc&&live?genVals(inc).V-PW.V:0;
+    const hint=!inc||!live?null:Math.abs(dv)>SYNC_DU?[N+' is '+Math.round(Math.abs(dv))+' V too '+(dv>0?'high':'low')+'.','Tap it in the strip above and set its voltage to match the busbar.']
+      :ad>SYNC_DF?[N+' is '+ad.toFixed(2)+' Hz too '+(df>0?'fast: lower':'slow: raise')+' its speed.','The red light spins too quickly for SYNC. Bring it within 0.3 Hz of the busbar.']
+      :ad<0.005?['The red light is standing still.','Raise the speed a touch, so it turns slowly clockwise and reaches the top.']
+      :df<0?['Turning anticlockwise: a little too slow.','Raise its speed until the red light turns slowly clockwise.']
+      :[PW.sb.arm?'Waiting for SYNC at the top…':'Good: '+ad.toFixed(2)+' Hz fast, turning slowly clockwise.',PW.sb.arm?'The breaker closes by itself when the green SYNC lamp lights.':'Press SEMI AUTOM. SYNCHRO, or press ON yourself while SYNC is green.'];
+    pr.hidden=!PW.pt; if(PL) PL.upd(); say(hint); guide();
+    LOADS.forEach(l=>{ l.btn.classList.toggle('on',!!l.on&&!l.shed); l.btn.classList.toggle('pow',!!l.on&&!l.shed&&(live||l.sec==='24')); l.btn.classList.toggle('shed',!!l.shed); l.btn.setAttribute('aria-pressed',String(!!l.on&&!l.shed)); });
+    if(logSeen!==PW.logN){ logSeen=PW.logN; log.innerHTML=''; PW.log.forEach(m=>{ const li=el('li'); li.textContent=m; if(/TRIP|tripped|BLACKOUT|Interlock|wrong/i.test(m)) li.className='al'; log.append(li); }); } }
+  guideCard(); refresh(); frameDraw(0); pwTimer=setInterval(()=>{ if(mode!=='power'||pwTab!=='board'){ clearInterval(pwTimer); return; } refresh(); },150);
+  let tp=performance.now(); (function lp(t){ if(mode!=='power'||pwTab!=='board'||!wrap.isConnected&&!pw3d) return; const n=t||performance.now(), dt=Math.min(0.1,(n-tp)/1000); tp=n; if(!pw3d&&sbUI&&sbUI.wrap===wrap) frameDraw(dt); if(sbUI&&sbUI.wrap===wrap) requestAnimationFrame(lp); })();
 }
 
 /* ---- how it connects: from the windings to the busbar ---- */
@@ -2255,9 +2416,9 @@ function pwChain(){
    ['stator','1. Generator windings','The stator makes three-phase AC: L1, L2 and L3, 120° apart, plus a neutral from the star point. This generator has 12 leads, linked in the terminal box for 400 V (see the terminal box schematic).'],
    ['termbox','2. Terminal box','The 12 winding leads are joined here as a series star for 380–480 V. The main cables bolt onto the output terminals L1, L2, L3 and N. The AVR and the space heater are wired in here too.'],
    ['gencable','3. Main cables','Flexible marine cables run from the terminal box to the switchboard. They are sized for the full-load current of about 155 A with a margin, and have a loop of slack so the set can move on its mounts.'],
-   ['acb','4. Generator breaker Q1','In the DG1 section of the main switchboard. It connects the generator to the busbar and trips it on overload, short circuit, undervoltage and reverse power. Current transformers feed the meters and the protection.'],
-   ['msb','5. Main busbar (400 V)','Copper bars that DG1, DG2 and the shore supply all feed. Feeder breakers take power from here to the 400 V consumers, to transformer T1 (400/230 V) for lighting, sockets and galley, and to the 24 V battery chargers.'],
-   ['shorebox','6. Shore connection','Shore power comes in here, through Q3. It is interlocked with Q1 and Q2 so it can never be connected to a running generator, and has a phase-sequence indicator and switch.']];
+   ['acb','4. Generator breaker','In panel 2 of the main switchboard, worked by GENERATOR STBD ON and OFF. It connects the generator to the busbar and trips it on overload, short circuit, undervoltage and reverse power. Current transformers feed the meters and the protection.'],
+   ['msb','5. Main busbar (400 V)','Copper bars that both generators and the shore supply all feed. Feeder breakers take power from here to the 400 V consumers, to the two transformers in panel 3 (400/230 V) for lighting, sockets and galley, and to the 24 V battery chargers.'],
+   ['shorebox','6. Shore connection','Shore power comes in here and goes to SHORE SUPPLY in panel 1. It is interlocked with both generator breakers, so it can never be joined to a running generator. A phase-sequence indicator and switch check the order of the phases.']];
   const L=el('div',null,'chain'); steps.forEach(([id,t,d])=>{ const b=el('button',`<b></b><span></span>`,'chainstep'); b.type='button'; b.querySelector('b').textContent=t; b.querySelector('span').textContent=d; b.onclick=()=>{ L.querySelectorAll('.chainstep').forEach(x=>x.classList.toggle('on',x===b)); select(id,true); }; L.append(b); });
   P.append(L);
   const r=el('div',null,'row'); r.append(btn('Open the terminal box schematic',()=>{ setMode('schem'); openDiagram('term'); },'ghost'),btn('Open the one-line diagram',()=>{ setMode('schem'); openDiagram('oneline'); },'ghost')); P.append(r);
@@ -2273,44 +2434,81 @@ function pwVolts(){
   <ul class="rules"><li>Class rules allow a ship’s 400 V system to sit between <b>360 V and 424 V</b> in normal running (−10% to +6%), and to dip briefly by up to 20% when a big motor starts.</li>
   <li><b>420 V is 5% above 400 V</b>: inside the limit. It usually means the AVR voltage setting has been turned up a little, or you are reading the voltage with no load on.</li>
   <li>The AVR holds whatever it is set to within ±0.5%, so 420 V stays at 420 V as the load changes.</li>
-  <li><b>When two generators run in parallel their voltages must match</b> before the breaker closes (within about 5%). If DG1 is set to 420 V and DG2 to 400 V, they share reactive current badly. Use “Volts” on the Switchboard tab to try it.</li>
+  <li><b>When two generators run in parallel their voltages must match</b> before the breaker closes (within about 5%). If one set is at 420 V and the other at 400 V, they share reactive current badly. Tap a set in the strip above the switchboard and change its voltage to try it.</li>
   <li>Damen also offers this class with a <b>440 V, 60 Hz</b> system. A board built that way reads about 440 V and 60 Hz, and the generator runs at 1800 rpm. Check the plate on your switchboard and generators.</li></ul>`;
   P.append(box);
-  P.append(el('p','Try it: on the Switchboard tab, set DG1 to 420 V and look at the bus voltage. Then start DG2 at 400 V and try to parallel them.','tip')); }
+  P.append(el('p','Try it: on the Switchboard tab, tap STARBOARD in the strip and set it to 425 V. Look at the voltmeter, then start the port set at 400 V and try to synchronise it. The U LOW lamp on the synchroscope tells you what is wrong.','tip')); }
 
-/* ---- procedures with live ticks ---- */
+/* ---- jobs to practise: each step knows which control it needs, so the board can point at it ---- */
+const par=()=>PW.d2.br&&SIM.s.breaker, shareOK=()=>par()&&Math.abs(PW.d2.kW-PW.k1)<6;
+// the next control needed to get both sets into parallel, whatever state the board is in
+function syncAt(){ const s=PW.sb; if(!PW.live||PW.shore.br) return PW.shore.br?'off:shore':running('dg1')?'on:dg1':'start:dg1'; const k=SIM.s.breaker?'dg2':'dg1', want=k==='dg2'?1:2, df=genVals(k).Hz-PW.Hz;
+  return !running(k)?'start:'+k:!s.dev?'dev:x':s.sel!==want?'sel:x':df<0.005||df>SYNC_DF?'spd:'+k:'sa:'+s.dev; }
 const PROCS=[
- {name:'Put DG1 on a dead board',steps:[['Start DG1',()=>SIM.s.phase==='run'],['Wait for about 400 V and 50 Hz',()=>SIM.s.V>=380&&Math.abs(SIM.s.Hz-50)<0.5],['Close Q1: the busbar goes live',()=>SIM.s.breaker&&PW.live],['Switch on the consumers you need and watch the load',()=>PW.kW>20]]},
- {name:'Parallel DG2 with DG1',steps:[['DG1 on the board',()=>SIM.s.breaker],['Start DG2',()=>PW.d2.st==='run'],['Match the voltage (Volts −/+)',()=>Math.abs(PW.d2.V-PW.V)<10],['Set DG2 a little fast: the red light turns slowly clockwise',()=>{ const df=PW.d2.Hz-PW.Hz; return PW.d2.st==='run'&&df>0.01&&df<0.25; }],['Close Q2 when the green SYNC lamp lights',()=>PW.d2.br&&SIM.s.breaker],['Share the load equally (Speed −/+ on each set)',()=>PW.d2.br&&SIM.s.breaker&&Math.abs(PW.d2.kW-PW.k1)<6],['Bring the busbar back to 50 Hz: raise both speeds together',()=>PW.d2.br&&SIM.s.breaker&&Math.abs(PW.d2.kW-PW.k1)<6&&Math.abs(PW.Hz-50)<0.06]]},
- {name:'Take DG2 off the board',steps:[['Two sets in parallel',()=>PW.d2.br&&SIM.s.breaker],['Lower DG2’s speed until it carries only a few kW',()=>PW.d2.br&&PW.d2.kW<8],['Open Q2',()=>!PW.d2.br],['Let it cool down, then stop DG2',()=>PW.d2.st==='off']]},
- {name:'Change over to shore power',steps:[['Plug in the shore cable',()=>PW.shore.plug],['Check the phase sequence: L1-L2-L3',()=>PW.shore.plug&&!PW.shore.swap],['Open the generator breakers (a short blackout)',()=>!SIM.s.breaker&&!PW.d2.br],['Close Q3',()=>PW.shore.br],['Stop the generators',()=>SIM.s.phase==='off'&&PW.d2.st==='off']]}];
+ {name:'Put the starboard set on a dead board',steps:[
+   ['Start the starboard set.',()=>SIM.s.phase==='run'||SIM.s.breaker,'start:dg1'],
+   ['Wait until its meters read about 400 V and 50 Hz.',()=>SIM.s.V>=380&&Math.abs(SIM.s.Hz-50)<0.6,'V:dg1'],
+   ['Press GEN. STBD ON. The green light comes on.',()=>SIM.s.breaker&&PW.live,'on:dg1'],
+   ['Switch on consumers below the board and watch the kW meter.',()=>PW.kW>20,'loads']]},
+ {name:'Bring in the port set (synchronise)',steps:[
+   ['First have the starboard set on the board.',()=>SIM.s.breaker,()=>SIM.s.phase==='run'?'on:dg1':'start:dg1'],
+   ['Start the port set.',()=>PW.d2.st==='run','start:dg2'],
+   ['Turn SYNCHRO DEVICE to 1. It switches a synchroscope on.',()=>PW.sb.dev>0,'dev:x'],
+   ['Turn SYNCHRO SELECTION to 1 (gen. port).',()=>PW.sb.sel===1,'sel:x'],
+   ['Check the voltages: pointers I and II must meet.',()=>PW.sb.sel===1&&PW.d2.V>300&&Math.abs(PW.d2.V-PW.V)<10,'2V:x'],
+   ['Use GEN. PORT SPEED: make the red light turn slowly clockwise.',()=>{ const df=PW.d2.Hz-PW.Hz; return par()||PW.d2.st==='run'&&PW.sb.sel===1&&df>0.01&&df<0.25; },'spd:dg2',1.2],
+   ['Press SEMI AUTOM. SYNCHRO. The breaker closes itself at SYNC.',()=>par(),syncAt],
+   ['Share the load: adjust the speeds until both sets carry the same kW.',shareOK,'spd:dg2',0.8],
+   ['Bring the busbar back to 50 Hz: raise both speeds, a little each.',()=>shareOK()&&Math.abs(PW.Hz-50)<0.06,()=>PW.d2.kW<PW.k1?'spd:dg2':'spd:dg1'],
+   ['Turn SYNCHRO SELECTION and SYNCHRO DEVICE back to 0.',()=>par()&&!PW.sb.dev&&!PW.sb.sel,()=>PW.sb.sel?'sel:x':'dev:x']]},
+ {name:'Take the port set off the board',steps:[
+   ['Both sets must be in parallel first. Follow the ring.',()=>par(),syncAt],
+   ['Lower GEN. PORT SPEED until it carries only a few kW.',()=>PW.d2.br&&PW.d2.kW<8,'spd:dg2'],
+   ['Press GEN. PORT OFF.',()=>!PW.d2.br,'off:dg2'],
+   ['Let it cool down off load, then stop it.',()=>PW.d2.st==='off','start:dg2']]},
+ {name:'Change over to shore power',steps:[
+   ['Turn STANDBY SELECTION to 0, so no set starts by itself.',()=>!PW.sb.sby,'sby:x'],
+   ['Plug in the shore cable.',()=>PW.shore.plug,'start:shore'],
+   ['Tap SHORE above and set the phase sequence to L1-L2-L3.',()=>PW.shore.plug&&!PW.shore.swap,'src:shore'],
+   ['Press both generator OFF buttons (a short blackout).',()=>!SIM.s.breaker&&!PW.d2.br,()=>SIM.s.breaker?'off:dg1':'off:dg2'],
+   ['Press SHORE ON.',()=>PW.shore.br,'on:shore'],
+   ['Stop the generators.',()=>SIM.s.phase==='off'&&PW.d2.st==='off',()=>SIM.s.phase!=='off'?'start:dg1':'start:dg2']]},
+ {name:'Test the standby start (blackout)',steps:[
+   ['Have the starboard set on the board alone.',()=>SIM.s.breaker&&!PW.d2.br&&!PW.shore.br,()=>SIM.s.phase==='run'?'on:dg1':'start:dg1'],
+   ['The port set must be stopped.',()=>PW.d2.st==='off','start:dg2'],
+   ['Turn STANDBY SELECTION to 1: port is the back-up.',()=>PW.sb.sby===1,'sby:x'],
+   ['Lose the supply: press GEN. STBD OFF.',()=>!SIM.s.breaker,'off:dg1'],
+   ['Hands off: the port set starts and closes by itself.',()=>PW.d2.br,'on:dg2'],
+   ['Turn STANDBY SELECTION back to 0.',()=>!PW.sb.sby,'sby:x']]}];
 let procI=0, procOn=false;
-function procStart(i){ procI=i; procOn=true; PROCS[i].steps.forEach(st=>st.done=false); PROCS[i].fin=false; }
+function procStart(i){ procI=i; procOn=true; PROCS[i].steps.forEach(st=>{ st.done=false; st.t0=0; }); PROCS[i].fin=false; }
 function procCheck(){ if(!procOn) return; const pr=PROCS[procI]; let prev=true;
-  pr.steps.forEach(st=>{ if(!st.done&&prev&&st[1]()) st.done=true; prev=prev&&!!st.done; });
-  if(prev&&!pr.fin){ pr.fin=true; pwLog('Procedure done: '+pr.name+'.'); } }
-function procList(){ const pr=PROCS[procI]; const ol=el('ol',null,'proc'); pr.steps.forEach(st=>{ const li=el('li'); li.textContent=st[0]; ol.append(li); }); 
-  const upd=()=>{ [...ol.children].forEach((li,i)=>li.classList.toggle('done',!!pr.steps[i].done)); }; upd(); return {ol,upd}; }
-function pwSteps(){ if(!procOn) procStart(procI);
-  const tabs=el('div',null,'chips'); PROCS.forEach((p,i)=>{ const b=btn(p.name,()=>{ procStart(i); powerView(); }); b.setAttribute('aria-pressed',String(i===procI)); tabs.append(b); }); P.append(tabs);
-  const L=procList(); P.append(L.ol);
-  P.append(el('p','Do it on the Switchboard tab. This checklist goes with you and ticks itself as you work.','mute'),btn('Go to the switchboard',()=>{ pwTab='board'; powerView(); },'pri'),btn('Start this one again',()=>{ procStart(procI); powerView(); },'ghost'));
-  const tick=()=>{ if(mode!=='power'||pwTab!=='steps') return; L.upd(); setTimeout(tick,250); }; tick(); }
+  pr.steps.forEach(st=>{ if(!st.done&&prev){ const n=performance.now(); if(!st[1]()) st.t0=0; else if(!st.t0) st.t0=n; if(st.t0&&n-st.t0>=1000*(st[3]||0)) st.done=true; } prev=prev&&!!st.done; });   // some steps must hold for a moment, not just flash past
+  if(prev&&!pr.fin){ pr.fin=true; pwLog('Job done: '+pr.name+'.','Well done. Pick another job below the board, or do this one again without the guide.'); } }
+function procList(){ const pr=PROCS[procI]; const ol=el('ol',null,'proc'); pr.steps.forEach(st=>{ const li=el('li'); li.textContent=st[0]; ol.append(li); });
+  const upd=()=>{ const n=pr.steps.findIndex(x=>!x.done); [...ol.children].forEach((li,i)=>{ li.classList.toggle('done',!!pr.steps[i].done); li.classList.toggle('now',i===n); }); }; upd(); return {ol,upd}; }
 
 /* ---- questions ---- */
 const PWQ=[
  ['What is the nominal voltage of the Stan Patrol 4207’s main AC system (Damen standard)?',['400 V, 50 Hz (with 230 V and 24 V DC)','230 V only','24 V'],0,'Damen’s standard network is 230/400 V 50 Hz AC with 24 V DC.'],
  ['The switchboard voltmeter reads 420 V. Is that within the limits for a 400 V ship system?',['Yes: the limit is +6% (424 V)','No: anything over 400 V is a fault','Only if the frequency is 60 Hz'],0,'Class rules allow −10% to +6% in normal running.'],
- ['DG2 is running and DG1 is on the board. When do you close Q2?',['When the red light turns slowly clockwise and the green SYNC lamp lights at the top','As soon as DG2 starts','When the red light is at the bottom'],0,'At the top the two are in phase and the check synchroniser allows the breaker to close. At the bottom they are completely out of phase.'],
+ ['The starboard set is on the board and the port set is running. When may the port breaker close?',['When the red light turns slowly clockwise and reaches the top with SYNC green','As soon as the port set starts','When the red light is at the bottom'],0,'At the top the two are in phase and the check synchroniser allows the breaker to close. At the bottom they are completely out of phase.'],
  ['On the synchroscope the red light runs round anticlockwise. What does it mean?',['The incoming generator is too slow: raise its speed','The incoming generator is too fast: lower its speed','It is ready: close the breaker'],0,'Clockwise means too fast, anticlockwise means too slow. The quicker it turns, the bigger the frequency difference.'],
  ['What does the yellow φOK lamp on the synchroscope tell you?',['The phase difference is inside the window','The voltage is too high','The generator is overloaded'],0,'φOK is the phase window. SYNC (green) needs phase, frequency and voltage all OK.'],
- ['Why can Q3 (shore) not close while Q1 is closed?',['An interlock stops shore power and a generator ever being connected together','The shore cable is too small','It is only a habit'],0,'Two unsynchronised supplies on one busbar would cause a massive fault.'],
- ['Two sets are in parallel. How do you move load from DG1 to DG2?',['Raise DG2’s speed setting (and lower DG1’s)','Raise DG2’s voltage','Open Q1'],0,'The governors share the kW. The voltage settings share the reactive current.'],
+ ['You press GENERATOR PORT ON while the busbar is live, and nothing happens. What is missing?',['The port set has not been synchronised','The shore cable is unplugged','The standstill heating is off'],0,'With a live busbar the breaker is blocked until the check synchroniser says SYNC. Set SYNCHRO DEVICE and SYNCHRO SELECTION, then match the speed.'],
+ ['What does SYNCHRO SELECTION at 2 do?',['Compares the starboard generator with the busbar','Starts the starboard generator','Switches on the second synchroscope'],0,'1 is gen. port and 2 is gen. stbd. The synchroscope itself is chosen with SYNCHRO DEVICE.'],
+ ['On the double frequency meter, pointer I is at 50 Hz and pointer II is at 49 Hz. What do you do?',['Turn the incoming set’s speed control to RISE','Turn the incoming set’s speed control to LOWER','Press SEMI AUTOM. and wait'],0,'Pointer II is the incoming set. It is 1 Hz too slow, so SYNC cannot come until you raise its speed.'],
+ ['What does the SEMI AUTOM. SYNCHRO button do?',['Closes the breaker at the right moment, once you have matched the speed','Matches the speed and voltage for you','Shares the load between the two sets'],0,'Semi-automatic: you do the matching, the board picks the moment.'],
+ ['A voltmeter’s selection switch is at 0 and the meter reads 0 V. Is the generator dead?',['You cannot tell: at 0 the meter is switched off','Yes, it is making no voltage','Yes, if the green lamp is out'],0,'A meter that is switched off always reads 0. Prove a circuit dead with a proper tester before you touch it.'],
+ ['The amber TRIPPED lamp is lit. What comes first?',['Find out why the protection opened the breaker','Press ON again straight away','Turn the speedlock on'],0,'It may have been overload, short circuit, undervoltage or reverse power. Closing onto a fault can wreck the breaker.'],
+ ['Why can shore power not be switched on while a generator is on the board?',['An interlock stops shore power and a generator ever being joined together','The shore cable is too small','It is only a habit'],0,'Two unsynchronised supplies on one busbar would cause a massive fault.'],
+ ['Two sets are in parallel. How do you move load from starboard to port?',['Raise the port set’s speed (and lower the starboard’s)','Raise the port set’s voltage','Press GENERATOR STBD OFF'],0,'The governors share the kW. The voltage settings share the reactive current.'],
  ['What does a preferential trip do?',['Switches off non-essential consumers when the supply is overloaded','Trips every breaker','Starts the second generator'],0,'It keeps the essential consumers running.'],
- ['DG2 loses fuel while it is in parallel with DG1. What protects it?',['Reverse power protection trips Q2','The AVR','The preferential trip'],0,'DG1 would otherwise drive DG2 as a motor.'],
- ['Where does the 230 V for lighting and sockets come from?',['Transformer T1, fed from the 400 V busbar','A separate generator','The 24 V batteries'],0,'T1 steps 400 V down to 230 V.']];
+ ['The port set loses fuel while it is in parallel. What protects it?',['Reverse power protection trips its breaker','The AVR','The preferential trip'],0,'The starboard set would otherwise drive it as a motor.'],
+ ['When does the blue STANDSTILL HEATING lamp go out?',['When the set runs','When the set stops','When the shore supply is on'],0,'The heater keeps the windings of a stopped set dry. A running set keeps itself warm.'],
+ ['Where does the 230 V for lighting and sockets come from?',['Transformers fed from the 400 V busbar','A separate generator','The 24 V batteries'],0,'Panel 3 has the two transformers that step 400 V down to 230 V.']];
 let pwq=null;
-function pwQs(){ if(!pwq) pwq={qs:PWQ.slice().sort(()=>Math.random()-0.5),i:0,score:0,ans:null};
+function pwQs(){ if(!pwq) pwq={qs:PWQ.slice().sort(()=>Math.random()-0.5).slice(0,12),i:0,score:0,ans:null};
   const Q=pwq; if(Q.i>=Q.qs.length){ P.append(el('p',`<span class="score">${Q.score}/${Q.qs.length}</span>`),btn('Try again',()=>{ pwq=null; powerView(); },'pri')); return; }
   const q=Q.qs[Q.i]; P.append(el('p','Question '+(Q.i+1)+' of '+Q.qs.length,'mute')); const h=el('p',null,'qh'); h.textContent=q[0]; P.append(h);
   q[1].map((o,j)=>({o,j})).sort(()=>Math.random()-0.5).forEach(({o,j})=>{ const b=btn('',()=>{ if(Q.ans!=null) return; Q.ans=j; if(j===q[2]) Q.score++; powerView(); },'opt'); b.textContent=o; if(Q.ans!=null){ b.disabled=true; if(j===q[2]) b.classList.add('right'); else if(j===Q.ans) b.classList.add('wrong'); } P.append(b); });
@@ -2402,7 +2600,7 @@ body.hubOn>*:not(header):not(#hub):not(script):not(style):not(link){display:none
 </style>
 <script>
 (function(){
-  var CFG={"title": "Ship’s generator", "sub": "The Cat C4.4 DITA set of the Damen Stan Patrol 4207, as fitted on board. Explore it in 3D, run it, find faults and read its schematics.", "click": true, "groups": [{"label": "x", "items": [{"name": "Explore", "sub": "3D · Every part and system", "btn": "mLearn", "hash": "learn", "tone": "t3", "art": "g_learn"}, {"name": "Start it up", "sub": "Run it · Find the fault", "btn": "mRun", "hash": "run", "tone": "t4", "art": "g_run"}, {"name": "Ship’s power", "sub": "400 V switchboard · Two gensets and shore", "btn": "mPower", "hash": "power", "tone": "t1", "art": "g_power"}, {"name": "Schematics", "sub": "Read the wiring and pipe diagrams", "btn": "mSchem", "hash": "schem", "tone": "t2", "art": "g_schem"}, {"name": "Parts and photos", "sub": "See every part", "btn": "mParts", "hash": "parts", "tone": "t6", "art": "g_parts"}, {"name": "Quiz", "sub": "Test · Scored for your instructor", "btn": "mQuiz", "hash": "quiz", "tone": "t5", "art": "g_quiz"}, {"name": "Lock-out / tag-out", "sub": "Safety · Make DG2 safe to work on, then test", "href": "loto.html#dg2", "hash": "loto", "tone": "t2", "art": "g_loto"}]}]};
+  var CFG={"title": "Ship’s generator", "sub": "The Cat C4.4 DITA set of the Damen Stan Patrol 4207, as fitted on board. Explore it in 3D, run it, find faults and read its schematics.", "click": true, "groups": [{"label": "x", "items": [{"name": "Explore", "sub": "3D · Every part and system", "btn": "mLearn", "hash": "learn", "tone": "t3", "art": "g_learn"}, {"name": "Start it up", "sub": "Run it · Find the fault", "btn": "mRun", "hash": "run", "tone": "t4", "art": "g_run"}, {"name": "Ship’s power", "sub": "400 V switchboard · Two gensets and shore", "btn": "mPower", "hash": "power", "tone": "t1", "art": "g_power"}, {"name": "Schematics", "sub": "Read the wiring and pipe diagrams", "btn": "mSchem", "hash": "schem", "tone": "t2", "art": "g_schem"}, {"name": "Parts and photos", "sub": "See every part", "btn": "mParts", "hash": "parts", "tone": "t6", "art": "g_parts"}, {"name": "Quiz", "sub": "Test · Scored for your instructor", "btn": "mQuiz", "hash": "quiz", "tone": "t5", "art": "g_quiz"}, {"name": "Lock-out / tag-out", "sub": "Safety · Make a generator safe to work on, then test", "href": "loto.html#dg2", "hash": "loto", "tone": "t2", "art": "g_loto"}]}]};
   var ICON={
    book:'<path d="M4 5.5A2.5 2.5 0 0 1 6.5 3H20v15H6.5A2.5 2.5 0 0 0 4 20.5z"/><path d="M4 20.5A2.5 2.5 0 0 0 6.5 23H20"/><path d="M9 8h7M9 12h5"/>',
    cable:'<path d="M5 19V9a3 3 0 0 1 3-3h8a3 3 0 0 1 3 3v10"/><circle cx="5" cy="20" r="1.6"/><circle cx="19" cy="20" r="1.6"/><path d="M12 6V3"/>',
