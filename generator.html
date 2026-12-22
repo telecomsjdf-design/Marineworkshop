@@ -296,7 +296,7 @@ html body .stage.mimicMode .mwbar{display:none!important}
 #panel button.back{display:flex;align-items:center;gap:6px;width:100%;justify-content:center;margin:0 0 12px;background:var(--gold,#f2b705);color:#1d1d1f;border-color:transparent;font-weight:800}
 
 </style>
-<script src="board-config.js"></script><script src="visits.js" defer></script><script src="nav.js"></script><script src="hub.js" defer></script><script src="where.js" defer></script><script src="news.js" defer></script><script src="labbar.js" defer></script>
+<script src="board-config.js"></script><script src="visits.js" defer></script><script src="nav.js"></script><script src="hub.js" defer></script><script src="arplace.js" defer></script><script src="where.js" defer></script><script src="news.js" defer></script><script src="labbar.js" defer></script>
 </head>
 <body>
 <script>window.__hubStart=!location.hash||location.hash==='#menu';if(window.__hubStart)document.body.classList.add('hubOn');</script>
@@ -2496,10 +2496,16 @@ var isIOS=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='M
 var isAndroid=/Android/i.test(navigator.userAgent)&&!/OculusBrowser|Quest/i.test(navigator.userAgent);
 /* Android: open Google's own AR viewer (Scene Viewer). It anchors the model to the floor, so it stays put far better than
    AR inside the browser. It gets the same lighter model as the iPhone (models/<name>.android.glb). */
-function sceneViewer(){ var m=CM(); if(!m) return;
-  var file=new URL(m.android||m.src.replace(/\.glb$/,'.android.glb'),location.href).href, back=location.href;
+function sceneViewer(size){ var m=CM(); if(!m) return;
+  var file=new URL(m.src.replace(/\.glb$/,size==='table'?'.table.android.glb':'.android.glb'),location.href).href, back=location.href;
   var q='mode=ar_preferred&resizable=true&title='+encodeURIComponent(m.title+(m.isX?' (X-ray)':''))+'&file='+encodeURIComponent(file);
   location.href='intent://arvr.google.com/scene-viewer/1.2?'+q+'#Intent;scheme=https;package=com.google.ar.core;action=android.intent.action.VIEW;S.browser_fallback_url='+encodeURIComponent(back)+';end;'; }
+/* Phones: ask "table or floor?" first (arplace.js), then open the matching size. The phone's own viewer puts a model on the
+   first surface it finds, so a big model beside a table ends up on the floor underneath and slides over the table as you move. */
+function placeAR(){ var m=CM(); if(!m) return;
+  var run=function(size){ if(isAndroid){ sceneViewer(size); return; }
+    mv.setAttribute('ios-src',size==='table'?m.ios.replace(/\.usdz$/,'.table.usdz'):m.ios); mv.activateAR(); };
+  if(window.MWPlace) MWPlace.open({name:m.src.replace(/^.*\/|\.glb$/g,''),start:run}); else run('floor'); }
 var canSpeak='speechSynthesis' in window&&typeof SpeechSynthesisUtterance!=='undefined';
 var loading=null;
 function lib(){ if(loading) return loading;
@@ -2527,7 +2533,7 @@ function makeViewer(){
   var at={'camera-controls':'','touch-action':'pan-y','shadow-intensity':'1','shadow-softness':'0.8','environment-image':'neutral','exposure':'1.05','ar':'','ar-modes':'webxr scene-viewer quick-look','ar-scale':'auto','ar-placement':'floor','autoplay':'','interaction-prompt':'none','min-camera-orbit':'auto auto 5%','max-camera-orbit':'auto auto 300%','interpolation-decay':'120'};
   for(var k in at) mv.setAttribute(k,at[k]);
   var go=el('button','arGo',ICON+'<span>View in your space (AR)</span>'); go.slot='ar-button'; go.type='button'; mv.appendChild(go);
-  go.addEventListener('click',function(e){ if(!isAndroid) return; e.preventDefault(); e.stopPropagation(); sceneViewer(); });
+  go.addEventListener('click',function(e){ if(!(isAndroid||isIOS)) return; e.preventDefault(); e.stopPropagation(); placeAR(); });
   ui.grp=el('div','ov arGrp'); mv.appendChild(ui.grp);
   ui.step=el('div','ov arStep','<b><i></i><em style="font-style:normal"></em></b><span></span><div class="seg"></div>'); ui.step.setAttribute('aria-live','polite'); ui.step.hidden=true; mv.appendChild(ui.step);
   ui.part=el('div','ov arPart','<b></b><span></span><button type="button" aria-label="Close part note">×</button>'); ui.part.hidden=true; mv.appendChild(ui.part);
@@ -2593,7 +2599,7 @@ function labels(m){
 function updateNote(){
   var m=CM(); var moving=mv&&mv.availableAnimations&&mv.availableAnimations.length>0;
   var t=(moving?(m.moveText||'It runs through the full cycle.')+' ':'')+(labelsData.length?'Tap an orange dot to see what a part does. ':'')+'Drag to spin it, pinch to zoom. '+(MODELS[cur].xray&&!m.isX?'Tap X-ray to see through the casings, here or in AR. ':'');
-  if(mv&&mv.canActivateAR) t+='Tap “View in your space” and point your camera at a table or the floor to place the '+(m.what||'model')+(moving?', running':'')+'.'+((isIOS||isAndroid)&&labelsData.length?' The AR view on the phone has no labels, so look at them here first.':'')+((isIOS||isAndroid)&&MODELS[cur].xray?' For X-ray in AR, tap X-ray first.':'');
+  if(mv&&mv.canActivateAR) t+=(isIOS||isAndroid?'Tap “View in your space”, then choose a table or the floor, to stand the ':'Tap “View in your space” and point your camera at a table or the floor to place the ')+(m.what||'model')+(moving?', running':'')+(isIOS||isAndroid?' in front of you.':'.')+((isIOS||isAndroid)&&labelsData.length?' The AR view on the phone has no labels, so look at them here first.':'')+((isIOS||isAndroid)&&MODELS[cur].xray?' For X-ray in AR, tap X-ray first.':'');
   else t+='AR works in Safari on an iPhone or iPad, or in Chrome on an Android phone with Google Play Services for AR. Here you get the 360° view.';
   note.textContent=t; }
 function show(k,keepView){
