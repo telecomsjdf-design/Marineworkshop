@@ -3,7 +3,7 @@
    3D models, vendor libraries, images and fonts: cache first, fetched once then kept.
    "Save for offline" (home page) keeps a full copy in the mw-offline cache, listed in offline.json with a
    fingerprint per file, so later updates download only the files that changed. That cache survives updates. */
-const VERSION='mw-2026-12-29b', OFF='mw-offline';
+const VERSION='mw-2026-12-29c', OFF='mw-offline', OCR='mw-ocr-5.1.1';   // OCR: the photo reader (7 MB), kept when the site updates
 const CORE=['./','index.html','engines.html','battery.html','generator.html','glossary.html','symbols.html','meter.html','review.html','loto.html','badges.html','instructor.html','orders.html','daily.js','visits.js','nav.js','news.js','labbar.js','where.js','hub.js','arplace.js','glass.js',
   'img/battery.webp','img/diesel.webp','img/four.webp','img/genset.webp','img/outboard.webp','img/outboard_full.webp','img/two.webp',
   'progress.js','board-config.js','manifest.webmanifest','icon-180.png','icon-192.png','icon-512.png',
@@ -13,7 +13,7 @@ self.addEventListener('install',e=>{
   e.waitUntil(caches.open(VERSION).then(c=>Promise.all(CORE.map(u=>c.add(new Request(u,{cache:'reload'})).catch(()=>{})))).then(()=>self.skipWaiting()));
 });
 self.addEventListener('activate',e=>{
-  e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==VERSION&&k!==OFF).map(k=>caches.delete(k)))).then(()=>self.clients.claim()));
+  e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k!==VERSION&&k!==OFF&&k!==OCR).map(k=>caches.delete(k)))).then(()=>self.clients.claim()));
 });
 const STATIC=/\/(models|vendor)\/|\.(png|jpg|jpeg|webp|woff2?|wasm)$/i;
 const CDN=/^https:\/\/(cdnjs\.cloudflare\.com|fonts\.googleapis\.com|fonts\.gstatic\.com)\//;
@@ -22,7 +22,7 @@ self.addEventListener('fetch',e=>{
   const url=new URL(req.url), same=url.origin===self.location.origin;
   if(!same&&!CDN.test(req.url)) return;                        // leaderboard and other services: straight to the network
   if(CDN.test(req.url)||(same&&STATIC.test(url.pathname))){
-    e.respondWith(caches.match(req,{ignoreSearch:same}).then(hit=>hit||fetch(req).then(res=>{ if(res&&(res.ok||res.type==='opaque')){ const copy=res.clone(); caches.open(VERSION).then(c=>c.put(req,copy)); } return res; })));
+    e.respondWith(caches.match(req,{ignoreSearch:same}).then(hit=>hit||fetch(req).then(res=>{ if(res&&(res.ok||res.type==='opaque')){ const copy=res.clone(); caches.open(/\/vendor\/ocr\//.test(url.pathname)?OCR:VERSION).then(c=>c.put(req,copy)); } return res; })));
     return;
   }
   e.respondWith(fetch(req).then(res=>{ if(res&&res.ok){ const copy=res.clone(); caches.open(VERSION).then(c=>c.put(req,copy)); } return res; })
