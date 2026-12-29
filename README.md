@@ -158,3 +158,13 @@ The engine quiz, the battery test and the battery fault-finding test each have a
 
 ## "You are here" bar (where.js)
 - On every lab page: when the page title scrolls away, a bar shows Section › Page › Mode and the current step, question or job card. Tap the task to jump back to it.
+
+## Orderly Cpl (orders.html, built from lab/orders)
+An editor for the weekly routine orders, laid out like the printed page.
+- **No personal data in this repository.** The page has no names, service numbers, order text or crest in it. The user opens their own Word file, and everything is kept in that browser's storage (`mw-orders-v1`). The page's content policy blocks it from sending data to any other site, and it does not load `visits.js`. Never commit a real orders file, a backup or a screenshot that shows names.
+- **Moving people:** tap a name, then another name to swap or an empty place to move. With a mouse, drag names on the page or from the people list. The list puts free people first: those who have done the duty, then the same rank, longest wait first.
+- **Make next week:** every date moves on 7 days, names already down for a date stay, the second column of a two-week duty becomes the first, and the serial, last serial and paragraph numbers follow. A duty that has already been moved on is left alone.
+- **Checks:** same person in two places (duties marked "away from base" clash with everything; two duties on base are an amber note), missing days, dates that do not join, empty lines, missing rank or initial, repeated numbers, people marked not available.
+- **Word files:** made in the browser for Word 2007 and later (Legal, Letter or A4). The week is stored inside the file (`customXml`), so the same file opens again here. Changes typed in Word are not read back, and the page says so.
+- **Offline:** the service worker keeps `orders.html`, so it opens with no signal once any page of the site has been visited. The no-internet copy (More menu) is the same page as one self-contained file for a computer that is never online: it opens from disk in Chrome or Edge, and its content policy allows no network at all.
+- **Backup** saves every week in one JSON file. **PIN lock** encrypts the browser copy (AES-GCM, PBKDF2).

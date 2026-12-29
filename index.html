@@ -37,6 +37,7 @@ h1{margin:6px 0 24px;font-size:clamp(32px,5.4vw,56px);line-height:1.05;font-weig
 .lab.b1{background:radial-gradient(ellipse 90% 60% at 50% 34%,#2f5578 0%,#12202e 66%,#0d1822 100%)}
 .lab.b2{background:radial-gradient(ellipse 90% 60% at 50% 34%,#6a4c18 0%,#1f1a12 66%,#14110d 100%)}
 .lab.b3{background:radial-gradient(ellipse 90% 60% at 50% 34%,#1f5a49 0%,#11251f 66%,#0b1815 100%)}
+.lab.b4{grid-column:1/-1;min-height:178px;background:linear-gradient(100deg,#0d1822 0%,#1c3450 55%,#35587d 100%)}.lab.b4 .tx{margin:auto 0}.lab.b4 .pics{left:auto;right:4%;top:22px;bottom:0;height:auto;width:min(330px,44%);padding:0;align-items:flex-start}.lab.b4 .pics svg{width:100%;height:auto;filter:drop-shadow(0 14px 22px rgba(0,0,0,.4))}
 .lab .hit{position:absolute;inset:0;z-index:1;border-radius:inherit}.lab .hit:focus-visible{outline:3px solid var(--gold);outline-offset:-4px}
 .lab .pics{position:absolute;left:0;right:0;top:14px;height:248px;z-index:-1;display:flex;align-items:flex-end;justify-content:center;gap:0;padding:0 18px;transition:transform .4s cubic-bezier(.2,.9,.3,1)}
 .lab .pics img{max-width:100%;max-height:100%;object-fit:contain;filter:drop-shadow(0 18px 20px rgba(0,0,0,.45))}
@@ -58,6 +59,7 @@ h1{margin:6px 0 24px;font-size:clamp(32px,5.4vw,56px);line-height:1.05;font-weig
 @media (max-width:980px){.labs{grid-template-columns:1fr 1fr}.lab.b3{grid-column:span 2;min-height:360px}}
 @media (max-width:640px){.labs{grid-template-columns:1fr;gap:14px}.lab,.lab.b3{grid-column:auto;min-height:262px;padding:18px 18px 16px;border-radius:26px}
  .lab .pics{left:auto;right:-6px;top:12px;width:56%;height:168px;padding:0 10px 0 0;justify-content:flex-end}.lab.b1{background:radial-gradient(ellipse 80% 70% at 74% 34%,#2f5578 0%,#12202e 70%)}.lab.b2{background:radial-gradient(ellipse 80% 70% at 74% 34%,#6a4c18 0%,#1f1a12 70%)}.lab.b3{background:radial-gradient(ellipse 80% 70% at 74% 34%,#1f5a49 0%,#11251f 70%)}
+ .lab.b4{min-height:186px;background:linear-gradient(110deg,#0d1822 0%,#1c3450 55%,#35587d 100%)}.lab.b4 .tx{margin:0;max-width:50%}.lab.b4 .pics{right:-14px;top:auto;bottom:-10px;height:auto;width:54%}
  .lab .tx{margin-top:0;flex:1;max-width:48%}.lab h2{font-size:29px}.lab p{font-size:14.5px}.lab .pb{margin-top:16px}.lab .ql{margin:12px -18px 0;padding:0 18px}}
 @media (prefers-reduced-motion:reduce){.lab,.lab .pics,.lab .pb i b{transition:none}}
 
@@ -131,6 +133,11 @@ footer{margin-top:32px;font-size:13px;color:var(--mute)}
 <div class="tx"><h2>Generator</h2><p>Run the 86 ekW genset, the switchboard and its schematics.</p></div>
 <div class="pb"><i><b></b></i><span></span></div>
 <nav class="ql" aria-label="Generator shortcuts"><a href="generator.html#learn">Explore</a><a href="generator.html#run">Start it up</a><a href="generator.html#power">Ship’s power</a><a href="generator.html#schem">Schematics</a><a href="loto.html#dg2">Lock-out</a></nav>
+</article>
+<article class="lab b4">
+<a class="hit" href="orders.html" aria-label="Orderly Cpl: Edit the weekly routine orders and move people between duties."></a>
+<div class="pics" aria-hidden="true"><svg viewBox="0 0 300 176" aria-hidden="true"><g transform="rotate(-4 150 90)"><rect x="16" y="10" width="256" height="190" rx="8" fill="#fff"/><rect x="92" y="24" width="104" height="9" rx="4.500" fill="#12202e"/><rect x="34" y="48" width="70" height="8" rx="4" fill="#12202e"/><rect x="156" y="48" width="62" height="8" rx="4" fill="#12202e"/><rect x="34" y="66" width="30" height="7" rx="3.5" fill="#9fb0c0"/><rect x="70" y="66" width="62" height="7" rx="3.5" fill="#33485c"/><rect x="34" y="82" width="30" height="7" rx="3.5" fill="#9fb0c0"/><rect x="70" y="82" width="52" height="7" rx="3.5" fill="#33485c"/><rect x="34" y="98" width="30" height="7" rx="3.5" fill="#9fb0c0"/><rect x="34" y="114" width="30" height="7" rx="3.5" fill="#9fb0c0"/><rect x="70" y="114" width="58" height="7" rx="3.5" fill="#33485c"/><rect x="156" y="66" width="30" height="7" rx="3.5" fill="#9fb0c0"/><rect x="192" y="66" width="50" height="7" rx="3.5" fill="#33485c"/><rect x="156" y="82" width="30" height="7" rx="3.5" fill="#9fb0c0"/><rect x="192" y="82" width="60" height="7" rx="3.5" fill="#33485c"/><rect x="156" y="98" width="30" height="7" rx="3.5" fill="#9fb0c0"/><rect x="192" y="98" width="46" height="7" rx="3.5" fill="#33485c"/><rect x="156" y="114" width="30" height="7" rx="3.5" fill="#9fb0c0"/><rect x="188" y="108" width="72" height="18" rx="6" fill="none" stroke="#d79b00" stroke-width="2" stroke-dasharray="5 4"/><path d="M132 101C156 92 166 104 182 112" fill="none" stroke="#d79b00" stroke-width="3" stroke-linecap="round"/><path d="m174 114 10-1-6-8" fill="none" stroke="#d79b00" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><g transform="translate(66 88)"><rect width="78" height="22" rx="7" fill="#ffd95a" stroke="#d79b00" stroke-width="2"/><rect x="10" y="7.500" width="56" height="7" rx="3.500" fill="#12202e"/></g></g></svg></div>
+<div class="tx"><h2>Orderly Cpl</h2><p>Edit the weekly routine orders and move people between duties.</p></div>
 </article>
 </div>
 <section class="more" aria-label="More">

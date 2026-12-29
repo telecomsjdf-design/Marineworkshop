@@ -16,7 +16,7 @@
     D.head.appendChild(st);
     var go=function(){ var a=D.createElement('a'); a.id='mwReturn'; a.href=R.url; a.textContent='← '+(R.label||'Go back'); a.onclick=function(){ try{ sessionStorage.removeItem('mw-return'); }catch(e){} }; D.body.appendChild(a); D.documentElement.classList.add('mwRet'); };
     if(D.readyState==='loading') D.addEventListener('DOMContentLoaded',go); else go(); })();
-  if(page==='index'||page==='certificate'||page==='instructor') return;
+  if(page==='index'||page==='certificate'||page==='instructor'||page==='orders') return;
   var SEC={battery:['Technician','battery.html#menu'],meter:['Technician','battery.html#menu'],symbols:['Technician','battery.html#menu'],
     engines:['Engineer','engines.html#menu'],generator:['Generator','generator.html#menu'],loto:['Generator','generator.html#menu']};
   var sec=SEC[page]||['Home','index.html'], hub=page==='battery'||page==='engines'||page==='generator';
